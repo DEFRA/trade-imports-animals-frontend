@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test'
 
 import {
   addDocument,
+  ANOTHER_TAB_INTERNAL_REFERENCE,
+  changeAnswerInAnotherTab,
   completeAnswerSections,
   reviewCardFor,
   documentNamed,
@@ -30,9 +32,7 @@ import { copy as hubCopy } from '../hub/copy/copy.en.js'
 import { copy } from './copy/copy.en.js'
 
 const SUBMIT_BUTTON = 'form button[type="submit"]'
-const EDITED_REFERENCE = 'CHANGED-IN-ANOTHER-TAB'
 const REVIEW_URL = urlUnderBase('/notifications/[^/]+/notification-view')
-const ORIGIN_URL = urlUnderBase('/notifications/[^/]+/origin')
 const CHANGED_REVIEW_URL = urlUnderBase(
   '/notifications/[^/]+/notification-view\\?staleAction=1'
 )
@@ -75,17 +75,6 @@ const startAtDeclaration = async (page) => {
   await completeAnswerSections(page)
   await openReviewFromHub(page)
   await continueFromReview(page)
-}
-
-const editInAnotherTab = async (page) => {
-  const other = await page.context().newPage()
-  await other.goto(journeyUrl(page, 'origin'))
-  await other
-    .getByLabel('Your internal reference for this consignment (optional)')
-    .fill(EDITED_REFERENCE)
-  await other.getByRole('button', { name: 'Save and continue' }).click()
-  await expect(other).not.toHaveURL(ORIGIN_URL)
-  await other.close()
 }
 
 const expectChangedBanner = async (page) => {
@@ -216,13 +205,13 @@ test.describe('declaration feature', () => {
   test('refuses the submit and returns to the review when the notification changed after the declaration rendered', async ({
     page
   }) => {
-    await editInAnotherTab(page)
+    await changeAnswerInAnotherTab(page, journeyIdFromPage(page))
 
     await page.getByRole('checkbox', { name: copy.declarationLabel }).check()
     await page.locator(SUBMIT_BUTTON).click()
 
     await expectChangedBanner(page)
-    await expect(page.getByText(EDITED_REFERENCE)).toBeVisible()
+    await expect(page.getByText(ANOTHER_TAB_INTERNAL_REFERENCE)).toBeVisible()
     await expectDraftReviewEndsWithContinue(page)
   })
 
@@ -386,12 +375,12 @@ test.describe('declaration reached only from the review', () => {
     await completeAnswerSections(page)
     await openReviewFromHub(page)
 
-    await editInAnotherTab(page)
+    await changeAnswerInAnotherTab(page, journeyIdFromPage(page))
     await page
       .getByRole('button', { name: checkAnswersCopy.submit.button })
       .click()
 
     await expectChangedBanner(page)
-    await expect(page.getByText(EDITED_REFERENCE)).toBeVisible()
+    await expect(page.getByText(ANOTHER_TAB_INTERNAL_REFERENCE)).toBeVisible()
   })
 })

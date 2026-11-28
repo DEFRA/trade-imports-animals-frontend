@@ -271,13 +271,14 @@ describe('#copyJourney', () => {
 
   it('Should copy a submitted notification the session has not opened into a new draft, leave the source submitted and remember the copy', async () => {
     const sourceId = await submittedJourney()
+    const { concurrencyToken } = await store.get(sourceId)
     const h = recordingH()
 
     const copied = await copyJourney(
       journeyRequest(sourceId, { knownJourneyIds: [] }),
       h,
       sourceId,
-      'copy-key-123'
+      concurrencyToken
     )
 
     expect(copied.status).toBe('draft')
@@ -304,13 +305,13 @@ describe('#copyJourney', () => {
   it('Should hold only the carried trade answers after copying a fully answered submitted notification', async () => {
     const source = await store.create()
     await store.seedAnswers(source.journeyId, completeNotification())
-    await store.submit(source.journeyId)
+    const submitted = await store.submit(source.journeyId)
 
     const copied = await copyJourney(
       journeyRequest(source.journeyId, { knownJourneyIds: [] }),
       recordingH(),
       source.journeyId,
-      'copy-key-full'
+      submitted.concurrencyToken
     )
 
     const loaded = await store.get(copied.journeyId)

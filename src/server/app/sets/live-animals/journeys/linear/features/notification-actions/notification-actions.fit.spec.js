@@ -1,8 +1,10 @@
 import { expect, test } from '@playwright/test'
 import {
+  ANOTHER_TAB_INTERNAL_REFERENCE,
   BASE,
   LANDINGS,
   BOS_TAURUS_ROW,
+  changeAnswerInAnotherTab,
   chooseMeansAndSave,
   copyNotification,
   createAnsweredNotification,
@@ -11,10 +13,14 @@ import {
   journeyIdFromPage,
   labelFor,
   openFromOverviewRow,
+  openNotificationView,
   signIn,
+  startNotification,
   taskRow,
+  urlUnderBase,
   values
 } from '../../../../../../../../../fit/live-animals-journey.js'
+import { copy as sharedCopy } from '../../../../../../shared/copy.en.js'
 import { copy as commoditiesCopy } from '../commodities/copy/copy.en.js'
 import { copy as hubCopy } from '../hub/copy/copy.en.js'
 import { copy as originCopy } from '../origin/copy/copy.en.js'
@@ -214,5 +220,47 @@ test.describe('notification-actions feature', () => {
     await copyNotification(page, sourceReference)
 
     await expectNoSeriousOrCriticalViolations(page, 'Copied notification hub')
+  })
+
+  test('a copy pressed on the notification view after the notification changed in another tab leaves the trader on that view with the updated-notification banner and the changed answer', async ({
+    page
+  }) => {
+    await startNotification(page)
+    await openNotificationView(page)
+    const reference = journeyIdFromPage(page)
+
+    await changeAnswerInAnotherTab(page, reference)
+    await page
+      .getByRole('button', {
+        name: sharedCopy.notificationActions.copy.text,
+        exact: true
+      })
+      .click()
+
+    await expect(page).toHaveURL(
+      urlUnderBase('/notifications/[^/]+/notification-view\\?staleAction=1')
+    )
+    await expect(
+      page.getByText(sharedCopy.staleActionRejected.title)
+    ).toBeVisible()
+    await expect(page.getByText(ANOTHER_TAB_INTERNAL_REFERENCE)).toBeVisible()
+  })
+
+  test('a copy pressed on the notification list after the notification changed in another tab leaves the trader on the list with the updated-notification banner, the notification still listed and no new draft added', async ({
+    page
+  }) => {
+    const sourceReference = await createAnsweredNotification(page)
+
+    await changeAnswerInAnotherTab(page, sourceReference)
+    await copyNotification(page, sourceReference)
+
+    await expect(page).toHaveURL(urlUnderBase('\\?staleAction=1'))
+    await expect(
+      page.getByText(sharedCopy.staleActionRejected.title)
+    ).toBeVisible()
+    await expect(
+      page.locator('.govuk-summary-card').getByRole('heading', { level: 3 })
+    ).toHaveText([sourceReference])
+    await expect(page.getByText('Draft', { exact: true })).toBeVisible()
   })
 })

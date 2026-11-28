@@ -358,8 +358,11 @@ export const journeyIdFromPage = (page) => {
   return match[1]
 }
 
+const notificationUrl = (reference, slug = '') =>
+  `${BASE}/notifications/${reference}${slug ? `/${slug}` : ''}`
+
 export const journeyUrl = (page, slug = '') =>
-  `${BASE}/notifications/${journeyIdFromPage(page)}${slug ? `/${slug}` : ''}`
+  notificationUrl(journeyIdFromPage(page), slug)
 
 const datePickerOf = (page, label) =>
   page.locator('.moj-datepicker', { has: page.getByLabel(label) })
@@ -1679,6 +1682,28 @@ export const copyNotification = (page, sourceReference) =>
       name: `${sharedAppCopy.notificationActions.copy.text} ${dashboardCopy.actionHidden(sourceReference)}`
     })
     .click()
+
+/** The internal reference `changeAnswerInAnotherTab` saves. */
+export const ANOTHER_TAB_INTERNAL_REFERENCE = 'CHANGED-IN-ANOTHER-TAB'
+
+/**
+ * Changes a saved answer of the named notification in a second page of the
+ * same browser session, so its concurrency token moves past what an earlier
+ * page rendered.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string} reference
+ */
+export const changeAnswerInAnotherTab = async (page, reference) => {
+  const other = await page.context().newPage()
+  await other.goto(notificationUrl(reference, 'origin'))
+  await other
+    .getByLabel(originCopy.internalReference.label)
+    .fill(ANOTHER_TAB_INTERNAL_REFERENCE)
+  await other.getByRole('button', { name: 'Save and continue' }).click()
+  await expect(other).not.toHaveURL(urlUnderBase('/notifications/[^/]+/origin'))
+  await other.close()
+}
 
 const uploadItahc = async (page) => {
   const itahc = documentNamed('GBHC0000000001', 'itahc.pdf')

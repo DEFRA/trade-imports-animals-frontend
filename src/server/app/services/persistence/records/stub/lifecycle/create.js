@@ -4,6 +4,7 @@ import {
   SUBMITTED
 } from '../../../../../engine/persistence/records.js'
 import { copiesBySourceAndKey, journeys } from '../store/state.js'
+import { assertConcurrencyToken } from '../store/concurrency.js'
 import { mintReferenceNumber } from '../reference-number.js'
 import { marshal } from '../marshal/document.js'
 
@@ -21,14 +22,7 @@ export const create = async () => {
 }
 
 export const copy = async (journeyId, concurrencyToken, _actor) => {
-  const dedupeKey = `${journeyId}\u0000${concurrencyToken}`
   const inSet = journeys()
-  const copies = copiesBySourceAndKey()
-  const existingCopyId = copies.get(dedupeKey)
-  if (existingCopyId) {
-    return structuredClone(marshal(inSet.get(existingCopyId)))
-  }
-
   const source = inSet.get(journeyId)
   if (!source) {
     throw new Error(`Unknown journey "${journeyId}"`)
@@ -40,6 +34,15 @@ export const copy = async (journeyId, concurrencyToken, _actor) => {
   ) {
     throw new Error(`Journey "${journeyId}" is ${source.status} — cannot copy`)
   }
+  assertConcurrencyToken(source, concurrencyToken, 'copy-notification')
+
+  const copies = copiesBySourceAndKey()
+  const dedupeKey = `${journeyId}\u0000${concurrencyToken}`
+  const existingCopyId = copies.get(dedupeKey)
+  if (existingCopyId) {
+    return structuredClone(marshal(inSet.get(existingCopyId)))
+  }
+
   const submittedFulfilment =
     source.status === AMEND
       ? source.submittedSnapshot.fulfilment

@@ -21,6 +21,11 @@ const submitAtLoadedToken = async (journeyId) => {
   return records.submit(journeyId, undefined, concurrencyToken)
 }
 
+const copyAtLoadedToken = async (journeyId) => {
+  const { concurrencyToken } = await records.load({ journeyId })
+  return records.copy(journeyId, concurrencyToken)
+}
+
 describe('records durable port — create and load', () => {
   beforeEach(() => records.clear())
 
@@ -233,9 +238,10 @@ describe('records durable port — copy', () => {
     const source = await records.create()
     await records.replaceFulfilment(source.journeyId, originFulfilment('FR'))
 
-    const first = await records.copy(source.journeyId, 'copy-key')
-    const retry = await records.copy(source.journeyId, 'copy-key')
-    const deliberateSecond = await records.copy(source.journeyId, 'another-key')
+    const first = await copyAtLoadedToken(source.journeyId)
+    const retry = await copyAtLoadedToken(source.journeyId)
+    await records.replaceFulfilment(source.journeyId, originFulfilment('DE'))
+    const deliberateSecond = await copyAtLoadedToken(source.journeyId)
 
     expect(first).toMatchObject({
       status: DRAFT,
@@ -253,7 +259,7 @@ describe('records durable port — copy', () => {
     await records.amend(journeyId)
     await records.replaceFulfilment(journeyId, originFulfilment('DE'))
 
-    const copied = await records.copy(journeyId, 'copy-key-amend')
+    const copied = await copyAtLoadedToken(journeyId)
 
     expect(copied.fulfilment).toEqual(originFulfilment('FR'))
   })
@@ -262,13 +268,35 @@ describe('records durable port — copy', () => {
     const sourceA = await records.create()
     const sourceB = await records.create()
 
-    const copyA = await records.copy(sourceA.journeyId, 'same-key')
-    const copyB = await records.copy(sourceB.journeyId, 'same-key')
+    const copyA = await copyAtLoadedToken(sourceA.journeyId)
+    const copyB = await copyAtLoadedToken(sourceB.journeyId)
 
     expect(copyB.journeyId).not.toBe(copyA.journeyId)
     await expect(
       records.copy(UNKNOWN_JOURNEY_ID, 'unknown-source-key')
     ).rejects.toThrow(/Unknown journey/)
+  })
+
+  it('Should refuse a copy whose posted token the source has moved past, leaving the source as it was', async () => {
+    const source = await records.create()
+    const staleToken = source.concurrencyToken
+    await records.replaceFulfilment(source.journeyId, originFulfilment('FR'))
+
+    await expect(
+      records.copy(source.journeyId, staleToken)
+    ).rejects.toMatchObject({ status: 409, code: 'STALE_CONCURRENCY_TOKEN' })
+    await expect(
+      records.copy(source.journeyId, staleToken)
+    ).rejects.toMatchObject({ status: 409, code: 'STALE_CONCURRENCY_TOKEN' })
+    expect(await records.load({ journeyId: source.journeyId })).toMatchObject({
+      status: DRAFT,
+      fulfilment: originFulfilment('FR')
+    })
+
+    const copied = await copyAtLoadedToken(source.journeyId)
+    const retried = await copyAtLoadedToken(source.journeyId)
+
+    expect(retried.journeyId).toBe(copied.journeyId)
   })
 })
 

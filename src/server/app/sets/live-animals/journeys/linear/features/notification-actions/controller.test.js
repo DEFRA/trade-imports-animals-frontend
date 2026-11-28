@@ -1,7 +1,12 @@
 import { SET_ID } from '../../../../set.js'
 import { describe, expect, it } from 'vitest'
 
-import { dashboardPath, hubPath } from '../../../../../../shared/paths.js'
+import {
+  dashboardPath,
+  hubPath,
+  pagePath
+} from '../../../../../../shared/paths.js'
+import { CYA_SLUG } from '../../../../../../shared/kit.js'
 import { records } from '../../../../../../engine/persistence/records.js'
 import { knownJourneysCookie } from '../../../../../../engine/persistence/session.js'
 import {
@@ -24,6 +29,11 @@ import { routes } from './controller.js'
 const copyPost = routes[0].handler
 
 const copyPayload = { concurrencyToken: '0', copyOrigin: 'dashboard' }
+
+const copyPayloadFromNotificationView = {
+  ...copyPayload,
+  copyOrigin: 'notification-view'
+}
 
 const emptyNotificationList = JSON.stringify({
   page: 1,
@@ -72,12 +82,19 @@ describe('copy notification action', () => {
 
     it('Should copy a submitted notification into a new draft at its hub, register the copy and leave the source submitted', async () => {
       const source = await records.create()
-      await records.submit(source.journeyId, undefined, source.concurrencyToken)
+      const submitted = await records.submit(
+        source.journeyId,
+        undefined,
+        source.concurrencyToken
+      )
       const h = stubH()
 
       const response = await copyPost(
         journeyRequest(source.journeyId, {
-          payload: copyPayload,
+          payload: {
+            ...copyPayload,
+            concurrencyToken: String(submitted.concurrencyToken)
+          },
           knownJourneyIds: []
         }),
         h
@@ -91,6 +108,28 @@ describe('copy notification action', () => {
       })
       expect(await records.load({ journeyId: source.journeyId })).toMatchObject(
         { status: 'submitted' }
+      )
+    })
+
+    it('Should redirect to the page the copy was started from and register nothing, when the store refuses a token the notification has moved past', async () => {
+      const source = await records.create()
+      await records.replaceFulfilment(source.journeyId, {})
+      const h = stubH()
+
+      const response = await copyPost(
+        journeyRequest(source.journeyId, {
+          payload: copyPayloadFromNotificationView,
+          knownJourneyIds: [source.journeyId]
+        }),
+        h
+      )
+
+      expect(response.redirect).toBe(
+        `${pagePath(source.journeyId, CYA_SLUG)}?staleAction=1`
+      )
+      expect(h.cookies).toEqual({})
+      expect(await records.load({ journeyId: source.journeyId })).toMatchObject(
+        { status: 'draft', fulfilment: {} }
       )
     })
 
@@ -159,7 +198,7 @@ describe('copy notification action', () => {
       })
 
       const request = journeyRequest(backendJourneyId, {
-        payload: { ...copyPayload, copyOrigin: 'notification-view' }
+        payload: copyPayloadFromNotificationView
       })
       const response = await copyWithOrganisation(request, stubH())
 
@@ -171,7 +210,34 @@ describe('copy notification action', () => {
       expect(response.context.viewHeader.reference).toBe(backendJourneyId)
     })
 
-    it('Should redirect to the dashboard with ?staleAction=1 on 409 STALE_CONCURRENCY_TOKEN from copy', async () => {
+    it('Should redirect to the notification view with ?staleAction=1 on 409 STALE_CONCURRENCY_TOKEN from a copy started there', async () => {
+      backendAnsweringCopyWith(() => ({
+        body: JSON.stringify({ code: 'STALE_CONCURRENCY_TOKEN' }),
+        status: 409
+      }))
+
+      const request = journeyRequest(backendJourneyId, {
+        payload: copyPayloadFromNotificationView
+      })
+
+      const response = await copyWithOrganisation(request, stubH())
+
+      expect(response.redirect).toBe(
+        `${pagePath(backendJourneyId, CYA_SLUG)}?staleAction=1`
+      )
+      expectOneLogged(request.logger, {
+        level: 'info',
+        fields: {
+          journeyId: backendJourneyId,
+          reason: 'stale-concurrency-token',
+          copyOrigin: 'notification-view',
+          postedConcurrencyToken: '0'
+        },
+        message: 'Copy refused as stale'
+      })
+    })
+
+    it('Should redirect to the notification list with ?staleAction=1 on 409 STALE_CONCURRENCY_TOKEN from a copy started there', async () => {
       backendAnsweringCopyWith(() => ({
         body: JSON.stringify({ code: 'STALE_CONCURRENCY_TOKEN' }),
         status: 409
@@ -188,7 +254,9 @@ describe('copy notification action', () => {
         level: 'info',
         fields: {
           journeyId: backendJourneyId,
-          reason: 'stale-concurrency-token'
+          reason: 'stale-concurrency-token',
+          copyOrigin: 'dashboard',
+          postedConcurrencyToken: '0'
         },
         message: 'Copy refused as stale'
       })

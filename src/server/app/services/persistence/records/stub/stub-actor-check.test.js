@@ -50,9 +50,10 @@ describe('stub lifecycle without an actor', () => {
 
   it('accepts copy of a source holding a party without an actor', async () => {
     const journeyId = await seedSubmittedWithParty()
+    const { concurrencyToken } = await records.load({ journeyId })
 
     await expect(
-      records.copy(journeyId, 'concurrency-token')
+      records.copy(journeyId, concurrencyToken)
     ).resolves.toBeDefined()
   })
 })
