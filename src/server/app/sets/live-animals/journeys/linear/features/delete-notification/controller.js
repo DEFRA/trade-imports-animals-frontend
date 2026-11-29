@@ -11,6 +11,8 @@ import * as kit from '../../../../../../shared/kit.js'
 import { copyFor } from '../../../../../../shared/copy.js'
 import { copy as en } from './copy/copy.en.js'
 import { copy as cy } from './copy/copy.cy.js'
+import { reviewHref } from '../check-answers/review-href.js'
+import { deleteSummaryRows } from './view-model/summary.js'
 import { deleteNotificationPage as page } from './page.js'
 
 const view = `${TEMPLATES}/features/delete-notification/template`
@@ -22,26 +24,38 @@ const deletable = (journey) =>
   journey.status === state.SUBMITTED ||
   journey.status === state.AMEND
 
-const render = (h, journey, { recoverableError = false } = {}) =>
-  h.view(view, {
+const render = async (
+  h,
+  journey,
+  answers,
+  evaluation,
+  { recoverableError = false } = {}
+) => {
+  const viewHref = reviewHref(journey.journeyId)
+  return h.view(view, {
     ...kit.base(copy.title, {
-      backLink: dashboardPath(),
+      backLink: viewHref,
       journey,
-      recoverableError
+      recoverableError,
+      showJourneyStrip: false
     }),
     heading: copy.title,
     copy,
+    summaryRows: await deleteSummaryRows(journey, answers, evaluation),
     deleteAction: deletePath(journey.journeyId),
-    noHref: dashboardPath()
+    viewHref
   })
+}
 
 const get = async (request, h) => {
-  const { journey } = await state.get(request, h)
-  return deletable(journey) ? render(h, journey) : h.redirect(dashboardPath())
+  const { journey, answers, evaluation } = await state.get(request, h)
+  return deletable(journey)
+    ? render(h, journey, answers, evaluation)
+    : h.redirect(dashboardPath())
 }
 
 const post = async (request, h) => {
-  const { journey } = await state.get(request, h)
+  const { journey, answers, evaluation } = await state.get(request, h)
   if (!deletable(journey)) {
     return h.redirect(dashboardPath())
   }
@@ -49,10 +63,12 @@ const post = async (request, h) => {
   const { failure, value: deleted } = await kit.recoverableSave(
     request,
     () => softDeleteJourney(request, h, request.params.journeyId),
-    () =>
-      render(h, journey, { recoverableError: true }).code(
-        HTTP_STATUS_INTERNAL_SERVER_ERROR
-      )
+    async () => {
+      const response = await render(h, journey, answers, evaluation, {
+        recoverableError: true
+      })
+      return response.code(HTTP_STATUS_INTERNAL_SERVER_ERROR)
+    }
   )
   if (failure) {
     return failure

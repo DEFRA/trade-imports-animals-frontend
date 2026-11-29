@@ -7,7 +7,7 @@ import {
 } from '../../../../../../../../common/constants/table-cells.js'
 import { visuallyHiddenText } from '../../../../../../../../common/visually-hidden-text.js'
 import { escapeHtml } from '../../../../../../../../../shared/escape-html.js'
-import { speciesLabel } from '../species-label.js'
+import { speciesDisplayName, speciesLabel } from '../species-label.js'
 import { buildCommodityGroups } from './commodity-groups.js'
 
 const labelOf = ({ entry }) => speciesLabel(entry)
@@ -90,3 +90,26 @@ export const buildChangeableCommoditiesTable = (
     ])
   }
 }
+
+const latinNamesOf = (lines) =>
+  lines.map(({ entry }) => speciesDisplayName(entry)).join(', ')
+
+const commodityRowLabel = ({ code, lines, perSpecies }) =>
+  perSpecies
+    ? lines[0].entry.speciesCommonName ||
+      speciesDisplayName(lines[0].entry) ||
+      code
+    : (commodities.commodityNameFor(code) ?? code)
+
+/**
+ * The delete confirmation page's Commodity row: every selected commodity
+ * labelled by {@link commodityRowLabel}, each with its lines' Latin names in
+ * brackets, comma-separated, joined into one comma-separated string.
+ *
+ * @param {object[]} lines - the notification's commodity lines.
+ * @returns {string} the Commodity row's text.
+ */
+export const commoditySummaryLabel = (lines) =>
+  buildSelectedCommodityRows(lines)
+    .map((row) => `${commodityRowLabel(row)} (${latinNamesOf(row.lines)})`)
+    .join(', ')

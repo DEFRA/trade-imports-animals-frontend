@@ -16,6 +16,7 @@ import { FULFILLED, NA } from '../../../../../../bridge/status/index.js'
 import { rowStatus } from '../../flow/task-rows.js'
 import { invalidRowIds } from '../../flow/stored-answers.js'
 import { notificationViewPage } from '../check-answers/page.js'
+import { countOf, linesOf, totalAnimalCount } from '../commodities/lines.js'
 import { hubPage } from './page.js'
 import {
   journeyStrip,
@@ -95,21 +96,16 @@ const buildGroups = (answers, scope, evaluation, journeyId, invalidRows) =>
         .filter(Boolean)
     }))
 
-const toCount = (value) => {
-  const count = Number((value ?? '').toString().trim())
-  return Number.isFinite(count) ? count : 0
-}
-
 const sumOverLines = (lines, field) =>
-  lines.reduce((total, { entry }) => total + toCount(entry[field]), 0)
+  lines.reduce((total, { entry }) => total + countOf(entry[field]), 0)
 
 const packagesAnswered = (lines) =>
   lines.some((line) => isAnswered(line.entry.numberOfPackages))
 
 const buildCommodityTotals = (answers, evaluation) => {
-  const lines = state.collectionView(answers, ['commodityLines'], evaluation)
+  const lines = linesOf(answers, evaluation)
   return {
-    animals: sumOverLines(lines, 'numberOfAnimalsQuantity'),
+    animals: totalAnimalCount(lines) ?? 0,
     packages:
       lines.length === 0 || packagesAnswered(lines)
         ? sumOverLines(lines, 'numberOfPackages')
