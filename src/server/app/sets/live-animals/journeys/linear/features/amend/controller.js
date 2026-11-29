@@ -14,25 +14,25 @@ import * as kit from '../../../../../../shared/kit.js'
 import { copyFor } from '../../../../../../shared/copy.js'
 import { copy as en } from './copy/copy.en.js'
 import { copy as cy } from './copy/copy.cy.js'
+import { reviewHref } from '../check-answers/review-href.js'
 import { amendPage as page } from './page.js'
 
 const view = `${TEMPLATES}/features/amend/template`
 const copy = copyFor({ en, cy })
 
-const viewPath = (journeyId) => pagePath(journeyId, kit.CYA_SLUG)
 const amendPath = (journeyId) => pagePath(journeyId, page.slug)
 
 const render = (h, journey, { recoverableError = false } = {}) =>
   h.view(view, {
     ...kit.base(copy.title, {
-      backLink: viewPath(journey.journeyId),
+      backLink: reviewHref(journey.journeyId),
       journey,
       recoverableError
     }),
     heading: copy.title,
     copy,
     confirmAction: amendPath(journey.journeyId),
-    goBackHref: viewPath(journey.journeyId)
+    goBackHref: reviewHref(journey.journeyId)
   })
 
 const get = async (request, h) => {
@@ -49,7 +49,7 @@ const post = async (request, h) => {
 
   const { failure, value: started } = await kit.recoverableSave(
     request,
-    () => amendJourney(request, h, journeyId),
+    () => amendJourney(request, h, journey),
     () =>
       render(h, journey, { recoverableError: true }).code(
         HTTP_STATUS_INTERNAL_SERVER_ERROR

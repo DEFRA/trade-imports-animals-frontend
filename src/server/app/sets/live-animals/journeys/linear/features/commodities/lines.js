@@ -11,7 +11,7 @@ export const hasAnyCommodityLine = (answers, evaluation) =>
 export const hasAnimalCount = ({ entry }) =>
   !isBlank(entry.numberOfAnimalsQuantity)
 
-export const countOf = (value) => {
+const countOf = (value) => {
   const count = Number((value ?? '').toString().trim())
   return Number.isFinite(count) ? count : 0
 }
@@ -32,6 +32,26 @@ export const totalAnimalCount = (lines) => {
   return countedLines.length === 0
     ? undefined
     : countedLines.reduce((total, line) => total + animalCountOf(line), 0)
+}
+
+const hasPackageCount = ({ entry }) => !isBlank(entry.numberOfPackages)
+
+const packageCountOf = ({ entry }) => countOf(entry.numberOfPackages)
+
+/**
+ * The total of a notification's package counts across the lines given,
+ * counting only the lines whose count is answered and reading a count that
+ * is not a number as no contribution.
+ *
+ * @param {object[]} lines - commodity lines, as {@link linesOf} returns.
+ * @returns {number|undefined} the total, or nothing when no line carries an
+ * answered count.
+ */
+export const totalPackageCount = (lines) => {
+  const countedLines = lines.filter(hasPackageCount)
+  return countedLines.length === 0
+    ? undefined
+    : countedLines.reduce((total, line) => total + packageCountOf(line), 0)
 }
 
 export const everyIdentifyingLineHasAnimalCount = (answers, evaluation) =>

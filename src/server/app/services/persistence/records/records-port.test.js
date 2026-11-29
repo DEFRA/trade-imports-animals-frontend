@@ -234,22 +234,23 @@ describe('records durable port — list', () => {
 describe('records durable port — copy', () => {
   beforeEach(() => records.clear())
 
-  it('Should copy source content into one new draft per concurrencyToken', async () => {
+  it('Should create a separate draft for each copy of an unchanged source', async () => {
     const source = await records.create()
     await records.replaceFulfilment(source.journeyId, originFulfilment('FR'))
 
     const first = await copyAtLoadedToken(source.journeyId)
-    const retry = await copyAtLoadedToken(source.journeyId)
-    await records.replaceFulfilment(source.journeyId, originFulfilment('DE'))
-    const deliberateSecond = await copyAtLoadedToken(source.journeyId)
+    const second = await copyAtLoadedToken(source.journeyId)
 
+    expect(first.journeyId).not.toBe(source.journeyId)
+    expect(second.journeyId).not.toBe(first.journeyId)
     expect(first).toMatchObject({
       status: DRAFT,
       fulfilment: originFulfilment('FR')
     })
-    expect(first.journeyId).not.toBe(source.journeyId)
-    expect(retry.journeyId).toBe(first.journeyId)
-    expect(deliberateSecond.journeyId).not.toBe(first.journeyId)
+    expect(second).toMatchObject({
+      status: DRAFT,
+      fulfilment: originFulfilment('FR')
+    })
   })
 
   it('Should copy the submitted version while an amendment is open, not the edits in progress', async () => {
@@ -264,14 +265,7 @@ describe('records durable port — copy', () => {
     expect(copied.fulfilment).toEqual(originFulfilment('FR'))
   })
 
-  it('Should scope the copy dedupe by concurrencyToken to the source reference', async () => {
-    const sourceA = await records.create()
-    const sourceB = await records.create()
-
-    const copyA = await copyAtLoadedToken(sourceA.journeyId)
-    const copyB = await copyAtLoadedToken(sourceB.journeyId)
-
-    expect(copyB.journeyId).not.toBe(copyA.journeyId)
+  it('Should refuse a copy of an unknown journey', async () => {
     await expect(
       records.copy(UNKNOWN_JOURNEY_ID, 'unknown-source-key')
     ).rejects.toThrow(/Unknown journey/)
@@ -292,11 +286,6 @@ describe('records durable port — copy', () => {
       status: DRAFT,
       fulfilment: originFulfilment('FR')
     })
-
-    const copied = await copyAtLoadedToken(source.journeyId)
-    const retried = await copyAtLoadedToken(source.journeyId)
-
-    expect(retried.journeyId).toBe(copied.journeyId)
   })
 })
 

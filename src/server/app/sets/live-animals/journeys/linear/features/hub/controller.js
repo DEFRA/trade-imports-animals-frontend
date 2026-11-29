@@ -11,12 +11,15 @@ import {
 import { journeySections } from '../../../../../../flow/journey-flow.js'
 import { pageGatePasses } from '../../../../../../flow/gates.js'
 import * as state from '../../../../../../engine/index.js'
-import { isAnswered } from '../../../../../../lib/answered.js'
 import { FULFILLED, NA } from '../../../../../../bridge/status/index.js'
 import { rowStatus } from '../../flow/task-rows.js'
 import { invalidRowIds } from '../../flow/stored-answers.js'
 import { notificationViewPage } from '../check-answers/page.js'
-import { countOf, linesOf, totalAnimalCount } from '../commodities/lines.js'
+import {
+  linesOf,
+  totalAnimalCount,
+  totalPackageCount
+} from '../commodities/lines.js'
 import { hubPage } from './page.js'
 import {
   journeyStrip,
@@ -96,20 +99,11 @@ const buildGroups = (answers, scope, evaluation, journeyId, invalidRows) =>
         .filter(Boolean)
     }))
 
-const sumOverLines = (lines, field) =>
-  lines.reduce((total, { entry }) => total + countOf(entry[field]), 0)
-
-const packagesAnswered = (lines) =>
-  lines.some((line) => isAnswered(line.entry.numberOfPackages))
-
 const buildCommodityTotals = (answers, evaluation) => {
   const lines = linesOf(answers, evaluation)
   return {
     animals: totalAnimalCount(lines) ?? 0,
-    packages:
-      lines.length === 0 || packagesAnswered(lines)
-        ? sumOverLines(lines, 'numberOfPackages')
-        : undefined
+    packages: lines.length === 0 ? 0 : totalPackageCount(lines)
   }
 }
 

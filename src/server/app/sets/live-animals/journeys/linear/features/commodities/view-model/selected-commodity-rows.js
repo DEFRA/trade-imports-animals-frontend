@@ -101,15 +101,12 @@ const commodityRowLabel = ({ code, lines, perSpecies }) =>
       code
     : (commodities.commodityNameFor(code) ?? code)
 
-/**
- * The delete confirmation page's Commodity row: every selected commodity
- * labelled by {@link commodityRowLabel}, each with its lines' Latin names in
- * brackets, comma-separated, joined into one comma-separated string.
- *
- * @param {object[]} lines - the notification's commodity lines.
- * @returns {string} the Commodity row's text.
- */
+const commodityRowSummaryLabel = (row) => {
+  const latinNames = latinNamesOf(row.lines)
+  return latinNames
+    ? `${commodityRowLabel(row)} (${latinNames})`
+    : commodityRowLabel(row)
+}
+
 export const commoditySummaryLabel = (lines) =>
-  buildSelectedCommodityRows(lines)
-    .map((row) => `${commodityRowLabel(row)} (${latinNamesOf(row.lines)})`)
-    .join(', ')
+  buildSelectedCommodityRows(lines).map(commodityRowSummaryLabel).join(', ')

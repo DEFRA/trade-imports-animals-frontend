@@ -170,6 +170,14 @@ describe('#commoditySummaryLabel', () => {
     ).toBe('Ferret (Mustela putorius furo), Domestic Cat (Felis catus)')
   })
 
+  it('Should name a commodity by name alone when its lines carry no species Latin name', () => {
+    expect(
+      commoditySummaryLabel(
+        commodityLinesFixture([{ commodityCode: '0102' }, 1])
+      )
+    ).toBe('Cattle')
+  })
+
   it('Should name a per-species line by its Latin name when reference data gives it no species common name', () => {
     const latinOnlyRow = {
       commodityCode: FELIS_CATUS_ROW.commodityCode,

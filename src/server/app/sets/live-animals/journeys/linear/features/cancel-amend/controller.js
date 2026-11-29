@@ -11,6 +11,7 @@ import * as kit from '../../../../../../shared/kit.js'
 import { copyFor } from '../../../../../../shared/copy.js'
 import { copy as en } from './copy/copy.en.js'
 import { copy as cy } from './copy/copy.cy.js'
+import { reviewHref } from '../check-answers/review-href.js'
 import { cancelAmendPage } from './page.js'
 
 const { CANCEL_AMEND_SLUG } = kit
@@ -22,7 +23,6 @@ export const CANCEL_AMEND_REFUSAL = Object.freeze({
   notInAmend: 'not-in-amend'
 })
 
-const cyaPath = (journeyId) => pagePath(journeyId, kit.CYA_SLUG)
 const cancelPath = (journeyId) => pagePath(journeyId, CANCEL_AMEND_SLUG)
 
 const render = (h, journey, { recoverableError = false } = {}) =>
@@ -35,7 +35,7 @@ const render = (h, journey, { recoverableError = false } = {}) =>
     heading: copy.title,
     copy,
     cancelAction: cancelPath(journey.journeyId),
-    goBackHref: cyaPath(journey.journeyId)
+    goBackHref: reviewHref(journey.journeyId)
   })
 
 const redirectNotInAmend = (request, h, journey) => {
@@ -76,7 +76,7 @@ const post = async (request, h) => {
   }
 
   return restored
-    ? h.redirect(`${cyaPath(restored.journeyId)}?cancelled=1`)
+    ? h.redirect(`${reviewHref(restored.journeyId)}?cancelled=1`)
     : h.redirect(dashboardPath())
 }
 

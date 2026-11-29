@@ -6,12 +6,14 @@ import {
   cancelAmendLink,
   expectNoSeriousOrCriticalViolations,
   journeyIdFromPage,
+  journeyStrip,
   notificationReferenceHeading,
   openReviewFromHub,
   saveAndReturnToHub,
   signIn,
   submitCompleteNotification,
   values,
+  viewHeaderTag,
   withoutJavaScript
 } from '../../../../../../../../../fit/live-animals-journey.js'
 import { copy as checkAnswersCopy } from '../check-answers/copy/copy.en.js'
@@ -20,13 +22,11 @@ import { copy as sharedCopy } from '../../../../../../shared/copy.en.js'
 import { copy } from './copy/copy.en.js'
 
 const TAG = '.govuk-tag'
-const strip = (page) => page.locator('.app-journey-strip')
-const viewHeaderTag = (page) => page.locator(`main ${TAG}`)
 const goBackLink = (page) =>
   page.getByRole('link', { name: copy.goBackLink, exact: true })
 
 const expectAmendStrip = async (page) => {
-  await expect(strip(page).locator(TAG)).toHaveText(
+  await expect(journeyStrip(page).locator(TAG)).toHaveText(
     sharedCopy.journeyStrip.amend
   )
   await expect(cancelAmendLink(page)).toBeVisible()
@@ -90,7 +90,7 @@ test.describe('cancel-amend feature', () => {
 
     await expect(page).toHaveURL(/\/cancel-amend(?:\?from=[^#]*)?$/)
     await expect(page.getByRole('heading', { name: copy.title })).toBeVisible()
-    await expect(strip(page)).toHaveCount(0)
+    await expect(journeyStrip(page)).toHaveCount(0)
   })
 
   test('confirmation opens the notification view showing it Submitted with no banner above the reference', async ({
@@ -103,9 +103,9 @@ test.describe('cancel-amend feature', () => {
     await expect(
       referenceHeading.locator('xpath=preceding-sibling::*')
     ).toHaveCount(0)
-    await expect(viewHeaderTag(page)).toHaveText(
-      sharedCopy.journeyStrip.submitted
-    )
+    await expect(
+      viewHeaderTag(page, sharedCopy.journeyStrip.submitted)
+    ).toBeVisible()
     await expect(page.getByText('DiscardMe99', { exact: true })).toHaveCount(0)
     await expect(
       page.getByText(values.internalReferenceNumber, { exact: true })
@@ -117,9 +117,9 @@ test.describe('cancel-amend feature', () => {
     page
   }) => {
     await page.getByRole('button', { name: copy.confirmButton }).click()
-    await expect(viewHeaderTag(page)).toHaveText(
-      sharedCopy.journeyStrip.submitted
-    )
+    await expect(
+      viewHeaderTag(page, sharedCopy.journeyStrip.submitted)
+    ).toBeVisible()
 
     await page.getByRole('link', { name: 'Back', exact: true }).click()
 
@@ -133,9 +133,9 @@ test.describe('cancel-amend feature', () => {
     page
   }) => {
     await page.getByRole('button', { name: copy.confirmButton }).click()
-    await expect(viewHeaderTag(page)).toHaveText(
-      sharedCopy.journeyStrip.submitted
-    )
+    await expect(
+      viewHeaderTag(page, sharedCopy.journeyStrip.submitted)
+    ).toBeVisible()
     const reference = journeyIdFromPage(page)
 
     await page.goto(`${BASE}/notifications/${reference}/cancel-amend`)
@@ -156,9 +156,9 @@ test.describe('cancel-amend feature', () => {
     page
   }) => {
     await page.getByRole('button', { name: copy.confirmButton }).click()
-    await expect(viewHeaderTag(page)).toHaveText(
-      sharedCopy.journeyStrip.submitted
-    )
+    await expect(
+      viewHeaderTag(page, sharedCopy.journeyStrip.submitted)
+    ).toBeVisible()
 
     await expectNoSeriousOrCriticalViolations(
       page,
@@ -218,9 +218,9 @@ test.describe('cancel-amend feature without JavaScript', () => {
       await noJs.getByRole('button', { name: copy.confirmButton }).click()
 
       await expect(noJs).toHaveURL(/\/notification-view\?cancelled=1$/)
-      await expect(viewHeaderTag(noJs)).toHaveText(
-        sharedCopy.journeyStrip.submitted
-      )
+      await expect(
+        viewHeaderTag(noJs, sharedCopy.journeyStrip.submitted)
+      ).toBeVisible()
     })
   })
 })

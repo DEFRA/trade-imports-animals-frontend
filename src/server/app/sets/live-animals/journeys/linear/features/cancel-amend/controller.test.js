@@ -10,6 +10,7 @@ import {
 } from 'vitest'
 
 import { dashboardPath, pagePath } from '../../../../../../shared/paths.js'
+import { CYA_SLUG } from '../../../../../../shared/kit.js'
 import { assembleFulfilments } from '../../../../../../bridge/assemble-fulfilments.js'
 import { projectAnswers } from '../../../../../../bridge/fulfilments/index.js'
 import { buildDispatch } from '../../../../../../flow/dispatch.js'
@@ -34,8 +35,6 @@ import { records as realRecords } from '../../../../../../services/persistence/r
 import { session as sessionStub } from '../../../../../../services/persistence/session/stub.js'
 import { dispatchPages } from '../index.js'
 import * as cancelAmend from './controller.js'
-
-const NOTIFICATION_VIEW_SLUG = 'notification-view'
 
 const { CANCEL_AMEND_REFUSAL } = cancelAmend
 const get = cancelAmend.routes.find((route) => route.method === 'GET').handler
@@ -87,7 +86,7 @@ describe('cancel amendment routes', () => {
       pageTitle: 'Are you sure you want to cancel this amendment?',
       heading: 'Are you sure you want to cancel this amendment?',
       cancelAction: pagePath(journeyId, 'cancel-amend'),
-      goBackHref: pagePath(journeyId, NOTIFICATION_VIEW_SLUG)
+      goBackHref: pagePath(journeyId, CYA_SLUG)
     })
   })
 
@@ -106,7 +105,7 @@ describe('cancel amendment routes', () => {
     const response = await post(journeyRequest(journeyId), stubH())
 
     expect(response).toEqual({
-      redirect: `${pagePath(journeyId, NOTIFICATION_VIEW_SLUG)}?cancelled=1`
+      redirect: `${pagePath(journeyId, CYA_SLUG)}?cancelled=1`
     })
     const restored = await records.load({ journeyId })
     expect(restored.status).toBe(SUBMITTED)

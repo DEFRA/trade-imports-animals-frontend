@@ -18,11 +18,23 @@ import { deleteNotificationPage as page } from './page.js'
 const view = `${TEMPLATES}/features/delete-notification/template`
 const copy = copyFor({ en, cy })
 
+export const DELETE_REFUSAL = Object.freeze({
+  notDeletable: 'not-deletable'
+})
+
 const deletePath = (journeyId) => pagePath(journeyId, page.slug)
 const deletable = (journey) =>
   journey.status === state.DRAFT ||
   journey.status === state.SUBMITTED ||
   journey.status === state.AMEND
+
+const redirectDeleteRefused = (request, h, { journeyId, status }, refusal) => {
+  request.logger.info(
+    { journeyId, ...(status != null && { status }), refusal },
+    'Delete refused'
+  )
+  return h.redirect(dashboardPath())
+}
 
 const render = async (
   h,
@@ -51,13 +63,18 @@ const get = async (request, h) => {
   const { journey, answers, evaluation } = await state.get(request, h)
   return deletable(journey)
     ? render(h, journey, answers, evaluation)
-    : h.redirect(dashboardPath())
+    : redirectDeleteRefused(request, h, journey, DELETE_REFUSAL.notDeletable)
 }
 
 const post = async (request, h) => {
   const { journey, answers, evaluation } = await state.get(request, h)
   if (!deletable(journey)) {
-    return h.redirect(dashboardPath())
+    return redirectDeleteRefused(
+      request,
+      h,
+      journey,
+      DELETE_REFUSAL.notDeletable
+    )
   }
 
   const { failure, value: deleted } = await kit.recoverableSave(

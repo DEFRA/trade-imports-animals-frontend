@@ -70,17 +70,6 @@ const importReferences = ({ journeyId }) => {
   }
 }
 
-/**
- * The header of a notification's view, for a draft and for a submitted
- * notification.
- *
- * @param {object} journey - the journey being viewed.
- * @returns {object|null} null unless the journey is a draft or submitted;
- * otherwise { reference, status, dateLine, actions: { amend, copy, delete },
- * importReferences }
- *
- * dateLine is 'Date created' for a draft and 'Date submitted' for a submitted notification, and null without the stored instant.
- */
 export const viewHeader = (journey) => {
   if (journey.status !== DRAFT && journey.status !== SUBMITTED) {
     return null

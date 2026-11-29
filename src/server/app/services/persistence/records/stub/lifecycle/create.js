@@ -3,7 +3,7 @@ import {
   AMEND,
   SUBMITTED
 } from '../../../../../engine/persistence/records.js'
-import { copiesBySourceAndKey, journeys } from '../store/state.js'
+import { journeys } from '../store/state.js'
 import { assertConcurrencyToken } from '../store/concurrency.js'
 import { mintReferenceNumber } from '../reference-number.js'
 import { marshal } from '../marshal/document.js'
@@ -36,13 +36,6 @@ export const copy = async (journeyId, concurrencyToken, _actor) => {
   }
   assertConcurrencyToken(source, concurrencyToken, 'copy-notification')
 
-  const copies = copiesBySourceAndKey()
-  const dedupeKey = `${journeyId}\u0000${concurrencyToken}`
-  const existingCopyId = copies.get(dedupeKey)
-  if (existingCopyId) {
-    return structuredClone(marshal(inSet.get(existingCopyId)))
-  }
-
   const submittedFulfilment =
     source.status === AMEND
       ? source.submittedSnapshot.fulfilment
@@ -56,6 +49,5 @@ export const copy = async (journeyId, concurrencyToken, _actor) => {
     answersDifferFromSubmitted: false
   }
   inSet.set(document.id, document)
-  copies.set(dedupeKey, document.id)
   return structuredClone(marshal(document))
 }

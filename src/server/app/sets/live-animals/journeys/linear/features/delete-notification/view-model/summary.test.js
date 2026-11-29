@@ -91,6 +91,15 @@ describe('#deleteSummaryRows', () => {
     expect(rows[2].value.text).toBe('7')
   })
 
+  it('Should name a commodity by name alone when its line carries no species Latin name', async () => {
+    const rows = await rowsFor({
+      countryOfOrigin: 'FR',
+      commodityLines: [{ commodityCode: '0102', animalIdentifiers: [{}] }]
+    })
+
+    expect(rows[1].value.text).toBe('Cattle')
+  })
+
   it('Should show "Not applicable" in the Origin row with no country of origin, and in the Number row with no line carrying a count', async () => {
     const rows = await rowsFor({
       commodityLines: commodityLineEntries([BOS_TAURUS_ROW, ''])

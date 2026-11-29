@@ -164,6 +164,10 @@ current token, so a posted token alone cannot prove the post came from the
 review: the review also records the token it rendered in the session, and the
 declaration refuses a token the session has not recorded.
 
+The amend confirmation page is the other exception: it changes no answer, so
+its form posts the crumb alone and relies on the status re-check in
+`amendableJourney` to refuse an amend that is no longer possible.
+
 ### POST redirects
 
 A POST that saves redirects (post, redirect, get): to `kit.nextTarget()` on

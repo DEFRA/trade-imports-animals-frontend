@@ -16,9 +16,13 @@ import {
   DELETED,
   records
 } from '../../../../../../engine/persistence/records.js'
-import { configureSession } from '../../../../../../engine/persistence/session.js'
+import {
+  configureSession,
+  knownJourneysCookie
+} from '../../../../../../engine/persistence/session.js'
 import {
   actWithSessionOrganisation,
+  expectOneLogged,
   journeyRequest,
   stubH
 } from '../../../../../../engine/test-support.js'
@@ -27,12 +31,13 @@ import { records as realRecords } from '../../../../../../services/persistence/r
 import { session as sessionStub } from '../../../../../../services/persistence/session/stub.js'
 import { reviewHref } from '../check-answers/review-href.js'
 import { dispatchPages } from '../index.js'
-import { routes } from './controller.js'
+import { DELETE_REFUSAL, routes } from './controller.js'
 
 const DELETE_TEMPLATE =
   'live-animals/journeys/linear/features/delete-notification/template'
 
 const NOT_APPLICABLE = 'Not applicable'
+const DELETE_REFUSED_MESSAGE = 'Delete refused'
 
 const get = routes.find((route) => route.method === 'GET').handler
 const post = routes.find((route) => route.method === 'POST').handler
@@ -106,6 +111,49 @@ describe('delete notification routes', () => {
     })
     expect(await post(journeyRequest(journey.journeyId), stubH())).toEqual({
       redirect: dashboardPath()
+    })
+  })
+
+  it('Should log the refusal once with the journey id, its status and the reason, on both the question and the confirming post', async () => {
+    const journey = await records.create()
+    await records.softDelete(journey.journeyId)
+    const getRequest = journeyRequest(journey.journeyId)
+    const postRequest = journeyRequest(journey.journeyId)
+
+    await get(getRequest, stubH())
+    await post(postRequest, stubH())
+
+    expectOneLogged(getRequest.logger, {
+      level: 'info',
+      fields: {
+        journeyId: journey.journeyId,
+        status: DELETED,
+        refusal: DELETE_REFUSAL.notDeletable
+      },
+      message: DELETE_REFUSED_MESSAGE
+    })
+    expectOneLogged(postRequest.logger, {
+      level: 'info',
+      fields: {
+        journeyId: journey.journeyId,
+        status: DELETED,
+        refusal: DELETE_REFUSAL.notDeletable
+      },
+      message: DELETE_REFUSED_MESSAGE
+    })
+  })
+
+  it('Should ask the question for a notification the trader reached from the dashboard without opening it in this session', async () => {
+    const journey = await records.create()
+    const request = journeyRequest(journey.journeyId, {
+      state: { [knownJourneysCookie()]: [] }
+    })
+
+    const response = await get(request, stubH())
+
+    expect(response.view).toBe(DELETE_TEMPLATE)
+    expect(response.context).toMatchObject({
+      heading: 'Delete this notification?'
     })
   })
 
