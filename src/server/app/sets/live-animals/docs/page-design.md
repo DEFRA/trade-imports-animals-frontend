@@ -698,8 +698,8 @@ code comments. Commodity rules are in [Set-owned services](services.md).
   full form submits, so the message arrives with a fresh document every time.
 - The added-countries list names each country rather than its code, because
   the list is the whole record of the answer the trader reads back.
-- Searching the transporters list filters it in place: nothing is validated or
-  committed, and a picked row stays picked when the search leaves it on the
+- Searching the transporters list narrows it without validating or committing
+  anything, and a picked row stays picked when the search leaves it on the
   list.
 - The add-transporter link carries the trail, and the add form's own save
   carries it on to the transporter list, so a trader sent from
@@ -734,17 +734,36 @@ code comments. Commodity rules are in [Set-owned services](services.md).
   ignoring case and accents, so a trader typing plain letters finds an
   accented name; a transporter with no approval number is matched by the
   "Not applicable" words its column shows.
-- With JavaScript the list narrows in the page as the trader types, because
-  the page already holds the whole list and needs no endpoint. The matching
-  letters in each shown cell are bold, and a polite live region says how many
-  rows are shown. Pressing the search button or Enter runs the same filter and
-  posts nothing, so the page keeps the whole list to filter again.
+- The list shows eight transporters a page, counted against every transporter
+  the search found, with GOV.UK pagination under the table where more than
+  eight were found. The page holds only the rows it shows, so the server owns
+  the search, the paging and the pagination markup, and the browser owns none
+  of them. A page link is a GET carrying the search term, the page and the
+  transporter the page holds as chosen, the same links the address pickers
+  carry.
+- A list opened with no page asked for opens on the page holding the chosen
+  transporter. A search opens on its first page. A page asked for that is not a
+  whole number of one or more is served as the first page, and one past the
+  last is served as the last, each logged once.
+- With JavaScript the list narrows as the trader types, after a short pause:
+  the page asks the server for the term and swaps in the results region it
+  sends back, so the matches come from every page, start at the first and are
+  paged at eight. A page link asks for its page the same way. Both send the
+  transporter ticked on screen as the chosen one, so a tick not yet saved
+  survives a new term and a page move. The matching letters in each shown cell
+  are bold, a polite live region says how many were found, and following a
+  page link moves focus to the results. The search button and Enter ask the
+  server at once and post nothing. When the request fails the browser opens the
+  same address as an ordinary page.
 - Without JavaScript the search is a submit on the page's own form, and the
   server returns the narrowed list. The pick travels through a search in a
   hidden `selected` field, and search and save are told apart by their
-  `action` value.
-- A transporter picked and then filtered out of view stays picked: the
-  filter hides rows and never unchecks a radio.
+  `action` value. A page link carries only the transporter the server already
+  holds as chosen, because a link is a GET and cannot carry a row ticked on
+  this visit and not yet saved.
+- A transporter picked on one page and saved from another stays picked: the
+  hidden `selected` field carries it, and a save reads the ticked radio first
+  and the carried one when no radio on the page is ticked.
 - A term that runs across two cells, such as an address into an approval
   number, still finds its row. No single cell holds the whole term, so
   nothing is bold.
