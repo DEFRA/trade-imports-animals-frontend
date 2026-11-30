@@ -1718,12 +1718,14 @@ describe(`${SUITE} — main-import-reason exit answers`, () => {
       await sectionsFor(
         reasonSeed({
           reasonForImport: 'transhipmentOrOnwardTravel',
-          destinationCountry: 'FR-MQ'
+          destinationCountry: 'ES-CN'
         })
       )
     )
 
-    expect(valueOf(rows, DESTINATION_COUNTRY_KEY)).toBe('Martinique (France)')
+    expect(valueOf(rows, DESTINATION_COUNTRY_KEY)).toBe(
+      'Canary Islands (Spain)'
+    )
   })
 
   it('Should show the destination country alone for a transhipment', async () => {

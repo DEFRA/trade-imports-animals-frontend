@@ -234,11 +234,11 @@ describe('POST import-reason — the reveal the reason opens', () => {
     const result = await driveHandler(post, {
       payload: {
         reasonForImport: 'transhipmentOrOnwardTravel',
-        transhipmentDestinationCountry: 'FR-MQ'
+        transhipmentDestinationCountry: 'ES-CN'
       }
     })
     expect(result.response.redirect).toBeDefined()
-    expect(result.after.destinationCountry).toBe('FR-MQ')
+    expect(result.after.destinationCountry).toBe('ES-CN')
   })
 
   it('Should commit a subdivision chosen as the transit destination country', async () => {
@@ -378,13 +378,13 @@ describe('GET import-reason — the reveals prefill from the one answer behind t
     const result = await driveHandler(get, {
       seed: {
         reasonForImport: 'transhipmentOrOnwardTravel',
-        destinationCountry: 'FR-MQ'
+        destinationCountry: 'ES-CN'
       }
     })
     expect(result.view.context.values.transhipmentDestinationCountry).toBe(
-      'FR-MQ'
+      'ES-CN'
     )
-    expect(result.view.context.values.transitDestinationCountry).toBe('FR-MQ')
+    expect(result.view.context.values.transitDestinationCountry).toBe('ES-CN')
     expect(
       result.view.context.errors?.transhipmentDestinationCountry
     ).toBeUndefined()
