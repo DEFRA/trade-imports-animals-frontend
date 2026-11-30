@@ -1,38 +1,22 @@
-import { containsTerm } from '../../common/helpers/search-fold.js'
 import { escapeAndBoldMatches } from '../../common/helpers/bold-matches.js'
 
-const rowOf = (searchTextCell) => searchTextCell.closest('tr')
+const TYPING_PAUSE_MS = 200
 
 const wordsTargetOf = (cell) => cell.querySelector('.govuk-tag') ?? cell
 
-const wordCellsOf = (row) => [...row.querySelectorAll('[data-search-words]')]
-
-const readRows = ($module) =>
-  [...$module.querySelectorAll('[data-search-text]')].map((searchTextCell) => {
-    const row = rowOf(searchTextCell)
-    return {
-      row,
-      searchText: searchTextCell.dataset.searchText,
-      words: wordCellsOf(row).map((cell) => {
-        const target = wordsTargetOf(cell)
-        return { target, text: target.textContent }
-      })
-    }
-  })
-
-const boldMatchesInEachCell = ({ words }, term) => {
-  for (const { target, text } of words) {
-    target.innerHTML = escapeAndBoldMatches(text, term)
+const boldMatchesIn = (results, term) => {
+  for (const cell of results.querySelectorAll('[data-search-words]')) {
+    const target = wordsTargetOf(cell)
+    target.innerHTML = escapeAndBoldMatches(target.textContent, term)
   }
 }
 
-const showOnlyRowsHolding = (rows, term) => {
-  const shown = rows.filter(({ searchText }) => containsTerm(searchText, term))
-  for (const entry of rows) {
-    entry.row.hidden = !shown.includes(entry)
-  }
-  return shown
-}
+const isPlainLeftClick = (event) =>
+  event.button === 0 &&
+  !event.metaKey &&
+  !event.ctrlKey &&
+  !event.shiftKey &&
+  !event.altKey
 
 class TransporterFilter {
   static moduleName = 'app-transporter-filter'
@@ -42,39 +26,116 @@ class TransporterFilter {
     const searchButton = $module.querySelector(
       'button[name="action"][value="search"]'
     )
-    const table = $module.querySelector('[data-transporter-table]')
-    const noMatches = $module.querySelector('[data-transporter-no-matches]')
     const liveRegion = $module.querySelector('[data-transporter-shown]')
-    if (!searchBox || !searchButton || !table || !noMatches || !liveRegion) {
+    if (
+      !searchBox ||
+      !searchButton ||
+      !liveRegion ||
+      !$module.querySelector('[data-transporter-results]')
+    ) {
       return
     }
-    const { shownMessages, noMatches: noMatchesMessage } = $module.dataset
-    const messages = JSON.parse(shownMessages)
-    const rows = readRows($module)
 
-    const filter = () => {
-      const shown = showOnlyRowsHolding(rows, searchBox.value)
-      for (const entry of shown) {
-        boldMatchesInEachCell(entry, searchBox.value)
+    const results = () => $module.querySelector('[data-transporter-results]')
+    let latestRequest = 0
+    let inFlight = null
+    let typingPause = null
+
+    const choiceOnScreen = () =>
+      results().querySelector('input[type="radio"]:checked')?.value ??
+      results().querySelector('input[name="selected"]')?.value
+
+    const carryChoice = (url) => {
+      const choice = choiceOnScreen()
+      if (choice) {
+        url.searchParams.set('selected', choice)
+      } else {
+        url.searchParams.delete('selected')
       }
-      table.hidden = shown.length === 0
-      noMatches.hidden = shown.length > 0
-      return shown.length
+      return url
     }
-    const filterAndAnnounce = () => {
-      const shownCount = filter()
-      liveRegion.textContent = shownCount
-        ? messages[shownCount - 1]
-        : noMatchesMessage
+
+    const urlForSearch = () => {
+      const url = new URL(window.location.href)
+      url.searchParams.delete('page')
+      if (searchBox.value) {
+        url.searchParams.set('search', searchBox.value)
+      } else {
+        url.searchParams.delete('search')
+      }
+      return carryChoice(url)
+    }
+
+    const swapInResults = (next, term, { focusResults }) => {
+      results().replaceWith(next)
+      boldMatchesIn(next, term)
+      liveRegion.textContent = next.dataset.announcement
+      if (focusResults) {
+        next.focus()
+      }
+    }
+
+    const showResultsAt = async (url, { focusResults = false } = {}) => {
+      latestRequest += 1
+      const thisRequest = latestRequest
+      inFlight?.abort()
+      inFlight = new AbortController()
+      try {
+        const response = await fetch(url, {
+          headers: { Accept: 'text/html' },
+          credentials: 'same-origin',
+          signal: inFlight.signal
+        })
+        if (!response.ok) {
+          throw new Error(`The transporter list answered ${response.status}`)
+        }
+        const page = new window.DOMParser().parseFromString(
+          await response.text(),
+          'text/html'
+        )
+        const next = page.querySelector('[data-transporter-results]')
+        if (!next) {
+          throw new Error('The transporter list answered without results')
+        }
+        if (thisRequest === latestRequest) {
+          swapInResults(next, url.searchParams.get('search') ?? '', {
+            focusResults
+          })
+        }
+      } catch (error) {
+        if (error.name !== 'AbortError') {
+          window.location.assign(url)
+        }
+      }
     }
 
     if (searchBox.value) {
-      filter()
+      boldMatchesIn(results(), searchBox.value)
     }
-    searchBox.addEventListener('input', filterAndAnnounce)
+
+    searchBox.addEventListener('input', () => {
+      clearTimeout(typingPause)
+      typingPause = setTimeout(
+        () => showResultsAt(urlForSearch()),
+        TYPING_PAUSE_MS
+      )
+    })
+
     searchButton.addEventListener('click', (event) => {
       event.preventDefault()
-      filterAndAnnounce()
+      clearTimeout(typingPause)
+      showResultsAt(urlForSearch())
+    })
+
+    $module.addEventListener('click', (event) => {
+      const link = event.target.closest('.govuk-pagination a')
+      if (!link || !isPlainLeftClick(event)) {
+        return
+      }
+      event.preventDefault()
+      showResultsAt(carryChoice(new URL(link.href, window.location.href)), {
+        focusResults: true
+      })
     })
   }
 }
