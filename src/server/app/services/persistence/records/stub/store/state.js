@@ -13,8 +13,7 @@ const bySet = new Map()
 const storeOf = (setId) => {
   if (!bySet.has(setId)) {
     bySet.set(setId, {
-      journeys: new Map(),
-      copiesBySourceAndKey: new Map()
+      journeys: new Map()
     })
   }
   return bySet.get(setId)
@@ -22,7 +21,3 @@ const storeOf = (setId) => {
 
 /** The active set's journeys, by journey id. */
 export const journeys = () => storeOf(currentSetId()).journeys
-
-/** The active set's copy dedupe index, by source journey and idempotency key. */
-export const copiesBySourceAndKey = () =>
-  storeOf(currentSetId()).copiesBySourceAndKey

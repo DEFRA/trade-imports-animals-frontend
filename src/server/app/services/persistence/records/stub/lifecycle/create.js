@@ -3,7 +3,8 @@ import {
   AMEND,
   SUBMITTED
 } from '../../../../../engine/persistence/records.js'
-import { copiesBySourceAndKey, journeys } from '../store/state.js'
+import { journeys } from '../store/state.js'
+import { assertConcurrencyToken } from '../store/concurrency.js'
 import { mintReferenceNumber } from '../reference-number.js'
 import { marshal } from '../marshal/document.js'
 
@@ -20,15 +21,8 @@ export const create = async () => {
   return structuredClone(marshal(document))
 }
 
-export const copy = async (journeyId, idempotencyKey, _actor) => {
-  const dedupeKey = `${journeyId}\u0000${idempotencyKey}`
+export const copy = async (journeyId, concurrencyToken, _actor) => {
   const inSet = journeys()
-  const copies = copiesBySourceAndKey()
-  const existingCopyId = copies.get(dedupeKey)
-  if (existingCopyId) {
-    return structuredClone(marshal(inSet.get(existingCopyId)))
-  }
-
   const source = inSet.get(journeyId)
   if (!source) {
     throw new Error(`Unknown journey "${journeyId}"`)
@@ -40,15 +34,20 @@ export const copy = async (journeyId, idempotencyKey, _actor) => {
   ) {
     throw new Error(`Journey "${journeyId}" is ${source.status} — cannot copy`)
   }
+  assertConcurrencyToken(source, concurrencyToken, 'copy-notification')
+
+  const submittedFulfilment =
+    source.status === AMEND
+      ? source.submittedSnapshot.fulfilment
+      : source.fulfilment
   const document = {
     id: mintReferenceNumber(),
     status: DRAFT,
     createdAt: new Date().toISOString(),
     submittedAt: null,
-    fulfilment: structuredClone(source.fulfilment),
+    fulfilment: structuredClone(submittedFulfilment),
     answersDifferFromSubmitted: false
   }
   inSet.set(document.id, document)
-  copies.set(dedupeKey, document.id)
   return structuredClone(marshal(document))
 }

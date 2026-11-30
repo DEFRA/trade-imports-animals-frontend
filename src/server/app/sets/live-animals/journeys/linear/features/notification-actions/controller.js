@@ -1,7 +1,6 @@
 import {
   dashboardPath,
   hubPath,
-  pagePath,
   pageRoutePath
 } from '../../../../../../shared/paths.js'
 import { isStaleConcurrencyRefusal } from '../../../../../../engine/index.js'
@@ -9,19 +8,23 @@ import { copyJourney } from '../../../../../../engine/journey.js'
 import { HTTP_STATUS_INTERNAL_SERVER_ERROR } from '../../../../../../lib/http-status.js'
 import * as kit from '../../../../../../shared/kit.js'
 import { renderNotificationView } from '../check-answers/controller.js'
+import { reviewHref } from '../check-answers/review-href.js'
 import { renderDashboard } from '../dashboard/controller.js'
 import { notificationActionSlugs } from '../../flow/notification-action-slugs.js'
 import { notificationActionsPage } from './page.js'
 
-const originPath = (request) =>
+const copyStartedFromNotificationView = (request) =>
   request.payload?.copyOrigin === 'notification-view'
-    ? pagePath(request.params.journeyId, 'check-answers')
-    : dashboardPath()
 
 const recoverCopy = (request, h) =>
-  request.payload?.copyOrigin === 'notification-view'
+  copyStartedFromNotificationView(request)
     ? renderNotificationView(request, h, { recoverableError: true })
     : renderDashboard(request, h, { recoverableError: true })
+
+const staleCopyRedirectTarget = (request) =>
+  copyStartedFromNotificationView(request)
+    ? reviewHref(request.params.journeyId, { changed: true })
+    : `${dashboardPath()}?staleAction=1`
 
 const copyPost = async (request, h) => {
   const concurrencyToken =
@@ -46,11 +49,13 @@ const copyPost = async (request, h) => {
       request.logger.info(
         {
           journeyId: request.params.journeyId,
-          reason: 'stale-concurrency-token'
+          reason: 'stale-concurrency-token',
+          copyOrigin: request.payload?.copyOrigin,
+          postedConcurrencyToken: request.payload?.concurrencyToken
         },
         'Copy refused as stale'
       )
-      return h.redirect(`${originPath(request)}?staleAction=1`)
+      return h.redirect(staleCopyRedirectTarget(request))
     }
     throw error
   }

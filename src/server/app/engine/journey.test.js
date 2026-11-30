@@ -2,6 +2,7 @@ import { SET_ID } from '../../../../test/fixtures/index.js'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import createFetchMock from 'vitest-fetch-mock'
 import {
+  amendableJourney,
   cancelAmendJourney,
   copyJourney,
   currentJourney,
@@ -31,12 +32,13 @@ import {
   authenticatedCredentials,
   backendJourneyId,
   backendNotification,
+  completeNotification,
   journeyRequest,
   recordingH
 } from './test-support.js'
 import { obligationSet } from '../model/obligations/manifest.js'
 
-const { countryOfOrigin } = obligationSet()
+const { countryOfOrigin, carriedOnCopy } = obligationSet()
 
 const fetchMocker = createFetchMock(vi)
 fetchMocker.enableMocks()
@@ -176,54 +178,47 @@ describe('#currentJourney', () => {
   })
 })
 
-describe('#amendJourney', () => {
+describe('#amendableJourney', () => {
   beforeEach(useStubRecords)
 
-  it('Should open a submitted notification the session has not opened for amending and add it to the known list', async () => {
-    const journeyId = await submittedJourney()
-    const h = recordingH()
+  const expectAmendRefusedWithStatus = async (journeyId, status) => {
+    const request = journeyRequest(journeyId, { knownJourneyIds: [journeyId] })
 
-    const editable = await amendJourney(
-      journeyRequest(journeyId, { knownJourneyIds: [] }),
-      h,
-      journeyId
-    )
+    const journey = await amendableJourney(request, recordingH(), journeyId)
 
-    expect(editable.status).toBe('amend')
-    expect((await store.get(journeyId)).status).toBe('amend')
-    expect(h.cookies[knownJourneysCookie()]).toEqual([journeyId])
-  })
+    expect(journey).toBeUndefined()
+    expect((await store.get(journeyId)).status).toBe(status)
+    expect(request.logger.entries).toEqual([
+      {
+        level: 'info',
+        fields: { journeyId, reason: 'not-editable', status },
+        message: 'Amend refused'
+      }
+    ])
+  }
 
   it('Should refuse a deleted notification, leave it deleted and log the refusal once with its status', async () => {
     const journey = await store.create()
     await recordsStub.softDelete(journey.journeyId)
-    const request = journeyRequest(journey.journeyId, {
-      knownJourneyIds: [journey.journeyId]
-    })
 
-    const editable = await amendJourney(
-      request,
-      recordingH(),
-      journey.journeyId
-    )
+    await expectAmendRefusedWithStatus(journey.journeyId, 'deleted')
+  })
 
-    expect(editable).toBeUndefined()
-    expect((await store.get(journey.journeyId)).status).toBe('deleted')
-    expect(request.logger.entries).toEqual([
-      {
-        level: 'info',
-        fields: {
-          journeyId: journey.journeyId,
-          reason: 'not-editable',
-          status: 'deleted'
-        },
-        message: 'Amend refused'
-      }
-    ])
+  it('Should refuse a draft notification, leave it draft and log the refusal once with its status', async () => {
+    const journey = await store.create()
+
+    await expectAmendRefusedWithStatus(journey.journeyId, 'draft')
+  })
+
+  it('Should refuse a notification already being amended, leave it in Amend and log the refusal once with its status', async () => {
+    const journeyId = await submittedJourney()
+    await recordsStub.amend(journeyId)
+
+    await expectAmendRefusedWithStatus(journeyId, 'amend')
   })
 })
 
-describe('#amendJourney against the backend', () => {
+describe('#amendableJourney against the backend', () => {
   beforeEach(() => {
     configureRecords(SET_ID, recordsReal)
     configureSession(SET_ID, sessionStub)
@@ -234,11 +229,11 @@ describe('#amendJourney against the backend', () => {
     fetchMocker.mockResponse('Not Found', { status: 404 })
     const request = journeyRequest(backendJourneyId, { knownJourneyIds: [] })
 
-    const editable = await actWithSessionOrganisation(request, async () =>
-      amendJourney(request, recordingH(), backendJourneyId)
+    const journey = await actWithSessionOrganisation(request, async () =>
+      amendableJourney(request, recordingH(), backendJourneyId)
     )
 
-    expect(editable).toBeUndefined()
+    expect(journey).toBeUndefined()
     expect(
       fetchMocker.requests().map(({ method, url }) => ({ method, url }))
     ).toEqual([
@@ -257,18 +252,49 @@ describe('#amendJourney against the backend', () => {
   })
 })
 
+describe('#amendJourney', () => {
+  beforeEach(useStubRecords)
+
+  it('Should open a submitted notification the session has not opened for amending and add it to the known list', async () => {
+    const journeyId = await submittedJourney()
+    const h = recordingH()
+    const request = journeyRequest(journeyId, { knownJourneyIds: [] })
+    const journey = await amendableJourney(request, h, journeyId)
+
+    const editable = await amendJourney(request, h, journey)
+
+    expect(editable.status).toBe('amend')
+    expect((await store.get(journeyId)).status).toBe('amend')
+    expect(h.cookies[knownJourneysCookie()]).toEqual([journeyId])
+  })
+
+  it('Should load the journey only once across a POST’s eligibility check and its amend write', async () => {
+    const journeyId = await submittedJourney()
+    const loadSpy = vi.spyOn(recordsStub, 'load')
+    const request = journeyRequest(journeyId, { knownJourneyIds: [journeyId] })
+    const h = recordingH()
+
+    const journey = await amendableJourney(request, h, journeyId)
+    await amendJourney(request, h, journey)
+
+    expect(loadSpy).toHaveBeenCalledTimes(1)
+    loadSpy.mockRestore()
+  })
+})
+
 describe('#copyJourney', () => {
   beforeEach(useStubRecords)
 
   it('Should copy a submitted notification the session has not opened into a new draft, leave the source submitted and remember the copy', async () => {
     const sourceId = await submittedJourney()
+    const { concurrencyToken } = await store.get(sourceId)
     const h = recordingH()
 
     const copied = await copyJourney(
       journeyRequest(sourceId, { knownJourneyIds: [] }),
       h,
       sourceId,
-      'copy-key-123'
+      concurrencyToken
     )
 
     expect(copied.status).toBe('draft')
@@ -290,6 +316,170 @@ describe('#copyJourney', () => {
         message: 'Copy refused'
       }
     ])
+  })
+
+  it('Should hold only the carried trade answers after copying a fully answered submitted notification', async () => {
+    const source = await store.create()
+    await store.seedAnswers(source.journeyId, completeNotification())
+    const submitted = await store.submit(source.journeyId)
+
+    const copied = await copyJourney(
+      journeyRequest(source.journeyId, { knownJourneyIds: [] }),
+      recordingH(),
+      source.journeyId,
+      submitted.concurrencyToken
+    )
+
+    const loaded = await store.get(copied.journeyId)
+    const complete = completeNotification()
+    const expectedCarriedIds = carriedOnCopy.filter((name) => name in complete)
+
+    expect(Object.keys(loaded.answers).sort()).toEqual(
+      expectedCarriedIds.sort()
+    )
+    expect(loaded.answers.countryOfOrigin).toBe(complete.countryOfOrigin)
+    expect(loaded.answers.regionOfOriginCodeRequirement).toBe(
+      complete.regionOfOriginCodeRequirement
+    )
+    expect(loaded.answers.regionOfOriginCode).toBe(complete.regionOfOriginCode)
+    expect(loaded.answers.internalReferenceNumber).toBe(
+      complete.internalReferenceNumber
+    )
+    expect(loaded.answers.reasonForImport).toBe(complete.reasonForImport)
+    expect(loaded.answers.purposeInInternalMarket).toBe(
+      complete.purposeInInternalMarket
+    )
+    expect(loaded.answers.containsUnweanedAnimals).toBe(
+      complete.containsUnweanedAnimals
+    )
+    expect(loaded.answers.animalsCertifiedFor).toBe(
+      complete.animalsCertifiedFor
+    )
+    expect(loaded.answers.countyParishHoldingCph).toBe(
+      complete.countyParishHoldingCph
+    )
+    expect(loaded.answers.consignor).toEqual(complete.consignor)
+    expect(loaded.answers.consignee).toEqual(complete.consignee)
+    expect(loaded.answers.importer).toEqual(complete.importer)
+    expect(loaded.answers.placeOfOrigin).toEqual(complete.placeOfOrigin)
+    expect(loaded.answers.placeOfDestination).toEqual(
+      complete.placeOfDestination
+    )
+    expect(loaded.answers.commodityLines).toEqual([
+      {
+        commodityCode: complete.commodityLines[0].commodityCode,
+        speciesLatinName: complete.commodityLines[0].speciesLatinName,
+        speciesCommonName: complete.commodityLines[0].speciesCommonName
+      }
+    ])
+  })
+})
+
+describe('#copyJourney against the backend', () => {
+  beforeEach(() => {
+    configureRecords(SET_ID, recordsReal)
+    configureSession(SET_ID, sessionStub)
+    fetchMocker.resetMocks()
+  })
+
+  const COPY_FULFILMENTS_AND_PUT_REQUESTS = [
+    {
+      method: 'GET',
+      url: `${notificationsUrl}/${backendJourneyId}/fulfilments`
+    },
+    {
+      method: 'POST',
+      url: `${notificationsUrl}/${backendJourneyId}/copy?concurrencyToken=7`
+    },
+    { method: 'PUT', url: `${notificationsUrl}/${backendJourneyId}` }
+  ]
+
+  const requestsSent = () =>
+    fetchMocker.requests().map(({ method, url }) => ({ method, url }))
+
+  const attemptCopy = (request) =>
+    actWithSessionOrganisation(request, async () =>
+      copyJourney(request, recordingH(), backendJourneyId, 7)
+    )
+
+  it('Should remove the copy and rethrow when the carried-answers write fails', async () => {
+    fetchMocker.mockResponses(
+      [backendNotification(), { status: 200 }],
+      [backendNotification(), { status: 200 }],
+      ['Service unavailable', { status: 503 }],
+      [backendNotification({ status: 'DELETED' }), { status: 200 }]
+    )
+    const request = journeyRequest(backendJourneyId, {
+      knownJourneyIds: [backendJourneyId]
+    })
+
+    await expect(attemptCopy(request)).rejects.toThrow()
+
+    expect(requestsSent()).toEqual([
+      ...COPY_FULFILMENTS_AND_PUT_REQUESTS,
+      {
+        method: 'POST',
+        url: `${notificationsUrl}/${backendJourneyId}/soft-delete`
+      }
+    ])
+    expect(request.logger.entries).toEqual([
+      {
+        level: 'warn',
+        fields: {
+          sourceJourneyId: backendJourneyId,
+          copyJourneyId: backendJourneyId
+        },
+        message:
+          'Copying notification failed to carry its answers — removing the copy'
+      }
+    ])
+    expect(request.logger.entries[0].fields).not.toHaveProperty('err')
+  })
+
+  it('Should still carry the error when the carried-answers write fails with one not already logged', async () => {
+    const unloggedError = new Error('network dropped mid-request')
+    fetchMocker.mockResponseOnce(backendNotification())
+    fetchMocker.mockResponseOnce(backendNotification())
+    fetchMocker.mockRejectOnce(unloggedError)
+    fetchMocker.mockResponseOnce(backendNotification({ status: 'DELETED' }))
+    const request = journeyRequest(backendJourneyId, {
+      knownJourneyIds: [backendJourneyId]
+    })
+
+    await expect(attemptCopy(request)).rejects.toThrow(unloggedError)
+
+    expect(request.logger.entries).toEqual([
+      {
+        level: 'warn',
+        fields: {
+          sourceJourneyId: backendJourneyId,
+          copyJourneyId: backendJourneyId,
+          err: unloggedError
+        },
+        message:
+          'Copying notification failed to carry its answers — removing the copy'
+      }
+    ])
+  })
+
+  it('Should keep the copy drafted when registering it in the session fails', async () => {
+    fetchMocker.mockResponses(
+      [backendNotification(), { status: 200 }],
+      [backendNotification(), { status: 200 }],
+      [backendNotification(), { status: 200 }]
+    )
+    const sessionWriteError = new Error('session write failed')
+    const addKnownJourney = vi
+      .spyOn(sessionStub, 'addKnownJourney')
+      .mockRejectedValueOnce(sessionWriteError)
+    const request = journeyRequest(backendJourneyId, {
+      knownJourneyIds: [backendJourneyId]
+    })
+
+    await expect(attemptCopy(request)).rejects.toThrow(sessionWriteError)
+
+    expect(requestsSent()).toEqual(COPY_FULFILMENTS_AND_PUT_REQUESTS)
+    addKnownJourney.mockRestore()
   })
 })
 
@@ -412,18 +602,13 @@ describe('backend requests carry the authenticated actor', () => {
   it.each([
     [
       'amend',
-      (request, h) => amendJourney(request, h, backendJourneyId),
+      (request, h) => amendJourney(request, h, { journeyId: backendJourneyId }),
       `${notificationsUrl}/${backendJourneyId}/amend`
     ],
     [
       'cancel-amend',
       (request, h) => cancelAmendJourney(request, h, backendJourneyId),
       `${notificationsUrl}/${backendJourneyId}/cancel-amend`
-    ],
-    [
-      'copy',
-      (request, h) => copyJourney(request, h, backendJourneyId, 7),
-      `${notificationsUrl}/${backendJourneyId}/copy?concurrencyToken=7`
     ],
     [
       'soft-delete',
@@ -445,6 +630,23 @@ describe('backend requests carry the authenticated actor', () => {
       expect(await jsonOf(lastRequest)).toEqual(authenticatedActor)
     }
   )
+
+  it('Should send the authenticated actor as the body of the copy request', async () => {
+    fetchMocker.mockResponse(backendNotification())
+    const request = journeyRequest(backendJourneyId, {
+      knownJourneyIds: [backendJourneyId]
+    })
+
+    await actWithSessionOrganisation(request, async () =>
+      copyJourney(request, recordingH(), backendJourneyId, 7)
+    )
+
+    const [, copyRequest] = fetchMocker.requests()
+    expect(copyRequest.url).toBe(
+      `${notificationsUrl}/${backendJourneyId}/copy?concurrencyToken=7`
+    )
+    expect(await jsonOf(copyRequest)).toEqual(authenticatedActor)
+  })
 })
 
 describe('#replaceJourneyFulfilment', () => {

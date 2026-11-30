@@ -47,32 +47,7 @@
   {
     "code": "FR",
     "name": "France",
-    "subDivisions": [
-      {
-        "code": "FR-MQ",
-        "name": "Martinique"
-      },
-      {
-        "code": "FR-GP",
-        "name": "Guadeloupe"
-      },
-      {
-        "code": "FR-MF",
-        "name": "Saint Martin (French part)"
-      },
-      {
-        "code": "FR-LRE",
-        "name": "Reunion"
-      },
-      {
-        "code": "FR-GF",
-        "name": "French Guiana"
-      },
-      {
-        "code": "FR-YT",
-        "name": "Mayotte"
-      }
-    ]
+    "subDivisions": []
   },
   {
     "code": "DE",
