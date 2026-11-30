@@ -725,18 +725,25 @@ describe('/transporters — paging and the chosen transporter', () => {
   useStubbedJourney(SET_ID, dispatchPages)
   forgetAddedTransportersAroundEachTest()
 
+  const firstRowOfPageTwo = async (query = {}) => {
+    const { view } = await driveHandler(getHandler, {
+      query: { ...query, page: '2' }
+    })
+    return view.context.transporterRows[0]
+  }
+
+  const notificationHolding = (row) => ({
+    transporterType: row.type,
+    [row.type === COMMERCIAL ? 'commercialTransporter' : 'privateTransporter']:
+      { name: row.name }
+  })
+
   it('Should open on the page holding the transporter already on the notification, with its radio checked', async () => {
     await seedAddedTransporters(ADDED_COUNT)
-    const everyRow = await driveHandler(getHandler, { query: { page: '2' } })
-    const [rowOnSecondPage] = everyRow.view.context.transporterRows
+    const rowOnSecondPage = await firstRowOfPageTwo()
 
     const result = await driveHandler(getHandler, {
-      seed: {
-        transporterType: rowOnSecondPage.type,
-        [rowOnSecondPage.type === COMMERCIAL
-          ? 'commercialTransporter'
-          : 'privateTransporter']: { name: rowOnSecondPage.name }
-      }
+      seed: notificationHolding(rowOnSecondPage)
     })
 
     expect(result.view.context.page).toBe(2)
@@ -745,17 +752,38 @@ describe('/transporters — paging and the chosen transporter', () => {
 
   it('Should open on the page asked for, not the one holding the saved transporter', async () => {
     await seedAddedTransporters(ADDED_COUNT)
-    const second = await driveHandler(getHandler, { query: { page: '2' } })
-    const [rowOnSecondPage] = second.view.context.transporterRows
+    const rowOnSecondPage = await firstRowOfPageTwo()
 
     const result = await driveHandler(getHandler, {
       query: { page: '1' },
-      seed: {
-        transporterType: rowOnSecondPage.type,
-        [rowOnSecondPage.type === COMMERCIAL
-          ? 'commercialTransporter'
-          : 'privateTransporter']: { name: rowOnSecondPage.name }
-      }
+      seed: notificationHolding(rowOnSecondPage)
+    })
+
+    expect(result.view.context.page).toBe(1)
+    expect(checkedRowIdsOf(result.view.context)).toEqual([])
+  })
+
+  it('Should open a submitted search on its first page, even when it is empty and the saved transporter is on a later page', async () => {
+    await seedAddedTransporters(ADDED_COUNT)
+    const rowOnSecondPage = await firstRowOfPageTwo()
+
+    const result = await driveHandler(postHandler, {
+      payload: { action: 'search', search: '' },
+      seed: notificationHolding(rowOnSecondPage)
+    })
+
+    expect(result.view.context.page).toBe(1)
+  })
+
+  it('Should open a search on its first page, even when the saved transporter is on a later page of the matches', async () => {
+    await seedAddedTransporters(ADDED_COUNT)
+    const matchOnSecondPage = await firstRowOfPageTwo({
+      search: SEARCH_MATCHING_ADDED
+    })
+
+    const result = await driveHandler(getHandler, {
+      query: { search: SEARCH_MATCHING_ADDED },
+      seed: notificationHolding(matchOnSecondPage)
     })
 
     expect(result.view.context.page).toBe(1)
