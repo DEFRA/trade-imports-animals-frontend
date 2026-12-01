@@ -390,7 +390,9 @@ describe('documents — taking on an upload the browser returns with', () => {
     expect(result.view.context.errors.file).toBe(oversizeMessage(copy))
     expect(result.logger.entries.map(({ message }) => message)).toEqual([
       expect.stringMatching(
-        new RegExp(`^${UPLOAD_SESSION_OPENED_LINE} for correlationId \\S+$`)
+        new RegExp(
+          String.raw`^${UPLOAD_SESSION_OPENED_LINE} for correlationId \S+$`
+        )
       )
     ])
   })
@@ -1300,7 +1302,9 @@ describe('documents — every save button finishes or refuses a part-filled docu
     expect(result.after).toEqual(result.before)
     expect(result.logger.entries.map(({ message }) => message)).toEqual([
       expect.stringMatching(
-        new RegExp(`^${UPLOAD_SESSION_OPENED_LINE} for correlationId \\S+$`)
+        new RegExp(
+          String.raw`^${UPLOAD_SESSION_OPENED_LINE} for correlationId \S+$`
+        )
       )
     ])
   })
@@ -1821,7 +1825,7 @@ describe('documents — the add form when no upload session can be opened', () =
         ecsLine({
           level: 'error',
           message: expect.stringMatching(
-            new RegExp(`^${unrecorded} for correlationId \\S+$`)
+            new RegExp(String.raw`^${unrecorded} for correlationId \S+$`)
           ),
           fields: {
             error: loggedErrorOf(err),

@@ -69,12 +69,12 @@ const leafEntriesOf = (value, path = []) =>
       )
     : [[path.join('.'), value]]
 
-const leafTypeOf = (value) =>
-  Number.isInteger(value)
-    ? 'integer'
-    : Array.isArray(value)
-      ? 'array'
-      : typeof value
+const leafTypeOf = (value) => {
+  if (Number.isInteger(value)) {
+    return 'integer'
+  }
+  return Array.isArray(value) ? 'array' : typeof value
+}
 
 const offSchemaFieldsOf = (line) =>
   leafEntriesOf(line)
