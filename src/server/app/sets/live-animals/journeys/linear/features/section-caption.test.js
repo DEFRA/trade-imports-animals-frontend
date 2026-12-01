@@ -1,5 +1,5 @@
 import { SET_ID } from '../../../set.js'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -85,8 +85,14 @@ const SETS_ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   '../../../../'
 )
-const templateSourceOf = (view) =>
-  readFileSync(path.join(SETS_ROOT, `${view}.njk`), 'utf8')
+const APP_ROOT = path.resolve(SETS_ROOT, '..')
+const templateSourceOf = (view) => {
+  const setTemplate = path.join(SETS_ROOT, `${view}.njk`)
+  const templatePath = existsSync(setTemplate)
+    ? setTemplate
+    : path.join(APP_ROOT, `${view}.njk`)
+  return readFileSync(templatePath, 'utf8')
+}
 
 const CAPTIONED_PAGES = [
   ['dashboard', 'Dashboard', dashboardRoutes, {}],

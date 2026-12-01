@@ -3,7 +3,6 @@ import {
   dashboardRoutePath,
   startRoutePath
 } from '../../../../../../shared/paths.js'
-import { TEMPLATES } from '../../config.js'
 import {
   pageRouteOptions,
   routeOptions,
@@ -14,6 +13,7 @@ import {
 import { journeySectionCaption } from '../../../../../../flow/journey-flow.js'
 import { copyFor } from '../../../../../../shared/copy.js'
 import {
+  NOTIFICATION_LIST_VIEW,
   notificationListContext,
   openNewNotification
 } from '../../../../../../shared/notification-list/list.js'
@@ -22,8 +22,6 @@ import { notificationActionsPage } from '../notification-actions/page.js'
 import { copy as en } from './copy/copy.en.js'
 import { copy as cy } from './copy/copy.cy.js'
 
-const view = `${TEMPLATES}/features/dashboard/template`
-
 const copy = copyFor({ en, cy })
 
 export const renderDashboard = async (
@@ -31,7 +29,7 @@ export const renderDashboard = async (
   h,
   { recoverableError = false } = {}
 ) =>
-  h.view(view, {
+  h.view(NOTIFICATION_LIST_VIEW, {
     pageTitle: copy.title,
     caption: journeySectionCaption(dashboardPage.id),
     contentColumnClass: surfaceClass('display'),

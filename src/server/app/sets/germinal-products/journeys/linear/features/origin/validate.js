@@ -36,16 +36,16 @@ const FORM_FIELD_ORDER = [
   'internalReferenceNumber'
 ]
 
-const TRIMMED_FORM_FIELDS = [
+const TRIMMED_FORM_FIELDS = new Set([
   REGION_CODE_SUFFIX_FIELD,
   'internalReferenceNumber'
-]
+])
 
 const formValuesFrom = (source) =>
   Object.fromEntries(
     FORM_FIELD_ORDER.map((field) => [
       field,
-      TRIMMED_FORM_FIELDS.includes(field)
+      TRIMMED_FORM_FIELDS.has(field)
         ? (source[field] ?? '').trim()
         : (source[field] ?? '')
     ])

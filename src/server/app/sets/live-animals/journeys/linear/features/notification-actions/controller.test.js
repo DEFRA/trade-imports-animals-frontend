@@ -7,6 +7,7 @@ import {
   pagePath
 } from '../../../../../../shared/paths.js'
 import { CYA_SLUG } from '../../../../../../shared/kit.js'
+import { NOTIFICATION_LIST_VIEW } from '../../../../../../shared/notification-list/list.js'
 import { records } from '../../../../../../engine/persistence/records.js'
 import { knownJourneysCookie } from '../../../../../../engine/persistence/session.js'
 import {
@@ -165,9 +166,7 @@ describe('copy notification action', () => {
       const response = await copyWithOrganisation(request, stubH())
 
       expect(response.statusCode).toBe(500)
-      expect(response.view).toBe(
-        'live-animals/journeys/linear/features/dashboard/template'
-      )
+      expect(response.view).toBe(NOTIFICATION_LIST_VIEW)
       expect(response.context.recoverableError).toBe(true)
     })
 

@@ -17,11 +17,11 @@ import {
   authenticatedActor,
   expectOneLogged,
   journeyRequest,
+  pagePathFrom,
   stubH
 } from '../../engine/test-support.js'
 import { createRoutePath, startRoutePath } from '../paths.js'
 import { CYA_SLUG, SURFACES, TRAIL_START, withTrail } from '../kit.js'
-import { pagePathFrom } from '../../engine/test-support.js'
 import { copy as sharedEn } from '../copy.en.js'
 
 const COPY_AS_NEW_ACTION = 'Copy as new'
@@ -74,13 +74,16 @@ export const describeNotificationList = (set) => {
   })
   beforeEach(() => records.clear())
   const harness = listHarness(set)
-  describeListRows(harness)
-  describeListPaging(harness)
+  describeDraftAndSubmittedRows(harness)
+  describeAmendingAndKnownRows(harness)
+  describeListQuerying(harness)
+  describeListSearching(harness)
+  describeListDisplay(harness)
   describeStartingNotifications(harness)
 }
 
-const describeListRows = ({ renderList, hubUrl, pageUrl }) => {
-  describe('the notification rows', () => {
+const describeDraftAndSubmittedRows = ({ renderList, hubUrl, pageUrl }) => {
+  describe('the draft and submitted notification rows', () => {
     it('Should show the empty state when the session knows no journeys', async () => {
       const context = await renderList()
 
@@ -135,7 +138,11 @@ const describeListRows = ({ renderList, hubUrl, pageUrl }) => {
       )
       expect(row.actions[1].href).toBe(pageUrl(submitted.journeyId, 'amend'))
     })
+  })
+}
 
+const describeAmendingAndKnownRows = ({ renderList, pageUrl }) => {
+  describe('the amending notification row and the journeys listed', () => {
     it('Should list an amending journey with a yellow Amend tag and Resume and Cancel amendment actions', async () => {
       const submitted = await startSubmitted()
       await records.amend(submitted.journeyId)
@@ -173,8 +180,8 @@ const describeListRows = ({ renderList, hubUrl, pageUrl }) => {
   })
 }
 
-const describeListPaging = ({ renderList, routes }) => {
-  describe('the notification list, paged, sorted and searched', () => {
+const describeListQuerying = ({ renderList }) => {
+  describe('the notification list, paged and sorted', () => {
     it('Should default invalid page and sort query values', async () => {
       const draft = await startDraft()
 
@@ -234,7 +241,11 @@ const describeListPaging = ({ renderList, routes }) => {
         }
       })
     })
+  })
+}
 
+const describeListSearching = ({ renderList }) => {
+  describe('the notification list, searched', () => {
     it('Should trim an exact reference search and preserve its sort', async () => {
       const first = await startDraft()
       const second = await startDraft()
@@ -271,7 +282,11 @@ const describeListPaging = ({ renderList, routes }) => {
         pagination: null
       })
     })
+  })
+}
 
+const describeListDisplay = ({ renderList, routes }) => {
+  describe('the notification list, displayed', () => {
     it('Should keep deleted journeys absent from the list', async () => {
       const deleted = await records.create()
       await records.softDelete(deleted.journeyId)

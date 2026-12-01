@@ -16,6 +16,8 @@ import {
 import { toRow } from './row.js'
 import { sortOptions } from './sort-options.js'
 
+export const NOTIFICATION_LIST_VIEW = 'shared/notification-list/template'
+
 const parseReferenceNumber = (value) => {
   if (typeof value !== 'string') {
     return undefined
