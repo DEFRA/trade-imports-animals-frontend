@@ -55,38 +55,41 @@ const optionsWithHints = (options, hints, checkedValue) =>
   }))
 
 const viewModel = async (
-  { page, copy, reasons, purposes, offersExitDate },
+  pageBinding,
   request,
   current,
   values,
   { errors = {}, recoverableError = false }
-) => ({
-  ...kit.base(copy.title, {
-    backLink: kit.trailBackLink(request),
-    journey: current.journey,
-    page,
-    recoverableError
-  }),
-  copy,
-  values,
-  errors,
-  errorSummary: kit.errorSummary(errors),
-  reasonOptions: optionsWithHints(
-    reasons,
-    copy.reasonHints,
-    values.reasonForImport
-  ),
-  purposeOptions: optionsWithHints(
-    purposes,
-    copy.purpose.hints,
-    values[PURPOSE_FIELD]
-  ),
-  countryItems: await countryItems(copy),
-  portItems: await portItems(copy),
-  exitDateField: offersExitDate
-    ? exitDateField(copy, values, errors)
-    : undefined
-})
+) => {
+  const { page, copy, reasons, purposes, offersExitDate } = pageBinding
+  return {
+    ...kit.base(copy.title, {
+      backLink: kit.trailBackLink(request),
+      journey: current.journey,
+      page,
+      recoverableError
+    }),
+    copy,
+    values,
+    errors,
+    errorSummary: kit.errorSummary(errors),
+    reasonOptions: optionsWithHints(
+      reasons,
+      copy.reasonHints,
+      values.reasonForImport
+    ),
+    purposeOptions: optionsWithHints(
+      purposes,
+      copy.purpose.hints,
+      values[PURPOSE_FIELD]
+    ),
+    countryItems: await countryItems(copy),
+    portItems: await portItems(copy),
+    exitDateField: offersExitDate
+      ? exitDateField(copy, values, errors)
+      : undefined
+  }
+}
 
 export const importReasonPageController = ({
   page,
@@ -100,10 +103,10 @@ export const importReasonPageController = ({
   const purposes = optionsOffered(importReasonPurpose.purposes(), purposeCodes)
   const offersExitDate = reasonCodes.includes('temporaryAdmissionHorses')
 
-  const offered = { page, copy, reasons, purposes, offersExitDate }
+  const pageBinding = { page, copy, reasons, purposes, offersExitDate }
 
   const render = async (request, h, current, values, shown = {}) =>
-    h.view(view, await viewModel(offered, request, current, values, shown))
+    h.view(view, await viewModel(pageBinding, request, current, values, shown))
 
   const get = async (request, h) => {
     const current = await state.get(request, h)

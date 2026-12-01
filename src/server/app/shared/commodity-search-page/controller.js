@@ -135,7 +135,7 @@ const renderSearchPage = (
   })
 }
 
-const renderResultsFragment = ({ copy }, _request, h, current, shown) => {
+const renderResultsFragment = ({ copy }, h, current, shown) => {
   const results = resultsContext(copy, current, shown)
   return h.view(resultsView, {
     results,
@@ -178,28 +178,6 @@ const searchStoreAndRender = async (
   return renderShown(request, h, current, shown)
 }
 
-const renderSelectionRequired = async (
-  search,
-  copy,
-  render,
-  request,
-  h,
-  posted
-) => {
-  const { current, shown } = await searchAndStoreRows(
-    search,
-    request,
-    h,
-    posted.rowsByKey,
-    { selected: [], query: posted.query }
-  )
-  const response = render(request, h, current, {
-    ...shown,
-    errorText: copy.errors.selectCommodity
-  })
-  return response.code(HTTP_STATUS_BAD_REQUEST)
-}
-
 export const commoditySearchPageController = ({
   page,
   copy,
@@ -208,16 +186,19 @@ export const commoditySearchPageController = ({
   honouredReturnOf = () => undefined
 }) => {
   const resultsSlug = `${page.slug}/results`
-  const rendering = { page, copy, resultsSlug, honouredReturnOf }
+  const pageBinding = { page, copy, resultsSlug, honouredReturnOf }
 
   const render = (request, h, current, shown) =>
-    renderSearchPage(rendering, request, h, current, shown)
+    renderSearchPage(pageBinding, request, h, current, shown)
 
-  const renderResults = (request, h, current, shown) =>
-    renderResultsFragment(rendering, request, h, current, shown)
+  const renderResults = (...[, h, current, shown]) =>
+    renderResultsFragment(pageBinding, h, current, shown)
 
-  const searchStoreRowsAndRender = (request, h, posted, renderShown) =>
-    searchStoreAndRender(search, request, h, posted, renderShown)
+  const renderSelectionRequired = (request, h, current, shown) =>
+    render(request, h, current, {
+      ...shown,
+      errorText: copy.errors.selectCommodity
+    }).code(HTTP_STATUS_BAD_REQUEST)
 
   const get = async (request, h) => {
     const current = await state.get(request, h)
@@ -233,12 +214,18 @@ export const commoditySearchPageController = ({
     if (refreshesWithoutSaving(posted.action)) {
       return (
         refuseUnknownRemoval(request, posted) ??
-        searchStoreRowsAndRender(request, h, posted, render)
+        searchStoreAndRender(search, request, h, posted, render)
       )
     }
 
     if (posted.selected.length === 0) {
-      return renderSelectionRequired(search, copy, render, request, h, posted)
+      return searchStoreAndRender(
+        search,
+        request,
+        h,
+        posted,
+        renderSelectionRequired
+      )
     }
 
     return commitSelection(
@@ -254,7 +241,7 @@ export const commoditySearchPageController = ({
     logDroppedKeys(request, posted)
     return (
       refuseUnknownRemoval(request, posted) ??
-      searchStoreRowsAndRender(request, h, posted, renderResults)
+      searchStoreAndRender(search, request, h, posted, renderResults)
     )
   }
 
