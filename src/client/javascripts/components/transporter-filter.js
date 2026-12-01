@@ -37,106 +37,128 @@ class TransporterFilter {
       return
     }
 
-    const results = () => $module.querySelector(RESULTS_SELECTOR)
-    let latestRequest = 0
-    let inFlight = null
-    let typingPause = null
-
-    const choiceOnScreen = () =>
-      results().querySelector('input[type="radio"]:checked')?.value ??
-      results().querySelector('input[name="selected"]')?.value
-
-    const carryChoice = (url) => {
-      const choice = choiceOnScreen()
-      if (choice) {
-        url.searchParams.set('selected', choice)
-      } else {
-        url.searchParams.delete('selected')
-      }
-      return url
-    }
-
-    const urlForSearch = () => {
-      const url = new URL(window.location.href)
-      url.searchParams.delete('page')
-      if (searchBox.value) {
-        url.searchParams.set('search', searchBox.value)
-      } else {
-        url.searchParams.delete('search')
-      }
-      return carryChoice(url)
-    }
-
-    const swapInResults = (next, term, { focusResults }) => {
-      results().replaceWith(next)
-      boldMatchesIn(next, term)
-      liveRegion.textContent = next.dataset.announcement
-      if (focusResults) {
-        next.focus()
-      }
-    }
-
-    const showResultsAt = async (url, { focusResults = false } = {}) => {
-      latestRequest += 1
-      const thisRequest = latestRequest
-      inFlight?.abort()
-      inFlight = new AbortController()
-      try {
-        const response = await fetch(url, {
-          headers: { Accept: 'text/html' },
-          credentials: 'same-origin',
-          signal: inFlight.signal
-        })
-        if (!response.ok) {
-          throw new Error(`The transporter list answered ${response.status}`)
-        }
-        const page = new window.DOMParser().parseFromString(
-          await response.text(),
-          'text/html'
-        )
-        const next = page.querySelector(RESULTS_SELECTOR)
-        if (!next) {
-          throw new Error('The transporter list answered without results')
-        }
-        if (thisRequest === latestRequest) {
-          swapInResults(next, url.searchParams.get('search') ?? '', {
-            focusResults
-          })
-        }
-      } catch (error) {
-        if (error.name !== 'AbortError') {
-          window.location.assign(url)
-        }
-      }
-    }
+    this.$module = $module
+    this.searchBox = searchBox
+    this.liveRegion = liveRegion
+    this.latestRequest = 0
+    this.inFlight = null
+    this.typingPause = null
 
     if (searchBox.value) {
-      boldMatchesIn(results(), searchBox.value)
+      boldMatchesIn(this.results(), searchBox.value)
     }
+    this.listenToTyping()
+    this.listenToSearchButton(searchButton)
+    this.listenToPagingLinks()
+  }
 
-    searchBox.addEventListener('input', () => {
-      clearTimeout(typingPause)
-      typingPause = setTimeout(
-        () => showResultsAt(urlForSearch()),
-        TYPING_PAUSE_MS
-      )
+  results() {
+    return this.$module.querySelector(RESULTS_SELECTOR)
+  }
+
+  choiceOnScreen() {
+    const results = this.results()
+    return (
+      results.querySelector('input[type="radio"]:checked')?.value ??
+      results.querySelector('input[name="selected"]')?.value
+    )
+  }
+
+  carryChoice(url) {
+    const choice = this.choiceOnScreen()
+    if (choice) {
+      url.searchParams.set('selected', choice)
+    } else {
+      url.searchParams.delete('selected')
+    }
+    return url
+  }
+
+  urlForSearch() {
+    const url = new URL(window.location.href)
+    url.searchParams.delete('page')
+    if (this.searchBox.value) {
+      url.searchParams.set('search', this.searchBox.value)
+    } else {
+      url.searchParams.delete('search')
+    }
+    return this.carryChoice(url)
+  }
+
+  swapInResults(next, term, { focusResults }) {
+    this.results().replaceWith(next)
+    boldMatchesIn(next, term)
+    this.liveRegion.textContent = next.dataset.announcement
+    if (focusResults) {
+      next.focus()
+    }
+  }
+
+  async fetchResults(url) {
+    this.inFlight?.abort()
+    this.inFlight = new AbortController()
+    const response = await fetch(url, {
+      headers: { Accept: 'text/html' },
+      credentials: 'same-origin',
+      signal: this.inFlight.signal
     })
+    if (!response.ok) {
+      throw new Error(`The transporter list answered ${response.status}`)
+    }
+    const page = new window.DOMParser().parseFromString(
+      await response.text(),
+      'text/html'
+    )
+    const next = page.querySelector(RESULTS_SELECTOR)
+    if (!next) {
+      throw new Error('The transporter list answered without results')
+    }
+    return next
+  }
 
-    searchButton.addEventListener('click', (event) => {
+  async showResultsAt(url, { focusResults = false } = {}) {
+    this.latestRequest += 1
+    const thisRequest = this.latestRequest
+    try {
+      const next = await this.fetchResults(url)
+      if (thisRequest === this.latestRequest) {
+        this.swapInResults(next, url.searchParams.get('search') ?? '', {
+          focusResults
+        })
+      }
+    } catch (error) {
+      if (error.name !== 'AbortError') {
+        window.location.assign(url)
+      }
+    }
+  }
+
+  listenToTyping() {
+    this.searchBox.addEventListener('input', () => {
+      clearTimeout(this.typingPause)
+      this.typingPause = setTimeout(async () => {
+        await this.showResultsAt(this.urlForSearch())
+      }, TYPING_PAUSE_MS)
+    })
+  }
+
+  listenToSearchButton(searchButton) {
+    searchButton.addEventListener('click', async (event) => {
       event.preventDefault()
-      clearTimeout(typingPause)
-      showResultsAt(urlForSearch())
+      clearTimeout(this.typingPause)
+      await this.showResultsAt(this.urlForSearch())
     })
+  }
 
-    $module.addEventListener('click', (event) => {
+  listenToPagingLinks() {
+    this.$module.addEventListener('click', async (event) => {
       const link = event.target.closest('.govuk-pagination a')
       if (!link || !isPlainLeftClick(event)) {
         return
       }
       event.preventDefault()
-      showResultsAt(carryChoice(new URL(link.href, window.location.href)), {
-        focusResults: true
-      })
+      const pageUrl = this.carryChoice(new URL(link.href, window.location.href))
+      await this.showResultsAt(pageUrl, { focusResults: true })
     })
   }
 }
