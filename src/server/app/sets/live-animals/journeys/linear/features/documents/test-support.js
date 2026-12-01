@@ -1,8 +1,10 @@
 import { randomUUID } from 'node:crypto'
+import { expect } from 'vitest'
 
 import { store } from '../../../../../../engine/store.js'
 import {
   driveHandler,
+  ecsLine,
   getHandlerEndingWith
 } from '../../../../../../engine/test-support.js'
 import { documentUploadSessions } from '../../../../../../services/cdp-uploader/index.js'
@@ -12,6 +14,7 @@ import * as documents from './controller.js'
 import { RETURNED_HANDLE_QUERY } from './contracts/upload-session.js'
 import { documentsPage as page } from './page.js'
 import { ALLOWED_MIME_TYPES, MAX_FILE_SIZE_BYTES } from './upload-config.js'
+import { messageNaming } from '../../../../../../../common/helpers/logging/message-naming.js'
 
 export const documentsPageHandler = getHandlerEndingWith(documents, page.slug)
 
@@ -76,3 +79,51 @@ export const driveReturnFromUpload = async ({
   })
   return { ...result, uploadId }
 }
+
+/** The ECS error fields the logger writes for `err`. */
+export const loggedErrorOf = (err) => ({
+  type: err.name,
+  message: err.message,
+  stack_trace: expect.any(String),
+  ...(err.code === undefined ? {} : { code: err.code })
+})
+
+const definedFields = (fields) =>
+  Object.fromEntries(
+    Object.entries(fields).filter(([, value]) => value !== undefined)
+  )
+
+const nestedUnlessEmpty = (key, fields) => {
+  const defined = definedFields(fields)
+  return Object.keys(defined).length === 0 ? {} : { [key]: defined }
+}
+
+/**
+ * The whole ECS line a documents log call writes: the journey id as its
+ * event, the upload id and status as its upload fields, the error and the
+ * status the service answered with, and the correlation id and other details
+ * named in its message.
+ */
+export const uploadLine = ({
+  level,
+  message,
+  journeyId,
+  uploadId,
+  uploadStatus,
+  err,
+  status,
+  correlationId,
+  ...details
+}) =>
+  ecsLine({
+    level,
+    message: messageNaming(message, { correlationId, ...details }),
+    fields: {
+      ...(err === undefined ? {} : { error: loggedErrorOf(err) }),
+      ...(status === undefined
+        ? {}
+        : { http: { response: { status_code: status } } }),
+      event: { reference: journeyId },
+      ...nestedUnlessEmpty('cdp-uploader', { uploadId, uploadStatus })
+    }
+  })

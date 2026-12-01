@@ -12,6 +12,7 @@ import {
   SUBMITTED
 } from '../../../../../../engine/persistence/records.js'
 import {
+  ecsLine,
   actWithSessionOrganisation,
   journeyRequest,
   stubH,
@@ -78,11 +79,13 @@ describe('amend routes', () => {
     await post(request, stubH())
 
     expect(request.logger.entries).toEqual([
-      {
+      ecsLine({
         level: 'info',
-        fields: { journeyId, organisationId: expect.any(String) },
-        message: 'Amendment started'
-      }
+        fields: { event: { reference: journeyId } },
+        message: expect.stringMatching(
+          /^Amendment started for organisationId \S+$/
+        )
+      })
     ])
   })
 

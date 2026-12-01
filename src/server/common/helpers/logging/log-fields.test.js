@@ -1,0 +1,68 @@
+import { describe, expect, test } from 'vitest'
+
+import {
+  journeyEventFields,
+  responseStatusFields,
+  uploadFields
+} from './log-fields.js'
+
+describe('#journeyEventFields', () => {
+  test('Should put the journey id in event.reference and the reason in event.reason', () => {
+    expect(
+      journeyEventFields({ journeyId: 'journey-1', reason: 'not-found' })
+    ).toEqual({ event: { reference: 'journey-1', reason: 'not-found' } })
+  })
+
+  test('Should write only event.reference for a journey id with no reason', () => {
+    expect(journeyEventFields({ journeyId: 'journey-1' })).toEqual({
+      event: { reference: 'journey-1' }
+    })
+  })
+
+  test('Should write only event.reason for a reason with no journey id', () => {
+    expect(journeyEventFields({ reason: 'not-found' })).toEqual({
+      event: { reason: 'not-found' }
+    })
+  })
+
+  test.each([[{}], [{ journeyId: null, reason: null }]])(
+    'Should write no event for %o',
+    (values) => {
+      expect(journeyEventFields(values)).toEqual({})
+    }
+  )
+
+  test('Should write no event when given nothing', () => {
+    expect(journeyEventFields()).toEqual({})
+  })
+})
+
+describe('#uploadFields', () => {
+  test('Should put the upload id and status in the cdp-uploader fields', () => {
+    expect(uploadFields({ uploadId: 'up-1', uploadStatus: 'ready' })).toEqual({
+      'cdp-uploader': { uploadId: 'up-1', uploadStatus: 'ready' }
+    })
+  })
+
+  test('Should leave out a missing status, and write nothing with neither', () => {
+    expect(uploadFields({ uploadId: 'up-1' })).toEqual({
+      'cdp-uploader': { uploadId: 'up-1' }
+    })
+    expect(uploadFields({})).toEqual({})
+  })
+})
+
+describe('#responseStatusFields', () => {
+  test('Should put a status code in http.response.status_code', () => {
+    expect(responseStatusFields(503)).toEqual({
+      http: { response: { status_code: 503 } }
+    })
+  })
+
+  test.each([[null], ['503']])(
+    'Should write nothing for %o, which is not a status code',
+    (status) => {
+      expect(responseStatusFields(status)).toEqual({})
+    }
+  )
+})

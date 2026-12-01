@@ -79,12 +79,9 @@ export const itOpensOnlyForOwnTransporterType = ({
   const redirectLoggedWith = (journeyId, storedTransporterType) => ({
     level: 'info',
     fields: {
-      journeyId,
-      reason: 'not-own-transporter-type',
-      transporterType: ownType,
-      storedTransporterType
+      event: { reference: journeyId, reason: 'not-own-transporter-type' }
     },
-    message: OWN_TRANSPORTER_TYPE_REDIRECT_MESSAGE
+    message: `${OWN_TRANSPORTER_TYPE_REDIRECT_MESSAGE} for transporterType ${ownType}, storedTransporterType ${storedTransporterType}`
   })
 
   describe.each([
@@ -151,12 +148,8 @@ export const itCancelsTheAddForEveryStoredType = ({
       ).toHaveLength(0)
       expectOneLogged(result.logger, {
         level: 'info',
-        fields: {
-          journeyId: result.journeyId,
-          reason: 'cancelled',
-          transporterType
-        },
-        message: CANCEL_LOG_MESSAGE
+        fields: { event: { reference: result.journeyId, reason: 'cancelled' } },
+        message: `${CANCEL_LOG_MESSAGE} for transporterType ${transporterType}`
       })
     })
   })

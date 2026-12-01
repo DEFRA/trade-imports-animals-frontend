@@ -228,12 +228,13 @@ describe('copy notification action', () => {
       expectOneLogged(request.logger, {
         level: 'info',
         fields: {
-          journeyId: backendJourneyId,
-          reason: 'stale-concurrency-token',
-          copyOrigin: 'notification-view',
-          postedConcurrencyToken: '0'
+          event: {
+            reference: backendJourneyId,
+            reason: 'stale-concurrency-token'
+          }
         },
-        message: 'Copy refused as stale'
+        message:
+          'Copy refused as stale for copyOrigin notification-view, postedConcurrencyToken 0'
       })
     })
 
@@ -253,12 +254,13 @@ describe('copy notification action', () => {
       expectOneLogged(request.logger, {
         level: 'info',
         fields: {
-          journeyId: backendJourneyId,
-          reason: 'stale-concurrency-token',
-          copyOrigin: 'dashboard',
-          postedConcurrencyToken: '0'
+          event: {
+            reference: backendJourneyId,
+            reason: 'stale-concurrency-token'
+          }
         },
-        message: 'Copy refused as stale'
+        message:
+          'Copy refused as stale for copyOrigin dashboard, postedConcurrencyToken 0'
       })
     })
 

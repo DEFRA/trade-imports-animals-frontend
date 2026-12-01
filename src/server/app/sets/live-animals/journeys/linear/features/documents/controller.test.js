@@ -21,12 +21,7 @@ import { buildDispatch } from '../../../../../../flow/dispatch.js'
 import { hubPath, pagePath } from '../../../../../../shared/paths.js'
 import { addressesPage } from '../addresses/page.js'
 import { documentsPage } from './page.js'
-import {
-  CYA_SLUG,
-  REFUSAL_LOG_MESSAGE,
-  SURFACES,
-  withTrail
-} from '../../../../../../shared/kit.js'
+import { CYA_SLUG, SURFACES, withTrail } from '../../../../../../shared/kit.js'
 import { store } from '../../../../../../engine/store.js'
 import { registerJourneyCookie } from '../../../../../../engine/journey.js'
 import { configureRecords } from '../../../../../../engine/persistence/records.js'
@@ -48,13 +43,14 @@ import {
   driveHandler,
   getHandlerOf,
   expectBackLinkIsPage,
-  expectOneLogged,
   reviewChangeLinkQuery,
   postHandlerOf,
   refusingSaves,
   registerTestRequestLogger,
   registerTestSessionAuth,
-  saveFallbackEntry,
+  saveFallbackLine,
+  ecsLine,
+  refusalLine,
   loggedBackendRefusal,
   useStubbedJourney
 } from '../../../../../../engine/test-support.js'
@@ -69,7 +65,12 @@ import * as documents from './controller.js'
 import { ADD_DOCUMENT_ANCHOR } from './contracts/add-document-anchor.js'
 import { itSendsBackToWhereTheTraderCameFrom } from '../../test-support.js'
 import { transportersPage } from '../transport/page.js'
-import { addDocumentSubmission, driveReturnFromUpload } from './test-support.js'
+import {
+  addDocumentSubmission,
+  driveReturnFromUpload,
+  loggedErrorOf,
+  uploadLine
+} from './test-support.js'
 import { copy } from './copy/copy.en.js'
 import { MAX_DOCUMENTS } from './contracts/max-documents.js'
 import { REFERENCE_MAX_LENGTH } from '../../../../../../services/document-uploads/claim-contract.js'
@@ -296,10 +297,12 @@ const summaryTexts = (result) =>
   (result.view.context.errorSummary?.errorList ?? []).map((item) => item.text)
 
 const linesLogged = (result, message) =>
-  result.logger.entries.filter((entry) => entry.message === message)
+  result.logger.entries.filter((entry) => entry.message.startsWith(message))
 
-const errorEntries = ({ logger }) =>
-  logger.entries.filter(({ level }) => level === 'error')
+const linesAtLevel = ({ logger }, level) =>
+  logger.entries.filter((line) => line['log.level'] === level)
+
+const errorEntries = (result) => linesAtLevel(result, 'error')
 
 const SERVICE_UNAVAILABLE = 503
 
@@ -321,15 +324,16 @@ const configureEngine = () => {
 }
 
 const expectContinueRefusedLogged = (result, rejectedScans) =>
-  expect(result.logger.entries).toContainEqual({
-    level: 'info',
-    message: REFUSAL_LOG_MESSAGE,
-    fields: expect.objectContaining({
-      journeyId: result.journeyId,
-      errorCodes: ['documents'],
-      rejectedScans
-    })
-  })
+  expect(result.logger.entries).toContainEqual(
+    ecsLine(
+      refusalLine({
+        journeyId: result.journeyId,
+        reason: 'scan-rejected',
+        rejectedScans,
+        errorCodes: ['documents']
+      })
+    )
+  )
 
 describe('documents — taking on an upload the browser returns with', () => {
   useStubbedJourney(SET_ID, dispatchPages)
@@ -385,7 +389,9 @@ describe('documents — taking on an upload the browser returns with', () => {
     expect(Object.keys(result.view.context.errors)).toEqual(fieldOrder)
     expect(result.view.context.errors.file).toBe(oversizeMessage(copy))
     expect(result.logger.entries.map(({ message }) => message)).toEqual([
-      UPLOAD_SESSION_OPENED_LINE
+      expect.stringMatching(
+        new RegExp(`^${UPLOAD_SESSION_OPENED_LINE} for correlationId \\S+$`)
+      )
     ])
   })
 
@@ -487,16 +493,14 @@ describe('documents — leaving the page by the save choice a returned upload ca
         'Returned upload left unclaimed: no document was started'
       )
     ).toEqual([
-      {
+      uploadLine({
         level: 'info',
-        fields: {
-          journeyId: result.journeyId,
-          uploadId: result.session.uploadId,
-          correlationId: result.session.correlationId,
-          saveChoice: { hubExit: true }
-        },
-        message: 'Returned upload left unclaimed: no document was started'
-      }
+        message: 'Returned upload left unclaimed: no document was started',
+        journeyId: result.journeyId,
+        uploadId: result.session.uploadId,
+        correlationId: result.session.correlationId,
+        saveChoice: { hubExit: true }
+      })
     ])
   })
 
@@ -823,17 +827,15 @@ describe('documents — taking on a returned upload a service refuses', () => {
 
     expectHeldOnPageWithProblemBanner(result)
     expect(errorEntries(result)).toEqual([
-      {
+      uploadLine({
         level: 'error',
-        fields: {
-          err: expect.any(Error),
-          status: NOT_FOUND,
-          journeyId: result.journeyId,
-          uploadId: UNOPENED_UPLOAD_ID,
-          correlationId
-        },
-        message: TAKE_ON_FAILED_MESSAGE
-      }
+        message: TAKE_ON_FAILED_MESSAGE,
+        err: { name: expect.any(String), message: expect.any(String) },
+        status: NOT_FOUND,
+        journeyId: result.journeyId,
+        uploadId: UNOPENED_UPLOAD_ID,
+        correlationId
+      })
     ])
   })
 
@@ -850,18 +852,17 @@ describe('documents — taking on a returned upload a service refuses', () => {
     )
     expect(errorEntries(result)).toHaveLength(1)
     const [logged] = errorEntries(result)
-    expect(logged).toEqual({
-      level: 'error',
-      fields: {
+    expect(logged).toEqual(
+      uploadLine({
+        level: 'error',
+        message: TAKE_ON_FAILED_MESSAGE,
         err: refusal,
         status: SERVICE_UNAVAILABLE,
         journeyId: result.journeyId,
         uploadId: result.session.uploadId,
         correlationId: result.session.correlationId
-      },
-      message: TAKE_ON_FAILED_MESSAGE
-    })
-    expect(logged.fields.err).toBe(refusal)
+      })
+    )
   })
 
   it('Should hold the trader on the page with the problem banner when saving the taken-on document fails, appending nothing and logging the failure once', async () => {
@@ -874,17 +875,17 @@ describe('documents — taking on a returned upload a service refuses', () => {
     expectHeldOnPageWithProblemBanner(result)
     expect(errorEntries(result)).toHaveLength(1)
     const [logged] = errorEntries(result)
-    expect(logged).toEqual({
-      level: 'error',
-      fields: {
+    expect(logged).toEqual(
+      uploadLine({
+        level: 'error',
+        message: 'Took on the returned upload but could not save the document',
         err: saveRefusal,
+        status: saveRefusal.status,
         journeyId: result.journeyId,
         uploadId: result.session.uploadId,
         correlationId: result.session.correlationId
-      },
-      message: 'Took on the returned upload but could not save the document'
-    })
-    expect(logged.fields.err).toBe(saveRefusal)
+      })
+    )
   })
 
   it('Should say the document was not saved to the notification, rather than that the answers were saved', async () => {
@@ -951,14 +952,12 @@ describe('documents — saving a document the service has taken on', () => {
       })
     ])
     expect(linesLogged(result, RETRY_TAKE_ON_LINE)).toEqual([
-      {
+      uploadLine({
         level: 'info',
-        fields: {
-          journeyId: journey.journeyId,
-          correlationId: session.correlationId
-        },
-        message: RETRY_TAKE_ON_LINE
-      }
+        message: RETRY_TAKE_ON_LINE,
+        journeyId: journey.journeyId,
+        correlationId: session.correlationId
+      })
     ])
   })
 
@@ -980,16 +979,16 @@ describe('documents — saving a document the service has taken on', () => {
       uploadId: session.uploadId,
       correlationId: session.correlationId
     })
-    expect(result.logger.entries).toContainEqual({
-      level: 'info',
-      message: REFUSAL_LOG_MESSAGE,
-      fields: expect.objectContaining({
-        journeyId: journey.journeyId,
-        reason: 'document-taken-on-but-not-listed',
-        uploadId: session.uploadId,
-        correlationId: session.correlationId
-      })
-    })
+    expect(result.logger.entries).toContainEqual(
+      ecsLine(
+        refusalLine({
+          journeyId: journey.journeyId,
+          reason: 'document-taken-on-but-not-listed',
+          uploadId: session.uploadId,
+          correlationId: session.correlationId
+        })
+      )
+    )
   })
 
   it('Should carry Continue past the page when the notification lists the document the service has taken on', async () => {
@@ -1022,16 +1021,14 @@ describe('documents — saving a document the service has taken on', () => {
       DOCUMENTS_UNCHECKED_BANNER
     )
     expect(errorEntries(result)).toEqual([
-      {
+      uploadLine({
         level: 'error',
-        fields: {
-          err: unreadable,
-          status: SERVICE_UNAVAILABLE,
-          journeyId: result.journeyId
-        },
         message:
-          'Could not read the documents the service has taken on for this notification'
-      }
+          'Could not read the documents the service has taken on for this notification',
+        err: unreadable,
+        status: SERVICE_UNAVAILABLE,
+        journeyId: result.journeyId
+      })
     ])
   })
 
@@ -1192,11 +1189,14 @@ describe('documents — removing one, and the document cap', () => {
     })
     expect(result.response.statusCode).toBe(400)
     expect(result.after).toEqual(seed)
-    expectOneLogged(result.logger, {
-      level: 'info',
-      fields: { journeyId: result.journeyId, index: 7 },
-      message: 'Document removal refused: no document at the index'
-    })
+    expect(result.logger.entries).toEqual([
+      uploadLine({
+        level: 'info',
+        message: 'Document removal refused: no document at the index',
+        journeyId: result.journeyId,
+        index: 7
+      })
+    ])
   })
 
   it('Should refuse a remove whose index is not a number and delete nothing', async () => {
@@ -1249,11 +1249,11 @@ describe('documents — removing one, and the document cap', () => {
     ])
     expect(result.view.context.uploadFormUnavailable).toBe(false)
     expect(linesLogged(result, CONTINUE_AT_CAPACITY_LINE)).toEqual([
-      {
+      uploadLine({
         level: 'info',
-        fields: { journeyId: result.journeyId },
-        message: CONTINUE_AT_CAPACITY_LINE
-      }
+        message: CONTINUE_AT_CAPACITY_LINE,
+        journeyId: result.journeyId
+      })
     ])
   })
 
@@ -1299,7 +1299,9 @@ describe('documents — every save button finishes or refuses a part-filled docu
     })
     expect(result.after).toEqual(result.before)
     expect(result.logger.entries.map(({ message }) => message)).toEqual([
-      UPLOAD_SESSION_OPENED_LINE
+      expect.stringMatching(
+        new RegExp(`^${UPLOAD_SESSION_OPENED_LINE} for correlationId \\S+$`)
+      )
     ])
   })
 
@@ -1424,20 +1426,16 @@ describe('documents — scan-status poll and view context', () => {
       expect(result.response.payload.documents).toEqual([
         { uploadId, scanStatus: 'PENDING', tagKey: 'PENDING' }
       ])
-      expect(
-        result.logger.entries.filter(({ level }) => level === 'warn')
-      ).toEqual([
-        {
+      expect(linesAtLevel(result, 'warn')).toEqual([
+        uploadLine({
           level: 'warn',
-          fields: {
-            err,
-            status: HTTP_STATUS_INTERNAL_SERVER_ERROR,
-            journeyId: result.journeyId,
-            uploadId
-          },
           message:
-            'Could not read the document scan status, treating it as pending'
-        }
+            'Could not read the document scan status, treating it as pending',
+          err,
+          status: HTTP_STATUS_INTERNAL_SERVER_ERROR,
+          journeyId: result.journeyId,
+          uploadId
+        })
       ])
     } finally {
       read.mockRestore()
@@ -1731,14 +1729,14 @@ describe('documents — reading an uploaded file back', () => {
       seed: { documents: [storedDocument({ uploadId: 'up-held' })] }
     })
     expect(result.response.statusCode).toBe(404)
-    expectOneLogged(result.logger, {
-      level: 'info',
-      fields: {
+    expect(result.logger.entries).toEqual([
+      uploadLine({
+        level: 'info',
+        message: 'Document file refused: upload not held by the journey',
         journeyId: result.journeyId,
         uploadId: UNHELD_UPLOAD_ID
-      },
-      message: 'Document file refused: upload not held by the journey'
-    })
+      })
+    ])
   })
 
   it('Should answer 404 for a well-formed upload id the journey does not hold', async () => {
@@ -1819,20 +1817,19 @@ describe('documents — the add form when no upload session can be opened', () =
       const result = await driveHandler(get)
 
       expect(result.view.context.uploadFormUnavailable).toBe(true)
-      expect(
-        result.logger.entries.filter(({ message }) => message === unrecorded)
-      ).toEqual([
-        {
+      expect(linesLogged(result, unrecorded)).toEqual([
+        ecsLine({
           level: 'error',
+          message: expect.stringMatching(
+            new RegExp(`^${unrecorded} for correlationId \\S+$`)
+          ),
           fields: {
-            err,
-            status: SERVICE_UNAVAILABLE,
-            journeyId: result.journeyId,
-            uploadId: expect.any(String),
-            correlationId: expect.any(String)
-          },
-          message: unrecorded
-        }
+            error: loggedErrorOf(err),
+            http: { response: { status_code: SERVICE_UNAVAILABLE } },
+            event: { reference: result.journeyId },
+            'cdp-uploader': { uploadId: expect.any(String) }
+          }
+        })
       ])
     } finally {
       register.mockRestore()
@@ -1851,18 +1848,14 @@ describe('documents — the add form when no upload session can be opened', () =
       expect(result.view.context.uploadFormUnavailable).toBe(true)
       expect(result.view.context.uploadPath).toBeUndefined()
       expect(summaryTexts(result)).toContain(UPLOAD_UNAVAILABLE_MESSAGE)
-      expect(
-        result.logger.entries.filter(({ level }) => level === 'error')
-      ).toEqual([
-        {
+      expect(errorEntries(result)).toEqual([
+        uploadLine({
           level: 'error',
-          fields: {
-            err,
-            status: SERVICE_UNAVAILABLE,
-            journeyId: result.journeyId
-          },
-          message: 'Could not open an upload session'
-        }
+          message: 'Could not open an upload session',
+          err,
+          status: SERVICE_UNAVAILABLE,
+          journeyId: result.journeyId
+        })
       ])
 
       const page = renderedPageOf(result)
@@ -2025,20 +2018,16 @@ describe('documents — the session the add form posts to', () => {
     expect(refreshed.view.context.uploadSession).not.toBe(
       opened.view.context.uploadSession
     )
-    expect(
-      refreshed.logger.entries.filter(({ level }) => level === 'warn')
-    ).toEqual([
-      {
+    expect(linesAtLevel(refreshed, 'warn')).toEqual([
+      uploadLine({
         level: 'warn',
-        fields: {
-          err: unreadable,
-          status: SERVICE_UNAVAILABLE,
-          journeyId: opened.journeyId,
-          correlationId: opened.view.context.uploadSession
-        },
         message:
-          'Could not read the upload session this page already opened, opening another'
-      }
+          'Could not read the upload session this page already opened, opening another',
+        err: unreadable,
+        status: SERVICE_UNAVAILABLE,
+        journeyId: opened.journeyId,
+        correlationId: opened.view.context.uploadSession
+      })
     ])
   })
 
@@ -2099,25 +2088,22 @@ describe('documents — the session the add form posts to', () => {
     })
 
     expect(refreshed.logger.entries).toEqual([
-      {
+      uploadLine({
         level: 'info',
-        fields: {
-          journeyId: opened.journeyId,
-          uploadId: spentUploadId,
-          correlationId: spentSession,
-          uploadStatus: UPLOAD_SCANNING
-        },
-        message: 'Upload session has already taken a file, opening another'
-      },
-      {
+        message: 'Upload session has already taken a file, opening another',
+        journeyId: opened.journeyId,
+        uploadId: spentUploadId,
+        uploadStatus: UPLOAD_SCANNING,
+        correlationId: spentSession
+      }),
+      ecsLine({
         level: 'info',
+        message: `${UPLOAD_SESSION_OPENED_LINE} for correlationId ${refreshed.view.context.uploadSession}`,
         fields: {
-          journeyId: opened.journeyId,
-          uploadId: expect.any(String),
-          correlationId: refreshed.view.context.uploadSession
-        },
-        message: UPLOAD_SESSION_OPENED_LINE
-      }
+          event: { reference: opened.journeyId },
+          'cdp-uploader': { uploadId: expect.any(String) }
+        }
+      })
     ])
   })
 })
@@ -2150,11 +2136,14 @@ describe('documents — backend and upload service failures', () => {
     retryRemoveIndex: '0',
     retryRemoveUploadId: ALREADY_REMOVED_UPLOAD_ID
   }
-  const alreadyRemovedEntry = (journeyId) => ({
-    level: 'info',
-    fields: { journeyId, index: 0, uploadId: ALREADY_REMOVED_UPLOAD_ID },
-    message: 'Document already removed: saving the notification without it'
-  })
+  const alreadyRemovedLine = (journeyId) =>
+    uploadLine({
+      level: 'info',
+      message: 'Document already removed: saving the notification without it',
+      journeyId,
+      uploadId: ALREADY_REMOVED_UPLOAD_ID,
+      index: 0
+    })
 
   const seededUpload = async () => {
     const uploadId = await registeredUpload('itahc.pdf')
@@ -2176,11 +2165,15 @@ describe('documents — backend and upload service failures', () => {
     })
     expect(result.response.redirect).toBeDefined()
     expect(result.after).toEqual(seed)
-    expectOneLogged(result.logger, {
-      level: 'warn',
-      fields: { journeyId: result.journeyId, uploadId, err: failure },
-      message: 'Document not removed: upload service failed, document kept'
-    })
+    expect(result.logger.entries).toEqual([
+      uploadLine({
+        level: 'warn',
+        message: 'Document not removed: upload service failed, document kept',
+        err: failure,
+        journeyId: result.journeyId,
+        uploadId
+      })
+    ])
     spy.mockRestore()
   })
 
@@ -2196,18 +2189,23 @@ describe('documents — backend and upload service failures', () => {
     expect(result.view.context.recoverableError).toBe(true)
     expect(result.after).toEqual(seed)
     expect(result.logger.entries).toContainEqual(
-      saveFallbackEntry({
-        journeyId: result.journeyId,
-        index: 0,
-        uploadId
-      })
+      ecsLine(
+        saveFallbackLine({
+          journeyId: result.journeyId,
+          action: 'remove-document',
+          index: 0,
+          uploadId
+        })
+      )
     )
   })
 
   it('Should log that a retried removal found the document already gone, then save the notification without it', async () => {
     const result = await driveHandler(post, { payload: retryRemovalPayload })
     expect(result.response.redirect).toContain(DOCUMENTS_SLUG)
-    expectOneLogged(result.logger, alreadyRemovedEntry(result.journeyId))
+    expect(result.logger.entries).toEqual([
+      alreadyRemovedLine(result.journeyId)
+    ])
   })
 
   it('Should log the retried removal save fallback at info, with the index and the upload id, when the notification still cannot be saved', async () => {
@@ -2218,14 +2216,17 @@ describe('documents — backend and upload service failures', () => {
     })
     expect(result.response.statusCode).toBe(500)
     expect(result.logger.entries).toContainEqual(
-      alreadyRemovedEntry(result.journeyId)
+      alreadyRemovedLine(result.journeyId)
     )
     expect(result.logger.entries).toContainEqual(
-      saveFallbackEntry({
-        journeyId: result.journeyId,
-        index: 0,
-        uploadId: ALREADY_REMOVED_UPLOAD_ID
-      })
+      ecsLine(
+        saveFallbackLine({
+          journeyId: result.journeyId,
+          action: 'save-document-removal',
+          index: 0,
+          uploadId: ALREADY_REMOVED_UPLOAD_ID
+        })
+      )
     )
   })
 })

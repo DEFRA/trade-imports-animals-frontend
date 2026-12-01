@@ -4,6 +4,10 @@ import { config } from '../config/config.js'
 import { defraIdDiscoveryCall } from '../server/common/test-helpers/defra-id-network.js'
 import { recordEmfDocuments } from '../server/common/test-helpers/emf-documents.js'
 import { restoreConfigAfterEach } from '../server/common/test-helpers/restore-config-after-each.js'
+import {
+  ECS_PLATFORM_FIELDS,
+  recordingLogger
+} from '../server/common/test-helpers/ecs-log-lines.js'
 
 const wreckGetMock = vi.hoisted(() => vi.fn())
 const getTraceIdMock = vi.hoisted(() => vi.fn())
@@ -44,7 +48,7 @@ describe('getOidcConfigWithRetry', () => {
     config.set('defraId.oidcDiscoveryUrl', discoveryUrl)
     getTraceIdMock.mockReturnValue('test-trace-id')
 
-    logger = { warn: vi.fn() }
+    logger = recordingLogger()
   })
 
   afterEach(() => {
@@ -57,7 +61,7 @@ describe('getOidcConfigWithRetry', () => {
     await expect(getOidcConfigWithRetry(logger)).resolves.toEqual(payload)
 
     expect(wreckGetMock).toHaveBeenCalledTimes(1)
-    expect(logger.warn).not.toHaveBeenCalled()
+    expect(logger.entries).toEqual([])
   })
 
   test('retries after a timeout, returns the document once the provider answers, and records a failed then a successful defra-id openid-configuration call', async () => {
@@ -79,7 +83,20 @@ describe('getOidcConfigWithRetry', () => {
 
     await expect(tracked).resolves.toEqual(payload)
     expect(wreckGetMock).toHaveBeenCalledTimes(2)
-    expect(logger.warn).toHaveBeenCalledTimes(1)
+    expect(logger.entries).toEqual([
+      {
+        ...ECS_PLATFORM_FIELDS,
+        'log.level': 'warn',
+        message: 'OIDC discovery failed on attempt 1, retrying',
+        url: { full: discoveryUrl },
+        error: {
+          type: 'AggregateError',
+          message: 'ETIMEDOUT',
+          code: 'ETIMEDOUT',
+          stack_trace: expect.stringMatching(/^AggregateError: ETIMEDOUT/)
+        }
+      }
+    ])
     await vi.waitFor(() =>
       expect(emf.externalCalls()).toEqual([
         failedDiscoveryCall,
@@ -109,7 +126,11 @@ describe('getOidcConfigWithRetry', () => {
     )
     expect(error.cause.code).toBe('ETIMEDOUT')
     expect(wreckGetMock).toHaveBeenCalledTimes(4)
-    expect(logger.warn).toHaveBeenCalledTimes(3)
+    expect(logger.entries.map(({ message }) => message)).toEqual([
+      'OIDC discovery failed on attempt 1, retrying',
+      'OIDC discovery failed on attempt 2, retrying',
+      'OIDC discovery failed on attempt 3, retrying'
+    ])
     await vi.waitFor(() =>
       expect(emf.externalCalls()).toEqual(Array(4).fill(failedDiscoveryCall))
     )

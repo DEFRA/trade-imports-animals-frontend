@@ -92,12 +92,8 @@ const noAnimalIdentifiedSeed = () => ({
 const expectNoAddressableAnimalLogged = (result, { reason, message }) =>
   expectOneLogged(result.logger, {
     level: 'info',
-    message,
-    fields: expect.objectContaining({
-      journeyId: result.journeyId,
-      reason,
-      commodityCodes: [FELIS_CATUS_ROW.commodityCode]
-    })
+    message: `${message} for commodityCodes ${FELIS_CATUS_ROW.commodityCode}`,
+    fields: { event: { reference: result.journeyId, reason } }
   })
 
 const NO_ANIMAL_COUNTED_SHOWN_LOG = {
@@ -138,18 +134,16 @@ const expectSkippedToAddressesWithOneLog = (result) => {
     pagePath(result.journeyId, addressesPage.slug)
   )
   expect(result.after.commodityLines).toEqual([BOS_TAURUS_ROW])
-  expect(result.logger.entries).toEqual([
-    {
-      level: 'info',
-      message:
-        'Permanent address skipped: no animal on this consignment needs a permanent address',
-      fields: expect.objectContaining({
-        journeyId: result.journeyId,
-        reason: 'no-animal-needs-permanent-address',
-        commodityCodes: [BOS_TAURUS_ROW.commodityCode]
-      })
+  expectOneLogged(result.logger, {
+    level: 'info',
+    message: `Permanent address skipped: no animal on this consignment needs a permanent address for commodityCodes ${BOS_TAURUS_ROW.commodityCode}`,
+    fields: {
+      event: {
+        reference: result.journeyId,
+        reason: 'no-animal-needs-permanent-address'
+      }
     }
-  ])
+  })
 }
 
 describe('permanent-address — the guard', () => {
@@ -829,10 +823,10 @@ describe('permanent-address — a refused save', () => {
     const [nameField] = cardsFrom(result)[0].addressFields
     expect(nameField.value).toBe(HAND_ENTERED_ADDRESS.nameOrOrganisationName)
     expect(
-      result.logger.entries.filter(
-        ({ message }) =>
-          message ===
+      result.logger.entries.filter(({ message }) =>
+        message.startsWith(
           'Save failed on a recoverable backend error, fallback response sent'
+        )
       )
     ).toHaveLength(1)
   })

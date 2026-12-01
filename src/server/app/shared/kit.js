@@ -13,6 +13,8 @@ import { copy as sharedEn } from './copy.en.js'
 import { copy as sharedCy } from './copy.cy.js'
 import { isRecoverableBackendError } from '../services/persistence/records/errors.js'
 import { errFieldUnlessLogged } from '../../common/helpers/logging/logged-error.js'
+import { journeyEventFields } from '../../common/helpers/logging/log-fields.js'
+import { messageNaming } from '../../common/helpers/logging/message-naming.js'
 import { carryTrail, pushTrail, readReturnMarker } from './trail.js'
 
 export {
@@ -146,7 +148,9 @@ export const SAVE_FALLBACK_LOG_MESSAGE =
  * are the field keys, never the messages.
  *
  * @param {object} request - the request being answered.
- * @param {object} [options] - other keys (the named reason, ids) are logged as given.
+ * @param {object} [options] - other keys (ids, the values decided about) are
+ * named in the message.
+ * @param {string} [options.reason] - the named reason, logged as `event.reason`.
  * @param {'info'|'warn'} [options.level='info'] - the pino level to log at.
  * @param {object} [options.fieldErrors] - map of field key to the message the
  * page shows (may be empty). Only for a refusal that is not the user's own
@@ -155,16 +159,14 @@ export const SAVE_FALLBACK_LOG_MESSAGE =
  */
 export const logRefusal = (
   request,
-  { fieldErrors = {}, level = 'info', ...details } = {}
+  { fieldErrors = {}, level = 'info', reason, ...details } = {}
 ) =>
   request.logger[level](
-    {
+    journeyEventFields({ journeyId: request.params.journeyId, reason }),
+    messageNaming(REFUSAL_LOG_MESSAGE, {
       ...details,
-      journeyId: request.params.journeyId,
-      route: request.route?.path,
       errorCodes: Object.keys(fieldErrors)
-    },
-    REFUSAL_LOG_MESSAGE
+    })
   )
 
 const HUB_EXIT_FIELD = 'exit'
@@ -220,14 +222,15 @@ const nextPagePath = (request, page, scope) => {
   }
   if (landing.unopened) {
     request.logger.info(
-      {
-        journeyId,
-        route: request.route?.path,
-        savedPageId: page.id,
-        unopenedPageId: landing.unopened.pageId,
-        missingAnswerIds: landing.unopened.missingAnswerIds
-      },
-      'Save and continue opened the page that asks for a missing earlier answer'
+      journeyEventFields({ journeyId }),
+      messageNaming(
+        'Save and continue opened the page that asks for a missing earlier answer',
+        {
+          savedPageId: page.id,
+          unopenedPageId: landing.unopened.pageId,
+          missingAnswerIds: landing.unopened.missingAnswerIds
+        }
+      )
     )
   }
   return landing.path
@@ -365,12 +368,10 @@ export const recoverableSave = async (
     if (isRecoverableBackendError(error)) {
       request.logger.info(
         {
-          ...ids,
-          journeyId: request.params.journeyId,
-          route: request.route?.path,
+          ...journeyEventFields({ journeyId: request.params.journeyId }),
           ...errFieldUnlessLogged(error)
         },
-        SAVE_FALLBACK_LOG_MESSAGE
+        messageNaming(SAVE_FALLBACK_LOG_MESSAGE, ids)
       )
       return { failure: await onRecoverableFailure(error) }
     }
@@ -384,11 +385,11 @@ const redirectOnStaleAction = (post) => async (request, h) => {
   } catch (error) {
     if (isStaleConcurrencyRefusal(error)) {
       request.logger.info(
-        {
-          journeyId: request.params.journeyId,
-          postedConcurrencyToken: request.payload?.concurrencyToken
-        },
-        'Save refused: the notification changed since the page was shown'
+        journeyEventFields({ journeyId: request.params.journeyId }),
+        messageNaming(
+          'Save refused: the notification changed since the page was shown',
+          { postedConcurrencyToken: request.payload?.concurrencyToken }
+        )
       )
       const query = request.url.searchParams
       query.set('staleAction', '1')

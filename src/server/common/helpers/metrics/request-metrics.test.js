@@ -16,7 +16,10 @@ import {
   countSessionResolution
 } from '../call-counts/call-counts.js'
 import { config } from '../../../../config/config.js'
-import { recordEcsLogLines } from '../../test-helpers/ecs-log-lines.js'
+import {
+  ECS_PLATFORM_FIELDS,
+  recordEcsLogLines
+} from '../../test-helpers/ecs-log-lines.js'
 import { recordEmfDocuments } from '../../test-helpers/emf-documents.js'
 import { restoreConfigAfterEach } from '../../test-helpers/restore-config-after-each.js'
 
@@ -306,18 +309,24 @@ describe('request metrics registration', () => {
   const ecsLog = recordEcsLogLines()
   restoreConfigAfterEach([PAGE_REQUEST_METRICS_ENABLED_KEY])
 
-  test.each([true, false])(
-    'logs once at info that it registered with callCountsMetricsEnabled %s',
-    async (enabled) => {
+  test.each([
+    [true, 'on'],
+    [false, 'off']
+  ])(
+    'with call-count metrics enabled %s, logs once at info that it registered with them %s',
+    async (enabled, state) => {
       config.set(PAGE_REQUEST_METRICS_ENABLED_KEY, enabled)
       const server = hapi.server()
 
       await server.register([callCounts, requestMetrics])
 
-      const registered = ecsLog.linesWithMessage('Request metrics registered')
-      expect(registered).toHaveLength(1)
-      expect(registered[0]['log.level']).toBe('info')
-      expect(registered[0].callCountsMetricsEnabled).toBe(enabled)
+      expect(ecsLog.lines()).toEqual([
+        {
+          ...ECS_PLATFORM_FIELDS,
+          'log.level': 'info',
+          message: `Request metrics registered, call-count metrics ${state}`
+        }
+      ])
     }
   )
 })

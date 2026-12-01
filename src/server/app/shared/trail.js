@@ -1,4 +1,6 @@
 import { dashboardPath, hubPath, pagePath } from './paths.js'
+import { journeyEventFields } from '../../common/helpers/logging/log-fields.js'
+import { messageNaming } from '../../common/helpers/logging/message-naming.js'
 import {
   journeyInsTypeQuestionUrl,
   journeySections
@@ -46,12 +48,8 @@ const warnOncePerRequest = (request, loggedFlag, details, message) => {
   flags.add(loggedFlag)
   loggedWarnings.set(request, flags)
   request.logger.warn(
-    {
-      journeyId: request.params?.journeyId,
-      route: request.route?.path,
-      ...details
-    },
-    message
+    journeyEventFields({ journeyId: request.params?.journeyId }),
+    messageNaming(message, details)
   )
 }
 

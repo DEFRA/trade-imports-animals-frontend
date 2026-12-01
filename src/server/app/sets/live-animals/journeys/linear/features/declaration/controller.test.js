@@ -93,11 +93,10 @@ const drivePost = async ({
 const expectRefusalLogged = (result, expectedRefusal) =>
   expectOneLogged(result.logger, {
     level: 'info',
-    fields: expect.objectContaining({
-      journeyId: result.journeyId,
-      refusal: expectedRefusal
-    }),
-    message: 'Declaration refused'
+    fields: {
+      event: { reference: result.journeyId, reason: expectedRefusal }
+    },
+    message: expect.stringMatching(/^Declaration refused for status \S+/)
   })
 
 const editElsewhere = (journeyId) =>

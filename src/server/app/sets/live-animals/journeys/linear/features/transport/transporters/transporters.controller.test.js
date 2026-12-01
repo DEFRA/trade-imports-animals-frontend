@@ -2,8 +2,14 @@ import { SET_ID } from '../../../../../set.js'
 import { describe, expect, it } from 'vitest'
 
 import {
+  addressBookAnswering,
+  addressBookPage
+} from '../../../../../../../engine/address-book-test-support.js'
+import {
   authenticatedCredentials,
   driveHandler,
+  ecsLine,
+  resetMocksAndConfigAfterTests,
   refusingSaves,
   reviewChangeLinkQuery,
   expectNoRefusalLogged,
@@ -690,7 +696,9 @@ describe('GET /transporters — an unfinished add', () => {
   const RESTART_LOG_MESSAGE =
     'Transporter type question will restart blank: the trader never saved an add for it'
   const restartLogEntries = (logger) =>
-    logger.entries.filter(({ message }) => message === RESTART_LOG_MESSAGE)
+    logger.entries.filter(({ message }) =>
+      message.startsWith(RESTART_LOG_MESSAGE)
+    )
 
   it('Should log the abandonment and commit the restart flag once, not again on a second GET of the same abandoned state', async () => {
     const first = await driveHandler(getHandler, {
@@ -708,5 +716,48 @@ describe('GET /transporters — an unfinished add', () => {
 
     expect(restartLogEntries(second.logger)).toHaveLength(0)
     expect(second.cookies[flowOnlyAnswersCookie()]).toBeUndefined()
+  })
+})
+
+describe('/transporters — the address book unavailable while a stored pick is checked', () => {
+  useStubbedJourney(SET_ID, dispatchPages)
+  resetMocksAndConfigAfterTests()
+
+  it('Should keep the shipped pick and log one warning with the journey id and the organisation', async () => {
+    let transporterCalls = 0
+    addressBookAnswering(() => {
+      transporterCalls += 1
+      return transporterCalls === 1
+        ? { status: 503, statusText: 'Service Unavailable' }
+        : addressBookPage([])
+    })
+
+    const result = await driveHandler(getHandler, {
+      seed: {
+        transporterType: COMMERCIAL,
+        commercialTransporter: { name: GARCIA_NAME }
+      }
+    })
+
+    expect(rowFor(result.view.context, GARCIA_ID).checked).toBe(true)
+    expect(
+      result.logger.entries.filter(({ message }) =>
+        message.startsWith('Address book unavailable')
+      )
+    ).toEqual([
+      ecsLine({
+        level: 'warn',
+        message: `Address book unavailable while checking a stored transporter pick is still on the list; falling back to the shipped list for organisationId ${authenticatedCredentials.organisationId}`,
+        fields: {
+          error: {
+            type: 'BackendRequestError',
+            message:
+              'address-book refused to list transporters: 503 Service Unavailable',
+            stack_trace: expect.stringMatching(/^BackendRequestError: /)
+          },
+          event: { reference: result.journeyId }
+        }
+      })
+    ])
   })
 })

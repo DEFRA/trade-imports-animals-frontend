@@ -1,3 +1,5 @@
+import { journeyEventFields } from '../../../../../../../common/helpers/logging/log-fields.js'
+import { messageNaming } from '../../../../../../../common/helpers/logging/message-naming.js'
 import {
   createPath,
   createRoutePath,
@@ -123,12 +125,11 @@ const listGet = async (request, h) => renderDashboard(request, h)
 const openNewNotification = async (request, h, { startPlace }) => {
   const journey = await startJourney(request, h)
   request.logger.info(
-    {
-      journeyId: journey.journeyId,
+    journeyEventFields({ journeyId: journey.journeyId }),
+    messageNaming('New notification opened', {
       startPlace,
       organisationId: organisationIdOf(request)
-    },
-    'New notification opened'
+    })
   )
   return h.redirect(
     withTrail(pagePath(journey.journeyId, originPage.slug), [startPlace])

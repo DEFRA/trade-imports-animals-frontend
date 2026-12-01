@@ -5,7 +5,8 @@ import { backendFetch } from '../../../../../../common/helpers/backend-client/ba
 import { markErrorLogged } from '../../../../../../common/helpers/logging/logged-error.js'
 import { BackendRequestError } from '../../errors.js'
 import { HTTP_CONFLICT } from '../config.js'
-import { journeyReferenceFields } from '../journey-reference-fields.js'
+import { journeyEventFields } from '../../../../../../common/helpers/logging/log-fields.js'
+import { messageNaming } from '../../../../../../common/helpers/logging/message-naming.js'
 import { logger } from '../logger.js'
 
 export const requestBackend = (operation, url, { method, body }) =>
@@ -15,21 +16,12 @@ export const requestBackend = (operation, url, { method, body }) =>
     body: body === undefined ? undefined : JSON.stringify(body)
   })
 
-const refusalMessage = (otherIds) => {
-  const named = Object.entries(otherIds)
-    .filter(([, id]) => id != null)
-    .map(([name, id]) => `${name} ${id}`)
-  return named.length === 0
-    ? 'Backend refused request'
-    : `Backend refused request for ${named.join(', ')}`
-}
-
 const logUnreadRefusalCode = (err, response, journeyId) =>
   logger.warn(
     {
       err,
       http: { response: { status_code: response.status } },
-      ...journeyReferenceFields(journeyId)
+      ...journeyEventFields({ journeyId })
     },
     'Backend refusal code could not be read'
   )
@@ -64,8 +56,8 @@ export const refuseUnlessOk = async (
       journeyId
     )
     logger.warn(
-      { err: error, ...journeyReferenceFields(journeyId) },
-      refusalMessage(otherIds)
+      { err: error, ...journeyEventFields({ journeyId }) },
+      messageNaming('Backend refused request', otherIds)
     )
     throw markErrorLogged(error)
   }

@@ -5,6 +5,10 @@ import { statusCodes } from '../common/constants/status-codes.js'
 import { mockOidcConfig } from '../common/test-helpers/mock-oidc-config.js'
 import { sessionAuth } from '../common/test-helpers/session-auth.js'
 import { recordEmfDocuments } from '../common/test-helpers/emf-documents.js'
+import {
+  ECS_PLATFORM_FIELDS,
+  recordEcsLogLines
+} from '../common/test-helpers/ecs-log-lines.js'
 import { verifyToken } from '../../auth/verify-token.js'
 import { getPermissions } from '../../auth/get-permissions.js'
 import { TOKEN_EXCHANGE_STARTED_AT_KEY } from '../../auth/token-exchange-timer.js'
@@ -193,6 +197,46 @@ describe('#authController', () => {
     )
     expect(verifyToken).toHaveBeenCalledWith(MOCK_TOKEN)
     expect(getPermissions).toHaveBeenCalledWith('CRN123', 'org-1', MOCK_TOKEN)
+  })
+
+  describe('the lines a refused sign-in logs', () => {
+    const ecsLog = recordEcsLogLines()
+
+    test('GET /auth/sign-in-oidc logs a token with no organisation at error, with no id of the user', async () => {
+      await signInOidc({ organisationId: null })
+
+      expect(ecsLog.linesAtLevel('error')).toEqual([
+        {
+          ...ECS_PLATFORM_FIELDS,
+          'log.level': 'error',
+          message: 'Sign-in rejected: missing organisationId in Defra ID token',
+          url: { path: SIGN_IN_OIDC_URL }
+        }
+      ])
+    })
+
+    test('GET /auth/sign-in-oidc logs a sign-in Bell did not authenticate at error, with its error', async () => {
+      await server.inject({
+        method: 'GET',
+        url: `${SIGN_IN_OIDC_URL}?code=unused&state=unmatched&refresh=1`
+      })
+
+      expect(ecsLog.linesAtLevel('error')).toEqual([
+        {
+          ...ECS_PLATFORM_FIELDS,
+          'log.level': 'error',
+          message: 'Bell auth failed for /auth/sign-in-oidc',
+          url: { path: SIGN_IN_OIDC_URL },
+          error: {
+            type: 'Error',
+            message: 'Missing defra-id request token cookie',
+            stack_trace: expect.stringMatching(
+              /^Error: Missing defra-id request token cookie\n/
+            )
+          }
+        }
+      ])
+    })
   })
 
   describe('Defra ID token exchange metrics', () => {

@@ -1,18 +1,24 @@
 import { createLogger } from './logger.js'
-import { recordEcsLogLines } from '../../test-helpers/ecs-log-lines.js'
+import {
+  ECS_PLATFORM_FIELDS,
+  recordEcsLogLines
+} from '../../test-helpers/ecs-log-lines.js'
 
 describe('createLogger', () => {
   const ecsLog = recordEcsLogLines()
 
   test('writes a fatal line from a child logger in ECS, with the child bindings', () => {
-    createLogger().child({ dependency: 'redis' }).fatal('Redis unreachable')
+    createLogger()
+      .child({ server: { address: 'redis:6379' } })
+      .fatal('Redis unreachable')
 
     expect(ecsLog.lines()).toEqual([
-      expect.objectContaining({
+      {
+        ...ECS_PLATFORM_FIELDS,
         'log.level': 'fatal',
         message: 'Redis unreachable',
-        dependency: 'redis'
-      })
+        server: { address: 'redis:6379' }
+      }
     ])
   })
 
@@ -31,9 +37,28 @@ describe('createLogger', () => {
     })
   })
 
-  test('writes a field named error that is not an err as it was given', () => {
-    createLogger().warn({ error: { reason: 'quota' } }, 'Refused')
+  test.each([
+    ['text', 'access_denied', 'access_denied'],
+    ['an object', { reason: 'denied' }, '{"reason":"denied"}']
+  ])(
+    'writes an err that is %s, not an Error, as the ECS error message',
+    (_kind, err, message) => {
+      createLogger().error({ err }, 'Sign-in failed')
 
-    expect(ecsLog.lines()[0].error).toEqual({ reason: 'quota' })
+      expect(ecsLog.lines()).toEqual([
+        {
+          ...ECS_PLATFORM_FIELDS,
+          'log.level': 'error',
+          message: 'Sign-in failed',
+          error: { message }
+        }
+      ])
+    }
+  )
+
+  test('writes a field named error that is not an err as it was given', () => {
+    createLogger().warn({ error: { code: 'QUOTA' } }, 'Refused')
+
+    expect(ecsLog.lines()[0].error).toEqual({ code: 'QUOTA' })
   })
 })

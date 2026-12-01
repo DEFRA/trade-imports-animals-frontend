@@ -1,3 +1,5 @@
+import { journeyEventFields } from '../../../../../../../common/helpers/logging/log-fields.js'
+import { messageNaming } from '../../../../../../../common/helpers/logging/message-naming.js'
 import {
   dashboardPath,
   pagePath,
@@ -30,8 +32,8 @@ const deletable = (journey) =>
 
 const redirectDeleteRefused = (request, h, { journeyId, status }, refusal) => {
   request.logger.info(
-    { journeyId, ...(status != null && { status }), refusal },
-    'Delete refused'
+    journeyEventFields({ journeyId, reason: refusal }),
+    messageNaming('Delete refused', { status })
   )
   return h.redirect(dashboardPath())
 }

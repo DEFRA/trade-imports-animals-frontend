@@ -9,7 +9,10 @@ import {
   EMF_TEST_NAMESPACE,
   recordEmfDocuments
 } from '../../test-helpers/emf-documents.js'
-import { recordEcsLogLines } from '../../test-helpers/ecs-log-lines.js'
+import {
+  ECS_PLATFORM_FIELDS,
+  recordEcsLogLines
+} from '../../test-helpers/ecs-log-lines.js'
 
 describe('publish metrics', () => {
   const ecsLog = recordEcsLogLines()
@@ -46,7 +49,7 @@ describe('publish metrics', () => {
     expect(document['journey.started']).toBe(1)
   })
 
-  test('a document that cannot be written is logged at warn with the error, its dimensions and the metric names', async () => {
+  test('a document that cannot be written is logged at warn with the error, and its metric names and dimensions in the message', async () => {
     const metricsLogger = {
       setNamespace: vi.fn(() => metricsLogger),
       putMetric: vi.fn(() => metricsLogger),
@@ -66,17 +69,18 @@ describe('publish metrics', () => {
     )
 
     await vi.waitFor(() => expect(ecsLog.lines()).toHaveLength(1))
-    const [line] = ecsLog.lines()
-    expect(line['log.level']).toBe('warn')
-    expect(line.message).toBe('Could not publish metrics')
-    expect(line.dimensions).toEqual({
-      dependency: 'address-book',
-      operation: 'list-addresses'
-    })
-    expect(line.metrics).toEqual([
-      'external.call.duration',
-      'external.call.failure'
+    expect(ecsLog.lines()).toEqual([
+      {
+        ...ECS_PLATFORM_FIELDS,
+        'log.level': 'warn',
+        message:
+          'Could not publish metrics external.call.duration, external.call.failure for dependency address-book, operation list-addresses',
+        error: {
+          type: 'Error',
+          message: 'agent unavailable',
+          stack_trace: expect.stringMatching(/^Error: agent unavailable\n/)
+        }
+      }
     ])
-    expect(line.error.message).toBe('agent unavailable')
   })
 })

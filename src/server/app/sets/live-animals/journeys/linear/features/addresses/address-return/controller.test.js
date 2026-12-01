@@ -13,6 +13,7 @@ import {
   useStubbedJourney
 } from '../../../../../../../engine/test-support.js'
 import { addressBookAnswering } from '../../../../../../../engine/address-book-test-support.js'
+import { messageNaming } from '../../../../../../../../common/helpers/logging/message-naming.js'
 import { dispatchPages } from '../../index.js'
 import { consignor } from '../../../../../obligations/index.js'
 import { hubPath, pagePath } from '../../../../../../../shared/paths.js'
@@ -62,10 +63,10 @@ const newAddressBody = () =>
     countryCode: 'GB'
   })
 
-const landedLog = (journeyId, fields) => ({
+const landedLog = (journeyId, details) => ({
   level: 'info',
-  fields: { journeyId, ...fields },
-  message: 'Returned from the address book'
+  fields: { event: { reference: journeyId } },
+  message: messageNaming('Returned from the address book', details)
 })
 
 const heldAnswers = { consignor: { name: 'Held Farm' } }
@@ -95,8 +96,12 @@ const expectRefused = (
   expect(answersAfter).toEqual(heldAnswers)
   expectOneLogged(logger, {
     level: 'warn',
-    fields: { journeyId, fulfilmentId, landing, partyId, reason },
-    message: 'Address return refused'
+    fields: { event: { reference: journeyId, reason } },
+    message: messageNaming('Address return refused', {
+      fulfilmentId,
+      landing,
+      partyId
+    })
   })
 }
 
@@ -282,12 +287,10 @@ function addressNotReadableTests() {
         expectOneLogged(result.logger, {
           level: 'info',
           fields: {
-            journeyId: result.journeyId,
-            partyId: 'consignor',
-            addressId: 'missing-address',
-            reason: 'address-not-found'
+            event: { reference: result.journeyId, reason: 'address-not-found' }
           },
-          message: 'Returned address not found, party page shown again'
+          message:
+            'Returned address not found, party page shown again for partyId consignor, addressId missing-address'
         })
       })
 
@@ -327,12 +330,14 @@ function addressNotReadableTests() {
         expectOneLogged(result.logger, {
           level: 'warn',
           fields: {
-            journeyId: result.journeyId,
-            partyId: 'consignor',
-            addressId: newAddressId,
-            err: expect.objectContaining({ status: 503 })
+            event: { reference: result.journeyId },
+            error: {
+              type: 'BackendRequestError',
+              message: expect.stringMatching(/: 503 Service Unavailable$/),
+              stack_trace: expect.stringMatching(/^BackendRequestError: /)
+            }
           },
-          message: 'Returned address could not be read, party page shown again'
+          message: `Returned address could not be read, party page shown again for partyId consignor, addressId ${newAddressId}`
         })
       })
     }

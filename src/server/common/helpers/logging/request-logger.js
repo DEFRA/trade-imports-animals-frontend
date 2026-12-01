@@ -1,6 +1,6 @@
 import hapiPino from 'hapi-pino'
 
-import { loggerOptions } from './logger-options.js'
+import { createLogger } from './logger.js'
 
 const pathToIgnore = (_, request) =>
   request.path === '/public' ||
@@ -11,8 +11,10 @@ const pathToIgnore = (_, request) =>
 const requestLogger = {
   plugin: hapiPino,
   options: {
+    instance: createLogger(),
     ignoreFunc: pathToIgnore,
-    ...loggerOptions
+    logEvents: ['response', 'request-error'],
+    getChildBindings: (request) => ({ url: { path: request.path } })
   }
 }
 

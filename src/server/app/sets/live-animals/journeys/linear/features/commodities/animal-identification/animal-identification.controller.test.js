@@ -11,6 +11,7 @@ import { records as recordsStub } from '../../../../../../../services/persistenc
 import { session as sessionStub } from '../../../../../../../services/persistence/session/stub.js'
 import {
   driveHandler,
+  ecsLine,
   expectNoRefusalLogged,
   expectOneRefusalLogged,
   expectRemovalRefusedLogged,
@@ -1162,23 +1163,18 @@ describe(`${SUITE} — a notification that holds no commodity line`, () => {
     expect(result.view).toBeUndefined()
     expect(result.after).toEqual(untouchedEmptyAnswers)
     expect(result.logger.entries).toEqual([
-      {
+      ecsLine({
         level: 'info',
-        fields: { journeyId: result.journeyId },
+        fields: { event: { reference: result.journeyId } },
         message:
           'Animal identification skipped: the notification holds no commodity line to identify'
-      },
-      {
+      }),
+      ecsLine({
         level: 'info',
-        fields: {
-          journeyId: result.journeyId,
-          savedPageId: 'animalIdentification',
-          unopenedPageId: 'additional-details',
-          missingAnswerIds: ['commodityCode']
-        },
+        fields: { event: { reference: result.journeyId } },
         message:
-          'Save and continue opened the page that asks for a missing earlier answer'
-      }
+          'Save and continue opened the page that asks for a missing earlier answer for savedPageId animalIdentification, unopenedPageId additional-details, missingAnswerIds commodityCode'
+      })
     ])
   })
 

@@ -26,12 +26,17 @@ const publishMetrics = async (dimensions, metrics) => {
  * @param {Record<string, string>} dimensions - the dimensions every metric is published with
  * @param {Array<{ name: string, value: number, unit: string }>} metrics - the metrics, by their dot-case names
  */
+const unpublishedMetricsMessage = (dimensions, metrics) => {
+  const names = metrics.map(({ name }) => name).join(', ')
+  const namedDimensions = Object.entries(dimensions)
+    .map(([dimension, value]) => `${dimension} ${value}`)
+    .join(', ')
+  return `Could not publish metrics ${names} for ${namedDimensions}`
+}
+
 export const publishMetricsInBackground = (dimensions, metrics) => {
   publishMetrics(dimensions, metrics).catch((error) => {
-    logger.warn(
-      { err: error, dimensions, metrics: metrics.map(({ name }) => name) },
-      'Could not publish metrics'
-    )
+    logger.warn({ err: error }, unpublishedMetricsMessage(dimensions, metrics))
   })
 }
 

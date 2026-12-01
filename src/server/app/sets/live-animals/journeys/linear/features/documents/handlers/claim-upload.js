@@ -15,6 +15,7 @@ import {
 } from '../form/payload.js'
 import { atDocumentCapacity } from '../contracts/max-documents.js'
 import { attachmentTypeFor } from '../upload-config.js'
+import { uploadLogLine } from '../upload-log-line.js'
 
 const submittedForm = async (uploadId) => {
   const { form } = await documentUploadSessions.read(uploadId)
@@ -33,8 +34,7 @@ const callOrRefuse = async (request, ids, call) => {
     return { value: await call() }
   } catch (err) {
     request.logger.error(
-      { err, status: err.status, ...ids },
-      'Could not take on the returned upload'
+      ...uploadLogLine({ ...ids, err }, 'Could not take on the returned upload')
     )
     return { takeOnFailed: true }
   }
@@ -85,8 +85,10 @@ export const claimUpload = async (request, correlationId, pageState) => {
   const registered = lookup.value
   if (!registered) {
     request.logger.info(
-      { journeyId, correlationId },
-      'Returned upload is not registered against this notification'
+      ...uploadLogLine(
+        { journeyId, correlationId },
+        'Returned upload is not registered against this notification'
+      )
     )
     return null
   }
@@ -104,8 +106,10 @@ export const claimUpload = async (request, correlationId, pageState) => {
 
   if (!startsADocument(form) && !addsAnother) {
     request.logger.info(
-      { ...ids, saveChoice },
-      'Returned upload left unclaimed: no document was started'
+      ...uploadLogLine(
+        { ...ids, saveChoice },
+        'Returned upload left unclaimed: no document was started'
+      )
     )
     return { unclaimed: true, saveChoice, addsAnother }
   }
@@ -113,8 +117,10 @@ export const claimUpload = async (request, correlationId, pageState) => {
   const values = documentFromPayload(form)
   if (atDocumentCapacity(pageState.documents)) {
     request.logger.info(
-      ids,
-      'Returned upload refused: the notification is at its document capacity'
+      ...uploadLogLine(
+        ids,
+        'Returned upload refused: the notification is at its document capacity'
+      )
     )
     return { values, summaryErrors: capacityExceededError() }
   }
@@ -138,6 +144,8 @@ export const claimUpload = async (request, correlationId, pageState) => {
   if (taken.takeOnFailed) {
     return taken
   }
-  request.logger.info({ ...ids, saveChoice }, 'Took on the returned upload')
+  request.logger.info(
+    ...uploadLogLine({ ...ids, saveChoice }, 'Took on the returned upload')
+  )
   return { ...taken, saveChoice, addsAnother }
 }

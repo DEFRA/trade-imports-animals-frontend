@@ -1,4 +1,5 @@
 import { documentUploads } from '../../../../../../../services/document-uploads/index.js'
+import { uploadLogLine } from '../upload-log-line.js'
 
 const listedBy = (documents, uploadId) =>
   documents.some(({ entry: document }) => document.uploadId === uploadId)
@@ -27,8 +28,10 @@ export const unsavedClaimedUpload = async (request, pageState) => {
       : {}
   } catch (err) {
     request.logger.error(
-      { err, status: err.status, journeyId },
-      'Could not read the documents the service has taken on for this notification'
+      ...uploadLogLine(
+        { err, journeyId },
+        'Could not read the documents the service has taken on for this notification'
+      )
     )
     return { unchecked: true }
   }

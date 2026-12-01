@@ -226,13 +226,8 @@ describe('GET /confirmation', () => {
       })
       expectOneLogged(logger, {
         level: 'info',
-        fields: {
-          journeyId,
-          status,
-          organisationId: authenticatedCredentials.organisationId,
-          refusal: 'not-submitted'
-        },
-        message: 'Confirmation refused'
+        fields: { event: { reference: journeyId, reason: 'not-submitted' } },
+        message: `Confirmation refused for status ${status}, organisationId ${authenticatedCredentials.organisationId}`
       })
     }
   )
