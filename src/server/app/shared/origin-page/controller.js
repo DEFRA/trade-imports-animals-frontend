@@ -13,8 +13,6 @@ import {
   REGION_CODE_SUFFIX_MAX_LENGTH
 } from './validate.js'
 
-export const ORIGIN_VIEW = 'shared/origin-page/template'
-
 const regionCodePrefixesByCountry = (countryItems) =>
   Object.fromEntries(
     countryItems
@@ -50,7 +48,7 @@ export const originPageController = ({ page, copy }) => {
     { errors = {}, answers = values, recoverableError = false } = {}
   ) => {
     const countryItems = await loadCountryItems()
-    return h.view(ORIGIN_VIEW, {
+    return h.view('shared/origin-page/template', {
       ...kit.base(copy.title, {
         backLink: kit.trailBackLink(request, {
           fallback: leaveJourneyLink(journey, answers)
