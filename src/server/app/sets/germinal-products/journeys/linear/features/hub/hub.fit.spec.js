@@ -5,12 +5,15 @@ import {
   backLink,
   expectNoSeriousOrCriticalViolations,
   journeyIdFromPage,
+  pickEveryParty,
   signIn,
   startNotificationFromList,
   taskRow
 } from '../../../../../../../../../fit/germinal-products-journey.js'
 import { countriesOrigin } from '../../../../../../services/_capture/fixtures.js'
 import { copy as originCopy } from '../origin/copy/copy.en.js'
+import { copy as addressesCopy } from '../addresses/copy/copy.en.js'
+import { PARTIES } from '../addresses/parties.js'
 import { copy } from './copy/copy.en.js'
 
 const france = countriesOrigin.find(({ code }) => code === 'FR')
@@ -28,18 +31,34 @@ test.describe('germinal overview', () => {
     await answerOrigin(page, france.name)
   })
 
-  test('is headed Overview over the one numbered section with the origin task complete', async ({
+  test('is headed Overview over the 1. About the consignment section then the 5. Addresses section', async ({
     page
   }) => {
     await openOverview(page)
 
-    await expect(
-      page.getByRole('heading', {
-        level: 3,
-        name: copy.groups['about-the-consignment']
-      })
-    ).toBeVisible()
+    const sectionHeadings = page.getByRole('heading', { level: 3 })
+    await expect(sectionHeadings).toHaveText([
+      copy.groups['about-the-consignment'],
+      copy.groups['consignment-parties']
+    ])
     await expect(taskRow(page, copy.rows.origin.title)).toContainText(
+      copy.statuses.complete
+    )
+  })
+
+  test('shows the Consignment addresses task with its hint, To do until all five addresses are given and Complete after', async ({
+    page
+  }) => {
+    await openOverview(page)
+    const addressesRow = taskRow(page, copy.rows.addresses.title)
+    await expect(addressesRow).toContainText(copy.rows.addresses.hint)
+    await expect(addressesRow).toContainText(copy.statuses.toDo)
+
+    await page.getByRole('link', { name: copy.rows.addresses.title }).click()
+    await pickEveryParty(page, PARTIES)
+    await openOverview(page)
+
+    await expect(taskRow(page, copy.rows.addresses.title)).toContainText(
       copy.statuses.complete
     )
   })
@@ -56,6 +75,18 @@ test.describe('germinal overview', () => {
     await backLink(page).click()
 
     await expect(page.getByRole('heading', { name: copy.title })).toBeVisible()
+  })
+
+  test('opens the consignment addresses page from its task', async ({
+    page
+  }) => {
+    await openOverview(page)
+
+    await page.getByRole('link', { name: copy.rows.addresses.title }).click()
+
+    await expect(
+      page.getByRole('heading', { level: 1, name: addressesCopy.page.title })
+    ).toBeVisible()
   })
 
   test('has no serious or critical axe violations', async ({ page }) => {

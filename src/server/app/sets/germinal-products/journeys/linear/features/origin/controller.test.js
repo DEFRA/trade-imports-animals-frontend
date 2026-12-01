@@ -17,11 +17,7 @@ import {
   hubPath,
   pagePath
 } from '../../../../../../shared/paths.js'
-import {
-  CYA_SLUG,
-  TRAIL_START,
-  withTrail
-} from '../../../../../../shared/kit.js'
+import { TRAIL_START, withTrail } from '../../../../../../shared/kit.js'
 
 import * as origin from './controller.js'
 import { copy } from './copy/copy.en.js'
@@ -52,13 +48,13 @@ describe('POST /origin — the four answers', () => {
     expect(result.after).toMatchObject(SAVED_ANSWERS)
   })
 
-  it('Should go on to the review page carrying origin on the trail', async () => {
+  it('Should go on to the consignment addresses page carrying origin on the trail', async () => {
     const { journeyId, response } = await driveHandler(post, {
       payload: { ...FRANCE_PAYLOAD, regionOfOriginCodeRequirement: 'no' }
     })
 
     expect(response.redirect).toBe(
-      withTrail(pagePath(journeyId, CYA_SLUG), ['origin'])
+      withTrail(pagePath(journeyId, 'addresses'), ['origin'])
     )
   })
 })

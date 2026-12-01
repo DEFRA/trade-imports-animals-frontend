@@ -7,8 +7,9 @@ import { copy as cy } from './copy.cy.js'
 describe('germinal section-caption copy', () => {
   itHoldsCopyAtEveryLeaf(en, cy)
 
-  it('Should name the list section and the origin section', () => {
+  it('Should name the list, origin and addresses sections', () => {
     expect(en.sections.dashboard).toBe('Dashboard')
     expect(en.sections.aboutTheConsignment).toBe('About the consignment')
+    expect(en.sections.addresses).toBe('Addresses')
   })
 })

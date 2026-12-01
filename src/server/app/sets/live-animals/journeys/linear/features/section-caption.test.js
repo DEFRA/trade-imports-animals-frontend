@@ -117,7 +117,6 @@ const CAPTIONED_PAGES = [
     additionalDetailsRoutes,
     parityFixture
   ],
-  ['addresses', ADDRESSES, addressesRoutes, parityFixture],
   ['CPH number', ADDRESSES, cphNumberRoutes, parityFixture],
   ['transit countries', 'Movement', transitCountriesRoutes, parityFixture],
   ['port of entry', TRANSPORT_AND_ARRIVAL, portOfEntryRoutes, parityFixture],
@@ -165,6 +164,7 @@ describe('section caption — the view model names the section', () => {
 
   it.each([
     ['origin', ABOUT_THE_CONSIGNMENT, originRoutes, parityFixture],
+    ['addresses', ADDRESSES, addressesRoutes, parityFixture],
     ['dashboard', 'Dashboard', dashboardRoutes, undefined]
   ])(
     'Should caption the %s page "%s" and render it in its shared template',

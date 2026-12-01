@@ -3,7 +3,7 @@ import { copyFor } from '../../../../../../../../shared/copy.js'
 import { copy as en } from '../../copy/copy.en.js'
 import { copy as cy } from '../../copy/copy.cy.js'
 import { escapeHtml } from '../../../../../../../../../../shared/escape-html.js'
-import { addressParts } from '../../../addresses/party-picker/view-model/address-lines.js'
+import { addressParts } from '../../../../../../../../shared/consignment-addresses/party-picker/view-model/address-lines.js'
 import { notApplicableCell } from './value-text.js'
 
 const copy = copyFor({ en, cy })

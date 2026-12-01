@@ -16,21 +16,57 @@ const getHandler = routes.find((route) => route.method === 'GET').handler
 
 const ORIGIN_ROW_TITLE = copy.rows.origin.title
 
+const ADDRESSES_ROW_TITLE = copy.rows.addresses.title
+
 const rowsOf = (groups) => groups.flatMap((group) => group.items)
+
+const partyAnswer = (name) => ({ name, address: { countryCode: 'FR' } })
+
+const PARTY_ANSWERS = {
+  placeOfOrigin: partyAnswer('Origin Farm'),
+  consignor: partyAnswer('Sender Ltd'),
+  consignee: partyAnswer('Buyer Ltd'),
+  importer: partyAnswer('Importer Ltd'),
+  placeOfDestination: partyAnswer('Destination Yard')
+}
+
+const addressesRowOf = ({ view }) =>
+  rowsOf(view.context.groups).find(
+    (item) => item.title.text === ADDRESSES_ROW_TITLE
+  )
 
 useGerminalProductsSet()
 useStubbedJourney(SET_ID, dispatchPages)
 
 describe('germinal overview', () => {
-  it('Should list the origin task alone, in the one numbered section', async () => {
+  it('Should list the origin task then the consignment addresses task, in their two numbered sections', async () => {
     const { view } = await driveHandler(getHandler)
 
     expect(view.context.groups.map((group) => group.caption)).toEqual([
-      '1. About the consignment'
+      '1. About the consignment',
+      '5. Addresses'
     ])
     expect(rowsOf(view.context.groups).map((item) => item.title.text)).toEqual([
-      ORIGIN_ROW_TITLE
+      ORIGIN_ROW_TITLE,
+      ADDRESSES_ROW_TITLE
     ])
+  })
+
+  it('Should hint the consignment addresses task with the four parties it covers', async () => {
+    const result = await driveHandler(getHandler)
+
+    expect(addressesRowOf(result).hint).toEqual({
+      text: 'Consignor or Exporter, Consignee, Importer and Place of Destination'
+    })
+  })
+
+  it('Should tag the consignment addresses task To do while a party is missing, then Complete once all five are given', async () => {
+    const { placeOfDestination: _missing, ...fourParties } = PARTY_ANSWERS
+    const fourGiven = await driveHandler(getHandler, { seed: fourParties })
+    const fiveGiven = await driveHandler(getHandler, { seed: PARTY_ANSWERS })
+
+    expect(addressesRowOf(fourGiven).status.tag.text).toBe('To do')
+    expect(addressesRowOf(fiveGiven).status.tag.text).toBe('Complete')
   })
 
   it('Should link the origin task to the origin page carrying the overview trail', async () => {
@@ -38,6 +74,14 @@ describe('germinal overview', () => {
 
     const [originRow] = rowsOf(view.context.groups)
     expect(originRow.href).toBe(pagePathFrom('overview', journeyId, 'origin'))
+  })
+
+  it('Should link the consignment addresses task to the addresses page carrying the overview trail', async () => {
+    const result = await driveHandler(getHandler)
+
+    expect(addressesRowOf(result).href).toBe(
+      pagePathFrom('overview', result.journeyId, 'addresses')
+    )
   })
 
   it('Should tag the origin task To do until the country and region question are answered, then Complete', async () => {

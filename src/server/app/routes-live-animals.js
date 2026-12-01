@@ -16,7 +16,6 @@ import {
 } from './sets/live-animals/journeys/linear/config.js'
 import * as liveAnimalsObligationSet from './sets/live-animals/obligations/index.js'
 import * as commodities from './sets/live-animals/services/commodities/index.js'
-import { assertPartyBindingsAreScalar } from './sets/live-animals/journeys/linear/features/addresses/assert-party-bindings.js'
 import { configureCommodityReference } from './services/persistence/records/notification-mapper/commodity-reference.js'
 import { buildSetPlugin } from './set-plugin.js'
 import { SET_BASE, SET_ID } from './sets/live-animals/set.js'
@@ -39,6 +38,5 @@ export const liveAnimals = buildSetPlugin({
   },
   configureSet: (setId) => {
     configureCommodityReference(setId, commodities)
-    assertPartyBindingsAreScalar()
   }
 })

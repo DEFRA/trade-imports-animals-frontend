@@ -7,11 +7,16 @@ export const copy = {
   },
   taskListHeading: 'Notification task list',
   groups: {
-    'about-the-consignment': '1. About the consignment'
+    'about-the-consignment': '1. About the consignment',
+    'consignment-parties': '5. Addresses'
   },
   rows: {
     origin: {
       title: 'Where is this consignment coming from?'
+    },
+    addresses: {
+      title: 'Consignment addresses',
+      hint: 'Consignor or Exporter, Consignee, Importer and Place of Destination'
     }
   }
 }

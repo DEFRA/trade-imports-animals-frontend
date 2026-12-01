@@ -39,6 +39,7 @@ import { copy as documentsCopy } from '../src/server/app/sets/live-animals/journ
 import { copy as hubCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/hub/copy/copy.en.js'
 import { copy as importReasonCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/import-reason/copy/copy.en.js'
 import { copy as originCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/origin/copy/copy.en.js'
+import { copy as pickerCopy } from '../src/server/app/shared/consignment-addresses/party-picker/copy/copy.en.js'
 import { copy as transportCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/transport/copy/copy.en.js'
 import {
   COMMERCIAL,
@@ -1045,7 +1046,7 @@ export const LANDINGS = {
     title: transportCopy.transporters.title
   },
   documents: { slug: 'accompanying-documents', title: documentsCopy.title },
-  addresses: { slug: 'addresses', title: addressesCopy.hub.title }
+  addresses: { slug: 'addresses', title: addressesCopy.page.title }
 }
 
 export const expectLanding = async (page, { slug, title }) => {
@@ -1264,6 +1265,44 @@ export const answerAdditionalDetails = async (
     return
   }
   await saveAndExpectLanding(page, LANDINGS.arrivalDetails)
+}
+
+export const searchAddresses = async (page, query) => {
+  await page.getByLabel(pickerCopy.search.label).fill(query)
+  await page
+    .getByRole('button', { name: pickerCopy.search.button, exact: true })
+    .click()
+}
+
+export const openPartyPicker = async (page, party) => {
+  await page.getByRole('link', { name: party.add, exact: true }).click()
+  await expect(page.getByRole('heading', { name: party.title })).toBeVisible()
+}
+
+export const pickParty = async (page, party) => {
+  await openPartyPicker(page, party)
+  await page
+    .getByRole('radio', { name: partyPickerName(values[party.id]) })
+    .check()
+  await saveAndContinue(page).click()
+}
+
+export const pickEveryParty = async (page, parties) => {
+  for (const party of parties) {
+    await pickParty(page, party)
+  }
+}
+
+export const fillAddressSectionFromSameAs = async (
+  page,
+  { sectionTitle, sameAsLabel, addressName }
+) => {
+  await addressesSection(page, sectionTitle)
+    .getByRole('button', { name: sameAsLabel })
+    .click()
+  await expect(
+    addressesSection(page, sectionTitle).getByText(addressName, { exact: true })
+  ).toBeVisible()
 }
 
 export const addressesSection = (page, heading) =>

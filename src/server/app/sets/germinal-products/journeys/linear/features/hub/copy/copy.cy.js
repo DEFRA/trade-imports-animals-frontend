@@ -7,11 +7,16 @@ export const copy = {
   },
   taskListHeading: 'Rhestr dasgau’r hysbysiad',
   groups: {
-    'about-the-consignment': '1. Am y llwyth'
+    'about-the-consignment': '1. Am y llwyth',
+    'consignment-parties': '5. Cyfeiriadau'
   },
   rows: {
     origin: {
       title: 'O ble mae’r llwyth hwn yn dod?'
+    },
+    addresses: {
+      title: 'Cyfeiriadau’r llwyth',
+      hint: 'Anfonwr neu allforiwr, derbynnydd, mewnforiwr a man cyrchfan'
     }
   }
 }

@@ -17,11 +17,16 @@ import {
   expectNoSeriousOrCriticalViolations,
   expectPageEndsWithPrimaryAlone,
   expectSearchBoxJoinedToItsButton,
+  fillAddressSectionFromSameAs,
+  searchAddresses,
   journeyFormOf,
   openAddresses,
   openOverview,
+  openPartyPicker,
   paragraphFollowing,
   partyPickerName,
+  pickEveryParty,
+  pickParty,
   saveAndContinue,
   searchByPressingEnter,
   signIn,
@@ -31,11 +36,12 @@ import {
 } from '../../../../../../../../../../fit/live-animals-journey.js'
 import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
 import { copy } from '../copy/copy.en.js'
+import { copy as pickerCopy } from '../../../../../../../shared/consignment-addresses/party-picker/copy/copy.en.js'
 import { copy as hubCopy } from '../../hub/copy/copy.en.js'
 import { PARTIES } from '../parties.js'
 import { STUB_BOOK } from '../../../../../../../services/address-book/stub/index.js'
 import { recordsHoldingRole as listedFor } from '../../../../../../../services/address-book/stub/test-support.js'
-import { ADDRESSES_A_PAGE } from '../party-picker/view-model/pagination.js'
+import { ADDRESSES_A_PAGE } from '../../../../../../../shared/consignment-addresses/party-picker/view-model/pagination.js'
 
 const addressBookInsetText = (party) => {
   const {
@@ -66,61 +72,31 @@ const expectConsignorOffersOnlyItsAddLink = async (page) => {
   ).toHaveText([CONSIGNOR.add])
 }
 
-const changeLinkNameFor = (title) => `${copy.hub.change} ${title.toLowerCase()}`
+const changeLinkNameFor = (title) =>
+  `${copy.page.change} ${title.toLowerCase()}`
 
 const chosenLinkNames = ({ title }) => [
   changeLinkNameFor(title),
-  `${copy.hub.editDetails} ${title.toLowerCase()}`
+  `${copy.page.editDetails} ${title.toLowerCase()}`
 ]
 
 const partySectionTitles = (page) =>
   page.getByRole('main').getByRole('heading', { level: 2 })
-
-const pickParty = async (page, party) => {
-  await openPartyPicker(page, party)
-  await page
-    .getByRole('radio', { name: partyPickerName(values[party.id]) })
-    .check()
-  await saveAndContinue(page).click()
-}
-
-const pickEveryParty = async (page) => {
-  for (const party of PARTIES) {
-    await pickParty(page, party)
-  }
-}
 
 const choosePlaceOfOriginAndConsignee = async (page) => {
   await pickParty(page, PLACE_OF_ORIGIN)
   await pickParty(page, CONSIGNEE)
 }
 
-const fillConsignorFromPlaceOfOrigin = async (page) => {
-  await addressesSection(page, CONSIGNOR.title)
-    .getByRole('button', { name: copy.hub.sameAs.placeOfOrigin })
-    .click()
-  await expect(
-    addressesSection(page, CONSIGNOR.title).getByText(
-      partyPickerName(values.placeOfOrigin),
-      { exact: true }
-    )
-  ).toBeVisible()
-}
-
-const openPartyPicker = async (page, party) => {
-  await page.getByRole('link', { name: party.add, exact: true }).click()
-  await expect(page.getByRole('heading', { name: party.title })).toBeVisible()
-}
-
-const searchAddresses = async (page, query) => {
-  await page.getByLabel(copy.picker.search.label).fill(query)
-  await page
-    .getByRole('button', { name: copy.picker.search.button, exact: true })
-    .click()
-}
+const fillConsignorFromPlaceOfOrigin = (page) =>
+  fillAddressSectionFromSameAs(page, {
+    sectionTitle: CONSIGNOR.title,
+    sameAsLabel: copy.page.sameAs.placeOfOrigin,
+    addressName: partyPickerName(values.placeOfOrigin)
+  })
 
 const resultsHeading = (page) =>
-  page.getByRole('heading', { name: copy.picker.resultsHeading, level: 2 })
+  page.getByRole('heading', { name: pickerCopy.resultsHeading, level: 2 })
 
 const resultsSummary = (page) => paragraphFollowing(resultsHeading(page))
 
@@ -135,7 +111,7 @@ const expectSearchBoxDirectlyAboveResultsHeading = async (page) => {
 
 const expectChosenAddressNamedAboveResults = async (page, name) => {
   await expect(elementBeforeResultsHeading(page)).toHaveText(
-    copy.picker.selectedAddress(name)
+    pickerCopy.selectedAddress(name)
   )
 }
 
@@ -156,7 +132,7 @@ const postAnIdNotInTheBook = async (page) => {
 const postAnIdNotInTheBookAfterASearchMatchingNothing = async (page) => {
   const fieldName = await page.getByRole('radio').first().getAttribute('name')
   await searchAddresses(page, NO_MATCH_QUERY)
-  await expect(page.getByText(copy.picker.noMatches)).toBeVisible()
+  await expect(page.getByText(pickerCopy.noMatches)).toBeVisible()
   await journeyFormOf(page).evaluate(
     (form, { name, id }) => {
       const input = document.createElement('input')
@@ -179,9 +155,9 @@ test.describe('addresses hub', () => {
   test('renders the intro, the warning and a headed section per party with its hint and named add link', async ({
     page
   }) => {
-    await expect(page.getByText(copy.hub.intro, { exact: true })).toBeVisible()
+    await expect(page.getByText(copy.page.intro, { exact: true })).toBeVisible()
     await expect(page.locator('.govuk-warning-text__text')).toHaveText(
-      `Warning ${copy.hub.warning}`
+      `Warning ${copy.page.warning}`
     )
     await expect(partySectionTitles(page)).toHaveText(
       PARTIES.map(({ title }) => title)
@@ -204,7 +180,7 @@ test.describe('addresses hub', () => {
   test('completing every party marks the hub task Complete for a consignment asked for no CPH number or permanent address', async ({
     page
   }) => {
-    await pickEveryParty(page)
+    await pickEveryParty(page, PARTIES)
     await saveAndContinue(page).click()
 
     await openOverview(page)
@@ -218,7 +194,7 @@ test.describe('addresses hub', () => {
   test('shows each chosen party in its section as the bold name, its address lines and the country, with Change and Edit details naming the party', async ({
     page
   }) => {
-    await pickEveryParty(page)
+    await pickEveryParty(page, PARTIES)
 
     for (const party of PARTIES) {
       const section = addressesSection(page, party.title)
@@ -228,10 +204,10 @@ test.describe('addresses hub', () => {
       const [change, editDetails] = chosenLinkNames(party)
       await expect(section.getByRole('link')).toHaveText([change, editDetails])
       await expect(
-        section.getByRole('link', { name: copy.hub.change })
+        section.getByRole('link', { name: copy.page.change })
       ).toHaveAccessibleName(change)
       await expect(
-        section.getByRole('link', { name: copy.hub.editDetails })
+        section.getByRole('link', { name: copy.page.editDetails })
       ).toHaveAccessibleName(editDetails)
     }
     await expect(addressesSection(page, CONSIGNOR.title)).toContainText(
@@ -264,7 +240,7 @@ test.describe('addresses hub', () => {
     )
 
     await page.setViewportSize(DESKTOP_VIEWPORT)
-    await pickEveryParty(page)
+    await pickEveryParty(page, PARTIES)
     await expectNoSeriousOrCriticalViolations(page, 'Addresses complete')
     await page.setViewportSize(PHONE_VIEWPORT)
     await expectNoSeriousOrCriticalViolations(
@@ -286,27 +262,27 @@ test.describe('addresses hub — same-as shortcut', () => {
   }) => {
     const consignorButton = addressesSection(page, CONSIGNOR.title).getByRole(
       'button',
-      { name: copy.hub.sameAs.placeOfOrigin }
+      { name: copy.page.sameAs.placeOfOrigin }
     )
     await expect(consignorButton).toBeVisible()
     await expect(consignorButton).toHaveAccessibleName(
-      `${copy.hub.sameAs.placeOfOrigin} ${CONSIGNOR.title.toLowerCase()}`
+      `${copy.page.sameAs.placeOfOrigin} ${CONSIGNOR.title.toLowerCase()}`
     )
 
     const importerButton = addressesSection(page, IMPORTER.title).getByRole(
       'button',
-      { name: copy.hub.sameAs.consignee }
+      { name: copy.page.sameAs.consignee }
     )
     await expect(importerButton).toHaveAccessibleName(
-      `${copy.hub.sameAs.consignee} ${IMPORTER.title.toLowerCase()}`
+      `${copy.page.sameAs.consignee} ${IMPORTER.title.toLowerCase()}`
     )
 
     const destinationButton = addressesSection(
       page,
       PLACE_OF_DESTINATION.title
-    ).getByRole('button', { name: copy.hub.sameAs.consignee })
+    ).getByRole('button', { name: copy.page.sameAs.consignee })
     await expect(destinationButton).toHaveAccessibleName(
-      `${copy.hub.sameAs.consignee} ${PLACE_OF_DESTINATION.title.toLowerCase()}`
+      `${copy.page.sameAs.consignee} ${PLACE_OF_DESTINATION.title.toLowerCase()}`
     )
 
     await expect(
@@ -321,7 +297,7 @@ test.describe('addresses hub — same-as shortcut', () => {
     page
   }) => {
     await addressesSection(page, CONSIGNOR.title)
-      .getByRole('button', { name: copy.hub.sameAs.placeOfOrigin })
+      .getByRole('button', { name: copy.page.sameAs.placeOfOrigin })
       .click()
 
     await expectLanding(page, LANDINGS.addresses)
@@ -340,10 +316,10 @@ test.describe('addresses hub — same-as shortcut', () => {
     await expect(consignorSection.getByRole('button')).toHaveCount(0)
 
     await addressesSection(page, IMPORTER.title)
-      .getByRole('button', { name: copy.hub.sameAs.consignee })
+      .getByRole('button', { name: copy.page.sameAs.consignee })
       .click()
     await addressesSection(page, PLACE_OF_DESTINATION.title)
-      .getByRole('button', { name: copy.hub.sameAs.consignee })
+      .getByRole('button', { name: copy.page.sameAs.consignee })
       .click()
 
     await expect(page.getByRole('button', { name: /^Same as /i })).toHaveCount(
@@ -362,7 +338,7 @@ test.describe('addresses hub — same-as shortcut', () => {
     await fillConsignorFromPlaceOfOrigin(page)
 
     await addressesSection(page, CONSIGNOR.title)
-      .getByRole('link', { name: copy.hub.change })
+      .getByRole('link', { name: copy.page.change })
       .click()
     await expect(
       page.getByRole('heading', { name: CONSIGNOR.title })
@@ -423,11 +399,11 @@ test.describe('addresses hub — who is asked for a CPH number', () => {
   test('asks a consignment of poultry for a CPH number', async ({ page }) => {
     await openAddresses(page, GALLUS_GALLUS_ROW)
 
-    const section = addressesSection(page, copy.hub.cph.title)
+    const section = addressesSection(page, copy.page.cph.title)
     await expect(
-      section.getByText(copy.hub.cph.hint, { exact: true })
+      section.getByText(copy.page.cph.hint, { exact: true })
     ).toBeVisible()
-    await expect(section.getByRole('link')).toHaveText([copy.hub.cph.add])
+    await expect(section.getByRole('link')).toHaveText([copy.page.cph.add])
   })
 
   test('shows a saved CPH number in its slashed form, offering only a Change link into the CPH page', async ({
@@ -436,12 +412,12 @@ test.describe('addresses hub — who is asked for a CPH number', () => {
     await openAddresses(page, GALLUS_GALLUS_ROW)
     await answerCphNumberFromAddLink(page)
 
-    const section = addressesSection(page, copy.hub.cph.title)
+    const section = addressesSection(page, copy.page.cph.title)
     await expect(
       section.getByText(SLASHED_CPH_NUMBER, { exact: true })
     ).toBeVisible()
     await expect(section.getByRole('link')).toHaveText([
-      changeLinkNameFor(copy.hub.cph.title)
+      changeLinkNameFor(copy.page.cph.title)
     ])
   })
 
@@ -476,17 +452,17 @@ test.describe('addresses hub — the permanent address section', () => {
   }) => {
     await openAddresses(page)
 
-    const section = addressesSection(page, copy.hub.permanentAddress.title)
+    const section = addressesSection(page, copy.page.permanentAddress.title)
     await expect(
-      section.getByText(copy.hub.permanentAddress.leadIn)
+      section.getByText(copy.page.permanentAddress.leadIn)
     ).toBeVisible()
-    for (const bullet of copy.hub.permanentAddress.bullets) {
+    for (const bullet of copy.page.permanentAddress.bullets) {
       await expect(
         section.getByRole('listitem').filter({ hasText: bullet })
       ).toBeVisible()
     }
     await expect(section.getByRole('link')).toHaveText([
-      copy.hub.permanentAddress.add
+      copy.page.permanentAddress.add
     ])
   })
 
@@ -494,7 +470,7 @@ test.describe('addresses hub — the permanent address section', () => {
     await openAddresses(page, BOS_TAURUS_ROW)
 
     await expect(
-      page.getByRole('heading', { name: copy.hub.permanentAddress.title })
+      page.getByRole('heading', { name: copy.page.permanentAddress.title })
     ).toHaveCount(0)
   })
 })
@@ -512,21 +488,21 @@ test.describe('party picker per role', () => {
       await openPartyPicker(page, party)
 
       await expectCaptionAboveHeading(page, {
-        captionText: copy.picker.caption,
+        captionText: pickerCopy.caption,
         headingName: party.title
       })
       await expect(page.getByText(party.hint)).toBeVisible()
       await expect(
-        page.getByLabel(copy.picker.search.label)
-      ).toHaveAccessibleDescription(copy.picker.search.hint)
+        page.getByLabel(pickerCopy.search.label)
+      ).toHaveAccessibleDescription(pickerCopy.search.hint)
       await expect(
-        page.getByRole('columnheader', { name: copy.picker.table.name })
+        page.getByRole('columnheader', { name: pickerCopy.table.name })
       ).toBeVisible()
       await expect(
-        page.getByRole('columnheader', { name: copy.picker.table.address })
+        page.getByRole('columnheader', { name: pickerCopy.table.address })
       ).toBeVisible()
       await expect(
-        page.getByRole('columnheader', { name: copy.picker.table.country })
+        page.getByRole('columnheader', { name: pickerCopy.table.country })
       ).toBeVisible()
 
       const listed = listedFor(party.addressBookRole)
@@ -568,10 +544,10 @@ test.describe('party picker per role', () => {
       await openPartyPicker(page, party)
 
       await expect(
-        page.getByRole('link', { name: copy.picker.addNewAddress })
+        page.getByRole('link', { name: pickerCopy.addNewAddress })
       ).toHaveCount(0)
       await expect(
-        page.getByRole('button', { name: copy.picker.addNewAddress })
+        page.getByRole('button', { name: pickerCopy.addNewAddress })
       ).toHaveCount(0)
     })
 
@@ -587,7 +563,7 @@ test.describe('party picker per role', () => {
         section.getByText(selectedName, { exact: true })
       ).toBeVisible()
       await expect(section.getByRole('link')).toHaveText(chosenLinkNames(party))
-      await section.getByRole('link', { name: copy.hub.change }).click()
+      await section.getByRole('link', { name: copy.page.change }).click()
       await expect(
         page.getByRole('radio', { name: selectedName })
       ).toBeChecked()
@@ -607,20 +583,20 @@ test.describe('party picker layout', () => {
     page
   }) => {
     const searchBox = await page
-      .getByLabel(copy.picker.search.label)
+      .getByLabel(pickerCopy.search.label)
       .boundingBox()
     const headingTop = (await resultsHeading(page).boundingBox()).y
 
     expect(headingTop).toBeGreaterThan(searchBox.y + searchBox.height)
     await expect(resultsSummary(page)).toHaveText(
-      copy.picker.resultsCount(ADDRESSES_A_PAGE, CONSIGNOR_ADDRESS_COUNT)
+      pickerCopy.resultsCount(ADDRESSES_A_PAGE, CONSIGNOR_ADDRESS_COUNT)
     )
   })
 
   test('picker offers a page of consignor addresses as one group named by the results heading, numbering every page of the role', async ({
     page
   }) => {
-    const group = page.getByRole('group', { name: copy.picker.resultsHeading })
+    const group = page.getByRole('group', { name: pickerCopy.resultsHeading })
 
     await expect(group.getByRole('radio')).toHaveCount(ADDRESSES_A_PAGE)
     await expect(page.getByRole('radio')).toHaveCount(ADDRESSES_A_PAGE)
@@ -629,7 +605,7 @@ test.describe('party picker layout', () => {
       Math.ceil(CONSIGNOR_ADDRESS_COUNT / ADDRESSES_A_PAGE)
     )
     await expect(
-      page.getByRole('link', { name: copy.picker.pagination.next })
+      page.getByRole('link', { name: pickerCopy.pagination.next })
     ).toBeVisible()
   })
 
@@ -652,7 +628,7 @@ test.describe('party picker layout', () => {
   }) => {
     await searchAddresses(page, NO_MATCH_QUERY)
 
-    await expect(resultsSummary(page)).toHaveText(copy.picker.noMatches)
+    await expect(resultsSummary(page)).toHaveText(pickerCopy.noMatches)
   })
 
   test('ends with Save and continue alone, offering no return control', async ({
@@ -698,7 +674,7 @@ test.describe('party picker save', () => {
       page.getByRole('radio').first()
     )
     await expect(page.getByRole('radio', { checked: true })).toHaveCount(0)
-    await expect(page.getByLabel(copy.picker.search.label)).toHaveValue(
+    await expect(page.getByLabel(pickerCopy.search.label)).toHaveValue(
       'Denmark'
     )
   })
@@ -708,7 +684,7 @@ test.describe('party picker save', () => {
   }) => {
     await postAnIdNotInTheBookAfterASearchMatchingNothing(page)
 
-    const searchBox = page.getByLabel(copy.picker.search.label)
+    const searchBox = page.getByLabel(pickerCopy.search.label)
     await followErrorLinkToField(page, CONSIGNOR.error, searchBox)
     await expect(searchBox).toHaveValue(NO_MATCH_QUERY)
   })
@@ -725,13 +701,11 @@ test.describe('party picker search', () => {
     page
   }) => {
     await searchAddresses(page, 'Denmark')
-    await expect(resultsSummary(page)).toHaveText(
-      copy.picker.resultsCount(2, 2)
-    )
+    await expect(resultsSummary(page)).toHaveText(pickerCopy.resultsCount(2, 2))
     await expect(
       page.getByRole('radio', { name: 'Jutland Swine ApS' })
     ).toBeVisible()
-    await expect(page.getByLabel(copy.picker.search.label)).toHaveValue(
+    await expect(page.getByLabel(pickerCopy.search.label)).toHaveValue(
       'Denmark'
     )
   })
@@ -740,14 +714,12 @@ test.describe('party picker search', () => {
     page
   }) => {
     await searchAddresses(page, 'Denmark')
-    await expect(resultsSummary(page)).toHaveText(
-      copy.picker.resultsCount(2, 2)
-    )
+    await expect(resultsSummary(page)).toHaveText(pickerCopy.resultsCount(2, 2))
 
     await searchAddresses(page, '')
 
     await expect(resultsSummary(page)).toHaveText(
-      copy.picker.resultsCount(ADDRESSES_A_PAGE, CONSIGNOR_ADDRESS_COUNT)
+      pickerCopy.resultsCount(ADDRESSES_A_PAGE, CONSIGNOR_ADDRESS_COUNT)
     )
     await expect(page.getByRole('radio')).toHaveCount(ADDRESSES_A_PAGE)
     await expectSearchBoxDirectlyAboveResultsHeading(page)
@@ -757,8 +729,8 @@ test.describe('party picker search', () => {
     page
   }) => {
     await searchAddresses(page, NO_MATCH_QUERY)
-    await expect(page.getByText(copy.picker.noMatches)).toBeVisible()
-    await expect(page.getByLabel(copy.picker.search.label)).toHaveValue(
+    await expect(page.getByText(pickerCopy.noMatches)).toBeVisible()
+    await expect(page.getByLabel(pickerCopy.search.label)).toHaveValue(
       NO_MATCH_QUERY
     )
   })
@@ -769,7 +741,7 @@ test.describe('party picker search', () => {
     const columnWidth = await contentWidthOf(journeyFormOf(page))
 
     await expectSearchBoxJoinedToItsButton(page, {
-      search: copy.picker.search,
+      search: pickerCopy.search,
       expectedWidth: columnWidth / 2
     })
   })
@@ -810,13 +782,11 @@ test.describe('party picker search without JavaScript', () => {
     page
   }) => {
     await searchByPressingEnter(page, {
-      search: copy.picker.search,
+      search: pickerCopy.search,
       term: 'Denmark'
     })
 
-    await expect(resultsSummary(page)).toHaveText(
-      copy.picker.resultsCount(2, 2)
-    )
+    await expect(resultsSummary(page)).toHaveText(pickerCopy.resultsCount(2, 2))
   })
 })
 
@@ -831,7 +801,7 @@ test.describe('party picker details', () => {
     page
   }) => {
     await expect(resultsSummary(page)).toHaveText(
-      copy.picker.resultsCount(ADDRESSES_A_PAGE, CONSIGNOR_ADDRESS_COUNT)
+      pickerCopy.resultsCount(ADDRESSES_A_PAGE, CONSIGNOR_ADDRESS_COUNT)
     )
     await expect(withinFullWidthColumn(journeyFormOf(page))).toHaveCount(1)
     const addressRow = page.getByRole('row', { name: /Danish Meat Export ApS/ })
@@ -841,10 +811,10 @@ test.describe('party picker details', () => {
       .poll(() => addressCell.evaluate((cell) => cell.innerText))
       .toBe('Havnegade 21\nCopenhagen, 1058')
     await expect(page.getByRole('columnheader')).toHaveText([
-      copy.picker.table.selectHidden,
-      copy.picker.table.name,
-      copy.picker.table.address,
-      copy.picker.table.country
+      pickerCopy.table.selectHidden,
+      pickerCopy.table.name,
+      pickerCopy.table.address,
+      pickerCopy.table.country
     ])
     await expect(addressRow.getByRole('cell').last()).toHaveText('Denmark')
   })
@@ -858,7 +828,7 @@ test.describe('party picker details', () => {
 
     await expect(page.getByRole('radio')).toHaveCount(ADDRESSES_A_PAGE)
     await expect(resultsSummary(page)).toHaveText(
-      copy.picker.resultsCount(ADDRESSES_A_PAGE, CONSIGNOR_ADDRESS_COUNT)
+      pickerCopy.resultsCount(ADDRESSES_A_PAGE, CONSIGNOR_ADDRESS_COUNT)
     )
 
     await pageLink(page, 2).click()
@@ -867,7 +837,7 @@ test.describe('party picker details', () => {
       CONSIGNOR_ADDRESS_COUNT - ADDRESSES_A_PAGE
     )
     await expect(resultsSummary(page)).toHaveText(
-      copy.picker.resultsCount(
+      pickerCopy.resultsCount(
         CONSIGNOR_ADDRESS_COUNT - ADDRESSES_A_PAGE,
         CONSIGNOR_ADDRESS_COUNT
       )
@@ -885,7 +855,7 @@ test.describe('party picker details', () => {
     await page.getByRole('radio', { name: chosenName }).check()
     await saveAndContinue(page).click()
 
-    await consignorSection.getByRole('link', { name: copy.hub.change }).click()
+    await consignorSection.getByRole('link', { name: copy.page.change }).click()
 
     await expect(page.getByRole('radio', { name: chosenName })).toBeChecked()
     await expectChosenAddressNamedAboveResults(page, chosenName)
@@ -900,7 +870,7 @@ test.describe('party picker details', () => {
     page
   }) => {
     await expect(
-      page.getByRole('button', { name: copy.picker.search.button })
+      page.getByRole('button', { name: pickerCopy.search.button })
     ).toBeVisible()
     await expectNoSeriousOrCriticalViolations(page, 'Address party picker')
   })

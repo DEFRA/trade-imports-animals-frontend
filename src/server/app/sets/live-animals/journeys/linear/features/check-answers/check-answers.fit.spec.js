@@ -795,7 +795,7 @@ test.describe('check-answers feature change links', () => {
     await changeLink.click()
 
     await expect(
-      page.getByRole('heading', { level: 1, name: addressesCopy.hub.title })
+      page.getByRole('heading', { level: 1, name: addressesCopy.page.title })
     ).toBeVisible()
   })
 })

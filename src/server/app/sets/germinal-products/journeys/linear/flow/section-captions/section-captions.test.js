@@ -5,9 +5,10 @@ import { captionSections, sectionCaptionOf } from './index.js'
 import { copy as en } from './copy/copy.en.js'
 
 describe('#sectionCaptionOf — the section a germinal page names above its heading', () => {
-  it('Should caption the list Dashboard and origin About the consignment', () => {
+  it('Should caption the list Dashboard, origin About the consignment and addresses Addresses', () => {
     expect(sectionCaptionOf('dashboard')).toBe('Dashboard')
     expect(sectionCaptionOf('origin')).toBe('About the consignment')
+    expect(sectionCaptionOf('addresses')).toBe('Addresses')
   })
 
   it('Should leave a page it has never heard of uncaptioned', () => {

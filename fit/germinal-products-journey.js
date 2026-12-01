@@ -2,24 +2,52 @@ import { expect } from '@playwright/test'
 
 import { SET_BASE } from '../src/server/app/sets/germinal-products/set.js'
 import { copy as dashboardCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/dashboard/copy/copy.en.js'
+import { countriesOrigin } from '../src/server/app/services/_capture/fixtures.js'
+import { copy as addressesCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/addresses/copy/copy.en.js'
 import { copy as originCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/origin/copy/copy.en.js'
 import {
+  addressesSection,
+  fillAddressSectionFromSameAs,
+  searchAddresses,
   backLink,
   chooseTypeAheadOption,
+  expectCaptionAboveHeading,
   expectNoSeriousOrCriticalViolations,
+  openPartyPicker,
+  paragraphFollowing,
+  partyPickerName,
+  pickEveryParty,
+  pickParty,
   saveAndContinue,
-  taskRow
+  taskRow,
+  values,
+  withinFullWidthColumn,
+  withoutJavaScript
 } from './live-animals-journey.js'
 import { journeyIdFromPageUnder, urlUnderBaseOf } from './set-journey-urls.js'
 import { signIn } from './sign-in.js'
 
 export {
+  addressesSection,
+  fillAddressSectionFromSameAs,
+  searchAddresses,
   backLink,
   expectNoSeriousOrCriticalViolations,
+  openPartyPicker,
+  paragraphFollowing,
+  partyPickerName,
+  pickEveryParty,
+  pickParty,
   saveAndContinue,
   signIn,
-  taskRow
+  taskRow,
+  expectCaptionAboveHeading,
+  values,
+  withinFullWidthColumn,
+  withoutJavaScript
 }
+
+const france = countriesOrigin.find(({ code }) => code === 'FR')
 
 export const BASE = SET_BASE
 
@@ -58,4 +86,12 @@ export const answerOrigin = async (page, countryName) => {
     .getByRole('radio', { name: originCopy.regionRequirement.no })
     .check()
   await saveAndContinue(page).click()
+}
+
+export const openAddresses = async (page) => {
+  await startNotificationFromList(page)
+  await answerOrigin(page, france.name)
+  await expect(
+    page.getByRole('heading', { level: 1, name: addressesCopy.page.title })
+  ).toBeVisible()
 }

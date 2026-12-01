@@ -11,7 +11,7 @@ import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
 import { STUB_BOOK } from '../../../../../../../services/address-book/stub/index.js'
 import { SESSION_COOKIE_NAMES } from '../../../config.js'
 import { consignor } from '../../../../../obligations/index.js'
-import { ADDRESS_LANDING } from '../ins-handshake.js'
+import { ADDRESS_LANDING } from '../../../../../../../shared/consignment-addresses/ins-handshake.js'
 import { copy } from '../copy/copy.en.js'
 
 const HANDSHAKE_TOKEN = 'fit-handshake-token'
@@ -44,7 +44,7 @@ test('the added address banner on the Consignment addresses page is still shown 
 }) => {
   const added = STUB_BOOK.find((record) => record.roles.includes('CONSIGNOR'))
   const { title, text } = sharedCopy.addressHandshake.addedBanner
-  const addressesHeading = page.getByRole('heading', { name: copy.hub.title })
+  const addressesHeading = page.getByRole('heading', { name: copy.page.title })
   const addedBanner = page.getByRole('alert', { name: title })
   await page.clock.install()
   await signIn(page)

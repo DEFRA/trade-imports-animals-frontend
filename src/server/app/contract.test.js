@@ -358,11 +358,11 @@ describe('controller <-> model commit contract', () => {
 
   it('Should commit each party via its select (copy) spoke, covering the landing collects', async () => {
     expect(addresses.meta.collects).toEqual([
-      'consignor',
-      'placeOfDestination',
       'placeOfOrigin',
+      'consignor',
       'consignee',
-      'importer'
+      'importer',
+      'placeOfDestination'
     ])
 
     const spokes = [

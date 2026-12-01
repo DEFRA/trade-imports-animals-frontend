@@ -2,14 +2,19 @@ import { describe, expect, it } from 'vitest'
 import { carriedOnCopy, givenAgainOnCopy, obligations } from './index.js'
 
 describe('the obligations the germinal pages collect', () => {
-  it('names the four origin answers, the internal reference and the system reference number', () => {
+  it('names the four origin answers, the internal reference, the system reference number and the five parties', () => {
     expect(obligations.map((obligation) => obligation.name)).toEqual([
       'poApprovedReferenceNumber',
       'countryOfOrigin',
       'countryOfOriginSubdivisionCode',
       'regionOfOriginCodeRequirement',
       'regionOfOriginCode',
-      'internalReferenceNumber'
+      'internalReferenceNumber',
+      'placeOfOrigin',
+      'consignor',
+      'consignee',
+      'importer',
+      'placeOfDestination'
     ])
   })
 
@@ -23,6 +28,21 @@ describe('the obligations the germinal pages collect', () => {
     expect(
       obligations.find(({ name }) => name === 'poApprovedReferenceNumber')
     ).toMatchObject({ status: 'mandatory', system: true })
+  })
+
+  it('declares each of the five parties mandatory', () => {
+    const partyNames = [
+      'placeOfOrigin',
+      'consignor',
+      'consignee',
+      'importer',
+      'placeOfDestination'
+    ]
+    expect(
+      obligations
+        .filter(({ name }) => partyNames.includes(name))
+        .map(({ status }) => status)
+    ).toEqual(partyNames.map(() => 'mandatory'))
   })
 
   it('carries every answer onto a copy and gives none again', () => {

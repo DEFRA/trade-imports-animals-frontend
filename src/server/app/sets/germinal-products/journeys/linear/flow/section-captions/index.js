@@ -2,6 +2,7 @@ import { buildSectionCaptionLookup } from '../../../../../../flow/section-captio
 import { copyFor } from '../../../../../../shared/copy.js'
 import { copy as en } from './copy/copy.en.js'
 import { copy as cy } from './copy/copy.cy.js'
+import { addressesPage } from '../../features/addresses/page.js'
 import { dashboardPage } from '../../features/dashboard/page.js'
 import { originPage } from '../../features/origin/page.js'
 
@@ -9,7 +10,8 @@ const copy = copyFor({ en, cy })
 
 export const captionSections = [
   { id: 'dashboard', pages: [dashboardPage] },
-  { id: 'aboutTheConsignment', pages: [originPage] }
+  { id: 'aboutTheConsignment', pages: [originPage] },
+  { id: 'addresses', pages: [addressesPage] }
 ]
 
 export const sectionCaptionOf = buildSectionCaptionLookup(captionSections, copy)

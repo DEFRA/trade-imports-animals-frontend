@@ -50,7 +50,7 @@ The reusable code lives in these directories:
 - `flow/` — dispatch, gates, prerequisites, navigation, the entry guard, the task row status rule, the section caption lookup and injected journey policy
 - `services/` — IO adapters and reference-data services
 - `lib/` — small generic helpers, including validation
-- `shared/` — common controller and template support, and the notification list rules in `shared/notification-list/` (sort, paging, search, row view model and actions)
+- `shared/` — common controller and template support, the notification list rules in `shared/notification-list/` (sort, paging, search, row view model and actions), and the consignment addresses page, party pickers, party edit pages and address-return page in `shared/consignment-addresses/`
 - `analysis/` — journey simulation and reachability tooling
 
 `src/shared/` holds pure helpers that both the browser bundle (`src/client/`) and the server import, such as `escape-html.js`.
