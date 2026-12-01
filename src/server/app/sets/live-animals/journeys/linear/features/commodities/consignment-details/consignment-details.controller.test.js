@@ -187,6 +187,20 @@ describe('#consignmentDetailsController — per-species quantities over every li
     expect('numberOfPackages' in lines[2]).toBe(false)
   })
 
+  it('Should save an empty package count for a line whose commodity takes one when the post names no package count', async () => {
+    const result = await driveHandler(post, {
+      seed: seedLines(),
+      payload: {
+        'numberOfAnimalsQuantity-0': '25',
+        'numberOfAnimalsQuantity-1': '10',
+        'numberOfAnimalsQuantity-2': '40'
+      }
+    })
+    const lines = result.after.commodityLines
+    expect(lines[0].numberOfPackages).toBe('')
+    expect(lines[1].numberOfPackages).toBe('')
+  })
+
   it('Should re-render a non-numeric quantity against its own line and save nothing, and log nothing', async () => {
     const result = await driveHandler(post, {
       seed: seedLines(),

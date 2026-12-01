@@ -60,7 +60,7 @@ const patchOf = ({ lineQuestions, pageQuestions }, lines, cleaned) => ({
     ...Object.fromEntries(
       questionsAskedOf(lineQuestions, entry).map((question) => [
         question.name,
-        cleaned[lineFieldOf(question, index)]
+        cleaned[lineFieldOf(question, index)] ?? ''
       ])
     )
   })),
@@ -77,6 +77,203 @@ const issuesAsErrorSummary = (issues) => ({
   errorList: issues.map(({ text, href }) => ({ text, href }))
 })
 
+const selectedCommoditiesContext = (binding, lines) => {
+  const selectedRows = buildRowsWithRemoveAction(
+    lines,
+    binding.listsSpeciesIndividually
+  )
+  return {
+    selectedRows,
+    selectedTable: buildRemovableCommoditiesTable(
+      selectedRows,
+      binding.selectedCommoditiesCopy,
+      binding.copy.table
+    )
+  }
+}
+
+const renderPage = (
+  binding,
+  {
+    request,
+    h,
+    current,
+    lines,
+    values,
+    errors = {},
+    errorSummary = null,
+    recoverableError = false
+  }
+) =>
+  h.view(view, {
+    ...kit.base(binding.copy.title, {
+      backLink: kit.trailBackLink(request),
+      journey: current.journey,
+      page: binding.page,
+      recoverableError
+    }),
+    copy: binding.copy,
+    selectedCommoditiesCopy: binding.selectedCommoditiesCopy,
+    addHref: binding.detour.commodityQuestionHref(request, binding.page),
+    groups: buildGroups(binding.form, lines, values, errors),
+    pageQuestions: pageQuestionViews(binding.form, values, errors),
+    ...selectedCommoditiesContext(binding, lines),
+    errors,
+    errorSummary: errorSummary ?? kit.errorSummary(errors)
+  })
+
+const renderRefusal = (binding, renderOptions) =>
+  renderPage(binding, renderOptions).code(HTTP_STATUS_BAD_REQUEST)
+
+const getPage = async (binding, request, h) => {
+  const current = await state.get(request, h)
+  const { answers, evaluation } = current
+  const lines = linesOf(answers, evaluation)
+  if (lines.length === 0) {
+    request.logger.info(
+      {
+        journeyId: request.params.journeyId,
+        reason: 'no-commodities-on-load'
+      },
+      'Redirected to the commodity question'
+    )
+    return h.redirect(binding.detour.commodityQuestionPath(request))
+  }
+  return renderPage(binding, {
+    request,
+    h,
+    current,
+    lines,
+    values: storedValues(binding.form, lines, answers)
+  })
+}
+
+const renderAfterRemoval = async (
+  binding,
+  request,
+  h,
+  { postedLines, payload, action }
+) => {
+  const current = await state.get(request, h)
+  const { answers, evaluation } = current
+  const survivors = linesOf(answers, evaluation)
+  const { values, missingAnswerKeys, missingAnswerQuestions } = survivorForm(
+    binding.form,
+    { postedLines, payload, survivors, answers }
+  )
+  if (missingAnswerKeys.length > 0) {
+    request.logger.warn(
+      {
+        journeyId: request.params.journeyId,
+        action,
+        lineKeys: missingAnswerKeys,
+        questions: missingAnswerQuestions
+      },
+      'A removal post named no answer the page renders for a surviving line: its stored value is shown'
+    )
+  }
+  return renderPage(binding, {
+    request,
+    h,
+    current,
+    lines: survivors,
+    values
+  })
+}
+
+const saveAnswers = async (
+  binding,
+  request,
+  h,
+  { current, lines, values, cleaned }
+) => {
+  const { value: committed, failure } = await kit.recoverableSave(
+    request,
+    () => state.commit(request, h, patchOf(binding.form, lines, cleaned)),
+    () =>
+      renderPage(binding, {
+        request,
+        h,
+        current,
+        lines,
+        values,
+        recoverableError: true
+      }).code(HTTP_STATUS_INTERNAL_SERVER_ERROR)
+  )
+  return (
+    failure ??
+    h.redirect(kit.nextTarget(request, binding.page, committed.scope))
+  )
+}
+
+const postRemoval = (binding, action, { request, h, lines, payload }) => {
+  const removal = {
+    request,
+    h,
+    renderSurvivors: () =>
+      renderAfterRemoval(binding, request, h, {
+        postedLines: lines,
+        payload,
+        action
+      })
+  }
+  const removalBinding = {
+    listsSpeciesIndividually: binding.listsSpeciesIndividually,
+    commodityQuestionPath: binding.detour.commodityQuestionPath
+  }
+  return isRemoveSpeciesAction(action)
+    ? postRemoveSpecies(removalBinding, {
+        ...removal,
+        key: removeKeyOf(action)
+      })
+    : postRemove(removalBinding, {
+        ...removal,
+        commodityCode: removeCodeOf(action)
+      })
+}
+
+const postPage = async (binding, request, h) => {
+  const current = await state.get(request, h)
+  const { answers, evaluation } = current
+  const lines = linesOf(answers, evaluation)
+  const payload = request.payload ?? {}
+  const action = (payload.action ?? '').toString()
+  if (isRemoveSpeciesAction(action) || isRemoveAction(action)) {
+    return postRemoval(binding, action, { request, h, lines, payload })
+  }
+
+  const values = payloadValues(binding.form, payload, lines)
+  const { value: cleaned, errors } = validate(
+    fieldChecksFor(binding.form, lines),
+    payload
+  )
+  if (errors) {
+    return renderRefusal(binding, {
+      request,
+      h,
+      current,
+      lines,
+      values,
+      errors
+    })
+  }
+
+  const issues = binding.furtherCheck({ request, lines, values })
+  if (issues.length > 0) {
+    return renderRefusal(binding, {
+      request,
+      h,
+      current,
+      lines,
+      values,
+      errors: issuesAsErrors(issues),
+      errorSummary: issuesAsErrorSummary(issues)
+    })
+  }
+
+  return saveAnswers(binding, request, h, { current, lines, values, cleaned })
+}
+
 export const consignmentDetailsPageController = ({
   page,
   copy,
@@ -87,180 +284,24 @@ export const consignmentDetailsPageController = ({
   listsSpeciesIndividually,
   detour
 }) => {
-  const form = { lineQuestions, pageQuestions }
-  const removalBinding = {
+  const binding = {
+    page,
+    copy,
+    selectedCommoditiesCopy,
+    form: { lineQuestions, pageQuestions },
+    furtherCheck,
     listsSpeciesIndividually,
-    commodityQuestionPath: detour.commodityQuestionPath
+    detour
   }
   const meta = {
     ...page,
     collects: pageQuestions.map(({ name }) => name)
   }
-
-  const selectedCommoditiesContext = (lines) => {
-    const selectedRows = buildRowsWithRemoveAction(
-      lines,
-      listsSpeciesIndividually
-    )
-    return {
-      selectedRows,
-      selectedTable: buildRemovableCommoditiesTable(
-        selectedRows,
-        selectedCommoditiesCopy,
-        copy.table
-      )
-    }
-  }
-
-  const render = ({
-    request,
-    h,
-    current,
-    lines,
-    values,
-    errors = {},
-    errorSummary = null,
-    recoverableError = false
-  }) =>
-    h.view(view, {
-      ...kit.base(copy.title, {
-        backLink: kit.trailBackLink(request),
-        journey: current.journey,
-        page,
-        recoverableError
-      }),
-      copy,
-      selectedCommoditiesCopy,
-      addHref: detour.commodityQuestionHref(request, page),
-      groups: buildGroups(form, lines, values, errors),
-      pageQuestions: pageQuestionViews(form, values, errors),
-      ...selectedCommoditiesContext(lines),
-      errors,
-      errorSummary: errorSummary ?? kit.errorSummary(errors)
-    })
-
-  const renderRefusal = (renderOptions) =>
-    render(renderOptions).code(HTTP_STATUS_BAD_REQUEST)
-
-  const get = async (request, h) => {
-    const current = await state.get(request, h)
-    const { answers, evaluation } = current
-    const lines = linesOf(answers, evaluation)
-    if (lines.length === 0) {
-      request.logger.info(
-        {
-          journeyId: request.params.journeyId,
-          reason: 'no-commodities-on-load'
-        },
-        'Redirected to the commodity question'
-      )
-      return h.redirect(detour.commodityQuestionPath(request))
-    }
-    return render({
-      request,
-      h,
-      current,
-      lines,
-      values: storedValues(form, lines, answers)
+  return {
+    meta,
+    routes: kit.pageRoutes(page, {
+      get: (request, h) => getPage(binding, request, h),
+      post: (request, h) => postPage(binding, request, h)
     })
   }
-
-  const renderAfterRemoval = async (
-    request,
-    h,
-    { postedLines, payload, action }
-  ) => {
-    const current = await state.get(request, h)
-    const { answers, evaluation } = current
-    const survivors = linesOf(answers, evaluation)
-    const { values, missingAnswerKeys, missingAnswerQuestions } = survivorForm(
-      form,
-      { postedLines, payload, survivors, answers }
-    )
-    if (missingAnswerKeys.length > 0) {
-      request.logger.warn(
-        {
-          journeyId: request.params.journeyId,
-          action,
-          lineKeys: missingAnswerKeys,
-          questions: missingAnswerQuestions
-        },
-        'A removal post named no answer the page renders for a surviving line: its stored value is shown'
-      )
-    }
-    return render({ request, h, current, lines: survivors, values })
-  }
-
-  const saveAnswers = async (
-    request,
-    h,
-    { current, lines, values, cleaned }
-  ) => {
-    const { value: committed, failure } = await kit.recoverableSave(
-      request,
-      () => state.commit(request, h, patchOf(form, lines, cleaned)),
-      () =>
-        render({
-          request,
-          h,
-          current,
-          lines,
-          values,
-          recoverableError: true
-        }).code(HTTP_STATUS_INTERNAL_SERVER_ERROR)
-    )
-    return failure ?? h.redirect(kit.nextTarget(request, page, committed.scope))
-  }
-
-  const post = async (request, h) => {
-    const current = await state.get(request, h)
-    const { answers, evaluation } = current
-    const lines = linesOf(answers, evaluation)
-    const payload = request.payload ?? {}
-    const action = (payload.action ?? '').toString()
-    const removal = {
-      request,
-      h,
-      renderSurvivors: () =>
-        renderAfterRemoval(request, h, { postedLines: lines, payload, action })
-    }
-    if (isRemoveSpeciesAction(action)) {
-      return postRemoveSpecies(removalBinding, {
-        ...removal,
-        key: removeKeyOf(action)
-      })
-    }
-    if (isRemoveAction(action)) {
-      return postRemove(removalBinding, {
-        ...removal,
-        commodityCode: removeCodeOf(action)
-      })
-    }
-
-    const values = payloadValues(form, payload, lines)
-    const { value: cleaned, errors } = validate(
-      fieldChecksFor(form, lines),
-      payload
-    )
-    if (errors) {
-      return renderRefusal({ request, h, current, lines, values, errors })
-    }
-
-    const issues = furtherCheck({ request, lines, values })
-    if (issues.length > 0) {
-      return renderRefusal({
-        request,
-        h,
-        current,
-        lines,
-        values,
-        errors: issuesAsErrors(issues),
-        errorSummary: issuesAsErrorSummary(issues)
-      })
-    }
-
-    return saveAnswers(request, h, { current, lines, values, cleaned })
-  }
-
-  return { meta, routes: kit.pageRoutes(page, { get, post }) }
 }
