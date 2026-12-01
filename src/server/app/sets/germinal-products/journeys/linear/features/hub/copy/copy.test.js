@@ -11,10 +11,12 @@ describe('#copy', () => {
     expect(copy.taskListHeading).toBe('Notification task list')
     expect(Object.values(copy.groups)).toEqual([
       '1. About the consignment',
+      '2. Description of the goods',
       '5. Addresses'
     ])
     expect(Object.values(copyCy.groups)).toEqual([
       '1. Am y llwyth',
+      '2. Disgrifiad o’r nwyddau',
       '5. Cyfeiriadau'
     ])
   })
@@ -27,6 +29,13 @@ describe('#copy', () => {
     })
     expect(copyCy.rows.importReason).toEqual({
       title: 'Prif reswm mewnforio'
+    })
+  })
+
+  it('Should title the Commodity details task in English and Welsh', () => {
+    expect(copy.rows.consignmentDetails).toEqual({ title: 'Commodity details' })
+    expect(copyCy.rows.consignmentDetails).toEqual({
+      title: 'Manylion y nwyddau'
     })
   })
 

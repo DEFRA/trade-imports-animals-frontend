@@ -1,6 +1,7 @@
 {% extends "shared/layout.njk" %}
-{% from "live-animals/journeys/linear/features/commodities/consignment-details/_selected-commodities-table.njk" import selectedCommoditiesTable %}
-{% from "live-animals/journeys/linear/features/commodities/consignment-details/_species-quantities.njk" import speciesQuantityGroup %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "shared/consignment-details-page/_selected-commodities-table.njk" import selectedCommoditiesTable %}
+{% from "shared/consignment-details-page/_line-questions.njk" import lineQuestionGroup %}
 {% from "shared/save-actions.njk" import implicitSubmitButton, saveActions %}
 {% from "shared/section-caption.njk" import sectionCaption %}
 
@@ -26,7 +27,20 @@
       {% if not loop.first %}
         <hr class="govuk-section-break govuk-section-break--visible govuk-!-margin-top-7 govuk-!-margin-bottom-7" />
       {% endif %}
-      {{ speciesQuantityGroup(group, copy) }}
+      {{ lineQuestionGroup(group) }}
+    {% endfor %}
+
+    {% for question in pageQuestions %}
+      <hr class="govuk-section-break govuk-section-break--visible govuk-!-margin-top-7 govuk-!-margin-bottom-7" />
+      {{ govukRadios({
+        name: question.name,
+        fieldset: {
+          legend: { text: question.legend, classes: "govuk-label" }
+        },
+        hint: { text: question.hint },
+        errorMessage: question.error and { text: question.error },
+        items: question.items
+      }) }}
     {% endfor %}
 
     {{ saveActions({ hubHref: hubHref, copy: sharedCopy.saveActions }) }}

@@ -1,5 +1,5 @@
 import { obligationSet } from '../../../../../../model/obligations/manifest.js'
-import { compact } from '../compact.js'
+import { compact, unlessBlank } from '../compact.js'
 
 const IDENTIFIER_KEYS = [
   'microchip',
@@ -48,6 +48,10 @@ const lineFrom = ({
       valueAt(obligations.numberOfAnimals, lineIndex)
     ),
     numberOfPackages: valueAt(obligations.numberOfPackages, lineIndex),
+    quantity: unlessBlank(valueAt(obligations.quantity, lineIndex)),
+    totalGrossWeight: unlessBlank(
+      valueAt(obligations.totalGrossWeight, lineIndex)
+    ),
     animalIdentifiers:
       unitIndexes.length > 0
         ? unitIndexes.map((unitIndex) =>
@@ -66,6 +70,8 @@ export const commodityLinesFromFulfilment = (reader) => {
     obligations.speciesCommonName,
     obligations.numberOfAnimals,
     obligations.numberOfPackages,
+    obligations.quantity,
+    obligations.totalGrossWeight,
     ...identifierObligations
   ]
   const recordsByObligation = new Map(

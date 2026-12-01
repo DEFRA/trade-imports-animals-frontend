@@ -39,8 +39,8 @@ const earlierQuestionsAnswered = withGerminalOriginSaved({
   ]
 })
 
-const afterSavingOpensAddresses = (journeyId) =>
-  withTrail(pagePath(journeyId, 'addresses'), ['import-reason'])
+const afterSavingOpensCommodityDetails = (journeyId) =>
+  withTrail(pagePath(journeyId, 'consignment-details'), ['import-reason'])
 
 useGerminalProductsSet()
 useStubbedJourney(SET_ID, dispatchPages)
@@ -69,7 +69,7 @@ describe('GET import-reason — what the page offers', () => {
 })
 
 describe('POST import-reason — a valid answer', () => {
-  it('Should commit Internal market with its purpose alone and go on to the addresses page', async () => {
+  it('Should commit Internal market with its purpose alone and go on to the Commodity details page', async () => {
     const result = await driveHandler(post, {
       seed: earlierQuestionsAnswered,
       payload: {
@@ -84,11 +84,11 @@ describe('POST import-reason — a valid answer', () => {
       purposeInInternalMarket: 'breeding'
     })
     expect(result.response.redirect).toBe(
-      afterSavingOpensAddresses(result.journeyId)
+      afterSavingOpensCommodityDetails(result.journeyId)
     )
   })
 
-  it('Should commit Transit with its port of exit and destination country alone and go on to the addresses page', async () => {
+  it('Should commit Transit with its port of exit and destination country alone and go on to the Commodity details page', async () => {
     const result = await driveHandler(post, {
       seed: earlierQuestionsAnswered,
       payload: {
@@ -105,7 +105,7 @@ describe('POST import-reason — a valid answer', () => {
       destinationCountry: 'IE'
     })
     expect(result.response.redirect).toBe(
-      afterSavingOpensAddresses(result.journeyId)
+      afterSavingOpensCommodityDetails(result.journeyId)
     )
   })
 
@@ -135,7 +135,7 @@ describe('POST import-reason — a valid answer', () => {
     })
 
     expect(result.response.redirect).toBe(
-      afterSavingOpensAddresses(result.journeyId)
+      afterSavingOpensCommodityDetails(result.journeyId)
     )
     expect(result.after.reasonForImport).toBe('')
     expect(result.logger.entries).toEqual([])

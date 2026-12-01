@@ -1,8 +1,12 @@
 import {
   commodityCode,
   commodityLine,
+  numberOfPackages,
+  quantity,
   speciesCommonName,
-  speciesLatinName
+  speciesLatinName,
+  temperature,
+  totalGrossWeight
 } from './sections/commodities.js'
 import {
   destinationCountry,
@@ -36,16 +40,20 @@ export {
   destinationCountry,
   importer,
   internalReferenceNumber,
+  numberOfPackages,
   placeOfDestination,
   placeOfOrigin,
   poApprovedReferenceNumber,
   portOfExit,
   purposeInInternalMarket,
+  quantity,
   reasonForImport,
   regionCode,
   regionCodeRequirement,
   speciesCommonName,
-  speciesLatinName
+  speciesLatinName,
+  temperature,
+  totalGrossWeight
 }
 
 export const obligations = [
@@ -59,6 +67,10 @@ export const obligations = [
   commodityCode,
   speciesLatinName,
   speciesCommonName,
+  quantity,
+  numberOfPackages,
+  totalGrossWeight,
+  temperature,
   reasonForImport,
   purposeInInternalMarket,
   destinationCountry,

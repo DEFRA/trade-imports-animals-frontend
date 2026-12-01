@@ -3,6 +3,7 @@ import * as addressReturn from './addresses/address-return/controller.js'
 import * as partyEdit from './addresses/party-edit/party-edit.controller.js'
 import * as partyPicker from './addresses/party-picker/party-picker.controller.js'
 import * as commodities from './commodities/search.controller.js'
+import * as consignmentDetails from './commodities/consignment-details.controller.js'
 import * as dashboard from './dashboard/controller.js'
 import * as hub from './hub/controller.js'
 import * as importReason from './import-reason/controller.js'
@@ -12,6 +13,7 @@ import * as origin from './origin/controller.js'
 export const dispatchPages = [
   origin.meta,
   commodities.meta,
+  consignmentDetails.meta,
   importReason.meta,
   addresses.meta
 ]
@@ -21,6 +23,7 @@ export const allRoutes = [
   ...hub.routes,
   ...origin.routes,
   ...commodities.routes,
+  ...consignmentDetails.routes,
   ...importReason.routes,
   ...addresses.routes,
   ...partyPicker.routes,

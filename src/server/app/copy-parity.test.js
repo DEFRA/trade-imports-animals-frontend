@@ -43,6 +43,8 @@ const featuresWithCopy = setFeatureIds.filter((setFeature) => {
 //   locales.
 // - cph-number.help.whereToFindHref is the county parish holding gov.uk
 //   guidance URL, likewise.
+// - totalGrossWeight.suffix is the kilogram unit symbol, the same in both
+//   locales.
 const IDENTICAL_ALLOWLIST = new Set([
   'live-animals/confirmation:help.importsEmail',
   'shared:layout.govukSuffix',
@@ -50,7 +52,8 @@ const IDENTICAL_ALLOWLIST = new Set([
   'live-animals/transport:transporters.guidance.linkHref',
   'live-animals/commodities:search.help.lookupHref',
   'germinal-products/commodities:search.help.lookupHref',
-  'live-animals/cph-number:help.whereToFindHref'
+  'live-animals/cph-number:help.whereToFindHref',
+  'germinal-products/commodities:consignmentDetails.totalGrossWeight.suffix'
 ])
 
 const kindOf = (value) => (typeof value === 'function' ? 'function' : 'string')

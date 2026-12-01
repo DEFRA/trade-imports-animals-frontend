@@ -1,17 +1,11 @@
 import { packageCountCommodityCodes } from '../../../services/commodities/index.js'
-import { allowListed } from '../../../../../model/obligations/helpers/index.js'
 import {
   commodityCode,
   commodityLine,
+  numberOfPackagesFor,
   speciesCommonName,
   speciesLatinName
 } from '../../../../../shared/obligations/commodity-line.js'
-
-const numberOfPackagesReason = {
-  code: 'obligation.numberOfPackages.applicable.becausePackageCountCommodity',
-  explanation:
-    'numberOfPackages applies on lines whose commodityCode is in the package-count list'
-}
 
 export { commodityCode, commodityLine, speciesCommonName, speciesLatinName }
 
@@ -22,12 +16,4 @@ export const numberOfAnimals = {
   status: 'mandatory'
 }
 
-export const numberOfPackages = {
-  id: '252a3b4c-5d6e-4b82-8f01-5bc2d3e4f507',
-  name: 'numberOfPackages',
-  within: commodityLine,
-  status: 'optional',
-  applyTo: allowListed(commodityCode, packageCountCommodityCodes, null, [
-    numberOfPackagesReason
-  ])
-}
+export const numberOfPackages = numberOfPackagesFor(packageCountCommodityCodes)

@@ -15,11 +15,8 @@ import { FULFILLED, NA } from '../../../../../../bridge/status/index.js'
 import { rowStatus } from '../../../../../../flow/section-status.js'
 import { invalidRowIds } from '../../flow/stored-answers.js'
 import { notificationViewPage } from '../check-answers/page.js'
-import {
-  linesOf,
-  totalAnimalCount,
-  totalPackageCount
-} from '../commodities/lines.js'
+import { linesOf } from '../../../../../../shared/consignment-details-page/lines.js'
+import { totalAnimalCount, totalPackageCount } from '../commodities/lines.js'
 import { hubPage } from './page.js'
 import {
   journeyStrip,

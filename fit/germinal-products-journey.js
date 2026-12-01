@@ -129,6 +129,14 @@ export const answerCommodities = async (page) => {
   ).toBeVisible()
 }
 
+export const expectCommodityDetailsOpen = (page) =>
+  expect(
+    page.getByRole('heading', {
+      level: 1,
+      name: commoditiesCopy.consignmentDetails.title
+    })
+  ).toBeVisible()
+
 export const answerImportReason = async (page) => {
   await page
     .getByRole('radio', {
@@ -143,13 +151,27 @@ export const answerImportReason = async (page) => {
     })
     .check()
   await saveAndContinue(page).click()
+  await expectCommodityDetailsOpen(page)
 }
 
-export const openAddresses = async (page) => {
+export const openCommodityDetails = async (page) => {
   await startNotificationFromList(page)
   await answerOrigin(page, france.name)
   await answerCommodities(page)
   await answerImportReason(page)
+}
+
+export const quantityField = (page) =>
+  page.getByLabel(commoditiesCopy.consignmentDetails.quantity.label)
+
+export const answerCommodityDetails = async (page) => {
+  await quantityField(page).first().fill('40')
+  await saveAndContinue(page).click()
+}
+
+export const openAddresses = async (page) => {
+  await openCommodityDetails(page)
+  await answerCommodityDetails(page)
   await expect(
     page.getByRole('heading', { level: 1, name: addressesCopy.page.title })
   ).toBeVisible()

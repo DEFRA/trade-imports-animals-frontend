@@ -30,5 +30,49 @@ export const copy = {
     errors: {
       selectCommodity: 'Select a commodity'
     }
+  },
+  selectedCommodities: {
+    caption: 'Selected commodities',
+    commodityCode: 'Commodity code',
+    species: 'Species',
+    actionsHidden: 'Actions'
+  },
+  consignmentDetails: {
+    title: 'Commodity details',
+    addAnother: 'Add another commodity',
+    table: {
+      remove: 'Remove'
+    },
+    quantity: {
+      label: 'Quantity (unit/pieces)'
+    },
+    packages: {
+      label: 'Number of packages'
+    },
+    totalGrossWeight: {
+      label: 'Total gross weight',
+      suffix: 'kg'
+    },
+    temperature: {
+      legend: 'Temperature',
+      hint: 'How the products will be stored.',
+      options: {
+        ambient: 'Ambient',
+        chilled: 'Chilled',
+        frozen: 'Frozen'
+      }
+    },
+    errors: {
+      quantityRequired: 'Enter the quantity',
+      quantityWholeNumber: 'Enter a whole number greater than 0',
+      quantityAboveMax: 'Quantity must be 1,000 or less',
+      packagesWholeNumber:
+        'Number of packages must be a whole number greater than 0',
+      packagesAboveMax: 'Number of packages must be 2,147,483,647 or fewer',
+      totalGrossWeightInvalid: 'Enter a number greater than 0',
+      totalGrossWeightAboveMax: 'Total gross weight must be 1,000kg or less',
+      totalGrossWeightDecimalPlaces:
+        'Total gross weight must have 2 decimal places or fewer'
+    }
   }
 }

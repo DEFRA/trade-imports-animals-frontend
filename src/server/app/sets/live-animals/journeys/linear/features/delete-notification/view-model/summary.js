@@ -5,7 +5,8 @@ import { copy as sharedEn } from '../../../../../../../shared/copy.en.js'
 import { copy as sharedCy } from '../../../../../../../shared/copy.cy.js'
 import { copy as en } from '../copy/copy.en.js'
 import { copy as cy } from '../copy/copy.cy.js'
-import { linesOf, totalAnimalCount } from '../../commodities/lines.js'
+import { totalAnimalCount } from '../../commodities/lines.js'
+import { linesOf } from '../../../../../../../shared/consignment-details-page/lines.js'
 import { commoditySummaryLabel } from '../../commodities/view-model/selected-commodity-rows.js'
 
 const copy = copyFor({ en, cy })

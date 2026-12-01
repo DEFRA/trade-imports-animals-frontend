@@ -34,6 +34,8 @@ export const speciesEntryFromLine = (line) => {
     commonName: commonNameFrom(line),
     noOfAnimals: line.numberOfAnimalsQuantity,
     noOfPackages: line.numberOfPackages,
+    quantity: line.quantity,
+    totalGrossWeight: line.totalGrossWeight,
     earTag: firstUnit.animalIdentifierEarTag,
     passport: firstUnit.animalIdentifierPassport,
     microchip: firstUnit.animalIdentifierMicrochip,

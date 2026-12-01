@@ -8,7 +8,10 @@ import {
 import { hasErrors } from '../../../../../../lib/validate/index.js'
 import * as kit from '../../../../../../shared/kit.js'
 import { copyFor } from '../../../../../../shared/copy.js'
-import { commodityCodesOf, linesOf } from '../commodities/lines.js'
+import {
+  commodityCodesOf,
+  linesOf
+} from '../../../../../../shared/consignment-details-page/lines.js'
 import { addressesPage } from '../addresses/page.js'
 import { cphNumberPage as page } from './page.js'
 import { copy as en } from './copy/copy.en.js'

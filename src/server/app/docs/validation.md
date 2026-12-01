@@ -9,6 +9,19 @@ not define form schemas or messages.
 and named Joi schema factories. Each field factory accepts unknown sibling keys so
 a controller can compose only the rules it owns.
 
+A required text rule with a length cap (`requiredMaxText`) and a required
+whole-number rule (`requiredIntegerInRange`) are each one primitive, not
+`compose` of a required rule and an optional one. `maxText` and `integerInRange`
+allow the empty string, and composing schemas merges that allowance onto the
+required rule, so a blank value would pass. `requiredExactDigits` is one
+primitive for the same reason.
+
+`decimalInRange` is an optional decimal rule: a blank passes, and a value is
+digits with an optional decimal part, greater than 0, no sign, commas or units,
+with surrounding spaces ignored. The caller passes the upper bound, the most
+decimal places allowed and one message for each failure. The checks run in that
+order and the first to fail gives its message.
+
 `validate(schema, payload)` returns `{ value, errors }`. `errors` is `null` on
 success or a flat `{ fieldId: message }` map. Validation runs with
 `abortEarly: false`, while only the first message for each field is exposed.

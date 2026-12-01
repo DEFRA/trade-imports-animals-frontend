@@ -8,6 +8,7 @@ export const copy = {
   taskListHeading: 'Rhestr dasgau’r hysbysiad',
   groups: {
     'about-the-consignment': '1. Am y llwyth',
+    'description-of-the-goods': '2. Disgrifiad o’r nwyddau',
     'consignment-parties': '5. Cyfeiriadau'
   },
   rows: {
@@ -19,6 +20,9 @@ export const copy = {
     },
     importReason: {
       title: 'Prif reswm mewnforio'
+    },
+    consignmentDetails: {
+      title: 'Manylion y nwyddau'
     },
     addresses: {
       title: 'Cyfeiriadau’r llwyth',

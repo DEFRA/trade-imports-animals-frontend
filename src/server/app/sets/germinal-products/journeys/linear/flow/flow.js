@@ -1,7 +1,10 @@
 import { STORED_SEARCH_ROWS } from '../../../../../shared/commodity-search-page/selection/rows.js'
 import { addressesPage } from '../features/addresses/page.js'
 import { dashboardPage } from '../features/dashboard/page.js'
-import { commoditiesPage } from '../features/commodities/page.js'
+import {
+  commoditiesPage,
+  consignmentDetailsPage
+} from '../features/commodities/page.js'
 import { importReasonPage } from '../features/import-reason/page.js'
 import { originPage } from '../features/origin/page.js'
 
@@ -15,6 +18,10 @@ export const sections = [
   {
     id: 'about-the-consignment',
     pages: [originPage, commoditiesPage, importReasonPage]
+  },
+  {
+    id: 'description-of-the-goods',
+    pages: [consignmentDetailsPage]
   },
   {
     id: 'consignment-parties',

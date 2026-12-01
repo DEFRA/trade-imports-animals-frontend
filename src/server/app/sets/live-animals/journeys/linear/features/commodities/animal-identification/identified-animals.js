@@ -1,6 +1,6 @@
 import { isBlank } from '../../../../../../../lib/answered.js'
 import { identifiedCommodityCodes } from '../../../../../services/commodities/index.js'
-import { linesOf } from '../lines.js'
+import { linesOf } from '../../../../../../../shared/consignment-details-page/lines.js'
 import { scopedFields } from './identifier/fields.js'
 import { unitsForCommodityLine } from './units-for-commodity-line.js'
 

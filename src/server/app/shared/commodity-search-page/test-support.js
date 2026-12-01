@@ -15,3 +15,21 @@ export const FELIS_CATUS_ROW = {
   speciesLatinName: 'Felis catus',
   speciesCommonName: 'Domestic Cat'
 }
+
+export const EQUUS_CABALUS_ROW = {
+  commodityCode: '0101',
+  speciesLatinName: 'Equus cabalus',
+  speciesCommonName: 'Horse'
+}
+
+export const MUSTELA_PUTORIUS_FURO_ROW = {
+  commodityCode: '01061900',
+  speciesLatinName: 'Mustela putorius furo',
+  speciesCommonName: 'Ferret'
+}
+
+export const STRUTHIO_ROW = {
+  commodityCode: '01063300',
+  speciesLatinName: 'Struthio spp.',
+  speciesCommonName: 'Ostriches'
+}

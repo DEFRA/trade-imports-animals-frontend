@@ -6,6 +6,7 @@ import {
   cancelAndReturnToHub,
   chooseTypeAheadOption,
   errorSummary,
+  expectCommodityDetailsOpen,
   expectNoSeriousOrCriticalViolations,
   expectThreeSaveControls,
   journeyIdFromPage,
@@ -21,7 +22,6 @@ import {
 import { copy as sharedCopy } from '../../../../../../shared/copy.en.js'
 import { copy as stripLabelCopy } from '../../flow/strip-label/copy/copy.en.js'
 import { copy as captionCopy } from '../../flow/section-captions/copy/copy.en.js'
-import { copy as addressesCopy } from '../addresses/copy/copy.en.js'
 import { copy as commoditiesCopy } from '../commodities/copy/copy.en.js'
 import { copy as hubCopy } from '../hub/copy/copy.en.js'
 import { copy } from './copy/copy.en.js'
@@ -66,11 +66,6 @@ const chooseTransitCountry = (page) =>
     optionName: IRELAND.name,
     inputId: 'transitDestinationCountry'
   })
-
-const expectHeadingOfAddressesPage = (page) =>
-  expect(
-    page.getByRole('heading', { level: 1, name: addressesCopy.page.title })
-  ).toBeVisible()
 
 test.describe('germinal main import reason', () => {
   test.beforeEach(async ({ page }) => {
@@ -216,14 +211,14 @@ test.describe('germinal main import reason', () => {
     ).toContainText(copy.errors.countryRequired)
   })
 
-  test('saves Internal market with a purpose, opens the consignment addresses page and shows the answers again', async ({
+  test('saves Internal market with a purpose, opens Commodity details and shows the answers again', async ({
     page
   }) => {
     const importReasonUrl = page.url()
     await reasonRadio(page, INTERNAL_MARKET).check()
     await reasonRadio(page, 'Breeding').check()
     await saveAndContinue(page).click()
-    await expectHeadingOfAddressesPage(page)
+    await expectCommodityDetailsOpen(page)
 
     await page.goto(importReasonUrl)
 
@@ -231,7 +226,7 @@ test.describe('germinal main import reason', () => {
     await expect(reasonRadio(page, 'Breeding')).toBeChecked()
   })
 
-  test('saves Transit with a port of exit and a destination country and opens the consignment addresses page', async ({
+  test('saves Transit with a port of exit and a destination country and opens Commodity details', async ({
     page
   }) => {
     await reasonRadio(page, 'Transit').check()
@@ -239,7 +234,7 @@ test.describe('germinal main import reason', () => {
     await chooseTransitCountry(page)
     await saveAndContinue(page).click()
 
-    await expectHeadingOfAddressesPage(page)
+    await expectCommodityDetailsOpen(page)
   })
 
   test('returns to the overview with Main import reason Complete after Save and return to overview', async ({

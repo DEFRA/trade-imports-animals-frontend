@@ -1,12 +1,17 @@
 import {
   feature,
-  grouped
+  grouped,
+  scalar
 } from '../../../../../../bridge/fulfilment-bindings.js'
 import {
   commodityCode,
   commodityLine,
+  numberOfPackages,
+  quantity,
   speciesCommonName,
-  speciesLatinName
+  speciesLatinName,
+  temperature,
+  totalGrossWeight
 } from '../../../../obligations/index.js'
 
 const line = {
@@ -21,5 +26,9 @@ const lineLeaf = (field, obligation) =>
 export const evaluationBindings = feature('commodities', [
   lineLeaf('commodityCode', commodityCode),
   lineLeaf('speciesLatinName', speciesLatinName),
-  lineLeaf('speciesCommonName', speciesCommonName)
+  lineLeaf('speciesCommonName', speciesCommonName),
+  lineLeaf('quantity', quantity),
+  lineLeaf('numberOfPackages', numberOfPackages),
+  lineLeaf('totalGrossWeight', totalGrossWeight),
+  scalar({ field: 'temperature', obligation: temperature })
 ])

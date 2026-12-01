@@ -2,14 +2,16 @@ import {
   CATTLE_CODE,
   GOAT_CODE,
   HORSES_CODE,
-  OTHER_LIVE_MAMMALS_CODE,
   SHEEP_CODE,
   SWINE_CODE
 } from '../../../../../services/commodities/rules.js'
 import {
   BISON_BISON_ROW,
   BOS_TAURUS_ROW,
-  FELIS_CATUS_ROW
+  EQUUS_CABALUS_ROW,
+  FELIS_CATUS_ROW,
+  MUSTELA_PUTORIUS_FURO_ROW,
+  STRUTHIO_ROW
 } from '../../../../../../../shared/commodity-search-page/test-support.js'
 import { speciesLabel } from '../../../../../../../shared/commodity-search-page/species-label.js'
 
@@ -28,7 +30,14 @@ export const SUS_SCROFA_DOMESTICUS = 'Sus scrofa domesticus'
 export const OSTRICHES_CODE = '01063300'
 export const CATTLE_HEADING = `Cattle (${CATTLE_CODE})`
 
-export { BISON_BISON_ROW, BOS_TAURUS_ROW, FELIS_CATUS_ROW }
+export {
+  BISON_BISON_ROW,
+  BOS_TAURUS_ROW,
+  EQUUS_CABALUS_ROW,
+  FELIS_CATUS_ROW,
+  MUSTELA_PUTORIUS_FURO_ROW,
+  STRUTHIO_ROW
+}
 
 export const BUBALUS_BUBALIS_ROW = {
   commodityCode: CATTLE_CODE,
@@ -48,34 +57,16 @@ export const EQUUS_ASINUS_ROW = {
   speciesCommonName: 'Donkey'
 }
 
-export const EQUUS_CABALUS_ROW = {
-  commodityCode: HORSES_CODE,
-  speciesLatinName: EQUUS_CABALUS,
-  speciesCommonName: 'Horse'
-}
-
 export const GALLUS_GALLUS_ROW = {
   commodityCode: '01051111',
   speciesLatinName: GALLUS_GALLUS,
   speciesCommonName: 'Chicken'
 }
 
-export const MUSTELA_PUTORIUS_FURO_ROW = {
-  commodityCode: OTHER_LIVE_MAMMALS_CODE,
-  speciesLatinName: MUSTELA_PUTORIUS_FURO,
-  speciesCommonName: 'Ferret'
-}
-
 export const OVIS_ARIES_ROW = {
   commodityCode: SHEEP_CODE,
   speciesLatinName: OVIS_ARIES,
   speciesCommonName: 'Domestic sheep'
-}
-
-export const STRUTHIO_ROW = {
-  commodityCode: OSTRICHES_CODE,
-  speciesLatinName: STRUTHIO,
-  speciesCommonName: 'Ostriches'
 }
 
 export const SUS_SCROFA_DOMESTICUS_ROW = {

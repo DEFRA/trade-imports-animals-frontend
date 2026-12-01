@@ -93,12 +93,6 @@ const sharedTemplateSourceOf = (view) =>
 
 const CAPTIONED_PAGES = [
   [
-    'consignment details',
-    DESCRIPTION_OF_THE_GOODS,
-    consignmentDetailsRoutes,
-    parityFixture
-  ],
-  [
     'animal identification',
     ABOUT_THE_CONSIGNMENT,
     animalIdentificationRoutes,
@@ -164,6 +158,12 @@ describe('section caption — the view model names the section', () => {
       parityFixture
     ],
     ['import reason', ABOUT_THE_CONSIGNMENT, importReasonRoutes, parityFixture],
+    [
+      'consignment details',
+      DESCRIPTION_OF_THE_GOODS,
+      consignmentDetailsRoutes,
+      parityFixture
+    ],
     ['addresses', ADDRESSES, addressesRoutes, parityFixture],
     ['dashboard', 'Dashboard', dashboardRoutes, undefined]
   ])(

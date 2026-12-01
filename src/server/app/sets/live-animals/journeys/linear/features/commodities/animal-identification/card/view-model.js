@@ -6,7 +6,7 @@ import {
 import { copyFor } from '../../../../../../../../shared/copy.js'
 import { copy as en } from '../../copy/copy.en.js'
 import { copy as cy } from '../../copy/copy.cy.js'
-import { buildCommodityGroups } from '../../view-model/commodity-groups.js'
+import { buildCommodityGroups } from '../../../../../../../../shared/consignment-details-page/view-model/commodity-groups.js'
 import { lineKey } from '../../../../../../../../shared/commodity-search-page/selection/line-key.js'
 import { speciesLabel } from '../../../../../../../../shared/commodity-search-page/species-label.js'
 import { fieldName } from '../fields.js'

@@ -13,6 +13,11 @@ machinery, bound with its page, copy and offered reason and purpose codes. Its
 machinery, bound with its page, copy, search and how a chosen row becomes a
 line.
 
+Its Commodity details page is the shared `shared/consignment-details-page/`
+machinery, bound with its page, copy, the quantity, number of packages and
+total gross weight asked of each species, the temperature asked once for the
+page, and a commodity that never lists its species individually.
+
 The rules that are not page code (the entry guard, the task row status, the
 notification list, the action slugs and the section caption lookup) are the
 platform's, in `flow/` and `shared/`, and both sets use them. The shared
@@ -44,7 +49,7 @@ What differs in this set:
 - its unit script is `test:germinal-products`
 - its fit project is `germinal-products-features`
 - it has the dashboard, hub, origin, commodities, import reason, addresses and system features, with no
-  check-answers, cph-number or permanent-address features, and its commodities feature holds only the search page, saving a line of commodity code and species names
+  check-answers, cph-number or permanent-address features, and its commodities feature holds the search page and the Commodity details page, a line holding its commodity code, species names, quantity, number of packages and total gross weight
 
 ## Platform guides used by this set
 

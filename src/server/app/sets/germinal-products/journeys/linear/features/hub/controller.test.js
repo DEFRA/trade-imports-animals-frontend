@@ -20,6 +20,8 @@ const COMMODITIES_ROW_TITLE = copy.rows.commodities.title
 
 const IMPORT_REASON_ROW_TITLE = copy.rows.importReason.title
 
+const COMMODITY_DETAILS_ROW_TITLE = copy.rows.consignmentDetails.title
+
 const ADDRESSES_ROW_TITLE = copy.rows.addresses.title
 
 const rowsOf = (groups) => groups.flatMap((group) => group.items)
@@ -43,17 +45,19 @@ useGerminalProductsSet()
 useStubbedJourney(SET_ID, dispatchPages)
 
 describe('germinal overview', () => {
-  it('Should list the origin, commodities and import reason tasks then the consignment addresses task, in their two numbered sections', async () => {
+  it('Should list the origin, commodities, import reason, Commodity details and consignment addresses tasks, in their three numbered sections', async () => {
     const { view } = await driveHandler(getHandler)
 
     expect(view.context.groups.map((group) => group.caption)).toEqual([
       '1. About the consignment',
+      '2. Description of the goods',
       '5. Addresses'
     ])
     expect(rowsOf(view.context.groups).map((item) => item.title.text)).toEqual([
       ORIGIN_ROW_TITLE,
       COMMODITIES_ROW_TITLE,
       IMPORT_REASON_ROW_TITLE,
+      COMMODITY_DETAILS_ROW_TITLE,
       ADDRESSES_ROW_TITLE
     ])
   })
@@ -90,6 +94,61 @@ describe('germinal overview', () => {
 
     expect(importReasonRowOf(empty).status.tag.text).toBe('To do')
     expect(importReasonRowOf(answered).status.tag.text).toBe('Complete')
+  })
+
+  it('Should tag the Commodity details task To do until every species has a quantity, then Complete, with What are you importing? Complete throughout', async () => {
+    const rowTitled = (title, { view }) =>
+      rowsOf(view.context.groups).find((item) => item.title.text === title)
+    const cattleLine = {
+      commodityCode: '05111000',
+      speciesLatinName: 'Bos taurus',
+      speciesCommonName: 'Domestic Cattle'
+    }
+    const waterBuffaloLine = {
+      commodityCode: '05111000',
+      speciesLatinName: 'Bubalus bubalis',
+      speciesCommonName: 'Water Buffalo'
+    }
+    const withoutQuantity = await driveHandler(getHandler, {
+      seed: { commodityLines: [cattleLine, waterBuffaloLine] }
+    })
+    const withOneQuantity = await driveHandler(getHandler, {
+      seed: {
+        commodityLines: [{ ...cattleLine, quantity: '40' }, waterBuffaloLine]
+      }
+    })
+    const withEveryQuantity = await driveHandler(getHandler, {
+      seed: {
+        commodityLines: [
+          { ...cattleLine, quantity: '40' },
+          { ...waterBuffaloLine, quantity: '7' }
+        ]
+      }
+    })
+
+    expect(
+      rowTitled(COMMODITY_DETAILS_ROW_TITLE, withoutQuantity).status.tag.text
+    ).toBe('To do')
+    expect(
+      rowTitled(COMMODITY_DETAILS_ROW_TITLE, withOneQuantity).status.tag.text
+    ).toBe('To do')
+    expect(
+      rowTitled(COMMODITY_DETAILS_ROW_TITLE, withEveryQuantity).status.tag.text
+    ).toBe('Complete')
+    expect(
+      rowTitled(COMMODITIES_ROW_TITLE, withoutQuantity).status.tag.text
+    ).toBe('Complete')
+  })
+
+  it('Should link the Commodity details task to the Commodity details page carrying the overview trail', async () => {
+    const result = await driveHandler(getHandler)
+    const row = rowsOf(result.view.context.groups).find(
+      (item) => item.title.text === COMMODITY_DETAILS_ROW_TITLE
+    )
+
+    expect(row.href).toBe(
+      pagePathFrom('overview', result.journeyId, 'consignment-details')
+    )
   })
 
   it('Should link the origin task to the origin page carrying the overview trail', async () => {

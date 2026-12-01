@@ -1,3 +1,5 @@
+import { allowListed } from '../../model/obligations/helpers/index.js'
+
 export const commodityLine = {
   id: '20e5f607-1829-4c3d-8abc-06d7e8f9a0b2',
   name: 'commodityLines',
@@ -27,3 +29,17 @@ export const speciesCommonName = {
   within: commodityLine,
   status: 'optional'
 }
+
+export const numberOfPackagesFor = (packageCountCommodityCodes) => ({
+  id: '252a3b4c-5d6e-4b82-8f01-5bc2d3e4f507',
+  name: 'numberOfPackages',
+  within: commodityLine,
+  status: 'optional',
+  applyTo: allowListed(commodityCode, packageCountCommodityCodes, null, [
+    {
+      code: 'obligation.numberOfPackages.applicable.becausePackageCountCommodity',
+      explanation:
+        'numberOfPackages applies on lines whose commodityCode is in the package-count list'
+    }
+  ])
+})

@@ -33,5 +33,50 @@ export const copy = {
     errors: {
       selectCommodity: 'Dewiswch nwydd'
     }
+  },
+  selectedCommodities: {
+    caption: 'Nwyddau a ddewiswyd',
+    commodityCode: 'Cod nwyddau',
+    species: 'Rhywogaeth',
+    actionsHidden: 'Camau gweithredu'
+  },
+  consignmentDetails: {
+    title: 'Manylion y nwyddau',
+    addAnother: 'Ychwanegu nwydd arall',
+    table: {
+      remove: 'Tynnu'
+    },
+    quantity: {
+      label: 'Nifer (unedau/darnau)'
+    },
+    packages: {
+      label: 'Nifer y pecynnau'
+    },
+    totalGrossWeight: {
+      label: 'Cyfanswm pwysau gros',
+      suffix: 'kg'
+    },
+    temperature: {
+      legend: 'Tymheredd',
+      hint: 'Sut y bydd y cynhyrchion yn cael eu storio.',
+      options: {
+        ambient: 'Amgylchynol',
+        chilled: 'Wedi’i oeri',
+        frozen: 'Wedi’i rewi'
+      }
+    },
+    errors: {
+      quantityRequired: 'Rhowch y nifer',
+      quantityWholeNumber: 'Rhowch rif cyfan sy’n fwy na 0',
+      quantityAboveMax: 'Rhaid i’r nifer fod yn 1,000 neu lai',
+      packagesWholeNumber:
+        'Rhaid i nifer y pecynnau fod yn rif cyfan sy’n fwy na 0',
+      packagesAboveMax: 'Rhaid i nifer y pecynnau fod yn 2,147,483,647 neu lai',
+      totalGrossWeightInvalid: 'Rhowch rif sy’n fwy na 0',
+      totalGrossWeightAboveMax:
+        'Rhaid i gyfanswm y pwysau gros fod yn 1,000kg neu lai',
+      totalGrossWeightDecimalPlaces:
+        'Rhaid i gyfanswm y pwysau gros fod â 2 le degol neu lai'
+    }
   }
 }

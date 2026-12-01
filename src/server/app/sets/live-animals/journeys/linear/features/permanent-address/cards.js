@@ -1,5 +1,5 @@
 import { appliesForGateValue } from '../../../../../../bridge/applicability.js'
-import { linesOf } from '../commodities/lines.js'
+import { linesOf } from '../../../../../../shared/consignment-details-page/lines.js'
 import { scopedFields } from '../commodities/animal-identification/identifier/fields.js'
 import { animalLabelOf } from '../commodities/animal-identification/animal-label.js'
 import { insetAddressLines } from '../../../../../../shared/consignment-addresses/party-picker/view-model/address-lines.js'

@@ -50,7 +50,7 @@ The reusable code lives in these directories:
 - `flow/` — dispatch, gates, prerequisites, navigation, the entry guard, the task row status rule, the section caption lookup and injected journey policy
 - `services/` — IO adapters and reference-data services
 - `lib/` — small generic helpers, including validation
-- `shared/` — common controller and template support, the notification list rules in `shared/notification-list/` (sort, paging, search, row view model and actions), the consignment addresses page, party pickers, party edit pages and address-return page in `shared/consignment-addresses/`, the main import reason page in `shared/import-reason-page/` and the commodity search page in `shared/commodity-search-page/`, which each set binds with its own page, copy and offered lists
+- `shared/` — common controller and template support, the notification list rules in `shared/notification-list/` (sort, paging, search, row view model and actions), the consignment addresses page, party pickers, party edit pages and address-return page in `shared/consignment-addresses/`, the main import reason page in `shared/import-reason-page/` and the commodity search page in `shared/commodity-search-page/` and the Commodity details page in `shared/consignment-details-page/`, which each set binds with its own page, copy and offered lists
 - `analysis/` — journey simulation and reachability tooling
 
 `src/shared/` holds pure helpers that both the browser bundle (`src/client/`) and the server import, such as `escape-html.js`.
@@ -252,7 +252,7 @@ fills `errorCodes` (the keys, never the messages). The
 [documents page](../sets/live-animals/journeys/linear/features/documents/controller.js)
 passes it when scans are not cleared, because the user cannot correct that on
 the page. The
-[consignment-details removal](../sets/live-animals/journeys/linear/features/commodities/consignment-details/remove/post-remove.js)
+[consignment-details removal](../shared/consignment-details-page/remove/post-remove.js)
 of a line that is not there is the example of a refusal that passes its reason.
 
 `kit.recoverableSave()` takes the request and logs every save fallback once at

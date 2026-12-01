@@ -127,7 +127,16 @@ helper from [`src/server/app/model/obligations/helpers/index.js`](../../../model
 no new syntax on the obligation itself:
 
 ```js
-export const numberOfPackages = {
+export const numberOfPackages = numberOfPackagesFor(packageCountCommodityCodes)
+```
+
+`numberOfPackagesFor` is in
+[`shared/obligations/commodity-line.js`](../../../shared/obligations/commodity-line.js).
+A set builds its own obligation from its own package-count list, and the
+definition is:
+
+```js
+export const numberOfPackagesFor = (packageCountCommodityCodes) => ({
   id: '252a3b4c-5d6e-4b82-8f01-5bc2d3e4f507',
   name: 'numberOfPackages',
   within: commodityLine,
@@ -135,7 +144,7 @@ export const numberOfPackages = {
   applyTo: allowListed(commodityCode, packageCountCommodityCodes, null, [
     numberOfPackagesReason
   ])
-}
+})
 ```
 
 `allowListed(gate, values, gatedParentGroup, reasons)` scopes the field to the
@@ -353,11 +362,13 @@ search results the page showed.
 
 `reconcileEntriesAt` keys existing instances by `keyOf`, keeps a still-selected
 line's data (including its nested identifier records), and drops a deselected
-line with wipe semantics. The CONSOLIDATED DETAILS page
-([`journeys/linear/features/commodities/consignment-details/consignment-details.controller.js`](../journeys/linear/features/commodities/consignment-details/consignment-details.controller.js))
-collects nothing (`collects: []`), renders the selected-commodities table with a
-per-commodity Remove and an Add-another link, and edits every line's quantities
-in place with `state.updateEntryAt(request, h, ['commodityLines'], index, …)`.
+line with wipe semantics. The CONSOLIDATED DETAILS page is the shared
+[`shared/consignment-details-page/controller.js`](../../../shared/consignment-details-page/controller.js),
+bound by the live set in
+[`journeys/linear/features/commodities/consignment-details/consignment-details.controller.js`](../journeys/linear/features/commodities/consignment-details/consignment-details.controller.js).
+It collects nothing (`collects: []`), renders the selected-commodities table with a
+per-commodity Remove and an Add-another link, and saves every line's questions
+in one `state.commit` inside `kit.recoverableSave`, writing the cleaned value of each question.
 
 ### The nested loop
 

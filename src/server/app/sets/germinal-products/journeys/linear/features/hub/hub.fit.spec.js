@@ -33,7 +33,7 @@ test.describe('germinal overview', () => {
     await answerOrigin(page, france.name)
   })
 
-  test('is headed Overview over the 1. About the consignment section then the 5. Addresses section', async ({
+  test('is headed Overview over the 1. About the consignment, 2. Description of the goods and 5. Addresses sections', async ({
     page
   }) => {
     await openOverview(page)
@@ -41,6 +41,7 @@ test.describe('germinal overview', () => {
     const sectionHeadings = page.getByRole('heading', { level: 3 })
     await expect(sectionHeadings).toHaveText([
       copy.groups['about-the-consignment'],
+      copy.groups['description-of-the-goods'],
       copy.groups['consignment-parties']
     ])
     await expect(taskRow(page, copy.rows.origin.title)).toContainText(
@@ -48,7 +49,7 @@ test.describe('germinal overview', () => {
     )
   })
 
-  test('lists the origin, commodities, import reason and addresses tasks in that order', async ({
+  test('lists the origin, commodities, import reason, Commodity details and addresses tasks in that order', async ({
     page
   }) => {
     await openOverview(page)
@@ -57,6 +58,7 @@ test.describe('germinal overview', () => {
       copy.rows.origin.title,
       copy.rows.commodities.title,
       copy.rows.importReason.title,
+      copy.rows.consignmentDetails.title,
       copy.rows.addresses.title
     ])
   })

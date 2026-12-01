@@ -8,6 +8,7 @@ export const copy = {
   taskListHeading: 'Notification task list',
   groups: {
     'about-the-consignment': '1. About the consignment',
+    'description-of-the-goods': '2. Description of the goods',
     'consignment-parties': '5. Addresses'
   },
   rows: {
@@ -19,6 +20,9 @@ export const copy = {
     },
     importReason: {
       title: 'Main import reason'
+    },
+    consignmentDetails: {
+      title: 'Commodity details'
     },
     addresses: {
       title: 'Consignment addresses',

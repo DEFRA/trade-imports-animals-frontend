@@ -6,7 +6,7 @@ import {
   BISON_BISON_ROW,
   BOS_TAURUS_ROW,
   EQUUS_CABALUS_ROW
-} from '../search/test-support.js'
+} from '../../commodity-search-page/test-support.js'
 
 describe('#buildCommodityGroups', () => {
   it('Should group the species lines under each code in selection order, headed by the code', () => {

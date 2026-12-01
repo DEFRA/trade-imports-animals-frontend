@@ -15,7 +15,10 @@ import {
   trailQuery,
   expectBackLinkIsPath,
   expectOneLogged,
+  expectOneSaveFallbackLogged,
   expectRemovalRefusedLogged,
+  loggedBackendRefusal,
+  refusingSaves,
   postHandlerOf,
   journeyRequest,
   stubH,
@@ -28,7 +31,12 @@ import { importReasonPage } from '../../import-reason/page.js'
 import { commoditiesPage, consignmentDetailsPage } from '../page.js'
 import { lineKey } from '../../../../../../../shared/commodity-search-page/selection/line-key.js'
 
+import {
+  fieldsRenderedFor,
+  valueRenderedFor
+} from '../../../../../../../shared/consignment-details-page/test-support.js'
 import * as consignmentDetails from './consignment-details.controller.js'
+import { animalsField, lineQuestions } from './fields.js'
 import {
   BISON_BISON,
   BISON_BISON_ROW,
@@ -60,6 +68,8 @@ const cattleLineHoldingThreeIdentifiers = () => ({
     }
   ]
 })
+
+const [animalsQuestion, packagesQuestion] = lineQuestions
 
 const ANIMALS_REQUIRED_MESSAGE = 'Enter the number of animals'
 const ANIMALS_ABOVE_MAX_MESSAGE =
@@ -205,7 +215,7 @@ describe('#consignmentDetailsController — per-species quantities over every li
       }
     })
     const lines = result.view.context.groups.flatMap((group) => group.lines)
-    expect(lines[1].animalsValue).toBe(aboveMax)
+    expect(valueRenderedFor(lines[1], animalsQuestion)).toBe(aboveMax)
     expect(result.view.context.errors['numberOfAnimalsQuantity-1']).toBe(
       ANIMALS_ABOVE_MAX_MESSAGE
     )
@@ -245,7 +255,7 @@ describe('#consignmentDetailsController — per-species quantities over every li
       }
     })
     const lines = result.view.context.groups.flatMap((group) => group.lines)
-    expect(lines[0].packagesValue).toBe(aboveMax)
+    expect(valueRenderedFor(lines[0], packagesQuestion)).toBe(aboveMax)
     expect(result.view.context.errors['numberOfPackages-0']).toBe(
       PACKAGES_ABOVE_MAX_MESSAGE
     )
@@ -329,8 +339,13 @@ describe('#consignmentDetailsController — per-species quantities over every li
       labelFor(BOS_TAURUS),
       labelFor(BISON_BISON)
     ])
-    expect(groups[0].showPackages).toBe(true)
-    expect(groups[1].showPackages).toBe(false)
+    expect(fieldsRenderedFor(groups[0].lines[0])).toEqual([
+      'numberOfAnimalsQuantity-0',
+      'numberOfPackages-0'
+    ])
+    expect(fieldsRenderedFor(groups[1].lines[0])).toEqual([
+      'numberOfAnimalsQuantity-2'
+    ])
   })
 })
 
@@ -351,9 +366,9 @@ describe('#consignmentDetailsController — a removal keeps the numbers typed in
     })
     const lines = result.view.context.groups.flatMap((group) => group.lines)
     expect(
-      lines.map(({ animalsValue, packagesValue }) => [
-        animalsValue,
-        packagesValue
+      lines.map((line) => [
+        valueRenderedFor(line, animalsQuestion),
+        valueRenderedFor(line, packagesQuestion)
       ])
     ).toEqual([
       ['11', '6'],
@@ -378,9 +393,9 @@ describe('#consignmentDetailsController — a removal keeps the numbers typed in
     })
     const lines = result.view.context.groups.flatMap((group) => group.lines)
     expect(
-      lines.map(({ animalsValue, packagesValue }) => [
-        animalsValue,
-        packagesValue
+      lines.map((line) => [
+        valueRenderedFor(line, animalsQuestion),
+        valueRenderedFor(line, packagesQuestion)
       ])
     ).toEqual([
       ['12', '2'],
@@ -431,8 +446,8 @@ describe('#consignmentDetailsController — a removal keeps the numbers typed in
       }
     })
     const [line] = result.view.context.groups.flatMap((group) => group.lines)
-    expect(line.animalsValue).toBe('77')
-    expect(line.packagesValue).toBe('')
+    expect(valueRenderedFor(line, animalsQuestion)).toBe('77')
+    expect(fieldsRenderedFor(line)).toEqual([animalsField(line.index)])
     expect(result.logger.entries).toEqual([])
   })
 
@@ -446,8 +461,8 @@ describe('#consignmentDetailsController — a removal keeps the numbers typed in
       }
     })
     const [line] = result.view.context.groups.flatMap((group) => group.lines)
-    expect(line.animalsValue).toBe('77')
-    expect(line.packagesValue).toBe('')
+    expect(valueRenderedFor(line, animalsQuestion)).toBe('77')
+    expect(fieldsRenderedFor(line)).toEqual([animalsField(line.index)])
     expect(result.logger.entries).toEqual([])
   })
 
@@ -465,17 +480,20 @@ describe('#consignmentDetailsController — a removal keeps the numbers typed in
       }
     })
     const lines = result.view.context.groups.flatMap((group) => group.lines)
-    expect(lines.map((line) => line.animalsValue)).toEqual(['15', '', '21'])
-    expect(lines[1].packagesValue).toBe('3')
+    expect(
+      lines.map((line) => valueRenderedFor(line, animalsQuestion))
+    ).toEqual(['15', '', '21'])
+    expect(valueRenderedFor(lines[1], packagesQuestion)).toBe('3')
     expectOneLogged(result.logger, {
       level: 'warn',
       fields: {
         journeyId: result.journeyId,
         action: `remove-species:${lineKey(seed.commodityLines[2])}`,
-        lineKeys: [lineKey(seed.commodityLines[1])]
+        lineKeys: [lineKey(seed.commodityLines[1])],
+        questions: ['numberOfAnimalsQuantity']
       },
       message:
-        'A removal post named no count the page renders for a surviving line: its stored value is shown'
+        'A removal post named no answer the page renders for a surviving line: its stored value is shown'
     })
   })
 
@@ -497,17 +515,18 @@ describe('#consignmentDetailsController — a removal keeps the numbers typed in
       }
     })
     const [line] = result.view.context.groups.flatMap((group) => group.lines)
-    expect(line.animalsValue).toBe('12')
-    expect(line.packagesValue).toBe('5')
+    expect(valueRenderedFor(line, animalsQuestion)).toBe('12')
+    expect(valueRenderedFor(line, packagesQuestion)).toBe('5')
     expectOneLogged(result.logger, {
       level: 'warn',
       fields: {
         journeyId: result.journeyId,
         action: `remove-species:${lineKey(seed.commodityLines[0])}`,
-        lineKeys: [lineKey(seed.commodityLines[1])]
+        lineKeys: [lineKey(seed.commodityLines[1])],
+        questions: ['numberOfPackages']
       },
       message:
-        'A removal post named no count the page renders for a surviving line: its stored value is shown'
+        'A removal post named no answer the page renders for a surviving line: its stored value is shown'
     })
   })
 })
@@ -989,5 +1008,31 @@ describe('#consignmentDetailsController — the Back link', () => {
   itSendsBackToWhereTheTraderCameFrom(pageGetHandlerOf(consignmentDetails), {
     seed,
     previousPage: importReasonPage.slug
+  })
+})
+
+describe('#consignmentDetailsController — backend unavailable', () => {
+  useStubbedJourney(SET_ID, dispatchPages)
+
+  it('Should re-render at 500 keeping the typed quantities and log the save fallback once', async () => {
+    const result = await driveHandler(post, {
+      seed: seedLines(),
+      payload: {
+        'numberOfAnimalsQuantity-0': '25',
+        'numberOfAnimalsQuantity-1': '10',
+        'numberOfAnimalsQuantity-2': '40'
+      },
+      startingFrom: [refusingSaves(loggedBackendRefusal('save answers'))]
+    })
+
+    const lines = result.view.context.groups.flatMap((group) => group.lines)
+    expect(result.response.statusCode).toBe(500)
+    expect(result.view.context.recoverableError).toBe(true)
+    expect(
+      lines.map((line) => valueRenderedFor(line, animalsQuestion))
+    ).toEqual(['25', '10', '40'])
+    expectOneSaveFallbackLogged(result.logger, {
+      journeyId: result.journeyId
+    })
   })
 })

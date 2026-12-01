@@ -14,6 +14,12 @@ const germinalCattleLine = {
   speciesCommonName: 'Domestic Cattle'
 }
 
+const germinalHorseLine = {
+  commodityCode: '05119985',
+  speciesLatinName: 'Equus caballus',
+  speciesCommonName: 'Horse'
+}
+
 describe('fulfilmentToNotification for a set that declares the origin, commodity line, import reason and party answers', () => {
   useGerminalProductsSet()
 
@@ -113,6 +119,79 @@ describe('fulfilmentToNotification for a set that declares the commodity line an
       reasonForImport: 'internalMarket',
       purposeInInternalMarket: 'breeding'
     })
+  })
+
+  test('maps each species quantity, packages and total gross weight and the one temperature onto every commodity', () => {
+    const notification = mapped({
+      commodityLines: [
+        {
+          ...germinalCattleLine,
+          quantity: '40',
+          numberOfPackages: '2',
+          totalGrossWeight: '24.50'
+        },
+        {
+          ...germinalHorseLine,
+          quantity: '7',
+          numberOfPackages: '3',
+          totalGrossWeight: ''
+        }
+      ],
+      temperature: 'frozen'
+    })
+
+    expect(notification.commodities).toEqual([
+      {
+        commodityCode: germinalCattleLine.commodityCode,
+        name: germinalCattleLine.speciesCommonName,
+        totalNoOfPackages: 2,
+        temperature: 'frozen',
+        species: [
+          {
+            commonName: germinalCattleLine.speciesCommonName,
+            text: germinalCattleLine.speciesLatinName,
+            value: germinalCattleLine.speciesLatinName,
+            noOfPackages: '2',
+            quantity: '40',
+            totalGrossWeight: '24.50'
+          }
+        ]
+      },
+      {
+        commodityCode: germinalHorseLine.commodityCode,
+        name: germinalHorseLine.speciesCommonName,
+        totalNoOfPackages: 3,
+        temperature: 'frozen',
+        species: [
+          {
+            commonName: germinalHorseLine.speciesCommonName,
+            text: germinalHorseLine.speciesLatinName,
+            value: germinalHorseLine.speciesLatinName,
+            noOfPackages: '3',
+            quantity: '7'
+          }
+        ]
+      }
+    ])
+  })
+
+  test('Should send an empty noOfPackages and a zero totalNoOfPackages for a species line whose number of packages was left blank', () => {
+    const [commodity] = mapped({
+      commodityLines: [
+        { ...germinalHorseLine, quantity: '7', numberOfPackages: '' }
+      ]
+    }).commodities
+
+    expect(commodity.totalNoOfPackages).toBe(0)
+    expect(commodity.species[0].noOfPackages).toBe('')
+  })
+
+  test('leaves quantity, total gross weight and temperature off an entry that holds none', () => {
+    const [commodity] = mapped({ temperature: '' }).commodities
+
+    expect(commodity).not.toHaveProperty('temperature')
+    expect(commodity.species[0]).not.toHaveProperty('quantity')
+    expect(commodity.species[0]).not.toHaveProperty('totalGrossWeight')
   })
 
   test('maps the Transit reason with its port of exit and destination country', () => {
