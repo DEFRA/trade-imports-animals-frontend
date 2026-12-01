@@ -169,9 +169,27 @@ export const answerCommodityDetails = async (page) => {
   await saveAndContinue(page).click()
 }
 
-export const openAddresses = async (page) => {
+export const expectIdentificationOpen = (page) =>
+  expect(
+    page.getByRole('heading', {
+      level: 1,
+      name: commoditiesCopy.identification.title
+    })
+  ).toBeVisible()
+
+export const openIdentification = async (page) => {
   await openCommodityDetails(page)
   await answerCommodityDetails(page)
+  await expectIdentificationOpen(page)
+}
+
+export const passIdentification = async (page) => {
+  await saveAndContinue(page).click()
+}
+
+export const openAddresses = async (page) => {
+  await openIdentification(page)
+  await passIdentification(page)
   await expect(
     page.getByRole('heading', { level: 1, name: addressesCopy.page.title })
   ).toBeVisible()

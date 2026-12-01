@@ -2,9 +2,11 @@ import { expect, test } from '@playwright/test'
 import {
   BASE,
   answerCommodities,
+  answerCommodityDetails,
   answerImportReason,
   answerOrigin,
   backLink,
+  expectIdentificationOpen,
   expectNoSeriousOrCriticalViolations,
   journeyIdFromPage,
   pickEveryParty,
@@ -61,6 +63,29 @@ test.describe('germinal overview', () => {
       copy.rows.consignmentDetails.title,
       copy.rows.addresses.title
     ])
+  })
+
+  test('lists the Identification details task after Commodity details once Commodity details is saved, and opens its page', async ({
+    page
+  }) => {
+    await answerCommodities(page)
+    await answerImportReason(page)
+    await answerCommodityDetails(page)
+    await openOverview(page)
+
+    await expect(page.locator('.govuk-task-list__link')).toHaveText([
+      copy.rows.origin.title,
+      copy.rows.commodities.title,
+      copy.rows.importReason.title,
+      copy.rows.consignmentDetails.title,
+      copy.rows.identification.title,
+      copy.rows.addresses.title
+    ])
+
+    await page
+      .getByRole('link', { name: copy.rows.identification.title })
+      .click()
+    await expectIdentificationOpen(page)
   })
 
   test('shows the What are you importing? and Main import reason tasks To do until answered and Complete after', async ({

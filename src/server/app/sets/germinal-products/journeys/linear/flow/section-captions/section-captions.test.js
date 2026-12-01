@@ -15,6 +15,7 @@ describe('#sectionCaptionOf — the section a germinal page names above its head
     expect(sectionCaptionOf('consignmentDetails')).toBe(
       'Description of the goods'
     )
+    expect(sectionCaptionOf('identification')).toBe('Description of the goods')
     expect(sectionCaptionOf('addresses')).toBe('Addresses')
   })
 

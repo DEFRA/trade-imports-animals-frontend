@@ -3,6 +3,7 @@ import {
   backLink,
   errorSummary,
   expectCaptionAboveHeading,
+  expectIdentificationOpen,
   expectNoSeriousOrCriticalViolations,
   openCommodityDetails,
   saveAndContinue,
@@ -10,7 +11,6 @@ import {
 } from '../../../../../../../../../../fit/germinal-products-journey.js'
 import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
 import { copy as captionCopy } from '../../../flow/section-captions/copy/copy.en.js'
-import { copy as addressesCopy } from '../../addresses/copy/copy.en.js'
 import { copy as importReasonCopy } from '../../import-reason/copy/copy.en.js'
 import { copy as searchCopy } from '../copy/copy.en.js'
 
@@ -106,7 +106,7 @@ test.describe('germinal Commodity details', () => {
     )
   })
 
-  test('saves the answers, opens the consignment addresses page and shows the answers again', async ({
+  test('saves the answers, opens the Identification details page and shows the answers again', async ({
     page
   }) => {
     const commodityDetailsUrl = page.url()
@@ -116,9 +116,7 @@ test.describe('germinal Commodity details', () => {
     await temperature(page, copy.temperature.options.chilled).check()
     await saveAndContinue(page).click()
 
-    await expect(
-      page.getByRole('heading', { level: 1, name: addressesCopy.page.title })
-    ).toBeVisible()
+    await expectIdentificationOpen(page)
 
     await page.goto(commodityDetailsUrl)
 
@@ -134,9 +132,7 @@ test.describe('germinal Commodity details', () => {
     await quantity(page).fill('1000')
     await saveAndContinue(page).click()
 
-    await expect(
-      page.getByRole('heading', { level: 1, name: addressesCopy.page.title })
-    ).toBeVisible()
+    await expectIdentificationOpen(page)
     await expect(page.locator('.govuk-error-summary')).toHaveCount(0)
   })
 

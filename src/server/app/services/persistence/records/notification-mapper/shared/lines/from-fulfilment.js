@@ -52,6 +52,12 @@ const lineFrom = ({
     totalGrossWeight: unlessBlank(
       valueAt(obligations.totalGrossWeight, lineIndex)
     ),
+    donorNameOrId: unlessBlank(valueAt(obligations.donorNameOrId, lineIndex)),
+    collectionDate: unlessBlank(valueAt(obligations.collectionDate, lineIndex)),
+    productionDate: unlessBlank(valueAt(obligations.productionDate, lineIndex)),
+    identificationMark: unlessBlank(
+      valueAt(obligations.identificationMark, lineIndex)
+    ),
     animalIdentifiers:
       unitIndexes.length > 0
         ? unitIndexes.map((unitIndex) =>
@@ -72,6 +78,10 @@ export const commodityLinesFromFulfilment = (reader) => {
     obligations.numberOfPackages,
     obligations.quantity,
     obligations.totalGrossWeight,
+    obligations.donorNameOrId,
+    obligations.collectionDate,
+    obligations.productionDate,
+    obligations.identificationMark,
     ...identifierObligations
   ]
   const recordsByObligation = new Map(

@@ -1,0 +1,65 @@
+{% extends "shared/layout.njk" %}
+{% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "moj/components/date-picker/macro.njk" import mojDatePicker %}
+{% from "shared/consignment-details-page/_selected-commodities-table.njk" import selectedCommoditiesTable %}
+{% from "shared/consignment-details-page/_species-card.njk" import speciesCard %}
+{% from "shared/save-actions.njk" import implicitSubmitButton, saveActions %}
+{% from "shared/section-caption.njk" import sectionCaption %}
+
+{% block journeyContent %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {% include "shared/error-summary.njk" %}
+
+      {{ sectionCaption(caption) }}
+      <h1 class="govuk-heading-l">{{ copy.title }}</h1>
+
+      {{ govukInsetText({
+        text: copy.inset
+      }) }}
+    </div>
+  </div>
+
+  {{ selectedCommoditiesTable(selectedTable, selectedCommoditiesCopy) }}
+
+  <p class="govuk-body">
+    <a class="govuk-link" href="{{ addHref }}">{{ copy.addAnother }}</a>
+  </p>
+
+  <form method="post" novalidate>
+    <input type="hidden" name="crumb" value="{{ crumb }}" />
+    <input type="hidden" name="concurrencyToken" value="{{ concurrencyToken }}" />
+
+    {{ implicitSubmitButton({ text: sharedCopy.saveActions.saveAndContinue }) }}
+
+    {% for section in sections %}
+      <h2 class="govuk-heading-l">{{ section.heading }}</h2>
+      {% for panel in section.panels %}
+        {% call speciesCard(panel.anchor, panel.title, panel.changeCountHref, copy.changeAnimalCount) %}
+          <div class="govuk-grid-row">
+            <div class="govuk-grid-column-two-thirds">
+              <h4 class="govuk-heading-s">{{ panel.formHeading }}</h4>
+
+              {% for field in panel.fields %}
+                {% if field.kind == "date" %}
+                  {{ mojDatePicker(field.picker) }}
+                {% else %}
+                  {{ govukInput({
+                    id: field.id,
+                    name: field.id,
+                    label: { text: field.label },
+                    classes: "govuk-input--width-20",
+                    value: field.value
+                  }) }}
+                {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+        {% endcall %}
+      {% endfor %}
+    {% endfor %}
+
+    {{ saveActions({ hubHref: hubHref, copy: sharedCopy.saveActions }) }}
+  </form>
+{% endblock %}

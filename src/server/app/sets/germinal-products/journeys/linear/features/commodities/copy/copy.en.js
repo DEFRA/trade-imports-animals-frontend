@@ -35,6 +35,7 @@ export const copy = {
     caption: 'Selected commodities',
     commodityCode: 'Commodity code',
     species: 'Species',
+    quantity: 'Quantity (unit/pieces)',
     actionsHidden: 'Actions'
   },
   consignmentDetails: {
@@ -74,5 +75,29 @@ export const copy = {
       totalGrossWeightDecimalPlaces:
         'Total gross weight must have 2 decimal places or fewer'
     }
+  },
+  identification: {
+    title: 'Identification details',
+    inset:
+      'You must add all identification details before the consignment arrives at the port of entry.',
+    addAnother: 'Add another commodity',
+    changeAnimalCount: 'Change number of animals',
+    summary: {
+      change: 'Change'
+    },
+    formHeading: (species) => `Enter details for ${species}`,
+    donorNameOrId: {
+      label: 'Donor name/ID'
+    },
+    collectionDate: {
+      label: 'Collection date'
+    },
+    productionDate: {
+      label: 'Production date'
+    },
+    identificationMark: {
+      label: 'Identification number/mark'
+    },
+    dateHint: 'For example, 27/03/2026'
   }
 }

@@ -1,7 +1,11 @@
 import {
+  collectionDate,
   commodityCode,
   commodityLine,
+  donorNameOrId,
+  identificationMark,
   numberOfPackages,
+  productionDate,
   quantity,
   speciesCommonName,
   speciesLatinName,
@@ -31,6 +35,7 @@ import {
 import { poApprovedReferenceNumber } from './sections/system.js'
 
 export {
+  collectionDate,
   commodityCode,
   commodityLine,
   consignee,
@@ -38,6 +43,8 @@ export {
   countryOfOrigin,
   countryOfOriginSubdivisionCode,
   destinationCountry,
+  donorNameOrId,
+  identificationMark,
   importer,
   internalReferenceNumber,
   numberOfPackages,
@@ -45,6 +52,7 @@ export {
   placeOfOrigin,
   poApprovedReferenceNumber,
   portOfExit,
+  productionDate,
   purposeInInternalMarket,
   quantity,
   reasonForImport,
@@ -70,6 +78,10 @@ export const obligations = [
   quantity,
   numberOfPackages,
   totalGrossWeight,
+  donorNameOrId,
+  collectionDate,
+  productionDate,
+  identificationMark,
   temperature,
   reasonForImport,
   purposeInInternalMarket,

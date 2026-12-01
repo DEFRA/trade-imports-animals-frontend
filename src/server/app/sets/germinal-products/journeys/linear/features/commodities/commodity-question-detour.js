@@ -1,5 +1,9 @@
 import { commodityQuestionDetour } from '../../../../../../shared/consignment-details-page/detour.js'
-import { commoditiesPage, consignmentDetailsPage } from './page.js'
+import {
+  commoditiesPage,
+  consignmentDetailsPage,
+  identificationPage
+} from './page.js'
 
 export const {
   commodityQuestionPath,
@@ -7,5 +11,5 @@ export const {
   commodityQuestionReturn
 } = commodityQuestionDetour({
   commoditiesPage,
-  openerPages: [consignmentDetailsPage]
+  openerPages: [consignmentDetailsPage, identificationPage]
 })

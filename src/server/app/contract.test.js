@@ -262,7 +262,7 @@ describe('controller <-> model commit contract', () => {
     expect(result.after.commodityLines[0]).toEqual({
       commodityCode: BOS_TAURUS_ROW.commodityCode,
       speciesLatinName: BOS_TAURUS,
-      numberOfAnimalsQuantity: 25,
+      numberOfAnimalsQuantity: '25',
       numberOfPackages: '5'
     })
   })

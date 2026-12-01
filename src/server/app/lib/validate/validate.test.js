@@ -266,6 +266,23 @@ describe('#integerInRange — bounds', () => {
     })
   })
 
+  it('Should compare a bound above the largest safe integer exactly', () => {
+    const largestLong = 9223372036854775807n
+    const message = 'Number must be 9,223,372,036,854,775,807 or fewer'
+    const schemaWithBigBound = integerInRange('count', {
+      min: 1,
+      max: largestLong,
+      messages: { invalid: 'Enter a whole number', max: message }
+    })
+
+    expect(
+      validate(schemaWithBigBound, { count: '9223372036854775807' }).errors
+    ).toBeNull()
+    expect(
+      validate(schemaWithBigBound, { count: '9223372036854775808' }).errors
+    ).toEqual({ count: message })
+  })
+
   it('Should refuse an extremely long digit string without an upper bound to compare it against, and return promptly', () => {
     const unbounded = integerInRange('year', { min: 1 })
     const massiveDigitString = '9'.repeat(100000)

@@ -3,7 +3,8 @@ import { addressesPage } from '../features/addresses/page.js'
 import { dashboardPage } from '../features/dashboard/page.js'
 import {
   commoditiesPage,
-  consignmentDetailsPage
+  consignmentDetailsPage,
+  identificationPage
 } from '../features/commodities/page.js'
 import { importReasonPage } from '../features/import-reason/page.js'
 import { originPage } from '../features/origin/page.js'
@@ -21,7 +22,7 @@ export const sections = [
   },
   {
     id: 'description-of-the-goods',
-    pages: [consignmentDetailsPage]
+    pages: [consignmentDetailsPage, identificationPage]
   },
   {
     id: 'consignment-parties',

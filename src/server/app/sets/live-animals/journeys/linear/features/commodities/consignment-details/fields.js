@@ -13,16 +13,18 @@ const copy = copyFor({ en, cy }).consignmentDetails
 const animalsQuestion = {
   name: 'numberOfAnimalsQuantity',
   appliesTo: () => true,
-  check: (field) =>
-    requiredIntegerInRange(field, {
+  check: (field) => {
+    const maxNumberOfAnimals = 9223372036854775807n
+    return requiredIntegerInRange(field, {
       min: 1,
-      max: BACKEND_QUANTITY_MAX,
+      max: maxNumberOfAnimals,
       messages: {
         required: copy.errors.animalsRequired,
         invalid: copy.errors.animalsWholeNumber,
-        max: copy.errors.animalsAboveMax(BACKEND_QUANTITY_MAX)
+        max: copy.errors.animalsAboveMax(maxNumberOfAnimals)
       }
-    }),
+    })
+  },
   view: { label: copy.animals.label, inputmode: 'numeric' }
 }
 

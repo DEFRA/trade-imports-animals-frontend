@@ -1,7 +1,9 @@
+import { hasAnyCommodityLine } from '../../../../../shared/consignment-details-page/lines.js'
 import { addressesPage } from '../features/addresses/page.js'
 import {
   commoditiesPage,
-  consignmentDetailsPage
+  consignmentDetailsPage,
+  identificationPage
 } from '../features/commodities/page.js'
 import { importReasonPage } from '../features/import-reason/page.js'
 import { originPage } from '../features/origin/page.js'
@@ -14,7 +16,15 @@ export const taskRows = [
     parts: [
       {
         collection: 'commodityLines',
-        except: ['quantity', 'numberOfPackages', 'totalGrossWeight']
+        except: [
+          'quantity',
+          'numberOfPackages',
+          'totalGrossWeight',
+          'donorNameOrId',
+          'collectionDate',
+          'productionDate',
+          'identificationMark'
+        ]
       }
     ]
   },
@@ -28,6 +38,23 @@ export const taskRows = [
         only: ['quantity', 'numberOfPackages', 'totalGrossWeight']
       }
     ]
+  },
+  {
+    id: 'identification',
+    pages: [identificationPage],
+    parts: [
+      {
+        collection: 'commodityLines',
+        only: [
+          'donorNameOrId',
+          'collectionDate',
+          'productionDate',
+          'identificationMark'
+        ]
+      }
+    ],
+    conditional: true,
+    applies: hasAnyCommodityLine
   },
   { id: 'addresses', pages: [addressesPage] }
 ]

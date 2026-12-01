@@ -1,55 +1,29 @@
 import { isBlank } from '../../../../../../lib/answered.js'
+import { exactTotalOf } from '../../../../../../lib/count-total.js'
 import { linesOf } from '../../../../../../shared/consignment-details-page/lines.js'
 import { identifiedCommodityCodes } from '../../../../services/commodities/index.js'
-
-export const hasAnyCommodityLine = (answers, evaluation) =>
-  linesOf(answers, evaluation).length > 0
+import { withThousandsSeparators } from './copy/thousands-separators.js'
 
 export const hasAnimalCount = ({ entry }) =>
   !isBlank(entry.numberOfAnimalsQuantity)
 
-const countOf = (value) => {
-  const count = Number((value ?? '').toString().trim())
-  return Number.isFinite(count) ? count : 0
-}
-
-const animalCountOf = ({ entry }) => countOf(entry.numberOfAnimalsQuantity)
-
 /**
- * The total of a notification's animal counts across the lines given,
- * counting only the lines whose count is answered and reading a count that
- * is not a number as no contribution.
+ * The exact total of the counts given, grouped in thousands.
  *
- * @param {object[]} lines - commodity lines, as {@link linesOf} returns.
- * @returns {number|undefined} the total, or nothing when no line carries an
- * answered count.
+ * @param {Array<string | number | undefined>} counts - typed counts or counts
+ * saved as numbers.
+ * @returns {string | undefined} the grouped total, or nothing when no count
+ * is a whole number.
  */
-export const totalAnimalCount = (lines) => {
-  const countedLines = lines.filter(hasAnimalCount)
-  return countedLines.length === 0
+export const groupedTotalOf = (counts) => {
+  const total = exactTotalOf(counts)
+  return total === undefined
     ? undefined
-    : countedLines.reduce((total, line) => total + animalCountOf(line), 0)
+    : withThousandsSeparators(BigInt(total))
 }
 
-const hasPackageCount = ({ entry }) => !isBlank(entry.numberOfPackages)
-
-const packageCountOf = ({ entry }) => countOf(entry.numberOfPackages)
-
-/**
- * The total of a notification's package counts across the lines given,
- * counting only the lines whose count is answered and reading a count that
- * is not a number as no contribution.
- *
- * @param {object[]} lines - commodity lines, as {@link linesOf} returns.
- * @returns {number|undefined} the total, or nothing when no line carries an
- * answered count.
- */
-export const totalPackageCount = (lines) => {
-  const countedLines = lines.filter(hasPackageCount)
-  return countedLines.length === 0
-    ? undefined
-    : countedLines.reduce((total, line) => total + packageCountOf(line), 0)
-}
+export const groupedTotalOfLines = (lines, field) =>
+  groupedTotalOf(lines.map(({ entry }) => entry[field]))
 
 export const everyIdentifyingLineHasAnimalCount = (answers, evaluation) =>
   linesOf(answers, evaluation)

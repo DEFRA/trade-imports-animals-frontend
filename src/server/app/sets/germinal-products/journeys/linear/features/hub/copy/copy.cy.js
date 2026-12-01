@@ -24,6 +24,9 @@ export const copy = {
     consignmentDetails: {
       title: 'Manylion y nwyddau'
     },
+    identification: {
+      title: 'Manylion adnabod'
+    },
     addresses: {
       title: 'Cyfeiriadau’r llwyth',
       hint: 'Anfonwr neu allforiwr, derbynnydd, mewnforiwr a man cyrchfan'

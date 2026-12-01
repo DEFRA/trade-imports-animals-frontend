@@ -1,8 +1,10 @@
 import {
+  actionsCell,
   hiddenActionsHeading,
   removeActionCell,
   wrappingCell
 } from '../../../../common/constants/table-cells.js'
+import { visuallyHiddenText } from '../../../../common/visually-hidden-text.js'
 import { escapeHtml } from '../../../../../shared/escape-html.js'
 import { speciesLabel } from '../../commodity-search-page/species-label.js'
 import { buildCommodityGroups } from './commodity-groups.js'
@@ -58,6 +60,33 @@ export const buildRemovableCommoditiesTable = (rows, headings, copy) => {
         text: copy.remove,
         hiddenText: rowLabel(rows[position])
       })
+    ])
+  }
+}
+
+const changeLink = (row, copy, changeHref) => {
+  const hiddenName = visuallyHiddenText(` ${rowLabel(row)}`)
+  return `<a class="govuk-link" href="${escapeHtml(changeHref)}">${escapeHtml(copy.change)}${hiddenName}</a>`
+}
+
+export const buildChangeableCommoditiesTable = (
+  rows,
+  headings,
+  countHeading,
+  copy,
+  changeHref
+) => {
+  const table = buildSelectedCommoditiesTable(rows, headings)
+  return {
+    head: [
+      ...table.head,
+      { text: countHeading },
+      hiddenActionsHeading(headings.actionsHidden)
+    ],
+    rows: table.rows.map((cells, position) => [
+      ...cells,
+      { text: rows[position].count },
+      actionsCell(changeLink(rows[position], copy, changeHref))
     ])
   }
 }

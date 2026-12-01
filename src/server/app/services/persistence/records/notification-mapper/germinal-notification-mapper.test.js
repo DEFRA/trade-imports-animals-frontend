@@ -144,7 +144,7 @@ describe('fulfilmentToNotification for a set that declares the commodity line an
       {
         commodityCode: germinalCattleLine.commodityCode,
         name: germinalCattleLine.speciesCommonName,
-        totalNoOfPackages: 2,
+        totalNoOfPackages: '2',
         temperature: 'frozen',
         species: [
           {
@@ -160,7 +160,7 @@ describe('fulfilmentToNotification for a set that declares the commodity line an
       {
         commodityCode: germinalHorseLine.commodityCode,
         name: germinalHorseLine.speciesCommonName,
-        totalNoOfPackages: 3,
+        totalNoOfPackages: '3',
         temperature: 'frozen',
         species: [
           {
@@ -175,15 +175,60 @@ describe('fulfilmentToNotification for a set that declares the commodity line an
     ])
   })
 
-  test('Should send an empty noOfPackages and a zero totalNoOfPackages for a species line whose number of packages was left blank', () => {
+  test('Should send an empty noOfPackages and no totalNoOfPackages for a species line whose number of packages was left blank', () => {
     const [commodity] = mapped({
       commodityLines: [
         { ...germinalHorseLine, quantity: '7', numberOfPackages: '' }
       ]
     }).commodities
 
-    expect(commodity.totalNoOfPackages).toBe(0)
+    expect(Object.keys(commodity).toSorted()).toEqual([
+      'commodityCode',
+      'name',
+      'species'
+    ])
     expect(commodity.species[0].noOfPackages).toBe('')
+  })
+
+  test('Should send the donor, the identification mark and both dates as YYYY-MM-DD on a species line that holds them', () => {
+    const [commodity] = mapped({
+      commodityLines: [
+        {
+          ...germinalCattleLine,
+          quantity: '40',
+          donorNameOrId: 'Donor-7731',
+          collectionDate: { day: '27', month: '3', year: '2026' },
+          productionDate: { day: '2', month: '4', year: '2026' },
+          identificationMark: 'MARK-5521'
+        }
+      ]
+    }).commodities
+
+    expect(commodity.species[0]).toMatchObject({
+      donorNameOrId: 'Donor-7731',
+      collectionDate: '2026-03-27',
+      productionDate: '2026-04-02',
+      identificationMark: 'MARK-5521'
+    })
+  })
+
+  test('Should send none of the four identification answers for a species line that holds none, or a date that is not a real day', () => {
+    const [commodity] = mapped({
+      commodityLines: [
+        {
+          ...germinalCattleLine,
+          donorNameOrId: '',
+          collectionDate: 'last spring',
+          productionDate: { day: '31', month: '2', year: '2026' },
+          identificationMark: ''
+        }
+      ]
+    }).commodities
+
+    expect(commodity.species[0]).not.toHaveProperty('donorNameOrId')
+    expect(commodity.species[0]).not.toHaveProperty('collectionDate')
+    expect(commodity.species[0]).not.toHaveProperty('productionDate')
+    expect(commodity.species[0]).not.toHaveProperty('identificationMark')
   })
 
   test('leaves quantity, total gross weight and temperature off an entry that holds none', () => {

@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { buildRemovableCommoditiesTable } from './selected-commodity-rows.js'
+import {
+  buildChangeableCommoditiesTable,
+  buildRemovableCommoditiesTable
+} from './selected-commodity-rows.js'
 import {
   ESCAPED_LABEL,
   HTML_LABEL,
@@ -55,6 +58,47 @@ describe('#buildRemovableCommoditiesTable', () => {
         ...leadingCells,
         {
           html: `<button type="submit" class="govuk-link app-link-button" name="action" value="remove:0">Remove<span class="govuk-visually-hidden"> 0102 ${SPECIES_LABEL}</span></button>`,
+          classes: RIGHT
+        }
+      ]
+    ])
+  })
+})
+
+describe('#buildChangeableCommoditiesTable', () => {
+  it('Should escape a species label that contains HTML characters in the Change link hidden text', () => {
+    const table = buildChangeableCommoditiesTable(
+      [{ code: '01061900', labels: [HTML_LABEL], count: '1' }],
+      selectedTableHeadings,
+      'Number of animals',
+      { change: 'Change' },
+      '/notifications/journey-1/commodities'
+    )
+
+    expect(table.rows[0][3].html).toBe(
+      `<a class="govuk-link" href="/notifications/journey-1/commodities">Change<span class="govuk-visually-hidden"> 01061900 ${ESCAPED_LABEL}</span></a>`
+    )
+  })
+
+  it('Should head the count column with the heading given and follow each row with its count and a Change link named for its code and species', () => {
+    const table = buildChangeableCommoditiesTable(
+      [{ code: '0102', labels: [SPECIES_LABEL], count: '5' }],
+      selectedTableHeadings,
+      'Quantity (unit/pieces)',
+      { change: 'Change' },
+      '/notifications/journey-1/commodities'
+    )
+
+    expect(table.head.slice(-2)).toEqual([
+      { text: 'Quantity (unit/pieces)' },
+      { html: '<span class="govuk-visually-hidden">Actions</span>' }
+    ])
+    expect(table.rows).toEqual([
+      [
+        ...leadingCells,
+        { text: '5' },
+        {
+          html: `<a class="govuk-link" href="/notifications/journey-1/commodities">Change<span class="govuk-visually-hidden"> 0102 ${SPECIES_LABEL}</span></a>`,
           classes: RIGHT
         }
       ]

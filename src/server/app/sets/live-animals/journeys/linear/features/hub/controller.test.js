@@ -116,9 +116,25 @@ describe('#handler — the packages total follows whether any commodity line ans
     })
 
     expect(result.view.context.commodityTotals).toEqual({
-      animals: 3,
-      packages: 2
+      animals: '3',
+      packages: '2'
     })
+  })
+
+  it('Should show the animals total of a line of 9223372036854775807 animals exactly, grouped in thousands', async () => {
+    const result = await driveHandler(getHandler, {
+      seed: withOriginSaved({
+        commodityLines: [
+          lineOf(BOS_TAURUS_ROW, {
+            numberOfAnimalsQuantity: '9223372036854775807'
+          })
+        ]
+      })
+    })
+
+    expect(result.view.context.commodityTotals.animals).toBe(
+      '9,223,372,036,854,775,807'
+    )
   })
 
   it('Should leave the packages total absent, and the animals total a figure, when the line holds no number of packages', async () => {
@@ -126,7 +142,7 @@ describe('#handler — the packages total follows whether any commodity line ans
       seed: seedFromFranceWithCommodityLineOfAnimals(4)
     })
 
-    expect(result.view.context.commodityTotals.animals).toBe(4)
+    expect(result.view.context.commodityTotals.animals).toBe('4')
     expect(result.view.context.commodityTotals.packages).toBeUndefined()
   })
 })

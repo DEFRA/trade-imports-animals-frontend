@@ -38,6 +38,7 @@ export const copy = {
     caption: 'Nwyddau a ddewiswyd',
     commodityCode: 'Cod nwyddau',
     species: 'Rhywogaeth',
+    quantity: 'Nifer (unedau/darnau)',
     actionsHidden: 'Camau gweithredu'
   },
   consignmentDetails: {
@@ -78,5 +79,29 @@ export const copy = {
       totalGrossWeightDecimalPlaces:
         'Rhaid i gyfanswm y pwysau gros fod â 2 le degol neu lai'
     }
+  },
+  identification: {
+    title: 'Manylion adnabod',
+    inset:
+      'Rhaid i chi ychwanegu’r holl fanylion adnabod cyn i’r llwyth gyrraedd y porthladd mynediad.',
+    addAnother: 'Ychwanegu nwydd arall',
+    changeAnimalCount: 'Newid nifer yr anifeiliaid',
+    summary: {
+      change: 'Newid'
+    },
+    formHeading: (species) => `Rhowch fanylion ar gyfer ${species}`,
+    donorNameOrId: {
+      label: 'Enw/ID y rhoddwr'
+    },
+    collectionDate: {
+      label: 'Dyddiad casglu'
+    },
+    productionDate: {
+      label: 'Dyddiad cynhyrchu'
+    },
+    identificationMark: {
+      label: 'Rhif/marc adnabod'
+    },
+    dateHint: 'Er enghraifft, 27/03/2026'
   }
 }

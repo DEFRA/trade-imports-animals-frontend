@@ -694,7 +694,7 @@ describe('commodity search — saving the selection', () => {
       startingFrom: [afterSearchShowed(MUSTELA_PUTORIUS_FURO_ROW)]
     })
     expect(result.after.commodityLines).toEqual([
-      { ...kept, numberOfAnimalsQuantity: 25 },
+      { ...kept, numberOfAnimalsQuantity: '25' },
       {
         ...MUSTELA_PUTORIUS_FURO_ROW,
         numberOfPackages: '',

@@ -9,3 +9,9 @@ export const consignmentDetailsPage = {
   slug: 'consignment-details',
   maturity: 'detailing'
 }
+
+export const identificationPage = {
+  id: 'identification',
+  slug: 'commodities/identification',
+  maturity: 'detailing'
+}

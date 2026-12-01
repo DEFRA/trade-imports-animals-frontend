@@ -58,8 +58,10 @@ const validPayload = {
   'quantity-1': '7'
 }
 
-const afterSavingOpensAddresses = (journeyId) =>
-  withTrail(pagePath(journeyId, 'addresses'), ['consignment-details'])
+const afterSavingOpensIdentification = (journeyId) =>
+  withTrail(pagePath(journeyId, 'commodities/identification'), [
+    'consignment-details'
+  ])
 
 const quantityQuestion = { name: 'quantity' }
 const numberOfPackagesQuestion = { name: 'numberOfPackages' }
@@ -342,14 +344,14 @@ describe('POST consignment-details — the error summary', () => {
 })
 
 describe('POST consignment-details — a valid save', () => {
-  it('Should save with no temperature and blank packages and weight, then open the addresses page', async () => {
+  it('Should save with no temperature and blank packages and weight, then open the Identification details page', async () => {
     const result = await driveHandler(post, {
       seed: seedTwoSpeciesOfOneCommodity(),
       payload: validPayload
     })
 
     expect(result.response.redirect).toBe(
-      afterSavingOpensAddresses(result.journeyId)
+      afterSavingOpensIdentification(result.journeyId)
     )
     expect(result.after.commodityLines.map(({ quantity }) => quantity)).toEqual(
       ['40', '7']
@@ -382,7 +384,7 @@ describe('POST consignment-details — a valid save', () => {
     })
 
     expect(result.response.redirect).toBe(
-      afterSavingOpensAddresses(result.journeyId)
+      afterSavingOpensIdentification(result.journeyId)
     )
     expect(result.after.temperature).toBe('')
     expect(

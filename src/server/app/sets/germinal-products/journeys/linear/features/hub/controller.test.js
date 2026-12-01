@@ -1,4 +1,7 @@
-import { useGerminalProductsSet } from '../../../../test-support.js'
+import {
+  useGerminalProductsSet,
+  withGerminalOriginSaved
+} from '../../../../test-support.js'
 import { SET_ID } from '../../../../set.js'
 import { describe, expect, it } from 'vitest'
 
@@ -11,6 +14,7 @@ import { dispatchPages } from '../index.js'
 import { pagePathFrom } from '../../../../../../engine/test-support.js'
 import { routes } from './controller.js'
 import { copy } from './copy/copy.en.js'
+import { BOS_TAURUS_ROW } from '../commodities/test-support.js'
 
 const getHandler = routes.find((route) => route.method === 'GET').handler
 
@@ -21,6 +25,8 @@ const COMMODITIES_ROW_TITLE = copy.rows.commodities.title
 const IMPORT_REASON_ROW_TITLE = copy.rows.importReason.title
 
 const COMMODITY_DETAILS_ROW_TITLE = copy.rows.consignmentDetails.title
+
+const IDENTIFICATION_ROW_TITLE = copy.rows.identification.title
 
 const ADDRESSES_ROW_TITLE = copy.rows.addresses.title
 
@@ -148,6 +154,29 @@ describe('germinal overview', () => {
 
     expect(row.href).toBe(
       pagePathFrom('overview', result.journeyId, 'consignment-details')
+    )
+  })
+
+  it('Should list the Identification details task after Commodity details once the notification holds a commodity line, linking to its page', async () => {
+    const result = await driveHandler(getHandler, {
+      seed: withGerminalOriginSaved({
+        reasonForImport: 'internalMarket',
+        purposeInInternalMarket: 'breeding',
+        commodityLines: [{ ...BOS_TAURUS_ROW, quantity: '40' }]
+      })
+    })
+
+    const rows = rowsOf(result.view.context.groups)
+    expect(rows.map((item) => item.title.text)).toEqual([
+      ORIGIN_ROW_TITLE,
+      COMMODITIES_ROW_TITLE,
+      IMPORT_REASON_ROW_TITLE,
+      COMMODITY_DETAILS_ROW_TITLE,
+      IDENTIFICATION_ROW_TITLE,
+      ADDRESSES_ROW_TITLE
+    ])
+    expect(rows[4].href).toBe(
+      pagePathFrom('overview', result.journeyId, 'commodities/identification')
     )
   })
 

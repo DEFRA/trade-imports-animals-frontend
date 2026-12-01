@@ -49,7 +49,7 @@ What differs in this set:
 - its unit script is `test:germinal-products`
 - its fit project is `germinal-products-features`
 - it has the dashboard, hub, origin, commodities, import reason, addresses and system features, with no
-  check-answers, cph-number or permanent-address features, and its commodities feature holds the search page and the Commodity details page, a line holding its commodity code, species names, quantity, number of packages and total gross weight
+  check-answers, cph-number or permanent-address features, and its commodities feature holds the search page, the Commodity details page and the Identification details page, a line holding its commodity code, species names, quantity, number of packages, total gross weight, donor name or ID, collection date, production date and identification number or mark
 
 ## Platform guides used by this set
 

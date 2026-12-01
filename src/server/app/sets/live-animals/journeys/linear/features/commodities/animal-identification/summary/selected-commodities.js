@@ -1,4 +1,4 @@
-import { totalAnimalCount } from '../../lines.js'
+import { exactTotalOf } from '../../../../../../../../lib/count-total.js'
 import { buildLiveAnimalsCommodityRows } from '../../view-model/selected-commodity-rows.js'
 
 export const buildSelectedCommodities = (lines) =>
@@ -6,6 +6,9 @@ export const buildSelectedCommodities = (lines) =>
     ({ code, labels, lines: rowLines }) => ({
       code,
       labels,
-      animals: totalAnimalCount(rowLines)?.toString() ?? ''
+      count:
+        exactTotalOf(
+          rowLines.map(({ entry }) => entry.numberOfAnimalsQuantity)
+        ) ?? ''
     })
   )

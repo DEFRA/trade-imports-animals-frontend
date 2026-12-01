@@ -16,6 +16,9 @@ allow the empty string, and composing schemas merges that allowance onto the
 required rule, so a blank value would pass. `requiredExactDigits` is one
 primitive for the same reason.
 
+The whole-number rules take their bounds as a number or a bigint and compare
+them with the typed digits exactly.
+
 `decimalInRange` is an optional decimal rule: a blank passes, and a value is
 digits with an optional decimal part, greater than 0, no sign, commas or units,
 with surrounding spaces ignored. The caller passes the upper bound, the most

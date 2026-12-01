@@ -210,14 +210,14 @@ const wholeNumberInRange = (min, max) => (raw, helpers) => {
   if (!/^-?\d+$/.test(raw)) {
     return helpers.error(NUMBER_ERROR_CODE)
   }
-  const parsed = Number(raw)
-  if (min != null && parsed < min) {
+  const parsed = BigInt(raw)
+  if (min != null && parsed < BigInt(min)) {
     return helpers.error(NUMBER_MIN_ERROR_CODE)
   }
-  if (max != null && parsed > max) {
+  if (max != null && parsed > BigInt(max)) {
     return helpers.error(NUMBER_MAX_ERROR_CODE)
   }
-  if (!Number.isFinite(parsed)) {
+  if (max == null && !Number.isFinite(Number(raw))) {
     return helpers.error(NUMBER_ERROR_CODE)
   }
   return raw
@@ -227,8 +227,10 @@ const wholeNumberInRange = (min, max) => (raw, helpers) => {
  * Save-blocking whole number in a range; blank passes.
  * @param {string} name
  * @param {object} [options]
- * @param {number} [options.min] - Inclusive lower bound.
- * @param {number} [options.max] - Inclusive upper bound.
+ * @param {number | bigint} [options.min] - Inclusive lower bound, compared
+ * exactly at any size.
+ * @param {number | bigint} [options.max] - Inclusive upper bound, compared
+ * exactly at any size.
  * @param {object} [options.messages] - Shown for every out-of-range or
  * non-numeric value, when the field has one message for every case.
  * @param {string} [options.messages.invalid] - Shown when the value is not a
@@ -304,8 +306,10 @@ export const decimalInRange = (name, { max, maxDecimalPlaces, messages }) =>
  * Save-blocking whole number in a range.
  * @param {string} name
  * @param {object} options
- * @param {number} [options.min] - Inclusive lower bound.
- * @param {number} [options.max] - Inclusive upper bound.
+ * @param {number | bigint} [options.min] - Inclusive lower bound, compared
+ * exactly at any size.
+ * @param {number | bigint} [options.max] - Inclusive upper bound, compared
+ * exactly at any size.
  * @param {object} options.messages
  * @param {string} options.messages.required - Shown when the value is blank or
  * absent.

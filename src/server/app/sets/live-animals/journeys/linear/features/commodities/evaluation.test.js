@@ -32,8 +32,18 @@ describe('commodities evaluation bindings', () => {
     expect(unitWalks).toBe(1)
     expect(contribution).toMatchObject({
       [commodityCode.id]: { line0: '0102' },
-      [numberOfAnimals.id]: { line0: 1 },
+      [numberOfAnimals.id]: { line0: '1' },
       [earTag.id]: { 'line0.unit0': 'UK123456789012' }
+    })
+  })
+
+  it('Should carry the largest number of animals into the fulfilment as the digits typed', () => {
+    const contribution = assembleFeature(evaluationBindings, {
+      commodityLines: [{ numberOfAnimalsQuantity: '9223372036854775807' }]
+    })
+
+    expect(contribution[numberOfAnimals.id]).toEqual({
+      line0: '9223372036854775807'
     })
   })
 })

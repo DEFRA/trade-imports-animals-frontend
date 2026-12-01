@@ -688,7 +688,7 @@ export const chooseTypeAheadOption = async (
   page,
   { label, optionName, query = optionName, inputId }
 ) => {
-  await page.waitForLoadState('domcontentloaded')
+  await page.waitForLoadState('load')
   const scope = inputId
     ? page.locator(`#${inputId}`).locator(FORM_GROUP_ANCESTOR_XPATH)
     : page
@@ -697,9 +697,14 @@ export const chooseTypeAheadOption = async (
     await field.selectOption({ label: optionName })
     return
   }
-  await field.click()
-  await field.fill(query)
-  await page.getByRole('option', { name: optionName, exact: true }).click()
+  const searchBox = scope.getByRole('combobox', { name: label, exact: true })
+  await expect(searchBox).toBeVisible()
+  await expect(searchBox).toBeEnabled()
+  await searchBox.click()
+  await searchBox.fill(query)
+  const option = page.getByRole('option', { name: optionName, exact: true })
+  await expect(option).toBeVisible()
+  await option.click()
 }
 
 export const chooseCountryOfOrigin = (

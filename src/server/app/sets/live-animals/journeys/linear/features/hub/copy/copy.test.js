@@ -437,7 +437,7 @@ describe('#hubHandler — the commodity totals', () => {
         }
       ]
     })
-    expect(commodityTotals).toEqual({ animals: 28, packages: 7 })
+    expect(commodityTotals).toEqual({ animals: '28', packages: '7' })
   })
 })
 

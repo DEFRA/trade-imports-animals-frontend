@@ -33,27 +33,17 @@ const unit = {
   obligation: unitRecord
 }
 
-const lineLeaf = (field, obligation, options = {}) =>
-  grouped({ field, obligation, groups: [line], ...options })
+const lineLeaf = (field, obligation) =>
+  grouped({ field, obligation, groups: [line] })
 
 const unitLeaf = (field, obligation) =>
   grouped({ field, obligation, groups: [line, unit] })
-
-const toNumberWhenParses = (value) => {
-  if (typeof value !== 'string' || value.trim() === '') {
-    return value
-  }
-  const parsed = Number(value)
-  return Number.isFinite(parsed) ? parsed : value
-}
 
 export const evaluationBindings = feature('commodities', [
   lineLeaf('commodityCode', commodityCode),
   lineLeaf('speciesLatinName', speciesLatinName),
   lineLeaf('speciesCommonName', speciesCommonName),
-  lineLeaf('numberOfAnimalsQuantity', numberOfAnimals, {
-    convert: toNumberWhenParses
-  }),
+  lineLeaf('numberOfAnimalsQuantity', numberOfAnimals),
   lineLeaf('numberOfPackages', numberOfPackages),
   unitLeaf('animalIdentifierMicrochip', microchip),
   unitLeaf('animalIdentifierPassport', passport),

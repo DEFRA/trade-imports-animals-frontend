@@ -22,7 +22,6 @@ export const fieldsRenderedFor = (line) =>
 export const selectedTableHeadings = {
   commodityCode: 'Commodity code',
   species: 'Species',
-  numberOfAnimals: 'Number of animals',
   actionsHidden: 'Actions'
 }
 

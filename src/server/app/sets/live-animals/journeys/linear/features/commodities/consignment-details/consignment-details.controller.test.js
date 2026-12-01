@@ -73,12 +73,14 @@ const [animalsQuestion, packagesQuestion] = lineQuestions
 
 const ANIMALS_REQUIRED_MESSAGE = 'Enter the number of animals'
 const ANIMALS_ABOVE_MAX_MESSAGE =
-  'Number of animals must be 2,147,483,647 or fewer'
+  'Number of animals must be 9,223,372,036,854,775,807 or fewer'
 const PACKAGES_WHOLE_NUMBER_MESSAGE =
   'Number of packages must be a whole number, like 5'
 const PACKAGES_ABOVE_MAX_MESSAGE =
   'Number of packages must be 2,147,483,647 or fewer'
-const LARGEST_QUANTITY_THE_SERVICE_STORES = 2147483647
+const LARGEST_NUMBER_OF_PACKAGES = 2147483647
+const LARGEST_NUMBER_OF_ANIMALS = '9223372036854775807'
+const ABOVE_LARGEST_NUMBER_OF_ANIMALS = '9223372036854775808'
 const REMOVE_CATTLE = `remove:${BOS_TAURUS_ROW.commodityCode}`
 
 const blankCattlePairLines = () => [
@@ -179,11 +181,11 @@ describe('#consignmentDetailsController — per-species quantities over every li
       }
     })
     const lines = result.after.commodityLines
-    expect(lines[0].numberOfAnimalsQuantity).toBe(25)
+    expect(lines[0].numberOfAnimalsQuantity).toBe('25')
     expect(lines[0].numberOfPackages).toBe('5')
-    expect(lines[1].numberOfAnimalsQuantity).toBe(10)
+    expect(lines[1].numberOfAnimalsQuantity).toBe('10')
     expect(lines[1].numberOfPackages).toBe('2')
-    expect(lines[2].numberOfAnimalsQuantity).toBe(40)
+    expect(lines[2].numberOfAnimalsQuantity).toBe('40')
     expect('numberOfPackages' in lines[2]).toBe(false)
   })
 
@@ -218,18 +220,19 @@ describe('#consignmentDetailsController — per-species quantities over every li
     expect(result.logger.entries).toEqual([])
   })
 
-  it('Should re-render a number of animals above the largest the service stores against its own line, keeping what was typed, saving nothing and logging nothing', async () => {
-    const aboveMax = String(LARGEST_QUANTITY_THE_SERVICE_STORES + 1)
+  it('Should re-render a number of animals above the 9,223,372,036,854,775,807 cap against its own line, keeping what was typed, saving nothing and logging nothing', async () => {
     const result = await driveHandler(post, {
       seed: seedLines(),
       payload: {
         'numberOfAnimalsQuantity-0': '25',
-        'numberOfAnimalsQuantity-1': aboveMax,
+        'numberOfAnimalsQuantity-1': ABOVE_LARGEST_NUMBER_OF_ANIMALS,
         'numberOfAnimalsQuantity-2': '40'
       }
     })
     const lines = result.view.context.groups.flatMap((group) => group.lines)
-    expect(valueRenderedFor(lines[1], animalsQuestion)).toBe(aboveMax)
+    expect(valueRenderedFor(lines[1], animalsQuestion)).toBe(
+      ABOVE_LARGEST_NUMBER_OF_ANIMALS
+    )
     expect(result.view.context.errors['numberOfAnimalsQuantity-1']).toBe(
       ANIMALS_ABOVE_MAX_MESSAGE
     )
@@ -238,13 +241,11 @@ describe('#consignmentDetailsController — per-species quantities over every li
     expect(result.logger.entries).toEqual([])
   })
 
-  it('Should accept and exactly save a number of animals at the largest the service stores', async () => {
+  it('Should accept and exactly save a number of animals at the 9,223,372,036,854,775,807 cap', async () => {
     const result = await driveHandler(post, {
       seed: seedLines(),
       payload: {
-        'numberOfAnimalsQuantity-0': String(
-          LARGEST_QUANTITY_THE_SERVICE_STORES
-        ),
+        'numberOfAnimalsQuantity-0': LARGEST_NUMBER_OF_ANIMALS,
         'numberOfAnimalsQuantity-1': '10',
         'numberOfAnimalsQuantity-2': '40'
       }
@@ -252,12 +253,12 @@ describe('#consignmentDetailsController — per-species quantities over every li
     expect(result.view).toBeUndefined()
     expect(result.response.redirect).toBeDefined()
     expect(result.after.commodityLines[0].numberOfAnimalsQuantity).toBe(
-      LARGEST_QUANTITY_THE_SERVICE_STORES
+      LARGEST_NUMBER_OF_ANIMALS
     )
   })
 
-  it('Should re-render a number of packages above the largest the service stores against its own line, keeping what was typed, saving nothing and logging nothing', async () => {
-    const aboveMax = String(LARGEST_QUANTITY_THE_SERVICE_STORES + 1)
+  it('Should re-render a number of packages above the number-of-packages cap against its own line, keeping what was typed, saving nothing and logging nothing', async () => {
+    const aboveMax = String(LARGEST_NUMBER_OF_PACKAGES + 1)
     const result = await driveHandler(post, {
       seed: seedLines(),
       payload: {
@@ -278,21 +279,21 @@ describe('#consignmentDetailsController — per-species quantities over every li
     expect(result.logger.entries).toEqual([])
   })
 
-  it('Should accept and exactly save a number of packages at the largest the service stores', async () => {
+  it('Should accept and exactly save a number of packages at the number-of-packages cap', async () => {
     const result = await driveHandler(post, {
       seed: seedLines(),
       payload: {
         'numberOfAnimalsQuantity-0': '25',
         'numberOfAnimalsQuantity-1': '10',
         'numberOfAnimalsQuantity-2': '40',
-        'numberOfPackages-0': String(LARGEST_QUANTITY_THE_SERVICE_STORES),
+        'numberOfPackages-0': String(LARGEST_NUMBER_OF_PACKAGES),
         'numberOfPackages-1': '5'
       }
     })
     expect(result.view).toBeUndefined()
     expect(result.response.redirect).toBeDefined()
     expect(result.after.commodityLines[0].numberOfPackages).toBe(
-      String(LARGEST_QUANTITY_THE_SERVICE_STORES)
+      String(LARGEST_NUMBER_OF_PACKAGES)
     )
   })
 
@@ -317,7 +318,7 @@ describe('#consignmentDetailsController — per-species quantities over every li
       commodityLines: [
         {
           ...seed.commodityLines[0],
-          numberOfAnimalsQuantity: 3
+          numberOfAnimalsQuantity: '3'
         }
       ]
     })
@@ -339,7 +340,7 @@ describe('#consignmentDetailsController — per-species quantities over every li
       payload: { 'numberOfAnimalsQuantity-0': '1', 'numberOfPackages-0': '' }
     })
     expect(result.view).toBeUndefined()
-    expect(result.after.commodityLines[0].numberOfAnimalsQuantity).toBe(1)
+    expect(result.after.commodityLines[0].numberOfAnimalsQuantity).toBe('1')
     expect(result.after.commodityLines[0].animalIdentifiers).toHaveLength(1)
   })
 
@@ -446,8 +447,8 @@ describe('#consignmentDetailsController — a removal keeps the numbers typed in
         ]
       )
     ).toEqual([
-      [7, '3'],
-      [9, '4']
+      ['7', '3'],
+      ['9', '4']
     ])
   })
 
@@ -798,7 +799,7 @@ describe('#consignmentDetailsController — commodities on code 01061900 are lis
       ['0102', BOS_TAURUS],
       ['01061900', FELIS_CATUS]
     ])
-    expect(lines[1].numberOfAnimalsQuantity).toBe(9)
+    expect(lines[1].numberOfAnimalsQuantity).toBe('9')
     expect(lines[1].numberOfPackages).toBe('4')
   })
 
@@ -894,7 +895,7 @@ describe('#consignmentDetailsController — the animal count must be answered be
       commodityLines: [
         {
           ...seed.commodityLines[0],
-          numberOfAnimalsQuantity: 3
+          numberOfAnimalsQuantity: '3'
         }
       ]
     })
@@ -923,7 +924,7 @@ describe('#consignmentDetailsController — the animal count must be answered be
     expect(result.view.context.errors['numberOfAnimalsQuantity-0']).toBe(
       ANIMALS_REQUIRED_MESSAGE
     )
-    expect(result.after.commodityLines[0].numberOfAnimalsQuantity).toBe(3)
+    expect(result.after.commodityLines[0].numberOfAnimalsQuantity).toBe('3')
   })
 
   it('Should name every line left blank in the error summary, one entry per species', async () => {

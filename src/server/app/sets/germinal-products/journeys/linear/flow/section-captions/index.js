@@ -6,7 +6,8 @@ import { addressesPage } from '../../features/addresses/page.js'
 import { dashboardPage } from '../../features/dashboard/page.js'
 import {
   commoditiesPage,
-  consignmentDetailsPage
+  consignmentDetailsPage,
+  identificationPage
 } from '../../features/commodities/page.js'
 import { importReasonPage } from '../../features/import-reason/page.js'
 import { originPage } from '../../features/origin/page.js'
@@ -19,7 +20,10 @@ export const captionSections = [
     id: 'aboutTheConsignment',
     pages: [originPage, commoditiesPage, importReasonPage]
   },
-  { id: 'descriptionOfTheGoods', pages: [consignmentDetailsPage] },
+  {
+    id: 'descriptionOfTheGoods',
+    pages: [consignmentDetailsPage, identificationPage]
+  },
   { id: 'addresses', pages: [addressesPage] }
 ]
 

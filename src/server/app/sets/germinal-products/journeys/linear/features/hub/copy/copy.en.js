@@ -24,6 +24,9 @@ export const copy = {
     consignmentDetails: {
       title: 'Commodity details'
     },
+    identification: {
+      title: 'Identification details'
+    },
     addresses: {
       title: 'Consignment addresses',
       hint: 'Consignor or Exporter, Consignee, Importer and Place of Destination'

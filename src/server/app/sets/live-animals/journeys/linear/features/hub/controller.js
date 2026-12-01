@@ -16,7 +16,7 @@ import { rowStatus } from '../../../../../../flow/section-status.js'
 import { invalidRowIds } from '../../flow/stored-answers.js'
 import { notificationViewPage } from '../check-answers/page.js'
 import { linesOf } from '../../../../../../shared/consignment-details-page/lines.js'
-import { totalAnimalCount, totalPackageCount } from '../commodities/lines.js'
+import { groupedTotalOfLines } from '../commodities/lines.js'
 import { hubPage } from './page.js'
 import {
   journeyStrip,
@@ -97,8 +97,9 @@ const buildGroups = (answers, scope, evaluation, journeyId, invalidRows) =>
 const buildCommodityTotals = (answers, evaluation) => {
   const lines = linesOf(answers, evaluation)
   return {
-    animals: totalAnimalCount(lines) ?? 0,
-    packages: lines.length === 0 ? 0 : totalPackageCount(lines)
+    animals: groupedTotalOfLines(lines, 'numberOfAnimalsQuantity') ?? 0,
+    packages:
+      lines.length === 0 ? 0 : groupedTotalOfLines(lines, 'numberOfPackages')
   }
 }
 

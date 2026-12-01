@@ -241,7 +241,7 @@ describe('batch reconcile (reconcileEntriesAt — the species-grain create)', ()
       commodityCode: '0102',
       speciesLatinName: BOS_TAURUS,
       numberOfPackages: '5',
-      numberOfAnimalsQuantity: 25,
+      numberOfAnimalsQuantity: '25',
       animalIdentifiers: [{ animalIdentifierEarTag: 'UK123456789012' }]
     })
     expect(lines[1]).toEqual(seed('0102', BISON_BISON))
@@ -267,7 +267,7 @@ describe('batch reconcile (reconcileEntriesAt — the species-grain create)', ()
     const lines = (await answersNow()).commodityLines
     expect(lines).toHaveLength(1)
     expect(lines[0].commodityCode).toBe('01061900')
-    expect(lines[0].numberOfAnimalsQuantity).toBe(2)
+    expect(lines[0].numberOfAnimalsQuantity).toBe('2')
   })
 
   it('Should run the scope-and-wipe pass: dropping the last triggering commodity destroys the dependent notification-level answer', async () => {

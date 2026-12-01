@@ -30,12 +30,12 @@ describe('#buildSelectedCommodities', () => {
       {
         code: '0102',
         labels: [labelFor(BOS_TAURUS), labelFor(BISON_BISON)],
-        animals: '7'
+        count: '7'
       },
       {
         code: '01063300',
         labels: [labelFor(STRUTHIO)],
-        animals: '1'
+        count: '1'
       }
     ])
   })
@@ -44,7 +44,7 @@ describe('#buildSelectedCommodities', () => {
     expect(
       buildSelectedCommodities(
         commodityLinesFixture([BOS_TAURUS_ROW, 25], [STRUTHIO_ROW, '7'])
-      ).map(({ animals }) => animals)
+      ).map(({ count }) => count)
     ).toEqual(['25', '7'])
   })
 
@@ -55,7 +55,7 @@ describe('#buildSelectedCommodities', () => {
       {
         code: '0102',
         labels: [labelFor(BOS_TAURUS)],
-        animals: ''
+        count: ''
       }
     ])
   })
@@ -67,7 +67,7 @@ describe('#buildSelectedCommodities', () => {
           [MUSTELA_PUTORIUS_FURO_ROW, 1],
           [FELIS_CATUS_ROW, 4]
         )
-      ).map(({ code, labels, animals }) => [code, labels, animals])
+      ).map(({ code, labels, count }) => [code, labels, count])
     ).toEqual([
       ['01061900', [labelFor(MUSTELA_PUTORIUS_FURO)], '1'],
       ['01061900', [labelFor(FELIS_CATUS)], '4']
@@ -83,9 +83,20 @@ describe('#buildSelectedCommodities', () => {
       {
         code: '0102',
         labels: [labelFor(BOS_TAURUS), labelFor(BISON_BISON)],
-        animals: '2'
+        count: '2'
       }
     ])
+  })
+
+  it('Should total counts above the largest safe integer exactly', () => {
+    expect(
+      buildSelectedCommodities(
+        commodityLinesFixture(
+          [BOS_TAURUS_ROW, '9223372036854775800'],
+          [BISON_BISON_ROW, '7']
+        )
+      ).map(({ count }) => count)
+    ).toEqual(['9223372036854775807'])
   })
 
   it('Should build no rows for an empty selection', () => {

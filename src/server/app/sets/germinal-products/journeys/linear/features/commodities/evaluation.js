@@ -4,9 +4,13 @@ import {
   scalar
 } from '../../../../../../bridge/fulfilment-bindings.js'
 import {
+  collectionDate,
   commodityCode,
   commodityLine,
+  donorNameOrId,
+  identificationMark,
   numberOfPackages,
+  productionDate,
   quantity,
   speciesCommonName,
   speciesLatinName,
@@ -30,5 +34,9 @@ export const evaluationBindings = feature('commodities', [
   lineLeaf('quantity', quantity),
   lineLeaf('numberOfPackages', numberOfPackages),
   lineLeaf('totalGrossWeight', totalGrossWeight),
+  lineLeaf('donorNameOrId', donorNameOrId),
+  lineLeaf('collectionDate', collectionDate),
+  lineLeaf('productionDate', productionDate),
+  lineLeaf('identificationMark', identificationMark),
   scalar({ field: 'temperature', obligation: temperature })
 ])

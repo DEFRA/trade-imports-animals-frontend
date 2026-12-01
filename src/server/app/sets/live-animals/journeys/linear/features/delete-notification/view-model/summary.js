@@ -5,7 +5,7 @@ import { copy as sharedEn } from '../../../../../../../shared/copy.en.js'
 import { copy as sharedCy } from '../../../../../../../shared/copy.cy.js'
 import { copy as en } from '../copy/copy.en.js'
 import { copy as cy } from '../copy/copy.cy.js'
-import { totalAnimalCount } from '../../commodities/lines.js'
+import { groupedTotalOfLines } from '../../commodities/lines.js'
 import { linesOf } from '../../../../../../../shared/consignment-details-page/lines.js'
 import { commoditySummaryLabel } from '../../commodities/view-model/selected-commodity-rows.js'
 
@@ -24,7 +24,10 @@ export const deleteSummaryRows = async (journey, answers, evaluation) => {
   return [
     row(copy.referenceNumberLabel, journey.journeyId),
     row(copy.commodityLabel, commoditySummaryLabel(lines)),
-    row(copy.numberLabel, totalAnimalCount(lines)),
+    row(
+      copy.numberLabel,
+      groupedTotalOfLines(lines, 'numberOfAnimalsQuantity')
+    ),
     row(copy.originLabel, origin)
   ]
 }

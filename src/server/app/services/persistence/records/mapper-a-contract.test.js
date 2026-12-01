@@ -105,8 +105,8 @@ describe('Mapper A PUT /notifications contract', () => {
           name: 'Cattle',
           commodityCode: '0102',
           description: 'Live bovine animals',
-          totalNoOfAnimals: 1,
-          totalNoOfPackages: 5,
+          totalNoOfAnimals: '1',
+          totalNoOfPackages: '5',
           species: [
             {
               value: 'Bos taurus',

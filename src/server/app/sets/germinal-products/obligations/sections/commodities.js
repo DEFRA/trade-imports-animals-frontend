@@ -30,3 +30,31 @@ export const temperature = {
   name: 'temperature',
   status: 'optional'
 }
+
+export const donorNameOrId = {
+  id: '1b3b1c59-9257-404b-9262-91c06bf22350',
+  name: 'donorNameOrId',
+  within: commodityLine,
+  status: 'optional'
+}
+
+export const collectionDate = {
+  id: '013e854e-770c-4223-bd44-e0fe0817b6b1',
+  name: 'collectionDate',
+  within: commodityLine,
+  status: 'optional'
+}
+
+export const productionDate = {
+  id: '24919302-8448-4408-bf29-715a1c897c30',
+  name: 'productionDate',
+  within: commodityLine,
+  status: 'optional'
+}
+
+export const identificationMark = {
+  id: '48c6ee5b-f846-4301-a641-aa1d30c88e77',
+  name: 'identificationMark',
+  within: commodityLine,
+  status: 'optional'
+}

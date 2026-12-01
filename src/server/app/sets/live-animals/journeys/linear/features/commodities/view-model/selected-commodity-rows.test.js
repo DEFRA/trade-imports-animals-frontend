@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import {
-  buildChangeableCommoditiesTable,
-  commoditySummaryLabel
-} from './selected-commodity-rows.js'
+import { commoditySummaryLabel } from './selected-commodity-rows.js'
 import {
   BOS_TAURUS_ROW,
   EQUUS_CABALUS_ROW,
@@ -13,65 +10,6 @@ import {
   STRUTHIO_ROW
 } from '../search/test-support.js'
 import { commodityLinesFixture } from '../test-support.js'
-import {
-  ESCAPED_LABEL,
-  HTML_LABEL,
-  RIGHT,
-  SPECIES_LABEL,
-  leadingCells,
-  selectedTableHeadings
-} from '../../../../../../../shared/consignment-details-page/test-support.js'
-
-describe('#buildChangeableCommoditiesTable', () => {
-  it('Should escape a species label that contains HTML characters in the Change link hidden text', () => {
-    const table = buildChangeableCommoditiesTable(
-      [
-        {
-          code: '01061900',
-          labels: [HTML_LABEL],
-          animals: '1'
-        }
-      ],
-      selectedTableHeadings,
-      { change: 'Change' },
-      '/notifications/journey-1/commodities'
-    )
-
-    expect(table.rows[0][3].html).toBe(
-      `<a class="govuk-link" href="/notifications/journey-1/commodities">Change<span class="govuk-visually-hidden"> 01061900 ${ESCAPED_LABEL}</span></a>`
-    )
-  })
-
-  it('Should follow each row with its animal total and a Change link to the commodity list named for its code and species', () => {
-    const table = buildChangeableCommoditiesTable(
-      [
-        {
-          code: '0102',
-          labels: [SPECIES_LABEL],
-          animals: '5'
-        }
-      ],
-      selectedTableHeadings,
-      { change: 'Change' },
-      '/notifications/journey-1/commodities'
-    )
-
-    expect(table.head.slice(-2)).toEqual([
-      { text: 'Number of animals' },
-      { html: '<span class="govuk-visually-hidden">Actions</span>' }
-    ])
-    expect(table.rows).toEqual([
-      [
-        ...leadingCells,
-        { text: '5' },
-        {
-          html: `<a class="govuk-link" href="/notifications/journey-1/commodities">Change<span class="govuk-visually-hidden"> 0102 ${SPECIES_LABEL}</span></a>`,
-          classes: RIGHT
-        }
-      ]
-    ])
-  })
-})
 
 describe('#commoditySummaryLabel', () => {
   it('Should name a commodity reference data names by that name, with its lines species Latin names in brackets', () => {
