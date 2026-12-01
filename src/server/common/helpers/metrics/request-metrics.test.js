@@ -114,7 +114,7 @@ describe('request metrics', () => {
   })
 
   const registerPageServer = async () => {
-    server = hapi.server()
+    server = hapi.server({ host: 'localhost' })
     await server.register([callCounts, requestMetrics, vision])
     server.views({
       engines: { html: { compile: () => () => 'page' } },
