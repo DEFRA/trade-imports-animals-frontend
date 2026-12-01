@@ -27,6 +27,67 @@ const COLLECTED_ANSWERS = [
 const optionsOffered = (options, offeredCodes) =>
   options.filter(({ value }) => offeredCodes.includes(value))
 
+const countryItems = async (copy) => [
+  { value: '', text: copy.country.selectText },
+  ...(await countries.countryAndSubdivisionOptionsNamedWithCountry())
+]
+
+const portItems = async (copy) => [
+  { value: '', text: copy.port.selectText },
+  ...(await ports.portOptions())
+]
+
+const exitDateField = (copy, values, errors) =>
+  kit.dateField(TEMPORARY_ADMISSION_DATE_FIELD, {
+    label: copy.date.label,
+    labelClasses: '',
+    formGroupClasses: 'govuk-!-margin-bottom-6',
+    hint: copy.date.hint,
+    value: values[TEMPORARY_ADMISSION_DATE_FIELD],
+    error: errors[TEMPORARY_ADMISSION_DATE_FIELD]
+  })
+
+const optionsWithHints = (options, hints, checkedValue) =>
+  options.map((option) => ({
+    ...option,
+    hint: { text: hints[option.value] },
+    checked: option.value === checkedValue
+  }))
+
+const viewModel = async (
+  { page, copy, reasons, purposes, offersExitDate },
+  request,
+  current,
+  values,
+  { errors = {}, recoverableError = false }
+) => ({
+  ...kit.base(copy.title, {
+    backLink: kit.trailBackLink(request),
+    journey: current.journey,
+    page,
+    recoverableError
+  }),
+  copy,
+  values,
+  errors,
+  errorSummary: kit.errorSummary(errors),
+  reasonOptions: optionsWithHints(
+    reasons,
+    copy.reasonHints,
+    values.reasonForImport
+  ),
+  purposeOptions: optionsWithHints(
+    purposes,
+    copy.purpose.hints,
+    values[PURPOSE_FIELD]
+  ),
+  countryItems: await countryItems(copy),
+  portItems: await portItems(copy),
+  exitDateField: offersExitDate
+    ? exitDateField(copy, values, errors)
+    : undefined
+})
+
 export const importReasonPageController = ({
   page,
   copy,
@@ -37,61 +98,12 @@ export const importReasonPageController = ({
   const meta = { ...page, collects: COLLECTED_ANSWERS, validation }
   const reasons = optionsOffered(importReasonPurpose.reasons(), reasonCodes)
   const purposes = optionsOffered(importReasonPurpose.purposes(), purposeCodes)
-
-  const countryItems = async () => [
-    { value: '', text: copy.country.selectText },
-    ...(await countries.countryAndSubdivisionOptionsNamedWithCountry())
-  ]
-
-  const portItems = async () => [
-    { value: '', text: copy.port.selectText },
-    ...(await ports.portOptions())
-  ]
-
   const offersExitDate = reasonCodes.includes('temporaryAdmissionHorses')
 
-  const exitDateField = (values, errors) =>
-    kit.dateField(TEMPORARY_ADMISSION_DATE_FIELD, {
-      label: copy.date.label,
-      labelClasses: '',
-      formGroupClasses: 'govuk-!-margin-bottom-6',
-      hint: copy.date.hint,
-      value: values[TEMPORARY_ADMISSION_DATE_FIELD],
-      error: errors[TEMPORARY_ADMISSION_DATE_FIELD]
-    })
+  const offered = { page, copy, reasons, purposes, offersExitDate }
 
-  const render = async (
-    request,
-    h,
-    current,
-    values,
-    { errors = {}, recoverableError = false } = {}
-  ) =>
-    h.view(view, {
-      ...kit.base(copy.title, {
-        backLink: kit.trailBackLink(request),
-        journey: current.journey,
-        page,
-        recoverableError
-      }),
-      copy,
-      values,
-      errors,
-      errorSummary: kit.errorSummary(errors),
-      reasonOptions: reasons.map((option) => ({
-        ...option,
-        hint: { text: copy.reasonHints[option.value] },
-        checked: option.value === values.reasonForImport
-      })),
-      purposeOptions: purposes.map((option) => ({
-        ...option,
-        hint: { text: copy.purpose.hints[option.value] },
-        checked: option.value === values[PURPOSE_FIELD]
-      })),
-      countryItems: await countryItems(),
-      portItems: await portItems(),
-      exitDateField: offersExitDate ? exitDateField(values, errors) : undefined
-    })
+  const render = async (request, h, current, values, shown = {}) =>
+    h.view(view, await viewModel(offered, request, current, values, shown))
 
   const get = async (request, h) => {
     const current = await state.get(request, h)

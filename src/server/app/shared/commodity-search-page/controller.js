@@ -78,6 +78,128 @@ const readPost = async (request, h) => {
   }
 }
 
+const resultsContext = (
+  copy,
+  current,
+  { selected, results = null, query = '' }
+) => {
+  const groups = commodityGroups(results, selected, query)
+  const onScreen = new Set(
+    groups.flatMap((group) => group.items.map((item) => item.value))
+  )
+  return {
+    copy,
+    commodityGroups: groups,
+    noResults: isSearchable(query) && groups.length === 0,
+    carriedKeys: selected.filter((key) => !onScreen.has(key)),
+    selectedSummary: selectedSummary(
+      rowsFor(selected, knownRowsByKey(current)),
+      copy
+    )
+  }
+}
+
+const announcementFor = (
+  copy,
+  query,
+  { noResults, commodityGroups: groups }
+) => {
+  if (!isSearchable(query)) {
+    return ''
+  }
+  return noResults
+    ? copy.noResults
+    : copy.resultsAvailable(speciesCountOf(groups))
+}
+
+const renderSearchPage = (
+  { page, copy, resultsSlug, honouredReturnOf },
+  request,
+  h,
+  current,
+  { errorText = null, ...shown }
+) => {
+  const errors = errorText ? { [SEARCH_FIELD]: errorText } : {}
+  return h.view(view, {
+    ...kit.base(copy.title, {
+      backLink: honouredReturnOf(request) ?? kit.trailBackLink(request),
+      journey: current.journey,
+      page
+    }),
+    copy,
+    query: shown.query ?? '',
+    results: resultsContext(copy, current, shown),
+    resultsUrl: pagePath(request.params.journeyId, resultsSlug),
+    errors,
+    errorSummary: kit.errorSummary(errors)
+  })
+}
+
+const renderResultsFragment = ({ copy }, _request, h, current, shown) => {
+  const results = resultsContext(copy, current, shown)
+  return h.view(resultsView, {
+    results,
+    announcement: announcementFor(copy, shown.query, results)
+  })
+}
+
+const searchAndStoreRows = async (
+  search,
+  request,
+  h,
+  rowsByKey,
+  { selected, query }
+) => {
+  const results = isSearchable(query)
+    ? await search(query, { size: 100 })
+    : null
+  await replaceStoredSearchRows(request, h, [
+    ...rowsByKey.values(),
+    ...resultRows(results)
+  ])
+  const current = await state.get(request, h)
+  return { current, shown: { selected, results, query } }
+}
+
+const searchStoreAndRender = async (
+  search,
+  request,
+  h,
+  posted,
+  renderShown
+) => {
+  const { current, shown } = await searchAndStoreRows(
+    search,
+    request,
+    h,
+    posted.rowsByKey,
+    { selected: selectionAfterRemoval(posted), query: posted.query }
+  )
+  return renderShown(request, h, current, shown)
+}
+
+const renderSelectionRequired = async (
+  search,
+  copy,
+  render,
+  request,
+  h,
+  posted
+) => {
+  const { current, shown } = await searchAndStoreRows(
+    search,
+    request,
+    h,
+    posted.rowsByKey,
+    { selected: [], query: posted.query }
+  )
+  const response = render(request, h, current, {
+    ...shown,
+    errorText: copy.errors.selectCommodity
+  })
+  return response.code(HTTP_STATUS_BAD_REQUEST)
+}
+
 export const commoditySearchPageController = ({
   page,
   copy,
@@ -86,88 +208,16 @@ export const commoditySearchPageController = ({
   honouredReturnOf = () => undefined
 }) => {
   const resultsSlug = `${page.slug}/results`
+  const rendering = { page, copy, resultsSlug, honouredReturnOf }
 
-  const searchFor = (query) =>
-    isSearchable(query) ? search(query, { size: 100 }) : null
+  const render = (request, h, current, shown) =>
+    renderSearchPage(rendering, request, h, current, shown)
 
-  const resultsContext = (
-    current,
-    { selected, results = null, query = '' }
-  ) => {
-    const groups = commodityGroups(results, selected, query)
-    const onScreen = new Set(
-      groups.flatMap((group) => group.items.map((item) => item.value))
-    )
-    return {
-      copy,
-      commodityGroups: groups,
-      noResults: isSearchable(query) && groups.length === 0,
-      carriedKeys: selected.filter((key) => !onScreen.has(key)),
-      selectedSummary: selectedSummary(
-        rowsFor(selected, knownRowsByKey(current)),
-        copy
-      )
-    }
-  }
+  const renderResults = (request, h, current, shown) =>
+    renderResultsFragment(rendering, request, h, current, shown)
 
-  const render = (request, h, current, { errorText = null, ...shown }) => {
-    const errors = errorText ? { [SEARCH_FIELD]: errorText } : {}
-    return h.view(view, {
-      ...kit.base(copy.title, {
-        backLink: honouredReturnOf(request) ?? kit.trailBackLink(request),
-        journey: current.journey,
-        page
-      }),
-      copy,
-      query: shown.query ?? '',
-      results: resultsContext(current, shown),
-      resultsUrl: pagePath(request.params.journeyId, resultsSlug),
-      errors,
-      errorSummary: kit.errorSummary(errors)
-    })
-  }
-
-  const announcementFor = (query, { noResults, commodityGroups: groups }) => {
-    if (!isSearchable(query)) {
-      return ''
-    }
-    return noResults
-      ? copy.noResults
-      : copy.resultsAvailable(speciesCountOf(groups))
-  }
-
-  const renderResults = (_request, h, current, shown) => {
-    const results = resultsContext(current, shown)
-    return h.view(resultsView, {
-      results,
-      announcement: announcementFor(shown.query, results)
-    })
-  }
-
-  const searchAndStoreRows = async (
-    request,
-    h,
-    rowsByKey,
-    { selected, query }
-  ) => {
-    const results = await searchFor(query)
-    await replaceStoredSearchRows(request, h, [
-      ...rowsByKey.values(),
-      ...resultRows(results)
-    ])
-    const current = await state.get(request, h)
-    return { current, shown: { selected, results, query } }
-  }
-
-  const searchStoreRowsAndRender = async (request, h, posted, renderShown) => {
-    const { current, shown } = await searchAndStoreRows(
-      request,
-      h,
-      posted.rowsByKey,
-      { selected: selectionAfterRemoval(posted), query: posted.query }
-    )
-    return renderShown(request, h, current, shown)
-  }
+  const searchStoreRowsAndRender = (request, h, posted, renderShown) =>
+    searchStoreAndRender(search, request, h, posted, renderShown)
 
   const get = async (request, h) => {
     const current = await state.get(request, h)
@@ -188,17 +238,7 @@ export const commoditySearchPageController = ({
     }
 
     if (posted.selected.length === 0) {
-      const { current, shown } = await searchAndStoreRows(
-        request,
-        h,
-        posted.rowsByKey,
-        { selected: [], query: posted.query }
-      )
-      const response = render(request, h, current, {
-        ...shown,
-        errorText: copy.errors.selectCommodity
-      })
-      return response.code(HTTP_STATUS_BAD_REQUEST)
+      return renderSelectionRequired(search, copy, render, request, h, posted)
     }
 
     return commitSelection(

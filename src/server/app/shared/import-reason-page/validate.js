@@ -94,18 +94,7 @@ const toAnswers = (values) => ({
   )
 })
 
-/**
- * The validation of the main import reason page for one set.
- *
- * @param {object} binding - what the set offers and says.
- * @param {object} binding.copy - the set's copy; its `errors` word each refusal.
- * @param {string[]} binding.reasonCodes - the reasons the page offers.
- * @param {string[]} binding.purposeCodes - the purposes the page offers.
- * @returns {object} the page validation. A posted choice the page does not
- * offer comes back as a `refusal` named `CHOICE_NOT_OFFERED_REFUSAL` beside the
- * field errors.
- */
-export const importReasonValidation = ({ copy, reasonCodes, purposeCodes }) => {
+const fieldRulesFor = ({ copy, purposeCodes }) => {
   const countryRule = async (field, stored) =>
     stored
       ? oneOf(field, await countryCodes(), copy.errors.countryNoLongerAvailable)
@@ -116,7 +105,7 @@ export const importReasonValidation = ({ copy, reasonCodes, purposeCodes }) => {
       ? oneOf(field, await portCodes(), copy.errors.portNoLongerAvailable)
       : requiredOneOf(field, await portCodes(), copy.errors.portRequired)
 
-  const rules = {
+  return {
     [PURPOSE_FIELD]: async (stored) =>
       stored
         ? compose()
@@ -140,15 +129,31 @@ export const importReasonValidation = ({ copy, reasonCodes, purposeCodes }) => {
             invalid: copy.errors.dateInvalid
           })
   }
+}
 
-  const offeredCodesOf = {
-    [REASON_FIELD]: async () => reasonCodes,
-    [PURPOSE_FIELD]: async () => purposeCodes,
-    [TRANSHIPMENT_COUNTRY_FIELD]: countryCodes,
-    [TRANSIT_COUNTRY_FIELD]: countryCodes,
-    [TRANSIT_PORT_FIELD]: portCodes,
-    [TEMPORARY_ADMISSION_PORT_FIELD]: portCodes
-  }
+const offeredCodesFor = ({ reasonCodes, purposeCodes }) => ({
+  [REASON_FIELD]: async () => reasonCodes,
+  [PURPOSE_FIELD]: async () => purposeCodes,
+  [TRANSHIPMENT_COUNTRY_FIELD]: countryCodes,
+  [TRANSIT_COUNTRY_FIELD]: countryCodes,
+  [TRANSIT_PORT_FIELD]: portCodes,
+  [TEMPORARY_ADMISSION_PORT_FIELD]: portCodes
+})
+
+/**
+ * The validation of the main import reason page for one set.
+ *
+ * @param {object} binding - what the set offers and says.
+ * @param {object} binding.copy - the set's copy; its `errors` word each refusal.
+ * @param {string[]} binding.reasonCodes - the reasons the page offers.
+ * @param {string[]} binding.purposeCodes - the purposes the page offers.
+ * @returns {object} the page validation. A posted choice the page does not
+ * offer comes back as a `refusal` named `CHOICE_NOT_OFFERED_REFUSAL` beside the
+ * field errors.
+ */
+export const importReasonValidation = ({ copy, reasonCodes, purposeCodes }) => {
+  const rules = fieldRulesFor({ copy, purposeCodes })
+  const offeredCodesOf = offeredCodesFor({ reasonCodes, purposeCodes })
 
   const revealsOf = (reason) =>
     reasonCodes.includes(reason) ? revealsFor(reason) : []
