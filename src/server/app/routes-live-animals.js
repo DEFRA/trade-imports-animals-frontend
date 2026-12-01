@@ -1,8 +1,3 @@
-import { buildDispatch } from './flow/dispatch.js'
-import {
-  configureJourneyFlow,
-  journeyEntryGuardTarget
-} from './flow/journey-flow.js'
 import {
   allRoutes,
   dispatchPages
@@ -12,96 +7,38 @@ import {
   FLOW_ONLY_KEYS,
   sections
 } from './sets/live-animals/journeys/linear/flow/flow.js'
-import {
-  rowStatus,
-  taskRows
-} from './sets/live-animals/journeys/linear/flow/task-rows.js'
+import { taskRows } from './sets/live-animals/journeys/linear/flow/task-rows.js'
 import { sectionCaptionOf } from './sets/live-animals/journeys/linear/flow/section-captions/index.js'
-import {
-  entryGuardTarget,
-  insTypeQuestionUrl
-} from './sets/live-animals/journeys/linear/flow/entry-guard.js'
+import { originPage } from './sets/live-animals/journeys/linear/features/origin/page.js'
 import {
   LAYOUT,
   SESSION_COOKIE_NAMES
 } from './sets/live-animals/journeys/linear/config.js'
 import * as liveAnimalsObligationSet from './sets/live-animals/obligations/index.js'
 import * as commodities from './sets/live-animals/services/commodities/index.js'
-import { assertObligationPurity } from './obligation-purity.js'
-import { assertSetConfigured } from './set-completeness.js'
 import { assertPartyBindingsAreScalar } from './sets/live-animals/journeys/linear/features/addresses/assert-party-bindings.js'
-import {
-  assertFulfilmentBindingCoverage,
-  configureFulfilmentRegistry
-} from './bridge/fulfilment-registry.js'
-import { configureObligationSet } from './model/obligations/manifest.js'
 import { configureCommodityReference } from './services/persistence/records/notification-mapper/commodity-reference.js'
-import { configureRecords } from './engine/persistence/records.js'
-import { records } from './services/persistence/records/index.js'
-import { configureSession } from './engine/persistence/session.js'
-import { session } from './services/persistence/session/index.js'
-import { registerJourneyCookie } from './engine/journey.js'
-import { configureReadyForCheckYourAnswers } from './bridge/readiness-config.js'
-import { readyForCheckYourAnswers } from './flow/section-status.js'
-import {
-  enterSetContext,
-  registerSetMount,
-  routeWithSetContext,
-  runInRequestContext,
-  withSetContext
-} from './shared/set-context.js'
+import { buildSetPlugin } from './set-plugin.js'
 import { SET_BASE, SET_ID } from './sets/live-animals/set.js'
 
-export const liveAnimals = {
-  plugin: {
-    name: SET_ID,
-    register: async (server) => {
-      registerSetMount(SET_ID, SET_BASE)
-      await withSetContext(SET_ID, async () => {
-        server.ext(
-          'onPreAuth',
-          (_request, h) => {
-            enterSetContext(SET_ID)
-            return h.continue
-          },
-          { sandbox: 'plugin' }
-        )
-        configureObligationSet(SET_ID, liveAnimalsObligationSet)
-        configureFulfilmentRegistry(SET_ID, featureEvaluationBindings)
-        configureCommodityReference(SET_ID, commodities)
-        configureReadyForCheckYourAnswers(SET_ID, readyForCheckYourAnswers)
-        configureJourneyFlow(SET_ID, {
-          sections,
-          taskRows,
-          rowStatus,
-          insTypeQuestionUrl,
-          flowOnlyKeys: FLOW_ONLY_KEYS,
-          entryGuardTarget,
-          layout: LAYOUT,
-          sectionCaption: sectionCaptionOf
-        })
-        assertObligationPurity()
-        assertFulfilmentBindingCoverage()
-        assertPartyBindingsAreScalar()
-        buildDispatch(SET_ID, dispatchPages)
-        configureRecords(SET_ID, records)
-        configureSession(SET_ID, session, SESSION_COOKIE_NAMES)
-        registerJourneyCookie(server)
-        server.ext(
-          'onPreHandler',
-          async (request, h) => {
-            const target = await runInRequestContext(request, SET_ID, () =>
-              journeyEntryGuardTarget(request, h)
-            )
-            return target ? h.redirect(target).takeover() : h.continue
-          },
-          { sandbox: 'plugin' }
-        )
-        server.route(
-          allRoutes.map((route) => routeWithSetContext(SET_ID, route))
-        )
-        assertSetConfigured(server, SET_ID)
-      })
-    }
+export const liveAnimals = buildSetPlugin({
+  setId: SET_ID,
+  setBase: SET_BASE,
+  obligationSet: liveAnimalsObligationSet,
+  featureEvaluationBindings,
+  dispatchPages,
+  allRoutes,
+  sessionCookieNames: SESSION_COOKIE_NAMES,
+  flowConfig: {
+    sections,
+    taskRows,
+    flowOnlyKeys: FLOW_ONLY_KEYS,
+    entryPage: originPage,
+    layout: LAYOUT,
+    sectionCaption: sectionCaptionOf
+  },
+  configureSet: (setId) => {
+    configureCommodityReference(setId, commodities)
+    assertPartyBindingsAreScalar()
   }
-}
+})

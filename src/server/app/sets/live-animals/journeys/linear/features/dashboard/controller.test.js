@@ -1,157 +1,30 @@
-import { SET_ID } from '../../../../set.js'
-import { pagePathFrom } from '../../test-support.js'
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { SET_BASE, SET_ID } from '../../../../set.js'
+import { describe, expect, it } from 'vitest'
 
-import {
-  configureRecords,
-  records,
-  DELETED
-} from '../../../../../../engine/persistence/records.js'
-import {
-  configureSession,
-  knownJourneysCookie
-} from '../../../../../../engine/persistence/session.js'
-import { records as recordsStub } from '../../../../../../services/persistence/records/stub/index.js'
+import { records } from '../../../../../../engine/persistence/records.js'
 import { assembleFulfilments } from '../../../../../../bridge/assemble-fulfilments.js'
-import { projectAnswers } from '../../../../../../bridge/fulfilments/index.js'
-import { session as sessionStub } from '../../../../../../services/persistence/session/stub.js'
-import {
-  createRoutePath,
-  startRoutePath
-} from '../../../../../../shared/paths.js'
-import { SET_BASE } from '../../../../set.js'
-import {
-  CYA_SLUG,
-  SURFACES,
-  TRAIL_START,
-  withTrail
-} from '../../../../../../shared/kit.js'
-import { copy as sharedEn } from '../../../../../../shared/copy.en.js'
-
-import { routes } from './controller.js'
-import {
-  authenticatedActor,
-  expectOneLogged,
-  journeyRequest,
-  stubH
-} from '../../../../../../engine/test-support.js'
+import { describeNotificationList } from '../../../../../../shared/notification-list/test-support.js'
+import { journeyRequest, stubH } from '../../../../../../engine/test-support.js'
 import { startStubModeServer } from '../../../../../../../common/test-helpers/stub-mode-server.js'
+import { useDefaultSetContext } from '../../../../../../../common/test-helpers/use-default-set-context.js'
 import { CATTLE_CODE } from '../../../../services/commodities/rules.js'
 
-const hubUrl = (journeyId) => `${SET_BASE}/notifications/${journeyId}`
-const pageUrl = (journeyId, slug) => `${hubUrl(journeyId)}/${slug}`
+import { routes } from './controller.js'
 
-const COPY_AS_NEW_ACTION = 'Copy as new'
-const CREATED_AT_ASCENDING_SORT = 'createdAt,asc'
 const ORIGIN_SLUG = 'origin'
 
-const handlerOf = (method, pathSuffix) =>
-  routes.find(
-    (route) => route.method === method && route.path.endsWith(pathSuffix)
-  ).handler
+useDefaultSetContext()
 
-const listGet = handlerOf('GET', '/')
-const createPost = routes.find(
-  (route) => route.method === 'POST' && route.path === createRoutePath()
-).handler
-const startGet = routes.find(
-  (route) => route.method === 'GET' && route.path === startRoutePath()
-).handler
-
-const startDraft = async () => records.create()
-
-const startSubmitted = async () => {
-  const journey = await records.create()
-  await records.submit(journey.journeyId, undefined, journey.concurrencyToken)
-  return records.load({ journeyId: journey.journeyId })
-}
-
-const renderList = async (overrides = {}) => {
-  const request = journeyRequest(undefined, overrides)
-  const h = stubH(request)
-  await listGet(request, h)
-  return h.captured.view.context
-}
-
-beforeAll(() => {
-  configureRecords(SET_ID, recordsStub)
-  configureSession(SET_ID, sessionStub)
+describeNotificationList({
+  routes,
+  setBase: SET_BASE,
+  setId: SET_ID,
+  firstPageSlug: ORIGIN_SLUG
 })
-beforeEach(() => records.clear())
 
-describe('dashboard notifications list', () => {
-  it('Should show the empty state when the session knows no journeys', async () => {
-    const context = await renderList()
-
-    expect(context.notificationRows).toEqual([])
-  })
-
-  it('Should list a draft row with a Draft tag, its created date and a Resume action', async () => {
-    const draft = await startDraft()
-
-    const context = await renderList({ knownJourneyIds: [draft.journeyId] })
-
-    const [row] = context.notificationRows
-    expect(row.reference).toBe(draft.journeyId)
-    expect(row.status).toEqual({
-      text: 'Draft',
-      classes: 'govuk-tag--blue'
-    })
-    expect(row.created).toEqual(expect.any(String))
-    expect(row.submitted).toBe('')
-    expect(row.actions.map((action) => action.text)).toEqual([
-      'Resume',
-      COPY_AS_NEW_ACTION,
-      'Delete'
-    ])
-    expect(row.actions[0].href).toBe(hubUrl(draft.journeyId))
-    expect(row.actions[1]).toMatchObject({
-      postAction: pageUrl(draft.journeyId, 'copy'),
-      copyOrigin: 'dashboard',
-      concurrencyToken: expect.anything()
-    })
-    expect(row.actions[2].href).toBe(pageUrl(draft.journeyId, 'delete'))
-  })
-
-  it('Should list a submitted row with a Submitted tag, its dates and View + Amend actions', async () => {
-    const submitted = await startSubmitted()
-
-    const context = await renderList({ knownJourneyIds: [submitted.journeyId] })
-
-    const [row] = context.notificationRows
-    expect(row.status).toEqual({
-      text: 'Submitted',
-      classes: 'govuk-tag--green'
-    })
-    expect(row.submitted).toEqual(expect.any(String))
-    expect(row.submitted).toMatch(/^\d{1,2} \w{3} \d{4}$/)
-    expect(row.actions.map((action) => action.text)).toEqual([
-      'View',
-      'Amend',
-      COPY_AS_NEW_ACTION,
-      'Delete'
-    ])
-    expect(row.actions[0].href).toBe(
-      pagePathFrom('dashboard', submitted.journeyId, CYA_SLUG)
-    )
-    expect(row.actions[1].href).toBe(pageUrl(submitted.journeyId, 'amend'))
-    expect(row.actions[2].postAction).toBe(pageUrl(submitted.journeyId, 'copy'))
-    expect(row.actions[3].href).toBe(pageUrl(submitted.journeyId, 'delete'))
-  })
-
-  it('Should list ONLY session-known journeys — never the wider store', async () => {
-    const known = await startDraft()
-    await startDraft()
-
-    const context = await renderList({ knownJourneyIds: [known.journeyId] })
-
-    expect(context.notificationRows.map((row) => row.reference)).toEqual([
-      known.journeyId
-    ])
-  })
-
+describe('live animals dashboard', () => {
   it('Should show the origin country by name and the commodity as the first line CN code', async () => {
-    const draft = await startDraft()
+    const draft = await records.create()
     await records.replaceFulfilment(
       draft.journeyId,
       assembleFulfilments({
@@ -162,248 +35,22 @@ describe('dashboard notifications list', () => {
         commodityLines: [{ commodityCode: CATTLE_CODE }]
       })
     )
+    const request = journeyRequest(undefined, {
+      knownJourneyIds: [draft.journeyId]
+    })
+    const h = stubH(request)
 
-    const context = await renderList({ knownJourneyIds: [draft.journeyId] })
+    await routes
+      .find((route) => route.method === 'GET' && route.path === '/')
+      .handler(request, h)
 
-    expect(context.notificationRows[0]).toMatchObject({
+    expect(h.captured.view.context.notificationRows[0]).toMatchObject({
       commodity: CATTLE_CODE,
       origin: 'France',
       arrival: '5 Mar 2026',
       consignor: 'Consignor Ltd',
       consignee: 'Consignee Ltd'
     })
-  })
-
-  it('Should default invalid page and sort query values', async () => {
-    const draft = await startDraft()
-
-    const context = await renderList({
-      knownJourneyIds: [draft.journeyId],
-      query: { page: '-4', sort: 'reference,sideways' }
-    })
-
-    expect(context).toMatchObject({
-      currentPage: 1,
-      sort: 'arrivalDate,desc',
-      resultsLabel: 'Showing 1 Result'
-    })
-  })
-
-  it('Should build result ranges and previous/next links while preserving sort', async () => {
-    const journeys = await Promise.all(
-      Array.from({ length: 21 }, () => startDraft())
-    )
-    const known = {
-      knownJourneyIds: journeys.map((journey) => journey.journeyId)
-    }
-
-    const firstPage = await renderList({
-      ...known,
-      query: { sort: CREATED_AT_ASCENDING_SORT }
-    })
-    const secondPage = await renderList({
-      ...known,
-      query: { page: '2', sort: CREATED_AT_ASCENDING_SORT }
-    })
-
-    expect(firstPage).toMatchObject({
-      resultsLabel: 'Showing 1 to 20 of 21 Results',
-      pagination: {
-        next: {
-          href: `${firstPage.listAction}?page=2&sort=createdAt%2Casc`
-        }
-      }
-    })
-    expect(secondPage).toMatchObject({
-      currentPage: 2,
-      resultsLabel: 'Showing 21 of 21 Results',
-      pagination: {
-        previous: {
-          href: `${secondPage.listAction}?sort=createdAt%2Casc`
-        }
-      }
-    })
-  })
-
-  it('Should trim an exact reference search and preserve its sort', async () => {
-    const first = await startDraft()
-    const second = await startDraft()
-
-    const context = await renderList({
-      knownJourneyIds: [first.journeyId, second.journeyId],
-      query: {
-        sort: CREATED_AT_ASCENDING_SORT,
-        referenceNumber: `  ${second.journeyId}  `
-      }
-    })
-
-    expect(context).toMatchObject({
-      referenceNumber: second.journeyId,
-      sort: CREATED_AT_ASCENDING_SORT,
-      resultsLabel: 'Showing 1 Result',
-      listQuerySuffix: `?sort=createdAt%2Casc&referenceNumber=${second.journeyId}`
-    })
-    expect(context.notificationRows.map((row) => row.reference)).toEqual([
-      second.journeyId
-    ])
-  })
-
-  it('Should show the delivered empty-state copy when a reference has no match', async () => {
-    const draft = await startDraft()
-
-    const context = await renderList({
-      knownJourneyIds: [draft.journeyId],
-      query: { referenceNumber: 'GBN-AG-26-ZZZZZZ' }
-    })
-
-    expect(context).toMatchObject({
-      notificationRows: [],
-      referenceNumber: 'GBN-AG-26-ZZZZZZ',
-      resultsLabel: 'No notifications found',
-      pagination: null
-    })
-  })
-
-  it('Should keep deleted journeys absent from the list', async () => {
-    const deleted = await records.create()
-    await records.softDelete(deleted.journeyId)
-
-    const context = await renderList({ knownJourneyIds: [deleted.journeyId] })
-
-    expect(context.notificationRows).toEqual([])
-    expect((await records.load({ journeyId: deleted.journeyId })).status).toBe(
-      DELETED
-    )
-  })
-})
-
-describe('dashboard content width', () => {
-  it('Should render the notification list as a display surface', async () => {
-    const context = await renderList()
-
-    expect(context.contentColumnClass).toBe(SURFACES.display)
-  })
-})
-
-describe('dashboard row actions', () => {
-  it('Should expose no resume or view indirection routes', () => {
-    expect(routes.some((route) => route.path.endsWith('/resume'))).toBe(false)
-    expect(routes.some((route) => route.path.endsWith('/view'))).toBe(false)
-  })
-
-  it('Should list an amending journey with a yellow Amend tag', async () => {
-    const submitted = await startSubmitted()
-    await records.amend(submitted.journeyId)
-
-    const context = await renderList({ knownJourneyIds: [submitted.journeyId] })
-
-    const [row] = context.notificationRows
-    expect(row.status).toEqual({
-      text: 'Amend',
-      classes: 'govuk-tag--yellow'
-    })
-    expect(row.submitted).toBe('')
-    expect(row.actions.map((action) => action.text)).toEqual([
-      'Resume',
-      COPY_AS_NEW_ACTION,
-      'Cancel amendment',
-      'Delete'
-    ])
-    expect(row.actions[2].href).toBe(
-      pageUrl(submitted.journeyId, 'cancel-amend')
-    )
-  })
-
-  it('Should carry each row source concurrencyToken onto its copy action', async () => {
-    const first = await startDraft()
-    const second = await startDraft()
-
-    const context = await renderList({
-      knownJourneyIds: [first.journeyId, second.journeyId]
-    })
-
-    context.notificationRows.forEach((row) => {
-      const copyAction = row.actions.find(
-        (action) => action.text === COPY_AS_NEW_ACTION
-      )
-      expect(copyAction.concurrencyToken).toBeDefined()
-    })
-  })
-
-  it('Should expose the delete success banner only after a delete redirect', async () => {
-    const ordinary = await renderList()
-    const deleted = await renderList({ query: { deleted: '1' } })
-
-    expect(ordinary.successBanner).toBeNull()
-    expect(deleted.successBanner).toEqual({
-      titleText: sharedEn.notificationActions.delete.successTitle,
-      text: sharedEn.notificationActions.delete.successBody
-    })
-  })
-})
-
-describe.each([
-  ['create POST', createPost],
-  ['start entry', startGet]
-])(
-  'dashboard create with an in-flight draft through the %s',
-  (_entry, open) => {
-    it('Should start a NEW journey and keep the old one listed', async () => {
-      const oldDraft = await startDraft()
-      await records.replaceFulfilment(
-        oldDraft.journeyId,
-        assembleFulfilments({ countryOfOrigin: 'FR' })
-      )
-      const request = journeyRequest(undefined, {
-        knownJourneyIds: [oldDraft.journeyId]
-      })
-      const h = stubH(request)
-
-      await open(request, h)
-
-      const newJourneyId = h.cookies[knownJourneysCookie()].at(-1)
-      expect(newJourneyId).not.toBe(oldDraft.journeyId)
-      expect(h.cookies[knownJourneysCookie()]).toEqual([
-        oldDraft.journeyId,
-        newJourneyId
-      ])
-      expect(
-        projectAnswers(
-          (await records.load({ journeyId: oldDraft.journeyId })).fulfilment
-        )
-      ).toEqual({ countryOfOrigin: 'FR' })
-    })
-  }
-)
-
-describe.each([
-  ['create POST', createPost, TRAIL_START.dashboard],
-  ['start entry', startGet, TRAIL_START.ins]
-])(
-  'dashboard create opens the first page through the %s',
-  (_name, open, startPlace) => {
-    it('Should open the first page of the new notification carrying where it was started', async () => {
-      const request = journeyRequest()
-      const h = stubH(request)
-
-      const response = await open(request, h)
-
-      const newJourneyId = h.cookies[knownJourneysCookie()].at(-1)
-      expect(response.redirect).toBe(
-        withTrail(pageUrl(newJourneyId, ORIGIN_SLUG), [startPlace])
-      )
-    })
-  }
-)
-
-describe('dashboard start entry', () => {
-  it('Should forbid caching the start response', async () => {
-    const request = journeyRequest()
-    const h = stubH(request)
-
-    const response = await startGet(request, h)
-
-    expect(response.headers).toEqual({ 'cache-control': 'no-store' })
   })
 
   it('Should send a request with no session at the start entry to sign in', async () => {
@@ -421,30 +68,4 @@ describe('dashboard start entry', () => {
       `/auth/sign-in?redirect=${encodeURIComponent(startUrl)}`
     )
   })
-})
-
-describe('opening a new notification logs it once', () => {
-  it.each([
-    ['the create POST', createPost, TRAIL_START.dashboard],
-    ['the start entry', startGet, TRAIL_START.ins]
-  ])(
-    'Should log the new notification, its organisation and where it was started once for %s',
-    async (_name, handler, startPlace) => {
-      const request = journeyRequest()
-      const h = stubH(request)
-
-      await handler(request, h)
-
-      const newJourneyId = h.cookies[knownJourneysCookie()].at(-1)
-      expectOneLogged(request.logger, {
-        level: 'info',
-        fields: {
-          journeyId: newJourneyId,
-          startPlace,
-          organisationId: authenticatedActor.organisationId
-        },
-        message: 'New notification opened'
-      })
-    }
-  )
 })

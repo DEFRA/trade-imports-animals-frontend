@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { DRAFT } from '../../../../../../../../engine/index.js'
-import { toRow } from './index.js'
+import { DRAFT } from '../../engine/index.js'
+import { toRow } from './row.js'
 
 /**
  * Late enough in the UTC evening to have already become the next day in

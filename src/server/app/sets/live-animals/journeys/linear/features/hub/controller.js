@@ -12,7 +12,7 @@ import { journeySections } from '../../../../../../flow/journey-flow.js'
 import { pageGatePasses } from '../../../../../../flow/gates.js'
 import * as state from '../../../../../../engine/index.js'
 import { FULFILLED, NA } from '../../../../../../bridge/status/index.js'
-import { rowStatus } from '../../flow/task-rows.js'
+import { rowStatus } from '../../../../../../flow/section-status.js'
 import { invalidRowIds } from '../../flow/stored-answers.js'
 import { notificationViewPage } from '../check-answers/page.js'
 import {
@@ -24,19 +24,17 @@ import { hubPage } from './page.js'
 import {
   journeyStrip,
   pageRouteOptions,
+  sharedCopy,
   TRAIL_START,
   withTrail
 } from '../../../../../../shared/kit.js'
 import { copyFor } from '../../../../../../shared/copy.js'
 import { copy as en } from './copy/copy.en.js'
 import { copy as cy } from './copy/copy.cy.js'
-import { copy as sharedEn } from '../../../../../../shared/copy.en.js'
-import { copy as sharedCy } from '../../../../../../shared/copy.cy.js'
 
 const view = `${TEMPLATES}/features/hub/template`
 
 const copy = copyFor({ en, cy })
-const sharedCopy = copyFor({ en: sharedEn, cy: sharedCy })
 
 const COMPLETE_TAG = {
   tag: { text: copy.statuses.complete, classes: 'govuk-tag--green' }

@@ -1,8 +1,8 @@
 import { readdirSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
+import { featureFolderOf, setFeatureIds } from './set-features-test-support.js'
 import { leaves, isCopyLeaf } from './shared/copy-leaves.js'
 import { copyFor } from './shared/copy.js'
 import {
@@ -17,20 +17,18 @@ import { copy as dashboardEn } from './sets/live-animals/journeys/linear/feature
 import { copy as dashboardCy } from './sets/live-animals/journeys/linear/features/dashboard/copy/copy.cy.js'
 import { copy as sectionCaptionsEn } from './sets/live-animals/journeys/linear/flow/section-captions/copy/copy.en.js'
 import { copy as sectionCaptionsCy } from './sets/live-animals/journeys/linear/flow/section-captions/copy/copy.cy.js'
+import { copy as germinalSectionCaptionsEn } from './sets/germinal-products/journeys/linear/flow/section-captions/copy/copy.en.js'
+import { copy as germinalSectionCaptionsCy } from './sets/germinal-products/journeys/linear/flow/section-captions/copy/copy.cy.js'
+import { copy as stripLabelEn } from './sets/germinal-products/journeys/linear/flow/strip-label/copy/copy.en.js'
+import { copy as stripLabelCy } from './sets/germinal-products/journeys/linear/flow/strip-label/copy/copy.cy.js'
 
-const FEATURES_DIR = fileURLToPath(
-  new URL('./sets/live-animals/journeys/linear/features', import.meta.url)
-)
-
-const featuresWithCopy = readdirSync(FEATURES_DIR, { withFileTypes: true })
-  .filter((entry) => entry.isDirectory())
-  .map((entry) => entry.name)
-  .filter((feature) =>
-    readdirSync(path.join(FEATURES_DIR, feature)).includes('copy')
+const featuresWithCopy = setFeatureIds.filter((setFeature) => {
+  const folder = featureFolderOf(setFeature)
+  return (
+    readdirSync(folder).includes('copy') &&
+    readdirSync(path.join(folder, 'copy')).includes('copy.en.js')
   )
-  .filter((feature) =>
-    readdirSync(path.join(FEATURES_DIR, feature, 'copy')).includes('copy.en.js')
-  )
+})
 
 // String leaves that may legitimately be byte-identical across en and cy
 // (proper nouns, codes, reference formats). Keyed `${module}:${path}` —
@@ -46,12 +44,12 @@ const featuresWithCopy = readdirSync(FEATURES_DIR, { withFileTypes: true })
 // - cph-number.help.whereToFindHref is the county parish holding gov.uk
 //   guidance URL, likewise.
 const IDENTICAL_ALLOWLIST = new Set([
-  'confirmation:help.importsEmail',
+  'live-animals/confirmation:help.importsEmail',
   'shared:layout.govukSuffix',
-  'documents:guidance.additional.linkHref',
-  'transport:transporters.guidance.linkHref',
-  'commodities:search.help.lookupHref',
-  'cph-number:help.whereToFindHref'
+  'live-animals/documents:guidance.additional.linkHref',
+  'live-animals/transport:transporters.guidance.linkHref',
+  'live-animals/commodities:search.help.lookupHref',
+  'live-animals/cph-number:help.whereToFindHref'
 ])
 
 const kindOf = (value) => (typeof value === 'function' ? 'function' : 'string')
@@ -59,12 +57,9 @@ const kindOf = (value) => (typeof value === 'function' ? 'function' : 'string')
 const modulePairs = async () => {
   const pairs = await Promise.all(
     featuresWithCopy.map(async (feature) => {
-      const { copy: en } = await import(
-        `./sets/live-animals/journeys/linear/features/${feature}/copy/copy.en.js`
-      )
-      const { copy: cy } = await import(
-        `./sets/live-animals/journeys/linear/features/${feature}/copy/copy.cy.js`
-      )
+      const copyFolder = path.join(featureFolderOf(feature), 'copy')
+      const { copy: en } = await import(path.join(copyFolder, 'copy.en.js'))
+      const { copy: cy } = await import(path.join(copyFolder, 'copy.cy.js'))
       return { name: feature, en, cy }
     })
   )
@@ -79,9 +74,19 @@ const modulePairs = async () => {
     // Journey chrome rather than a feature, so the scan above cannot find it:
     // the section captions live beside the journey's flow data.
     {
-      name: 'flow.section-captions',
+      name: 'live-animals.flow.section-captions',
       en: sectionCaptionsEn,
       cy: sectionCaptionsCy
+    },
+    {
+      name: 'germinal-products.flow.section-captions',
+      en: germinalSectionCaptionsEn,
+      cy: germinalSectionCaptionsCy
+    },
+    {
+      name: 'germinal-products.flow.strip-label',
+      en: stripLabelEn,
+      cy: stripLabelCy
     }
   ]
 }

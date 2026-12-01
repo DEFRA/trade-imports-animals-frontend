@@ -53,7 +53,7 @@ hide a row that is not applicable. Every row contributes to
 `readyForCheckYourAnswers`.
 
 `applies` is the escape hatch for a row whose parts cannot express its
-applicability. `rowStatus` calls it with the answers and reads Not applicable when
+applicability. `rowStatus`, the platform rule in `flow/section-status.js`, calls it with the answers and reads Not applicable when
 it answers no, whatever the parts would have rolled up to. The animal
 identification row needs it: its part is the `commodityLines` collection, a
 structural group in scope from the moment the notification exists, so the roll-up
@@ -123,8 +123,8 @@ transport leaves transit countries out of scope.
 
 ## Entry guard and the Back link
 
-[`entry-guard.js`](../journeys/linear/flow/entry-guard.js) owns the journey's redirect
-policy before handlers run and the Import Notification Service's type question
+[`flow/entry-guard.js`](../../../flow/entry-guard.js) owns the redirect
+policy before handlers run for every set, reading the set's entry page from its journey flow, and the Import Notification Service's type question
 (`insTypeQuestionUrl`), which the gateway passes to `configureJourneyFlow()`.
 
 Back on every journey page goes to the place the trader came from. The place travels
@@ -171,7 +171,7 @@ missing, in which case it answers the page that asks for that answer instead.
 A trail that names a place the journey does not have is ignored and logged once, and
 the page goes Back to its fallback. The fallback is the overview, except on the first
 page (the dashboard until an answer is entered, then the overview: `leaveJourneyLink` in
-`entry-guard.js`) and on the review (the overview on a draft or an amendment, the
+`flow/entry-guard.js`) and on the review (the overview on a draft or an amendment, the
 dashboard on a submitted notification, including the one shown after an amendment is
 cancelled).
 
@@ -248,7 +248,8 @@ button that posts to the create path, which starts a new notification.
 This set's gateway,
 [`src/server/app/routes-live-animals.js`](../../../routes-live-animals.js) (the
 [`routes.js`](../../../routes.js) barrel only re-exports it), imports `sections`,
-`taskRows`, `rowStatus`, `insTypeQuestionUrl`, `FLOW_ONLY_KEYS` and
+`taskRows`, `FLOW_ONLY_KEYS` and the entry page, with the platform's `rowStatus`,
+`insTypeQuestionUrl` and
 `entryGuardTarget`, then passes them to
 [`configureJourneyFlow()`](../../../flow/journey-flow.js). It also passes the
 journey's `LAYOUT` from

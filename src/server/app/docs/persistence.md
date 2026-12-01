@@ -113,6 +113,14 @@ Every records call carries the signed-in organisation in
 answers another organisation's notification as not found (403 on the fulfilments
 read, which the adapter treats as not found).
 
+Every notification carries a category, which is the id of the set that created
+it. Create and list send the active set's id as the category. The fulfilments
+read returns the stored category, and the real adapter answers a notification
+whose category is not the active set's as not found, logging one warn line with
+the organisation id, the stored category and the requesting set. The backend
+returns `live-animals` for a record that holds none. In stub mode the store is
+keyed by set, so a draft of one set is not found in the other.
+
 A replace-fulfilment write sends the signed-in actor beside the notification,
 because the backend uses the actor's organisation to resolve referenced parties
 onto the edit event.
@@ -128,8 +136,9 @@ lookup.
 
 ## Boot wiring
 
-Each set's gateway — today
-[`routes-live-animals.js`](../routes-live-animals.js), which
+Each set's gateway —
+[`routes-live-animals.js`](../routes-live-animals.js) and
+[`routes-germinal-products.js`](../routes-germinal-products.js), which
 [`routes.js`](../routes.js) re-exports — passes the mode-selected records and
 session adapters to `configureRecords()` and `configureSession()` under its own
 set id, then registers the configured journey cookie names before adding routes.

@@ -9,11 +9,11 @@ import { records as recordsStub } from '../../../../../../../services/persistenc
 import { session as sessionStub } from '../../../../../../../services/persistence/session/stub.js'
 import {
   stubH,
-  journeyRequest
+  journeyRequest,
+  pagePathFrom
 } from '../../../../../../../engine/test-support.js'
 import { itHoldsCopyAtEveryLeaf } from '../../../../../../../engine/copy-test-support.js'
 import { dispatchPages } from '../../index.js'
-import { pagePathFrom } from '../../../test-support.js'
 import { transitAppliesSeedWithout } from '../../transport/test-support.js'
 import { dashboardPath } from '../../../../../../../shared/paths.js'
 

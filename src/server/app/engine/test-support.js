@@ -19,6 +19,8 @@ import { markErrorLogged } from '../../common/helpers/logging/logged-error.js'
 import { BACKEND_DEPENDENCY } from '../../common/helpers/backend-client/backend-dependency.js'
 import {
   CYA_SLUG,
+  TRAIL_START,
+  withTrail,
   REFUSAL_LOG_MESSAGE,
   SAVE_FALLBACK_LOG_MESSAGE
 } from '../shared/kit.js'
@@ -201,6 +203,7 @@ export const backendNotification = ({
 } = {}) =>
   JSON.stringify({
     referenceNumber: backendJourneyId,
+    category: 'live-animals',
     fulfilments,
     status,
     created: '2026-07-23T09:00:00Z',
@@ -260,6 +263,9 @@ export const withFlowOnlyAnswers = (answers) => ({
 export const trailQuery = (...entries) => ({ from: entries.join(',') })
 
 export const reviewChangeLinkQuery = () => trailQuery(CYA_SLUG)
+
+export const pagePathFrom = (startPlace, journeyId, slug) =>
+  withTrail(pagePath(journeyId, slug), [TRAIL_START[startPlace]])
 
 export const trailRequestOf = (entries) =>
   journeyRequest('j-1', { query: trailQuery(...entries) })

@@ -14,8 +14,9 @@ The application has four layers:
 4. L4 — `sets/<set>/journeys/<style>/`: one journey's pages and topology
 
 [`src/server/app/routes.js`](../routes.js) is only the export barrel. Each set
-has a gateway of its own beside it — today
-[`routes-live-animals.js`](../routes-live-animals.js) — which supplies that set's
+has a gateway of its own beside it —
+[`routes-live-animals.js`](../routes-live-animals.js) and
+[`routes-germinal-products.js`](../routes-germinal-products.js) — which supplies that set's
 configuration to the platform through the `configure*` seams, keyed by its set
 id. [`src/server/router.js`](../../router.js) mounts each gateway under its own
 prefix and redirects `/` to the default set.

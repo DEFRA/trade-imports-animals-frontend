@@ -46,8 +46,9 @@ code.
 
 ## Composition is explicit
 
-A set's own gateway — today
-[`routes-live-animals.js`](../routes-live-animals.js), re-exported by the
+Each set's own gateway (`routes-<set-id>.js`:
+[`routes-live-animals.js`](../routes-live-animals.js) and
+[`routes-germinal-products.js`](../routes-germinal-products.js)), re-exported by the
 [`routes.js`](../routes.js) barrel and mounted by
 [`src/server/router.js`](../../router.js) — is allowed to know which set and
 journey exist. Model, bridge, engine and flow accept their concrete policy,

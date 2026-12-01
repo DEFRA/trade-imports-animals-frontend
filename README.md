@@ -4,11 +4,11 @@
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=DEFRA_trade-imports-animals-frontend&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=DEFRA_trade-imports-animals-frontend)
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=DEFRA_trade-imports-animals-frontend&metric=coverage)](https://sonarcloud.io/summary/new_code?id=DEFRA_trade-imports-animals-frontend)
 
-The live-animals import notification journey runs on a shared obligation and journey platform. See the [platform documentation](src/server/app/docs/README.md) and the [live-animals set and journey documentation](src/server/app/sets/live-animals/docs/README.md).
+The live-animals and germinal-products import notification journeys run on a shared obligation and journey platform. See the [platform documentation](src/server/app/docs/README.md), the [live-animals set and journey documentation](src/server/app/sets/live-animals/docs/README.md) and the [germinal-products set and journey documentation](src/server/app/sets/germinal-products/docs/README.md).
 
 The shared type-ahead for choosing one thing is documented in the [accessible autocomplete guide](src/server/common/components/accessible-autocomplete/README.md). The shared search for choosing several things is documented in the [multi-select search guide](src/server/common/components/multi-select-search/README.md).
 
-Run its unit suite from the frontend repo root: `npm run test:live-animals`.
+Run a set's unit suite from the frontend repo root: `npm run test:live-animals` or `npm run test:germinal-products`.
 
 - [Requirements](#requirements)
   - [Node.js](#nodejs)

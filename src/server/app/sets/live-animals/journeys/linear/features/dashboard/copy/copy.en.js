@@ -26,13 +26,7 @@ export const copy = {
   },
   sort: {
     label: 'Sort by',
-    update: 'Update sort',
-    options: {
-      arrivalNewest: 'Arrival (newest to oldest)',
-      arrivalOldest: 'Arrival (oldest to newest)',
-      createdNewest: 'Date created (newest to oldest)',
-      createdOldest: 'Date created (oldest to newest)'
-    }
+    update: 'Update sort'
   },
   pagination: {
     previous: 'Previous',
@@ -46,12 +40,6 @@ export const copy = {
     }
   },
   notSubmitted: 'Not submitted',
-  actions: {
-    view: 'View',
-    amend: 'Amend',
-    resume: 'Resume',
-    cancelAmend: 'Cancel amendment'
-  },
   actionHidden: (reference) => `notification ${reference}`,
   emptyText: 'You have not started any notifications in this session.'
 }

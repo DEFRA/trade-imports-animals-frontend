@@ -10,7 +10,7 @@ import * as kit from '../../../../../../shared/kit.js'
 import { renderNotificationView } from '../check-answers/controller.js'
 import { reviewHref } from '../check-answers/review-href.js'
 import { renderDashboard } from '../dashboard/controller.js'
-import { notificationActionSlugs } from '../../flow/notification-action-slugs.js'
+import { notificationActionSlugs } from '../../../../../../shared/notification-action-slugs.js'
 import { notificationActionsPage } from './page.js'
 
 const copyStartedFromNotificationView = (request) =>

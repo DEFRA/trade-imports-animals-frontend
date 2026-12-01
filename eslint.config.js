@@ -80,7 +80,12 @@ export default [
   },
   {
     files: PLATFORM_LAYER,
-    ignores: ['**/*.test.js', '**/test-support.js', '**/fixtures/**'],
+    ignores: [
+      '**/*.test.js',
+      '**/test-support.js',
+      '**/fixtures/**',
+      'src/server/app/services/certification-purposes/**'
+    ],
     rules: {
       'code-quality/no-set-vocabulary': [
         'error',

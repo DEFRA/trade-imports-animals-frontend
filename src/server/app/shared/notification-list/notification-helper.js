@@ -2,16 +2,16 @@ import { isValid, parseISO } from 'date-fns'
 import {
   formatCalendarDate,
   formatMomentAsDay
-} from '../../../../../../lib/validate/index.js'
-import { previousAndNextLinks } from '../../../../../../shared/paging.js'
+} from '../../lib/validate/index.js'
+import { previousAndNextLinks } from '../paging.js'
 
 export const DEFAULT_NOTIFICATION_SORT = 'arrivalDate,desc'
 
 export const NOTIFICATION_SORT_OPTIONS = [
-  { value: 'arrivalDate,desc', text: 'Arrival (newest to oldest)' },
-  { value: 'arrivalDate,asc', text: 'Arrival (oldest to newest)' },
-  { value: 'createdAt,desc', text: 'Date created (newest to oldest)' },
-  { value: 'createdAt,asc', text: 'Date created (oldest to newest)' }
+  { value: 'arrivalDate,desc', copyKey: 'arrivalNewest' },
+  { value: 'arrivalDate,asc', copyKey: 'arrivalOldest' },
+  { value: 'createdAt,desc', copyKey: 'createdNewest' },
+  { value: 'createdAt,asc', copyKey: 'createdOldest' }
 ]
 
 const TIME_DELIMITER = /[T ]/
@@ -55,9 +55,6 @@ export const formatDisplayMoment = (value) =>
 
 export const listRowCommodityLabel = (listRowCommodity) =>
   listRowCommodity?.name ?? listRowCommodity?.commodityCode ?? ''
-
-export const getArrivalDateIso = (notification) =>
-  notification.transport?.arrivalDate ?? notification.arrivalDate ?? null
 
 export const normalizePageNumber = (
   page,

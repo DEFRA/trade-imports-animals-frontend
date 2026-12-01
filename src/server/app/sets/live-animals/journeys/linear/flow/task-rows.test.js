@@ -17,11 +17,12 @@ import { buildDispatch } from '../../../../../flow/dispatch.js'
 import { answerSections, sections } from './flow.js'
 import {
   readyForCheckYourAnswers,
+  rowStatus,
   sectionStatus
 } from '../../../../../flow/section-status.js'
 import { rowEntry } from '../../../../../flow/navigation.js'
 import { sectionGatePasses } from '../../../../../flow/gates.js'
-import { rowStatus, taskRowById, taskRows } from './task-rows.js'
+import { taskRowById, taskRows } from './task-rows.js'
 import {
   BOS_TAURUS_ROW,
   EQUUS_CABALUS_ROW,

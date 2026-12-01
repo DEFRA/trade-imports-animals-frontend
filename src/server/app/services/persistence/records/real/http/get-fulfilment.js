@@ -1,5 +1,6 @@
 import { statusCodes } from '../../../../../../common/constants/status-codes.js'
 import { currentOrganisationId } from '../../../../../../common/helpers/organisation-id.js'
+import { currentSetId } from '../../../../../shared/set-context.js'
 import { notificationsUrl } from '../config.js'
 import { journeyReferenceFields } from '../journey-reference-fields.js'
 import { refuseUnlessOk, requestBackend } from './send.js'
@@ -17,10 +18,28 @@ export const getFulfilment = async (journeyId) => {
   }
   if (response.status === statusCodes.forbidden) {
     logger.warn(
-      journeyReferenceFields(journeyId),
-      `Backend refused fulfilment read for organisation ${currentOrganisationId()}: ${response.status}`
+      {
+        ...journeyReferenceFields(journeyId),
+        organisationId: currentOrganisationId()
+      },
+      'Backend refused fulfilment read for the organisation'
     )
     return undefined
   }
-  return (await refuseUnlessOk(operation, response, { journeyId })).json()
+  const fulfilment = await (
+    await refuseUnlessOk(operation, response, { journeyId })
+  ).json()
+  if (fulfilment.category !== currentSetId()) {
+    logger.warn(
+      {
+        ...journeyReferenceFields(journeyId),
+        organisationId: currentOrganisationId(),
+        category: fulfilment.category,
+        setId: currentSetId()
+      },
+      'Backend returned a notification of another set, answered as not found'
+    )
+    return undefined
+  }
+  return fulfilment
 }

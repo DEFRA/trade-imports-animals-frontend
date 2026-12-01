@@ -1,0 +1,29 @@
+import { describe, expect, it } from 'vitest'
+
+import { allFlowPages } from '../flow.js'
+import { captionSections, sectionCaptionOf } from './index.js'
+import { copy as en } from './copy/copy.en.js'
+
+describe('#sectionCaptionOf — the section a germinal page names above its heading', () => {
+  it('Should caption the list Dashboard and origin About the consignment', () => {
+    expect(sectionCaptionOf('dashboard')).toBe('Dashboard')
+    expect(sectionCaptionOf('origin')).toBe('About the consignment')
+  })
+
+  it('Should leave a page it has never heard of uncaptioned', () => {
+    expect(sectionCaptionOf('not-a-page')).toBeUndefined()
+    expect(sectionCaptionOf(undefined)).toBeUndefined()
+  })
+
+  it('Should caption every flow page', () => {
+    const undecided = allFlowPages
+      .map((page) => page.id)
+      .filter((pageId) => sectionCaptionOf(pageId) === undefined)
+    expect(undecided).toEqual([])
+  })
+
+  it('Should back every section with a caption string and leave none unused', () => {
+    const sectionIds = captionSections.map((section) => section.id)
+    expect(Object.keys(en.sections).toSorted()).toEqual(sectionIds.toSorted())
+  })
+})

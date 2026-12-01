@@ -28,6 +28,7 @@ import {
 } from '../src/server/app/sets/live-animals/journeys/linear/features/commodities/search/test-support.js'
 import { commodityLabel } from '../src/server/app/sets/live-animals/journeys/linear/features/commodities/commodity-label.js'
 import { SET_BASE } from '../src/server/app/sets/live-animals/set.js'
+import { journeyIdFromPageUnder, urlUnderBaseOf } from './set-journey-urls.js'
 import { copy as additionalDetailsCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/additional-details/copy/copy.en.js'
 import { copy as addressesCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/addresses/copy/copy.en.js'
 import { copy as amendCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/amend/copy/copy.en.js'
@@ -335,14 +336,7 @@ export const expectStackedOnSameRightEdge = async (above, below, subject) => {
     .toBeLessThanOrEqual(edgeTolerancePx)
 }
 
-/**
- * An anchored matcher for a URL under this set's mount, with or without a trail.
- *
- * @param {string} pathPattern - the path under the mount, as regex source.
- * @returns {RegExp} the anchored matcher.
- */
-export const urlUnderBase = (pathPattern) =>
-  new RegExp(`^https?://[^/]+${BASE}${pathPattern}(?:[?&]from=[^#]*)?$`)
+export const urlUnderBase = urlUnderBaseOf(BASE)
 
 const stubNameById = new Map(STUB_BOOK.map(({ id, name }) => [id, name]))
 
@@ -350,13 +344,7 @@ const stubNameById = new Map(STUB_BOOK.map(({ id, name }) => [id, name]))
 export const partyPickerName = (party) =>
   party?.name ?? stubNameById.get(party?.addressId)
 
-export const journeyIdFromPage = (page) => {
-  const match = new URL(page.url()).pathname
-    .slice(BASE.length)
-    .match(/^\/notifications\/([^/]+)/)
-  if (!match) throw new Error(`No journey id in URL: ${page.url()}`)
-  return match[1]
-}
+export const journeyIdFromPage = journeyIdFromPageUnder(BASE)
 
 const notificationUrl = (reference, slug = '') =>
   `${BASE}/notifications/${reference}${slug ? `/${slug}` : ''}`

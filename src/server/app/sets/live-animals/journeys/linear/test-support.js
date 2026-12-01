@@ -110,6 +110,3 @@ export const itSendsBackToWhereTheTraderCameFromOnRefusal = (
       withTrail(pagePath(result.journeyId, savedPage), [TRAIL_START.overview])
     )
   })
-
-export const pagePathFrom = (startPlace, journeyId, slug) =>
-  withTrail(pagePath(journeyId, slug), [TRAIL_START[startPlace]])

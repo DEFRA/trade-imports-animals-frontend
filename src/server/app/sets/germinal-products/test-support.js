@@ -1,0 +1,50 @@
+import { beforeAll, beforeEach } from 'vitest'
+
+import { configureFulfilmentRegistry } from '../../bridge/fulfilment-registry.js'
+import { configureReadyForCheckYourAnswers } from '../../bridge/readiness-config.js'
+import { entryGuardTarget, insTypeQuestionUrl } from '../../flow/entry-guard.js'
+import { configureJourneyFlow } from '../../flow/journey-flow.js'
+import {
+  readyForCheckYourAnswers,
+  rowStatus
+} from '../../flow/section-status.js'
+import { configureObligationSet } from '../../model/obligations/manifest.js'
+import { enterSetContext, registerSetMount } from '../../shared/set-context.js'
+import { featureEvaluationBindings } from './journeys/linear/features/evaluation.js'
+import { originPage } from './journeys/linear/features/origin/page.js'
+import { LAYOUT } from './journeys/linear/config.js'
+import { FLOW_ONLY_KEYS, sections } from './journeys/linear/flow/flow.js'
+import { sectionCaptionOf } from './journeys/linear/flow/section-captions/index.js'
+import { stripLabel } from './journeys/linear/flow/strip-label/index.js'
+import { taskRows } from './journeys/linear/flow/task-rows.js'
+import * as germinalProductsObligationSet from './obligations/index.js'
+import { SET_BASE, SET_ID } from './set.js'
+
+/**
+ * Mounts the germinal products set next to the set the unit suite always
+ * mounts, configures the seams a germinal test reads, and enters the set's
+ * context before each test.
+ */
+export const useGerminalProductsSet = () => {
+  beforeAll(() => {
+    registerSetMount(SET_ID, SET_BASE)
+    configureObligationSet(SET_ID, germinalProductsObligationSet)
+    configureFulfilmentRegistry(SET_ID, featureEvaluationBindings)
+    configureReadyForCheckYourAnswers(SET_ID, readyForCheckYourAnswers)
+    configureJourneyFlow(SET_ID, {
+      sections,
+      taskRows,
+      rowStatus,
+      insTypeQuestionUrl,
+      flowOnlyKeys: FLOW_ONLY_KEYS,
+      entryGuardTarget,
+      entryPage: originPage,
+      layout: LAYOUT,
+      stripLabel,
+      sectionCaption: sectionCaptionOf
+    })
+  })
+  beforeEach(() => {
+    enterSetContext(SET_ID)
+  })
+}

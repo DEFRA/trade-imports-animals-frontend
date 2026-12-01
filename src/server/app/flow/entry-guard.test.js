@@ -1,25 +1,28 @@
-import { SET_ID } from '../../../set.js'
-import { describe, expect, it } from 'vitest'
+import { SET_ID } from '../sets/live-animals/set.js'
+import { beforeAll, describe, expect, it } from 'vitest'
 
 import {
   createPath,
   dashboardPath,
   hubPath,
   pagePath
-} from '../../../../../shared/paths.js'
+} from '../shared/paths.js'
 import {
   driveHandler,
   journeyRequest,
   stubH,
   useStubbedJourney
-} from '../../../../../engine/test-support.js'
-import { recordEmfDocuments } from '../../../../../../common/test-helpers/emf-documents.js'
-import { dispatchPages } from '../features/index.js'
+} from '../engine/test-support.js'
+import { recordEmfDocuments } from '../../common/test-helpers/emf-documents.js'
+import { dispatchPages } from '../sets/live-animals/journeys/linear/features/index.js'
 import {
   entryGuardTarget,
   guardedJourneyPath,
+  insTypeQuestionUrl,
   leaveJourneyLink
 } from './entry-guard.js'
+import { configureJourneyFlow } from './journey-flow.js'
+import { registerSetMount, withSetContext } from '../shared/set-context.js'
 
 const ORIGIN_SLUG = 'origin'
 const JOURNEY = { journeyId: 'j-1' }
@@ -69,13 +72,13 @@ describe('entry guard', () => {
     }
   )
 
-  it('Should log the redirect once with the journey id and the requested path', async () => {
+  it('Should log the redirect once with the set, the journey id and the requested path', async () => {
     const { journeyId, logger } = await guardFor()
 
     expect(logger.entries).toEqual([
       {
         level: 'info',
-        fields: { journeyId, path: hubPath(journeyId) },
+        fields: { journeyId, path: hubPath(journeyId), setId: SET_ID },
         message: 'No answer entered, sent to the first page'
       }
     ])
@@ -134,5 +137,47 @@ describe('#leaveJourneyLink — Overview, else the dashboard until an answer is 
 
   it('Should be Overview once an answer is entered', () => {
     expect(leaveJourneyLink(JOURNEY, ANSWERED)).toBe(hubPath('j-1'))
+  })
+})
+
+describe('entry guard in another set', () => {
+  const OTHER_SET_ID = 'other-set'
+  const OTHER_SET_BASE = '/other-set'
+  const OTHER_ENTRY_SLUG = 'start-here'
+
+  beforeAll(() => {
+    registerSetMount(OTHER_SET_ID, OTHER_SET_BASE)
+    configureJourneyFlow(OTHER_SET_ID, {
+      sections: [],
+      taskRows: [],
+      entryPage: { slug: OTHER_ENTRY_SLUG }
+    })
+  })
+
+  const inOtherSet = (fn) => withSetContext(OTHER_SET_ID, fn)
+
+  it('Should exempt that set own entry page and guard the other set entry page', () => {
+    inOtherSet(() => {
+      expect(
+        guardedJourneyPath(`${OTHER_SET_BASE}/notifications/j-1/start-here`)
+      ).toBe(false)
+      expect(
+        guardedJourneyPath(`${OTHER_SET_BASE}/notifications/j-1/origin`)
+      ).toBe(true)
+    })
+  })
+
+  it('Should leave a notification to that set list when it has no answer', () => {
+    inOtherSet(() => {
+      expect(leaveJourneyLink(JOURNEY, {})).toBe(OTHER_SET_BASE)
+    })
+  })
+
+  it('Should name that set in the type question address', () => {
+    const address = inOtherSet(() => insTypeQuestionUrl('j-1'))
+
+    expect(new URL(address).searchParams.get('current-notification-type')).toBe(
+      OTHER_SET_ID
+    )
   })
 })
