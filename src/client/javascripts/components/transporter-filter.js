@@ -1,6 +1,7 @@
 import { escapeAndBoldMatches } from '../../common/helpers/bold-matches.js'
 
 const TYPING_PAUSE_MS = 200
+const RESULTS_SELECTOR = '[data-transporter-results]'
 
 const wordsTargetOf = (cell) => cell.querySelector('.govuk-tag') ?? cell
 
@@ -31,12 +32,12 @@ class TransporterFilter {
       !searchBox ||
       !searchButton ||
       !liveRegion ||
-      !$module.querySelector('[data-transporter-results]')
+      !$module.querySelector(RESULTS_SELECTOR)
     ) {
       return
     }
 
-    const results = () => $module.querySelector('[data-transporter-results]')
+    const results = () => $module.querySelector(RESULTS_SELECTOR)
     let latestRequest = 0
     let inFlight = null
     let typingPause = null
@@ -93,7 +94,7 @@ class TransporterFilter {
           await response.text(),
           'text/html'
         )
-        const next = page.querySelector('[data-transporter-results]')
+        const next = page.querySelector(RESULTS_SELECTOR)
         if (!next) {
           throw new Error('The transporter list answered without results')
         }
