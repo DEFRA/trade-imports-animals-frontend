@@ -6,7 +6,7 @@ import {
 import { fulfilmentToNotification } from '../../mapper.js'
 import { marshal } from '../marshal/document.js'
 import { loadWritable } from '../store/writable.js'
-import { copiesBySourceAndKey, journeys } from '../store/state.js'
+import { journeys } from '../store/state.js'
 import {
   advanceConcurrencyToken,
   assertConcurrencyToken
@@ -53,5 +53,4 @@ export const replaceFulfilment = async (
 
 export const clear = async () => {
   journeys().clear()
-  copiesBySourceAndKey().clear()
 }

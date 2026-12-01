@@ -21,7 +21,12 @@ const submitAtLoadedToken = async (journeyId) => {
   return records.submit(journeyId, undefined, concurrencyToken)
 }
 
-describe('records durable port', () => {
+const copyAtLoadedToken = async (journeyId) => {
+  const { concurrencyToken } = await records.load({ journeyId })
+  return records.copy(journeyId, concurrencyToken)
+}
+
+describe('records durable port — create and load', () => {
   beforeEach(() => records.clear())
 
   it('Should mint a GBN-AG-YY-XXXXXX reference as the journeyId', async () => {
@@ -49,6 +54,10 @@ describe('records durable port', () => {
     expect(journey.fulfilment).toEqual({})
     expect(journey).not.toHaveProperty('answers')
   })
+})
+
+describe('records durable port — replace fulfilment and submit', () => {
+  beforeEach(() => records.clear())
 
   it('Should whole-replace canonical fulfilment durably, with no submit', async () => {
     const { journeyId } = await records.create()
@@ -88,6 +97,10 @@ describe('records durable port', () => {
     const submitted = await submitAtLoadedToken(created.journeyId)
     expect(submitted.createdAt).toBe(created.createdAt)
   })
+})
+
+describe('records durable port — amend and cancel amend', () => {
+  beforeEach(() => records.clear())
 
   it('Should unfreeze on amend — status set to amend, submittedAt cleared, writes permitted', async () => {
     const { journeyId } = await records.create()
@@ -152,6 +165,10 @@ describe('records durable port', () => {
       /Unknown journey/
     )
   })
+})
+
+describe('records durable port — list', () => {
+  beforeEach(() => records.clear())
 
   it('Should keep listing session-scoped by requested journey ids', async () => {
     const first = await records.create()
@@ -212,36 +229,68 @@ describe('records durable port', () => {
       totalPages: 0
     })
   })
+})
 
-  it('Should copy source content into one new draft per idempotency key', async () => {
+describe('records durable port — copy', () => {
+  beforeEach(() => records.clear())
+
+  it('Should create a separate draft for each copy of an unchanged source', async () => {
     const source = await records.create()
     await records.replaceFulfilment(source.journeyId, originFulfilment('FR'))
 
-    const first = await records.copy(source.journeyId, 'copy-key')
-    const retry = await records.copy(source.journeyId, 'copy-key')
-    const deliberateSecond = await records.copy(source.journeyId, 'another-key')
+    const first = await copyAtLoadedToken(source.journeyId)
+    const second = await copyAtLoadedToken(source.journeyId)
 
+    expect(first.journeyId).not.toBe(source.journeyId)
+    expect(second.journeyId).not.toBe(first.journeyId)
     expect(first).toMatchObject({
       status: DRAFT,
       fulfilment: originFulfilment('FR')
     })
-    expect(first.journeyId).not.toBe(source.journeyId)
-    expect(retry.journeyId).toBe(first.journeyId)
-    expect(deliberateSecond.journeyId).not.toBe(first.journeyId)
+    expect(second).toMatchObject({
+      status: DRAFT,
+      fulfilment: originFulfilment('FR')
+    })
   })
 
-  it('Should scope copy idempotency to the source reference', async () => {
-    const sourceA = await records.create()
-    const sourceB = await records.create()
+  it('Should copy the submitted version while an amendment is open, not the edits in progress', async () => {
+    const { journeyId } = await records.create()
+    await records.replaceFulfilment(journeyId, originFulfilment('FR'))
+    await submitAtLoadedToken(journeyId)
+    await records.amend(journeyId)
+    await records.replaceFulfilment(journeyId, originFulfilment('DE'))
 
-    const copyA = await records.copy(sourceA.journeyId, 'same-key')
-    const copyB = await records.copy(sourceB.journeyId, 'same-key')
+    const copied = await copyAtLoadedToken(journeyId)
 
-    expect(copyB.journeyId).not.toBe(copyA.journeyId)
+    expect(copied.fulfilment).toEqual(originFulfilment('FR'))
+  })
+
+  it('Should refuse a copy of an unknown journey', async () => {
     await expect(
       records.copy(UNKNOWN_JOURNEY_ID, 'unknown-source-key')
     ).rejects.toThrow(/Unknown journey/)
   })
+
+  it('Should refuse a copy whose posted token the source has moved past, leaving the source as it was', async () => {
+    const source = await records.create()
+    const staleToken = source.concurrencyToken
+    await records.replaceFulfilment(source.journeyId, originFulfilment('FR'))
+
+    await expect(
+      records.copy(source.journeyId, staleToken)
+    ).rejects.toMatchObject({ status: 409, code: 'STALE_CONCURRENCY_TOKEN' })
+    await expect(
+      records.copy(source.journeyId, staleToken)
+    ).rejects.toMatchObject({ status: 409, code: 'STALE_CONCURRENCY_TOKEN' })
+    expect(await records.load({ journeyId: source.journeyId })).toMatchObject({
+      status: DRAFT,
+      fulfilment: originFulfilment('FR')
+    })
+  })
+})
+
+describe('records durable port — soft delete', () => {
+  beforeEach(() => records.clear())
 
   it('Should soft-delete idempotently and exclude the journey from lists', async () => {
     const journey = await records.create()

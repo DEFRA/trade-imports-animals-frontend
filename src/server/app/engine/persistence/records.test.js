@@ -37,13 +37,9 @@ describe('records journey counters', () => {
 
   test('starting, submitting, amending, copying and deleting a journey each count one event with no dimensions', async () => {
     const started = await records.create()
-    const submitted = await records.submit(
-      started.journeyId,
-      undefined,
-      started.concurrencyToken
-    )
-    await records.amend(started.journeyId)
-    await records.copy(started.journeyId, submitted.concurrencyToken)
+    await records.submit(started.journeyId, undefined, started.concurrencyToken)
+    const amended = await records.amend(started.journeyId)
+    await records.copy(started.journeyId, amended.concurrencyToken)
     await records.softDelete(started.journeyId)
 
     await vi.waitFor(() =>
