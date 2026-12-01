@@ -52,13 +52,9 @@ const resultsPageToOpen = (request, party, requestedPage) => {
   return FIRST_PAGE
 }
 
-export const partyPickerController = ({
-  page: addressesPage,
-  parties,
-  journeyType,
-  fulfilmentIdForParty
-}) => {
-  const render = async (
+const pickerRenderer =
+  (addressesPage) =>
+  async (
     request,
     h,
     orgId,
@@ -132,7 +128,9 @@ export const partyPickerController = ({
     })
   }
 
-  const issueAddAddressLink = (request, h, journey, party) =>
+const addAddressLinkIssuer =
+  ({ journeyType, fulfilmentIdForParty }) =>
+  (request, h, journey, party) =>
     linksToInsAddressBook() &&
     issueInsAddAddressUrl(request, h, {
       notificationId: journey.journeyId,
@@ -141,7 +139,10 @@ export const partyPickerController = ({
       fulfilmentIdForParty
     })
 
-  const get = (party) => async (request, h) => {
+const getHandler =
+  ({ render, issueAddAddressLink }) =>
+  (party) =>
+  async (request, h) => {
     const { journey, answers } = await state.get(request, h)
     const handshakeError = handshakeErrorMessage(
       copy.handshakeErrors,
@@ -160,13 +161,15 @@ export const partyPickerController = ({
     })
   }
 
-  const savedTarget = (request) =>
-    kit.carryTrail(
-      request,
-      pagePath(request.params.journeyId, addressesPage.slug)
-    )
+const savedTargetOf = (addressesPage, request) =>
+  kit.carryTrail(
+    request,
+    pagePath(request.params.journeyId, addressesPage.slug)
+  )
 
-  const commitSelection = async (request, h, party, chosen, form) => {
+const selectionCommitter =
+  ({ render, issueAddAddressLink, addressesPage }) =>
+  async (request, h, party, chosen, form) => {
     const { failure } = await kit.recoverableSave(
       request,
       async () => {
@@ -191,10 +194,17 @@ export const partyPickerController = ({
       return failure
     }
 
-    return h.redirect(savedTarget(request))
+    return h.redirect(savedTargetOf(addressesPage, request))
   }
 
-  const post = (party) => async (request, h) => {
+const postHandler = ({ render, issueAddAddressLink, addressesPage }) => {
+  const commitSelection = selectionCommitter({
+    render,
+    issueAddAddressLink,
+    addressesPage
+  })
+
+  return (party) => async (request, h) => {
     const payload = request.payload ?? {}
     const query = payload.q ?? ''
     const selectedId = payload.party || payload.selected || ''
@@ -215,7 +225,7 @@ export const partyPickerController = ({
         { journeyId: request.params.journeyId, partyId: party.id },
         'Address picker saved with no address chosen, nothing committed'
       )
-      return h.redirect(savedTarget(request))
+      return h.redirect(savedTargetOf(addressesPage, request))
     }
 
     const chosen = await chosenPartyFor(
@@ -246,6 +256,21 @@ export const partyPickerController = ({
       page: resultsPageToOpen(request, party, payload.page)
     })
   }
+}
+
+export const partyPickerController = ({
+  page: addressesPage,
+  parties,
+  journeyType,
+  fulfilmentIdForParty
+}) => {
+  const render = pickerRenderer(addressesPage)
+  const issueAddAddressLink = addAddressLinkIssuer({
+    journeyType,
+    fulfilmentIdForParty
+  })
+  const get = getHandler({ render, issueAddAddressLink })
+  const post = postHandler({ render, issueAddAddressLink, addressesPage })
 
   const routes = parties.flatMap((party) => [
     {

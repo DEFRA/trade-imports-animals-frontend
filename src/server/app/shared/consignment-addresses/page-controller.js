@@ -32,17 +32,16 @@ const noExtraSections = async () => []
 const clearedPartyAnswer = (partyId) =>
   Object.fromEntries([[partyId, undefined]])
 
-export const consignmentAddressesPageController = ({
+const addressesRenderer = ({
   page,
   copy,
   parties,
-  extraSections = noExtraSections,
-  offersRemove = false
+  extraSections,
+  offersRemove
 }) => {
-  const meta = { ...page, collects: parties.map(({ id }) => id) }
   const view = 'shared/consignment-addresses/template'
 
-  const renderAddresses = async (
+  return async (
     request,
     h,
     { recoverableError = false, successBanner = null } = {}
@@ -79,34 +78,11 @@ export const consignmentAddressesPageController = ({
       sections: [...partySections, ...followingSections]
     })
   }
+}
 
-  const get = (request, h) =>
-    renderAddresses(request, h, {
-      successBanner: takeAddedAddressBanner(request, h)
-    })
-
-  const addressesHref = (request) =>
-    kit.carryTrail(request, pagePath(request.params.journeyId, page.slug))
-
-  const refuse = (request, h, details) => {
-    kit.logRefusal(request, details)
-    return h.redirect(addressesHref(request))
-  }
-
-  const commitPartyAnswer = async (request, h, partyAnswer, ids) => {
-    const { failure } = await kit.recoverableSave(
-      request,
-      () => state.commit(request, h, partyAnswer),
-      async () =>
-        (await renderAddresses(request, h, { recoverableError: true })).code(
-          HTTP_STATUS_INTERNAL_SERVER_ERROR
-        ),
-      ids
-    )
-    return failure ?? h.redirect(addressesHref(request))
-  }
-
-  const postSameAs = async (request, h, targetPartyId) => {
+const sameAsHandler =
+  ({ refuse, commitPartyAnswer }) =>
+  async (request, h, targetPartyId) => {
     const sourcePartyId = sourcePartyIdFor(targetPartyId)
     if (!sourcePartyId) {
       return refuse(request, h, {
@@ -140,7 +116,9 @@ export const consignmentAddressesPageController = ({
     )
   }
 
-  const postRemove = async (request, h, targetPartyId) => {
+const removeHandler =
+  ({ parties, refuse, commitPartyAnswer }) =>
+  async (request, h, targetPartyId) => {
     if (!parties.some(({ id }) => id === targetPartyId)) {
       return refuse(request, h, {
         targetPartyId,
@@ -161,7 +139,32 @@ export const consignmentAddressesPageController = ({
     })
   }
 
-  const post = async (request, h) => {
+const postHandler = ({ page, parties, offersRemove, renderAddresses }) => {
+  const addressesHref = (request) =>
+    kit.carryTrail(request, pagePath(request.params.journeyId, page.slug))
+
+  const refuse = (request, h, details) => {
+    kit.logRefusal(request, details)
+    return h.redirect(addressesHref(request))
+  }
+
+  const commitPartyAnswer = async (request, h, partyAnswer, ids) => {
+    const { failure } = await kit.recoverableSave(
+      request,
+      () => state.commit(request, h, partyAnswer),
+      async () =>
+        (await renderAddresses(request, h, { recoverableError: true })).code(
+          HTTP_STATUS_INTERNAL_SERVER_ERROR
+        ),
+      ids
+    )
+    return failure ?? h.redirect(addressesHref(request))
+  }
+
+  const postSameAs = sameAsHandler({ refuse, commitPartyAnswer })
+  const postRemove = removeHandler({ parties, refuse, commitPartyAnswer })
+
+  return async (request, h) => {
     const action = String(request.payload?.action ?? '')
     if (isSameAsAction(action)) {
       return postSameAs(request, h, sameAsTargetIdOf(action))
@@ -178,6 +181,29 @@ export const consignmentAddressesPageController = ({
     const { scope } = await state.get(request, h)
     return h.redirect(kit.nextTarget(request, page, scope))
   }
+}
+
+export const consignmentAddressesPageController = ({
+  page,
+  copy,
+  parties,
+  extraSections = noExtraSections,
+  offersRemove = false
+}) => {
+  const meta = { ...page, collects: parties.map(({ id }) => id) }
+  const renderAddresses = addressesRenderer({
+    page,
+    copy,
+    parties,
+    extraSections,
+    offersRemove
+  })
+
+  const get = (request, h) =>
+    renderAddresses(request, h, {
+      successBanner: takeAddedAddressBanner(request, h)
+    })
+  const post = postHandler({ page, parties, offersRemove, renderAddresses })
 
   return { meta, routes: kit.pageRoutes(page, { get, post }) }
 }
