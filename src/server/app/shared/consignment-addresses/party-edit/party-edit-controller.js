@@ -29,7 +29,7 @@ const countryItemsOf = (countries) => [
 const valuesFrom = (payload = {}) =>
   Object.fromEntries(FIELDS.map((field) => [field, payload[field] ?? '']))
 
-const editRenderer = (addressesPage) => {
+const editPageHelpers = (addressesPage) => {
   const returnHref = (request) => {
     const { honouredSlug } = kit.readReturnMarker(request, [
       addressesPage.slug,
@@ -66,7 +66,7 @@ const editRenderer = (addressesPage) => {
 }
 
 export const partyEditController = ({ page: addressesPage, parties }) => {
-  const { returnHref, render } = editRenderer(addressesPage)
+  const { returnHref, render } = editPageHelpers(addressesPage)
 
   const get = (party) => async (request, h) => {
     const { journey, answers } = await state.get(request, h)
