@@ -1,11 +1,19 @@
 # Germinal-products set and linear journey documentation
 
 The germinal-products set supplies its own obligation manifest and linear trader
-journey, mounted at `/germinal-products` beside the live-animals set. Its origin page is
-the shared `shared/origin-page/` machinery and its consignment addresses page,
-party pickers, party edit pages and address-return page are the shared
-`shared/consignment-addresses/` machinery, each bound by the set with its own
-page, party copy and hand-off journey type. The rules that are not page code (the entry guard, the task row status, the
+journey, mounted at `/germinal-products` beside the live-animals set. Its origin
+page is the shared `shared/origin-page/` machinery. Its consignment addresses
+page, party pickers, party edit pages and address-return page are the shared
+`shared/consignment-addresses/` machinery, bound by the set with its own page,
+party copy and hand-off journey type.
+
+Its main import reason page is the shared `shared/import-reason-page/`
+machinery, bound with its page, copy and offered reason and purpose codes. Its
+"What are you importing?" page is the shared `shared/commodity-search-page/`
+machinery, bound with its page, copy, search and how a chosen row becomes a
+line.
+
+The rules that are not page code (the entry guard, the task row status, the
 notification list, the action slugs and the section caption lookup) are the
 platform's, in `flow/` and `shared/`, and both sets use them. The shared
 application platform is documented in the [platform index](../../../docs/README.md).
@@ -35,8 +43,8 @@ What differs in this set:
 - its features folder is `sets/germinal-products/journeys/linear/features`
 - its unit script is `test:germinal-products`
 - its fit project is `germinal-products-features`
-- it has the dashboard, hub, origin, addresses and system features, with no
-  check-answers, cph-number, permanent-address or commodities features
+- it has the dashboard, hub, origin, commodities, import reason, addresses and system features, with no
+  check-answers, cph-number or permanent-address features, and its commodities feature holds only the search page, saving a line of commodity code and species names
 
 ## Platform guides used by this set
 

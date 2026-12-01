@@ -7,8 +7,14 @@ const readerThatSkipsUndeclared = (reader) => ({
     obligation === undefined ? undefined : reader.scalar(obligation),
   records: (obligation) =>
     obligation === undefined ? {} : reader.records(obligation),
-  groupFulfilmentIndexes: (group, ...rest) =>
-    group === undefined ? [] : reader.groupFulfilmentIndexes(group, ...rest)
+  groupFulfilmentIndexes: (group, descendants, ...rest) =>
+    group === undefined
+      ? []
+      : reader.groupFulfilmentIndexes(
+          group,
+          descendants.filter((obligation) => obligation !== undefined),
+          ...rest
+        )
 })
 
 export const fulfilmentToNotification = (fulfilment, referenceNumber) => {

@@ -6,7 +6,15 @@ import { useGerminalProductsSet } from '../../../../sets/germinal-products/test-
 import { withSetContext } from '../../../../shared/set-context.js'
 import { fulfilmentToNotification } from './index.js'
 
-describe('fulfilmentToNotification for a set that declares origin and the five parties', () => {
+const REFERENCE_NUMBER = 'GBN-AG-26-ABC123'
+
+const germinalCattleLine = {
+  commodityCode: '05111000',
+  speciesLatinName: 'Bos taurus',
+  speciesCommonName: 'Domestic Cattle'
+}
+
+describe('fulfilmentToNotification for a set that declares the origin, commodity line, import reason and party answers', () => {
   useGerminalProductsSet()
 
   test('maps the origin answers and leaves every undeclared section out', () => {
@@ -17,7 +25,7 @@ describe('fulfilmentToNotification for a set that declares origin and the five p
           regionOfOriginCodeRequirement: 'No',
           internalReferenceNumber: 'Imports456GB'
         }),
-        'GBN-AG-26-ABC123'
+        REFERENCE_NUMBER
       )
     )
 
@@ -44,7 +52,7 @@ describe('fulfilmentToNotification for a set that declares origin and the five p
           importer: party('Importer Ltd'),
           placeOfDestination: party('Destination Farm')
         }),
-        'GBN-AG-26-ABC123'
+        REFERENCE_NUMBER
       )
     )
 
@@ -53,5 +61,71 @@ describe('fulfilmentToNotification for a set that declares origin and the five p
     expect(notification.consignee).toEqual(party('Consignee Ltd'))
     expect(notification.importer).toEqual(party('Importer Ltd'))
     expect(notification.destination).toEqual(party('Destination Farm'))
+  })
+})
+
+describe('fulfilmentToNotification for a set that declares the commodity line and the import reason', () => {
+  useGerminalProductsSet()
+
+  const importReasonOf = ({
+    reasonForImport,
+    purposeInInternalMarket,
+    portOfExit,
+    destinationCountry
+  }) => ({
+    reasonForImport,
+    purposeInInternalMarket,
+    portOfExit,
+    destinationCountry
+  })
+
+  const mapped = (answers) =>
+    withSetContext(SET_ID, () =>
+      fulfilmentToNotification(
+        assembleFulfilments({
+          commodityLines: [germinalCattleLine],
+          ...answers
+        }),
+        REFERENCE_NUMBER
+      )
+    )
+
+  test('maps a germinal commodity line and the Internal market reason with its purpose', () => {
+    const notification = mapped({
+      reasonForImport: 'internalMarket',
+      purposeInInternalMarket: 'breeding'
+    })
+
+    expect(notification.commodities).toEqual([
+      {
+        commodityCode: germinalCattleLine.commodityCode,
+        name: germinalCattleLine.speciesCommonName,
+        species: [
+          {
+            commonName: germinalCattleLine.speciesCommonName,
+            text: germinalCattleLine.speciesLatinName,
+            value: germinalCattleLine.speciesLatinName
+          }
+        ]
+      }
+    ])
+    expect(importReasonOf(notification)).toEqual({
+      reasonForImport: 'internalMarket',
+      purposeInInternalMarket: 'breeding'
+    })
+  })
+
+  test('maps the Transit reason with its port of exit and destination country', () => {
+    const notification = mapped({
+      reasonForImport: 'transit',
+      portOfExit: 'GB DVR',
+      destinationCountry: 'IE'
+    })
+
+    expect(importReasonOf(notification)).toEqual({
+      reasonForImport: 'transit',
+      portOfExit: 'GB DVR',
+      destinationCountry: 'IE'
+    })
   })
 })

@@ -1,6 +1,6 @@
 import { packagesApply } from '../../../check-answers/view-model/applicability.js'
 import { animalsField, packagesField } from '../fields.js'
-import { speciesLabel } from '../../species-label.js'
+import { speciesLabel } from '../../../../../../../../shared/commodity-search-page/species-label.js'
 import { buildCommodityGroups } from '../../view-model/commodity-groups.js'
 
 export const groupLine = ({ index, entry }, values, errors) => ({

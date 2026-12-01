@@ -1,7 +1,7 @@
 import { entryOwesNestedRecord } from '../../../../../../../bridge/collection-complete.js'
 import { copyFor } from '../../../../../../../shared/copy.js'
 import { hasAnimalCount, linesOf } from '../../commodities/lines.js'
-import { speciesSentenceName } from '../../commodities/species-label.js'
+import { speciesSentenceName } from '../../../../../../../shared/commodity-search-page/species-label.js'
 import { copy as en } from '../copy/copy.en.js'
 import { copy as cy } from '../copy/copy.cy.js'
 

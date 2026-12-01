@@ -72,7 +72,7 @@ may also use `stored` to refuse a blank answer on submit, with `requiredOneOf` o
 `requiredDateText`, while accepting it on the stored reading, with `oneOf` or
 `compose()`, so a page with a required answer does not open in error before the
 trader has answered. See
-[`import-reason/validate.js`](../sets/live-animals/journeys/linear/features/import-reason/validate.js)
+[`import-reason-page/validate.js`](../shared/import-reason-page/validate.js)
 for an example. Errors come back keyed by the page's own field names.
 
 The stored reading runs for every page on every submission, so a page whose stored

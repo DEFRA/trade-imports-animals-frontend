@@ -33,7 +33,7 @@ import {
   withTrail
 } from '../../../../../../../shared/kit.js'
 import { animalIdentificationPage, consignmentDetailsPage } from '../page.js'
-import { lineKey } from '../search/selection/line-key.js'
+import { lineKey } from '../../../../../../../shared/commodity-search-page/selection/line-key.js'
 
 import {
   BISON_BISON,

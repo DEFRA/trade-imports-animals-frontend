@@ -19,6 +19,17 @@ describe('#copy', () => {
     ])
   })
 
+  it('Should title the commodities and import reason tasks in English and Welsh', () => {
+    expect(copy.rows.commodities).toEqual({ title: 'What are you importing?' })
+    expect(copy.rows.importReason).toEqual({ title: 'Main import reason' })
+    expect(copyCy.rows.commodities).toEqual({
+      title: 'Beth ydych chi’n ei fewnforio?'
+    })
+    expect(copyCy.rows.importReason).toEqual({
+      title: 'Prif reswm mewnforio'
+    })
+  })
+
   it('Should title the addresses task and hint at the parties it asks for, in English and Welsh', () => {
     expect(copy.rows.addresses).toEqual({
       title: 'Consignment addresses',

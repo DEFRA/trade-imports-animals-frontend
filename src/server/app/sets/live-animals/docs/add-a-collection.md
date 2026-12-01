@@ -332,9 +332,9 @@ forms; each delegates to the `…At` form with a single-segment path
 ### The batch split (search page + consolidated details page)
 
 The commodities collection uses two pages. The SEARCH page
-([`journeys/linear/features/commodities/search/search.controller.js`](../journeys/linear/features/commodities/search/search.controller.js))
+([`shared/commodity-search-page/controller.js`](../../../shared/commodity-search-page/controller.js), bound by the live set in [`journeys/linear/features/commodities/search/search.controller.js`](../journeys/linear/features/commodities/search/search.controller.js))
 declares the group in `collects` and, on save, hands the chosen search rows to
-[`actions/commit-selection.js`](../journeys/linear/features/commodities/search/actions/commit-selection.js),
+[`actions/commit-selection.js`](../../../shared/commodity-search-page/actions/commit-selection.js),
 which reconciles one line per chosen search row (a commodity code plus a Latin
 name) in a single write, then clears the stored search rows:
 

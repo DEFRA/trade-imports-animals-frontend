@@ -86,7 +86,7 @@ test.describe('germinal consignment addresses page', () => {
     await openAddresses(page)
   })
 
-  test('opens after the origin page with the caption, heading and intro', async ({
+  test('opens after the main import reason page with the caption, heading and intro', async ({
     page
   }) => {
     await expectCaptionAboveHeading(page, {

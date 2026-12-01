@@ -4,13 +4,18 @@ import { copy as en } from './copy/copy.en.js'
 import { copy as cy } from './copy/copy.cy.js'
 import { addressesPage } from '../../features/addresses/page.js'
 import { dashboardPage } from '../../features/dashboard/page.js'
+import { commoditiesPage } from '../../features/commodities/page.js'
+import { importReasonPage } from '../../features/import-reason/page.js'
 import { originPage } from '../../features/origin/page.js'
 
 const copy = copyFor({ en, cy })
 
 export const captionSections = [
   { id: 'dashboard', pages: [dashboardPage] },
-  { id: 'aboutTheConsignment', pages: [originPage] },
+  {
+    id: 'aboutTheConsignment',
+    pages: [originPage, commoditiesPage, importReasonPage]
+  },
   { id: 'addresses', pages: [addressesPage] }
 ]
 

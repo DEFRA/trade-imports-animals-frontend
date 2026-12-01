@@ -1,5 +1,5 @@
 import { animalsField, packagesField } from '../fields.js'
-import { lineKey } from '../../search/selection/line-key.js'
+import { lineKey } from '../../../../../../../../shared/commodity-search-page/selection/line-key.js'
 import { packagesApply } from '../../../check-answers/view-model/applicability.js'
 
 export const formValue = (value) =>

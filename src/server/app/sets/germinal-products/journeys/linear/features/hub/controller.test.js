@@ -16,6 +16,10 @@ const getHandler = routes.find((route) => route.method === 'GET').handler
 
 const ORIGIN_ROW_TITLE = copy.rows.origin.title
 
+const COMMODITIES_ROW_TITLE = copy.rows.commodities.title
+
+const IMPORT_REASON_ROW_TITLE = copy.rows.importReason.title
+
 const ADDRESSES_ROW_TITLE = copy.rows.addresses.title
 
 const rowsOf = (groups) => groups.flatMap((group) => group.items)
@@ -39,7 +43,7 @@ useGerminalProductsSet()
 useStubbedJourney(SET_ID, dispatchPages)
 
 describe('germinal overview', () => {
-  it('Should list the origin task then the consignment addresses task, in their two numbered sections', async () => {
+  it('Should list the origin, commodities and import reason tasks then the consignment addresses task, in their two numbered sections', async () => {
     const { view } = await driveHandler(getHandler)
 
     expect(view.context.groups.map((group) => group.caption)).toEqual([
@@ -48,6 +52,8 @@ describe('germinal overview', () => {
     ])
     expect(rowsOf(view.context.groups).map((item) => item.title.text)).toEqual([
       ORIGIN_ROW_TITLE,
+      COMMODITIES_ROW_TITLE,
+      IMPORT_REASON_ROW_TITLE,
       ADDRESSES_ROW_TITLE
     ])
   })
@@ -67,6 +73,23 @@ describe('germinal overview', () => {
 
     expect(addressesRowOf(fourGiven).status.tag.text).toBe('To do')
     expect(addressesRowOf(fiveGiven).status.tag.text).toBe('Complete')
+  })
+
+  it('Should tag the import reason task To do until a reason and its purpose are answered, then Complete', async () => {
+    const importReasonRowOf = ({ view }) =>
+      rowsOf(view.context.groups).find(
+        (item) => item.title.text === IMPORT_REASON_ROW_TITLE
+      )
+    const empty = await driveHandler(getHandler)
+    const answered = await driveHandler(getHandler, {
+      seed: {
+        reasonForImport: 'internalMarket',
+        purposeInInternalMarket: 'breeding'
+      }
+    })
+
+    expect(importReasonRowOf(empty).status.tag.text).toBe('To do')
+    expect(importReasonRowOf(answered).status.tag.text).toBe('Complete')
   })
 
   it('Should link the origin task to the origin page carrying the overview trail', async () => {

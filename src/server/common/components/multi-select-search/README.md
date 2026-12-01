@@ -10,7 +10,7 @@ reloads.
 The macros are in `macro.njk` beside this file. The enhancement is
 [`src/client/javascripts/components/multi-select-search.js`](../../../../client/javascripts/components/multi-select-search.js).
 The commodity search page is the first page to use it. See
-[`commodities/search/search.njk`](../../../app/sets/live-animals/journeys/linear/features/commodities/search/search.njk).
+[`commodity-search-page/search.njk`](../../../app/shared/commodity-search-page/search.njk), which the live-animals and germinal-products sets both bind.
 
 ## What the page supplies
 

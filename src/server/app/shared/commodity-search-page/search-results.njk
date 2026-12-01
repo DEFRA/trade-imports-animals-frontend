@@ -1,0 +1,6 @@
+{% from "multi-select-search/macro.njk" import appMultiSelectSearchResults %}
+{% from "shared/commodity-search-page/_results.njk" import commoditySearchResults %}
+
+{% call appMultiSelectSearchResults({ announcement: announcement }) %}
+  {{ commoditySearchResults(results) }}
+{% endcall %}

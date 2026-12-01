@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { carriedOnCopy, givenAgainOnCopy, obligations } from './index.js'
 
 describe('the obligations the germinal pages collect', () => {
-  it('names the four origin answers, the internal reference, the system reference number and the five parties', () => {
+  it('names the origin answers, the internal reference, the commodity line, the import reason answers, the system reference number and the five parties', () => {
     expect(obligations.map((obligation) => obligation.name)).toEqual([
       'poApprovedReferenceNumber',
       'countryOfOrigin',
@@ -10,6 +10,14 @@ describe('the obligations the germinal pages collect', () => {
       'regionOfOriginCodeRequirement',
       'regionOfOriginCode',
       'internalReferenceNumber',
+      'commodityLines',
+      'commodityCode',
+      'speciesLatinName',
+      'speciesCommonName',
+      'reasonForImport',
+      'purposeInInternalMarket',
+      'destinationCountry',
+      'portOfExit',
       'placeOfOrigin',
       'consignor',
       'consignee',

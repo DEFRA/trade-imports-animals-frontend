@@ -14,6 +14,12 @@ export const copy = {
     origin: {
       title: 'Where is this consignment coming from?'
     },
+    commodities: {
+      title: 'What are you importing?'
+    },
+    importReason: {
+      title: 'Main import reason'
+    },
     addresses: {
       title: 'Consignment addresses',
       hint: 'Consignor or Exporter, Consignee, Importer and Place of Destination'

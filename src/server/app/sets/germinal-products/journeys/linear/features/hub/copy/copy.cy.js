@@ -14,6 +14,12 @@ export const copy = {
     origin: {
       title: 'O ble mae’r llwyth hwn yn dod?'
     },
+    commodities: {
+      title: 'Beth ydych chi’n ei fewnforio?'
+    },
+    importReason: {
+      title: 'Prif reswm mewnforio'
+    },
     addresses: {
       title: 'Cyfeiriadau’r llwyth',
       hint: 'Anfonwr neu allforiwr, derbynnydd, mewnforiwr a man cyrchfan'

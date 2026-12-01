@@ -62,7 +62,7 @@ import {
   STRUTHIO_ROW,
   lineOf
 } from './sets/live-animals/journeys/linear/features/commodities/search/test-support.js'
-import { lineKey } from './sets/live-animals/journeys/linear/features/commodities/search/selection/line-key.js'
+import { lineKey } from './shared/commodity-search-page/selection/line-key.js'
 
 const ARRIVAL_DATE = formatDateText(
   addUtcDays(arrivalWindow().min, DAYS_BEFORE)

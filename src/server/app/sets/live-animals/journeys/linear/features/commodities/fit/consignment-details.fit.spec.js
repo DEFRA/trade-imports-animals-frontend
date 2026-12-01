@@ -6,7 +6,6 @@ import {
   FELIS_CATUS_ROW,
   MUSTELA_PUTORIUS_FURO_ROW,
   STRUTHIO_ROW,
-  commoditySearchBox,
   saveAndContinue,
   saveAndReturnToHub,
   numberOfAnimalsFor,
@@ -24,6 +23,7 @@ import {
   followErrorLinkToField,
   backLink
 } from '../../../../../../../../../../fit/live-animals-journey.js'
+import { commoditySearchBox } from '../../../../../../../../../../fit/commodity-search.js'
 import { copy } from '../copy/copy.en.js'
 import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
 import { copy as sectionCaptionsCopy } from '../../../flow/section-captions/copy/copy.en.js'
@@ -459,7 +459,9 @@ test.describe('commodity consignment details — persistence and accessibility',
     await expect(
       page.getByRole('heading', { name: copy.search.title })
     ).toBeVisible()
-    await expect(commoditySearchBox(page)).toBeVisible()
+    await expect(
+      commoditySearchBox(page, copy.search.searchLabel)
+    ).toBeVisible()
 
     await page.goto(journeyUrl(page, CONSIGNMENT_DETAILS_PATH))
     await expect(

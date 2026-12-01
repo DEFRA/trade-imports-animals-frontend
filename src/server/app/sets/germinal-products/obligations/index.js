@@ -1,3 +1,15 @@
+import {
+  commodityCode,
+  commodityLine,
+  speciesCommonName,
+  speciesLatinName
+} from './sections/commodities.js'
+import {
+  destinationCountry,
+  portOfExit,
+  purposeInInternalMarket,
+  reasonForImport
+} from './sections/import-reason.js'
 import { internalReferenceNumber } from './sections/misc.js'
 import {
   countryOfOrigin,
@@ -15,17 +27,25 @@ import {
 import { poApprovedReferenceNumber } from './sections/system.js'
 
 export {
+  commodityCode,
+  commodityLine,
   consignee,
   consignor,
   countryOfOrigin,
   countryOfOriginSubdivisionCode,
+  destinationCountry,
   importer,
   internalReferenceNumber,
   placeOfDestination,
   placeOfOrigin,
   poApprovedReferenceNumber,
+  portOfExit,
+  purposeInInternalMarket,
+  reasonForImport,
   regionCode,
-  regionCodeRequirement
+  regionCodeRequirement,
+  speciesCommonName,
+  speciesLatinName
 }
 
 export const obligations = [
@@ -35,6 +55,14 @@ export const obligations = [
   regionCodeRequirement,
   regionCode,
   internalReferenceNumber,
+  commodityLine,
+  commodityCode,
+  speciesLatinName,
+  speciesCommonName,
+  reasonForImport,
+  purposeInInternalMarket,
+  destinationCountry,
+  portOfExit,
   placeOfOrigin,
   consignor,
   consignee,

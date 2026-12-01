@@ -48,13 +48,13 @@ describe('POST /origin — the four answers', () => {
     expect(result.after).toMatchObject(SAVED_ANSWERS)
   })
 
-  it('Should go on to the consignment addresses page carrying origin on the trail', async () => {
+  it('Should go on to the commodity page carrying origin on the trail', async () => {
     const { journeyId, response } = await driveHandler(post, {
       payload: { ...FRANCE_PAYLOAD, regionOfOriginCodeRequirement: 'no' }
     })
 
     expect(response.redirect).toBe(
-      withTrail(pagePath(journeyId, 'addresses'), ['origin'])
+      withTrail(pagePath(journeyId, 'commodities'), ['origin'])
     )
   })
 })

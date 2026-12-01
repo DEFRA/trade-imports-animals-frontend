@@ -30,7 +30,7 @@ A page at `agreed` or `readyForLive` is signed off.
 
 ## Collecting controllers
 
-[`journeys/linear/features/import-reason/controller.js`](../journeys/linear/features/import-reason/controller.js)
+[`journeys/linear/features/additional-details/controller.js`](../journeys/linear/features/additional-details/controller.js)
 is a complete collecting page. A controller normally owns:
 
 - `meta: { ...page, collects: [...] }`
@@ -101,7 +101,7 @@ Collections use hand-written controllers over generic engine operations.
 
 - [`documents/controller.js`](../journeys/linear/features/documents/controller.js)
   keeps its entry form and read-back list on one page.
-- [`commodities/search/search.controller.js`](../journeys/linear/features/commodities/search/search.controller.js)
+- [`shared/commodity-search-page/controller.js`](../../../shared/commodity-search-page/controller.js), bound for this set by [`commodities/search/search.controller.js`](../journeys/linear/features/commodities/search/search.controller.js),
   reconciles selected lines before the details page edits them. Its results
   route renders only the results, for the page's multi-select search to swap
   in. What it stores is set out in the

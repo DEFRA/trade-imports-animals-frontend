@@ -4,7 +4,7 @@ import {
   driveHandler,
   trailQuery,
   expectBackLinkIsPath,
-  expectNoRefusalLogged,
+  expectOneRefusalLogged,
   getHandlerOf,
   postHandlerOf,
   useStubbedJourney
@@ -24,20 +24,26 @@ import { copy } from './copy/copy.en.js'
 const post = postHandlerOf(importReason)
 const get = getHandlerOf(importReason)
 
+const UNOFFERED_REASON = 'not-a-real-reason'
 const EXIT_DATE_TEXT = '20/12/2026'
 const EXIT_DATE_PARTS = { day: '20', month: '12', year: '2026' }
 
 describe('POST import-reason — invalid payload', () => {
   useStubbedJourney(SET_ID, dispatchPages)
 
-  it('Should answer 400 and re-render an out-of-list reason, committing nothing', async () => {
+  it('Should answer 400, log the refusal once and re-render an out-of-list reason, committing nothing', async () => {
     const result = await driveHandler(post, {
-      payload: { reasonForImport: 'not-a-real-reason' }
+      payload: { reasonForImport: UNOFFERED_REASON }
     })
     expect(result.response.statusCode).toBe(400)
     expect(result.view.context.errors.reasonForImport).toBeDefined()
     expect(result.after).toEqual(result.before)
-    expectNoRefusalLogged(result.logger)
+    expectOneRefusalLogged(result.logger, {
+      journeyId: result.journeyId,
+      errorCodes: ['reasonForImport'],
+      reason: 'choice-not-offered',
+      refusedChoices: { reasonForImport: UNOFFERED_REASON }
+    })
   })
 
   it('Should answer 400 for a reason that names an Object.prototype member, committing nothing', async () => {
@@ -667,7 +673,7 @@ describe('import-reason — the Back link', () => {
   it('Should keep Back on the page saved when the page is shown again after a refusal', async () => {
     const result = await driveHandler(post, {
       seed,
-      payload: { reasonForImport: 'not-a-real-reason' },
+      payload: { reasonForImport: UNOFFERED_REASON },
       startingFrom: [
         { query: trailQuery(TRAIL_START.overview, commoditiesPage.slug) }
       ]

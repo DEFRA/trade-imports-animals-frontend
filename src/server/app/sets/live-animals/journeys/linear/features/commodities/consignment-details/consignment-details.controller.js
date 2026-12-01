@@ -9,7 +9,7 @@ import {
   commodityQuestionHref,
   commodityQuestionPath
 } from '../commodity-question-detour.js'
-import { lineKey } from '../search/selection/line-key.js'
+import { lineKey } from '../../../../../../../shared/commodity-search-page/selection/line-key.js'
 import { copy as en } from '../copy/copy.en.js'
 import { copy as cy } from '../copy/copy.cy.js'
 import { copy as sharedEn } from '../../../../../../../shared/copy.en.js'

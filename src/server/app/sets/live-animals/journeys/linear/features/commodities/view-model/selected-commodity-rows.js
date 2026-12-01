@@ -7,7 +7,10 @@ import {
 } from '../../../../../../../../common/constants/table-cells.js'
 import { visuallyHiddenText } from '../../../../../../../../common/visually-hidden-text.js'
 import { escapeHtml } from '../../../../../../../../../shared/escape-html.js'
-import { speciesDisplayName, speciesLabel } from '../species-label.js'
+import {
+  speciesDisplayName,
+  speciesLabel
+} from '../../../../../../../shared/commodity-search-page/species-label.js'
 import { buildCommodityGroups } from './commodity-groups.js'
 
 const labelOf = ({ entry }) => speciesLabel(entry)

@@ -9,21 +9,20 @@ are relative to
 
 ## Read these files first
 
-Use import reason as the complete page example — it shows every file a page
-needs. Its conditional-reveal machinery (the `REVEALS` map, the per-branch
-`RULES` table and the branch-keyed `fields()`) is specific to that page: read
-past it, do not copy it into a plain new page.
+Use additional details as the complete page example — it shows every file a page
+needs. Its validation, in `validate.js` and `validate.test.js`, is where a page
+with its own rules keeps them.
 
-- [`journeys/linear/features/import-reason/page.js`](../journeys/linear/features/import-reason/page.js)
-- [`journeys/linear/features/import-reason/controller.js`](../journeys/linear/features/import-reason/controller.js)
-- [`journeys/linear/features/import-reason/template.njk`](../journeys/linear/features/import-reason/template.njk)
-- [`journeys/linear/features/import-reason/evaluation.js`](../journeys/linear/features/import-reason/evaluation.js)
-- [`journeys/linear/features/import-reason/copy/copy.en.js`](../journeys/linear/features/import-reason/copy/copy.en.js)
-- [`journeys/linear/features/import-reason/copy/copy.cy.js`](../journeys/linear/features/import-reason/copy/copy.cy.js)
-- [`journeys/linear/features/import-reason/copy/copy.test.js`](../journeys/linear/features/import-reason/copy/copy.test.js)
-- [`journeys/linear/features/import-reason/controller.test.js`](../journeys/linear/features/import-reason/controller.test.js)
-- [`journeys/linear/features/import-reason/import-reason.fit.spec.js`](../journeys/linear/features/import-reason/import-reason.fit.spec.js)
-- [`obligations/sections/import-reason.js`](../obligations/sections/import-reason.js)
+- [`journeys/linear/features/additional-details/page.js`](../journeys/linear/features/additional-details/page.js)
+- [`journeys/linear/features/additional-details/controller.js`](../journeys/linear/features/additional-details/controller.js)
+- [`journeys/linear/features/additional-details/template.njk`](../journeys/linear/features/additional-details/template.njk)
+- [`journeys/linear/features/additional-details/evaluation.js`](../journeys/linear/features/additional-details/evaluation.js)
+- [`journeys/linear/features/additional-details/copy/copy.en.js`](../journeys/linear/features/additional-details/copy/copy.en.js)
+- [`journeys/linear/features/additional-details/copy/copy.cy.js`](../journeys/linear/features/additional-details/copy/copy.cy.js)
+- [`journeys/linear/features/additional-details/copy/copy.test.js`](../journeys/linear/features/additional-details/copy/copy.test.js)
+- [`journeys/linear/features/additional-details/controller.test.js`](../journeys/linear/features/additional-details/controller.test.js)
+- [`journeys/linear/features/additional-details/additional-details.fit.spec.js`](../journeys/linear/features/additional-details/additional-details.fit.spec.js)
+- [`obligations/sections/misc.js`](../obligations/sections/misc.js)
 
 Use
 [`journeys/linear/features/origin/origin.fit.spec.js`](../journeys/linear/features/origin/origin.fit.spec.js)
@@ -451,7 +450,7 @@ What to log, and where, is under "Logging" in [`architecture.md`](../../../docs/
 
 Keep the spec with the feature. A small feature uses
 `journeys/linear/features/<name>/<name>.fit.spec.js`, as in
-[`journeys/linear/features/import-reason/import-reason.fit.spec.js`](../journeys/linear/features/import-reason/import-reason.fit.spec.js).
+[`journeys/linear/features/additional-details/additional-details.fit.spec.js`](../journeys/linear/features/additional-details/additional-details.fit.spec.js).
 A multi-page feature uses `journeys/linear/features/<group>/fit/<page>.fit.spec.js`, as in
 [`journeys/linear/features/transport/fit/arrival-transit.fit.spec.js`](../journeys/linear/features/transport/fit/arrival-transit.fit.spec.js).
 

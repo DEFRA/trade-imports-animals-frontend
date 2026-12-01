@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { buildSelectedRows } from './selected-rows.js'
-import { lineKey } from '../../search/selection/line-key.js'
+import { lineKey } from '../../../../../../../../shared/commodity-search-page/selection/line-key.js'
 import { commodityLinesFixture } from '../../test-support.js'
 import {
   BISON_BISON,

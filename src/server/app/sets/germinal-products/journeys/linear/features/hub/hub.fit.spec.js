@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 import {
   BASE,
+  answerCommodities,
+  answerImportReason,
   answerOrigin,
   backLink,
   expectNoSeriousOrCriticalViolations,
@@ -42,6 +44,43 @@ test.describe('germinal overview', () => {
       copy.groups['consignment-parties']
     ])
     await expect(taskRow(page, copy.rows.origin.title)).toContainText(
+      copy.statuses.complete
+    )
+  })
+
+  test('lists the origin, commodities, import reason and addresses tasks in that order', async ({
+    page
+  }) => {
+    await openOverview(page)
+
+    await expect(page.locator('.govuk-task-list__link')).toHaveText([
+      copy.rows.origin.title,
+      copy.rows.commodities.title,
+      copy.rows.importReason.title,
+      copy.rows.addresses.title
+    ])
+  })
+
+  test('shows the What are you importing? and Main import reason tasks To do until answered and Complete after', async ({
+    page
+  }) => {
+    await openOverview(page)
+    await expect(taskRow(page, copy.rows.commodities.title)).toContainText(
+      copy.statuses.toDo
+    )
+    await expect(taskRow(page, copy.rows.importReason.title)).toContainText(
+      copy.statuses.toDo
+    )
+
+    await page.getByRole('link', { name: copy.rows.commodities.title }).click()
+    await answerCommodities(page)
+    await answerImportReason(page)
+    await openOverview(page)
+
+    await expect(taskRow(page, copy.rows.commodities.title)).toContainText(
+      copy.statuses.complete
+    )
+    await expect(taskRow(page, copy.rows.importReason.title)).toContainText(
       copy.statuses.complete
     )
   })

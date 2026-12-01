@@ -26,7 +26,9 @@ import {
   SUS_SCROFA_DOMESTICUS_ROW,
   labelFor
 } from '../src/server/app/sets/live-animals/journeys/linear/features/commodities/search/test-support.js'
-import { commodityLabel } from '../src/server/app/sets/live-animals/journeys/linear/features/commodities/commodity-label.js'
+import { commodityLabelOf } from '../src/server/app/shared/commodity-search-page/commodity-label.js'
+import { commoditySearchBox, searchCommodities } from './commodity-search.js'
+import { commodityNameFor } from '../src/server/app/sets/live-animals/services/commodities/index.js'
 import { SET_BASE } from '../src/server/app/sets/live-animals/set.js'
 import { journeyIdFromPageUnder, urlUnderBaseOf } from './set-journey-urls.js'
 import { copy as additionalDetailsCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/additional-details/copy/copy.en.js'
@@ -851,14 +853,6 @@ export const answerCountryOfOrigin = async (page) => {
   await openOverview(page)
 }
 
-export const commoditySearchBox = (page) =>
-  page.getByLabel(commoditiesCopy.search.searchLabel)
-
-export const searchCommodities = async (page, query) => {
-  await commoditySearchBox(page).fill(query)
-  await page.getByRole('button', { name: 'Search', exact: true }).click()
-}
-
 export const tickSpecies = (page, { commodityCode, speciesLatinName }) =>
   page
     .getByRole('group', { name: commodityCode })
@@ -867,13 +861,19 @@ export const tickSpecies = (page, { commodityCode, speciesLatinName }) =>
 
 export const selectSpecies = async (page, speciesToSelect) => {
   for (const chosen of speciesToSelect) {
-    await searchCommodities(page, chosen.speciesLatinName)
+    await searchCommodities(
+      page,
+      commoditiesCopy.search.searchLabel,
+      chosen.speciesLatinName
+    )
     await tickSpecies(page, chosen)
   }
 }
 
 export const typeAndTickSpecies = async (page, chosen) => {
-  await commoditySearchBox(page).fill(chosen.speciesLatinName)
+  await commoditySearchBox(page, commoditiesCopy.search.searchLabel).fill(
+    chosen.speciesLatinName
+  )
   await tickSpecies(page, chosen)
 }
 
@@ -924,9 +924,12 @@ export const expectSpeciesSelected = async (
   page,
   { commodityCode, speciesLatinName }
 ) => {
-  const commodityLine = page.getByText(`${commodityLabel(commodityCode)}:`, {
-    exact: true
-  })
+  const commodityLine = page.getByText(
+    `${commodityLabelOf(commodityCode, commodityNameFor(commodityCode))}:`,
+    {
+      exact: true
+    }
+  )
   const group = selectedSummary(page)
     .getByRole('listitem')
     .filter({ has: commodityLine })
@@ -942,7 +945,7 @@ const speciesRemoveButton = (page, { commodityCode, speciesLatinName }) =>
   selectedSummary(page).getByRole('button', {
     name: commoditiesCopy.search.selected.remove(
       speciesLatinName,
-      commodityLabel(commodityCode)
+      commodityLabelOf(commodityCode, commodityNameFor(commodityCode))
     ),
     exact: true
   })

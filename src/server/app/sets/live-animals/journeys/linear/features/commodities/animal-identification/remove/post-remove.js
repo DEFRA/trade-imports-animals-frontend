@@ -4,7 +4,7 @@ import { HTTP_STATUS_BAD_REQUEST } from '../../../../../../../../lib/http-status
 import * as kit from '../../../../../../../../shared/kit.js'
 import { animalIdentificationPage as page } from '../../page.js'
 import { actionsPrefixed } from '../../../../../../../../shared/action-prefix.js'
-import { lineKey } from '../../search/selection/line-key.js'
+import { lineKey } from '../../../../../../../../shared/commodity-search-page/selection/line-key.js'
 
 const removeActions = actionsPrefixed('remove:')
 

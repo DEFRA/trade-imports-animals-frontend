@@ -1,8 +1,11 @@
+import { STORED_SEARCH_ROWS } from '../../../../../shared/commodity-search-page/selection/rows.js'
 import { addressesPage } from '../features/addresses/page.js'
 import { dashboardPage } from '../features/dashboard/page.js'
+import { commoditiesPage } from '../features/commodities/page.js'
+import { importReasonPage } from '../features/import-reason/page.js'
 import { originPage } from '../features/origin/page.js'
 
-export const FLOW_ONLY_KEYS = []
+export const FLOW_ONLY_KEYS = [STORED_SEARCH_ROWS]
 
 export const sections = [
   {
@@ -11,7 +14,7 @@ export const sections = [
   },
   {
     id: 'about-the-consignment',
-    pages: [originPage]
+    pages: [originPage, commoditiesPage, importReasonPage]
   },
   {
     id: 'consignment-parties',

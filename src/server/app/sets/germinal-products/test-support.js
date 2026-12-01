@@ -9,6 +9,7 @@ import {
   rowStatus
 } from '../../flow/section-status.js'
 import { configureObligationSet } from '../../model/obligations/manifest.js'
+import { configureCommodityReference } from '../../services/persistence/records/notification-mapper/commodity-reference.js'
 import { enterSetContext, registerSetMount } from '../../shared/set-context.js'
 import { featureEvaluationBindings } from './journeys/linear/features/evaluation.js'
 import { originPage } from './journeys/linear/features/origin/page.js'
@@ -18,6 +19,7 @@ import { sectionCaptionOf } from './journeys/linear/flow/section-captions/index.
 import { stripLabel } from './journeys/linear/flow/strip-label/index.js'
 import { taskRows } from './journeys/linear/flow/task-rows.js'
 import * as germinalProductsObligationSet from './obligations/index.js'
+import * as commodities from './services/commodities/index.js'
 import { SET_BASE, SET_ID } from './set.js'
 
 /**
@@ -29,6 +31,7 @@ export const useGerminalProductsSet = () => {
   beforeAll(() => {
     registerSetMount(SET_ID, SET_BASE)
     configureObligationSet(SET_ID, germinalProductsObligationSet)
+    configureCommodityReference(SET_ID, commodities)
     configureFulfilmentRegistry(SET_ID, featureEvaluationBindings)
     configureReadyForCheckYourAnswers(SET_ID, readyForCheckYourAnswers)
     configureJourneyFlow(SET_ID, {
@@ -48,3 +51,13 @@ export const useGerminalProductsSet = () => {
     enterSetContext(SET_ID)
   })
 }
+
+export const germinalOriginSaved = {
+  countryOfOrigin: 'FR',
+  regionOfOriginCodeRequirement: 'no'
+}
+
+export const withGerminalOriginSaved = (seed) => ({
+  ...germinalOriginSaved,
+  ...seed
+})

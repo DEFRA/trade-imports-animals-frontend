@@ -4,10 +4,14 @@ import { allFlowPages } from '../flow.js'
 import { captionSections, sectionCaptionOf } from './index.js'
 import { copy as en } from './copy/copy.en.js'
 
+const ABOUT_THE_CONSIGNMENT = 'About the consignment'
+
 describe('#sectionCaptionOf — the section a germinal page names above its heading', () => {
-  it('Should caption the list Dashboard, origin About the consignment and addresses Addresses', () => {
+  it('Should caption the list Dashboard, the origin, commodities and import reason pages About the consignment and addresses Addresses', () => {
     expect(sectionCaptionOf('dashboard')).toBe('Dashboard')
-    expect(sectionCaptionOf('origin')).toBe('About the consignment')
+    expect(sectionCaptionOf('origin')).toBe(ABOUT_THE_CONSIGNMENT)
+    expect(sectionCaptionOf('commodities')).toBe(ABOUT_THE_CONSIGNMENT)
+    expect(sectionCaptionOf('import-reason')).toBe(ABOUT_THE_CONSIGNMENT)
     expect(sectionCaptionOf('addresses')).toBe('Addresses')
   })
 

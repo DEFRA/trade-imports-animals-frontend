@@ -1,5 +1,5 @@
 import { buildSelectedCommodityRows } from '../../view-model/selected-commodity-rows.js'
-import { lineKey } from '../../search/selection/line-key.js'
+import { lineKey } from '../../../../../../../../shared/commodity-search-page/selection/line-key.js'
 import { removeActionFor, removeSpeciesActionFor } from '../remove/actions.js'
 
 const removeActionOf = ({ perSpecies, code, lines }) =>

@@ -49,6 +49,7 @@ const IDENTICAL_ALLOWLIST = new Set([
   'live-animals/documents:guidance.additional.linkHref',
   'live-animals/transport:transporters.guidance.linkHref',
   'live-animals/commodities:search.help.lookupHref',
+  'germinal-products/commodities:search.help.lookupHref',
   'live-animals/cph-number:help.whereToFindHref'
 ])
 
