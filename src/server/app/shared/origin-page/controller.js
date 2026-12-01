@@ -20,25 +20,26 @@ const regionCodePrefixesByCountry = (countryItems) =>
       .map(({ value }) => [value, prefixFor(value)])
   )
 
+const originMeta = (page, validation) => ({
+  ...page,
+  collects: [
+    'countryOfOrigin',
+    'countryOfOriginSubdivisionCode',
+    'regionOfOriginCodeRequirement',
+    'regionOfOriginCode',
+    'internalReferenceNumber'
+  ],
+  validation
+})
+
+const loadCountryItems = async (copy) => [
+  { value: '', text: copy.country.selectText },
+  ...(await countries.countryAndSubdivisionOptionsNamedWithCountry())
+]
+
 export const originPageController = ({ page, copy }) => {
   const validation = originValidation(copy)
-
-  const meta = {
-    ...page,
-    collects: [
-      'countryOfOrigin',
-      'countryOfOriginSubdivisionCode',
-      'regionOfOriginCodeRequirement',
-      'regionOfOriginCode',
-      'internalReferenceNumber'
-    ],
-    validation
-  }
-
-  const loadCountryItems = async () => [
-    { value: '', text: copy.country.selectText },
-    ...(await countries.countryAndSubdivisionOptionsNamedWithCountry())
-  ]
+  const meta = originMeta(page, validation)
 
   const render = async (
     request,
@@ -47,7 +48,7 @@ export const originPageController = ({ page, copy }) => {
     values,
     { errors = {}, answers = values, recoverableError = false } = {}
   ) => {
-    const countryItems = await loadCountryItems()
+    const countryItems = await loadCountryItems(copy)
     return h.view('shared/origin-page/template', {
       ...kit.base(copy.title, {
         backLink: kit.trailBackLink(request, {
