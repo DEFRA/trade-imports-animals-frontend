@@ -75,10 +75,12 @@ export const describeNotificationList = (set) => {
   beforeEach(() => records.clear())
   const harness = listHarness(set)
   describeDraftAndSubmittedRows(harness)
-  describeAmendingAndKnownRows(harness)
+  describeAmendingRow(harness)
+  describeJourneysListed(harness)
   describeListQuerying(harness)
   describeListSearching(harness)
-  describeListDisplay(harness)
+  describeRowActionsAndBanner(harness)
+  describeSurfaceAndRoutes(harness)
   describeStartingNotifications(harness)
 }
 
@@ -141,8 +143,8 @@ const describeDraftAndSubmittedRows = ({ renderList, hubUrl, pageUrl }) => {
   })
 }
 
-const describeAmendingAndKnownRows = ({ renderList, pageUrl }) => {
-  describe('the amending notification row and the journeys listed', () => {
+const describeAmendingRow = ({ renderList, pageUrl }) => {
+  describe('the amending notification row', () => {
     it('Should list an amending journey with a yellow Amend tag and Resume and Cancel amendment actions', async () => {
       const submitted = await startSubmitted()
       await records.amend(submitted.journeyId)
@@ -165,6 +167,22 @@ const describeAmendingAndKnownRows = ({ renderList, pageUrl }) => {
       expect(row.actions[2].href).toBe(
         pageUrl(submitted.journeyId, 'cancel-amend')
       )
+    })
+  })
+}
+
+const describeJourneysListed = ({ renderList }) => {
+  describe('the journeys listed', () => {
+    it('Should keep deleted journeys absent from the list', async () => {
+      const deleted = await records.create()
+      await records.softDelete(deleted.journeyId)
+
+      const context = await renderList({ knownJourneyIds: [deleted.journeyId] })
+
+      expect(context.notificationRows).toEqual([])
+      expect(
+        (await records.load({ journeyId: deleted.journeyId })).status
+      ).toBe(DELETED)
     })
 
     it('Should list only session-known journeys, never the wider store', async () => {
@@ -285,26 +303,8 @@ const describeListSearching = ({ renderList }) => {
   })
 }
 
-const describeListDisplay = ({ renderList, routes }) => {
-  describe('the notification list, displayed', () => {
-    it('Should keep deleted journeys absent from the list', async () => {
-      const deleted = await records.create()
-      await records.softDelete(deleted.journeyId)
-
-      const context = await renderList({ knownJourneyIds: [deleted.journeyId] })
-
-      expect(context.notificationRows).toEqual([])
-      expect(
-        (await records.load({ journeyId: deleted.journeyId })).status
-      ).toBe(DELETED)
-    })
-
-    it('Should render the list as a display surface', async () => {
-      const context = await renderList()
-
-      expect(context.contentColumnClass).toBe(SURFACES.display)
-    })
-
+const describeRowActionsAndBanner = ({ renderList }) => {
+  describe('the row actions and banner', () => {
     it('Should carry each row source concurrencyToken onto its copy action', async () => {
       const first = await startDraft()
       const second = await startDraft()
@@ -330,6 +330,16 @@ const describeListDisplay = ({ renderList, routes }) => {
         titleText: sharedEn.notificationActions.delete.successTitle,
         text: sharedEn.notificationActions.delete.successBody
       })
+    })
+  })
+}
+
+const describeSurfaceAndRoutes = ({ renderList, routes }) => {
+  describe('the surface and routes', () => {
+    it('Should render the list as a display surface', async () => {
+      const context = await renderList()
+
+      expect(context.contentColumnClass).toBe(SURFACES.display)
     })
 
     it('Should expose no resume or view indirection routes', () => {
