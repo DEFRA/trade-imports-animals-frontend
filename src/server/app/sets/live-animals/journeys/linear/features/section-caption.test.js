@@ -92,7 +92,6 @@ const sharedTemplateSourceOf = (view) =>
   readFileSync(path.join(APP_ROOT, `${view}.njk`), 'utf8')
 
 const CAPTIONED_PAGES = [
-  ['origin', ABOUT_THE_CONSIGNMENT, originRoutes, parityFixture],
   [
     'commodity search',
     ABOUT_THE_CONSIGNMENT,
@@ -164,14 +163,20 @@ describe('section caption — the view model names the section', () => {
     }
   )
 
-  it('Should caption the dashboard page "Dashboard" and render it in the shared notification list template', async () => {
-    const view = await renderOf(dashboardRoutes)
+  it.each([
+    ['origin', ABOUT_THE_CONSIGNMENT, originRoutes, parityFixture],
+    ['dashboard', 'Dashboard', dashboardRoutes, undefined]
+  ])(
+    'Should caption the %s page "%s" and render it in its shared template',
+    async (_name, expected, routes, answers) => {
+      const view = await renderOf(routes, answers)
 
-    expect(view.context.caption).toBe('Dashboard')
-    expect(sharedTemplateSourceOf(view.view)).toContain(
-      'sectionCaption(caption'
-    )
-  })
+      expect(view.context.caption).toBe(expected)
+      expect(sharedTemplateSourceOf(view.view)).toContain(
+        'sectionCaption(caption'
+      )
+    }
+  )
 
   it.each(BARE_PAGES)(
     'Should leave the %s page uncaptioned',

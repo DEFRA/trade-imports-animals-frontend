@@ -15,7 +15,7 @@ scope, service-backed options, validation, persistence and check-answers rows.
 - [`obligations/sections/origin.js`](../obligations/sections/origin.js)
 - [`journeys/linear/features/origin/evaluation.js`](../journeys/linear/features/origin/evaluation.js)
 - [`journeys/linear/features/origin/controller.js`](../journeys/linear/features/origin/controller.js)
-- [`journeys/linear/features/origin/template.njk`](../journeys/linear/features/origin/template.njk)
+- [`shared/origin-page/template.njk`](../../../shared/origin-page/template.njk)
 - [`journeys/linear/features/origin/copy/copy.en.js`](../journeys/linear/features/origin/copy/copy.en.js)
 - [`journeys/linear/features/origin/copy/copy.cy.js`](../journeys/linear/features/origin/copy/copy.cy.js)
 - [`journeys/linear/features/origin/controller.test.js`](../journeys/linear/features/origin/controller.test.js)
