@@ -44,11 +44,18 @@ describe('#uploadFields', () => {
     })
   })
 
-  test('Should leave out a missing status, and write nothing with neither', () => {
+  test('Should leave out a missing status', () => {
     expect(uploadFields({ uploadId: 'up-1' })).toEqual({
       'cdp-uploader': { uploadId: 'up-1' }
     })
+  })
+
+  test('Should write nothing with neither an upload id nor a status', () => {
     expect(uploadFields({})).toEqual({})
+  })
+
+  test('Should write nothing when given nothing', () => {
+    expect(uploadFields()).toEqual({})
   })
 })
 
