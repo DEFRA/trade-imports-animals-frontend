@@ -139,6 +139,22 @@ const expectSettledRemovalLogged = ({ logger, journeyId }, details) =>
     )
   })
 
+const expectStoredCountShownLogged = (
+  { logger, journeyId },
+  { removedLine, survivingLine }
+) =>
+  expectOneLogged(logger, {
+    level: 'warn',
+    fields: { event: { reference: journeyId } },
+    message: messageNaming(
+      'A removal post named no count the page renders for a surviving line: its stored value is shown',
+      {
+        action: `remove-species:${lineKey(removedLine)}`,
+        lineKeys: [lineKey(survivingLine)]
+      }
+    )
+  })
+
 const SPECIES_REMOVAL_REFUSED = {
   reason: 'no-species-for-key'
 }
@@ -473,10 +489,9 @@ describe('#consignmentDetailsController — a removal keeps the numbers typed in
     const lines = result.view.context.groups.flatMap((group) => group.lines)
     expect(lines.map((line) => line.animalsValue)).toEqual(['15', '', '21'])
     expect(lines[1].packagesValue).toBe('3')
-    expectOneLogged(result.logger, {
-      level: 'warn',
-      fields: { event: { reference: result.journeyId } },
-      message: `A removal post named no count the page renders for a surviving line: its stored value is shown for action remove-species:${lineKey(seed.commodityLines[2])}, lineKeys ${lineKey(seed.commodityLines[1])}`
+    expectStoredCountShownLogged(result, {
+      removedLine: seed.commodityLines[2],
+      survivingLine: seed.commodityLines[1]
     })
   })
 
@@ -500,10 +515,9 @@ describe('#consignmentDetailsController — a removal keeps the numbers typed in
     const [line] = result.view.context.groups.flatMap((group) => group.lines)
     expect(line.animalsValue).toBe('12')
     expect(line.packagesValue).toBe('5')
-    expectOneLogged(result.logger, {
-      level: 'warn',
-      fields: { event: { reference: result.journeyId } },
-      message: `A removal post named no count the page renders for a surviving line: its stored value is shown for action remove-species:${lineKey(seed.commodityLines[0])}, lineKeys ${lineKey(seed.commodityLines[1])}`
+    expectStoredCountShownLogged(result, {
+      removedLine: seed.commodityLines[0],
+      survivingLine: seed.commodityLines[1]
     })
   })
 })
