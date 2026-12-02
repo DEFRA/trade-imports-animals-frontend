@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, test } from 'vitest'
 import { requestLogger } from './request-logger.js'
 import {
   ECS_PLATFORM_FIELDS,
+  ecsError,
   recordEcsLogLines
 } from '../../test-helpers/ecs-log-lines.js'
 
@@ -105,11 +106,7 @@ describe('#requestLogger lines', () => {
         'log.level': 'error',
         message: PAGE_FAILED,
         url: { path: '/broken' },
-        error: {
-          type: 'Error',
-          message: PAGE_FAILED,
-          stack_trace: expect.stringMatching(/^Error: Page failed\n/)
-        }
+        error: ecsError(PAGE_FAILED)
       }
     ])
   })

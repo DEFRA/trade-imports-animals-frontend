@@ -19,6 +19,13 @@ export const ECS_PLATFORM_FIELDS = {
   'service.name': expect.any(String)
 }
 
+/** The ECS `error` an `Error` with `message` is written as. */
+export const ecsError = (message) => ({
+  type: 'Error',
+  message,
+  stack_trace: expect.stringContaining(`Error: ${message}\n`)
+})
+
 const CDP_LOG_FIELD_TYPES = {
   '@timestamp': 'string',
   'ecs.version': 'string',

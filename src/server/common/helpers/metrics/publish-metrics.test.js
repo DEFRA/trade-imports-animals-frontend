@@ -11,6 +11,7 @@ import {
 } from '../../test-helpers/emf-documents.js'
 import {
   ECS_PLATFORM_FIELDS,
+  ecsError,
   recordEcsLogLines
 } from '../../test-helpers/ecs-log-lines.js'
 
@@ -75,11 +76,7 @@ describe('publish metrics', () => {
         'log.level': 'warn',
         message:
           'Could not publish metrics external.call.duration, external.call.failure for dependency address-book, operation list-addresses',
-        error: {
-          type: 'Error',
-          message: 'agent unavailable',
-          stack_trace: expect.stringMatching(/^Error: agent unavailable\n/)
-        }
+        error: ecsError('agent unavailable')
       }
     ])
   })
