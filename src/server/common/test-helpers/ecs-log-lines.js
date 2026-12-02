@@ -1,9 +1,11 @@
-import { pino } from 'pino'
 import { afterEach, beforeEach, expect } from 'vitest'
 
 import { config } from '../../../config/config.js'
-import { createLogger, writeLogsTo } from '../helpers/logging/logger.js'
-import { loggerOptions } from '../helpers/logging/logger-options.js'
+import {
+  createLogger,
+  createLoggerWriting,
+  writeLogsTo
+} from '../helpers/logging/logger.js'
 import { messageNaming } from '../helpers/logging/message-naming.js'
 
 /**
@@ -89,9 +91,18 @@ const offSchemaFieldsOf = (line) =>
     .filter(([path, value]) => CDP_LOG_FIELD_TYPES[path] !== leafTypeOf(value))
     .map(([path]) => path)
 
+const expectOnCdpSchema = (line) => {
+  expect
+    .soft(
+      offSchemaFieldsOf(line),
+      `fields off CDP's schema on "${line.message}"`
+    )
+    .toEqual([])
+}
+
 /**
- * A logger written through the service's own ECS options that keeps each line
- * it writes, at debug and above, parsed in `entries`, in the order written. A
+ * A logger built by the service's logger module that keeps each line it
+ * writes, at debug and above, parsed in `entries`, in the order written. A
  * line holding a field CDP's logging schema does not allow, or a value of the
  * wrong type for it, fails the running test.
  *
@@ -102,22 +113,14 @@ const offSchemaFieldsOf = (line) =>
  */
 export const recordingLogger = ({ onLine = () => {} } = {}) => {
   const entries = []
-  const { transport, ...options } = loggerOptions
-  const logger = pino(
-    { ...options, enabled: true, level: 'debug' },
-    {
-      write: (text) => {
-        const line = JSON.parse(text)
-        expect
-          .soft(
-            offSchemaFieldsOf(line),
-            `fields off CDP's schema on "${line.message}"`
-          )
-          .toEqual([])
-        entries.push(line)
-        onLine(line)
-      }
-    }
+  const logger = createLoggerWriting(
+    (text) => {
+      const line = JSON.parse(text)
+      expectOnCdpSchema(line)
+      entries.push(line)
+      onLine(line)
+    },
+    { enabled: true, level: 'debug' }
   )
   return Object.assign(logger, { entries })
 }
@@ -158,8 +161,8 @@ export const backendRefusalLine = ({ namedIds = {}, error, ...fields }) =>
  * Keeps, parsed, every line the module logger and its child loggers write at
  * the configured log level during each test of the enclosing `describe`, in
  * place of the logger's output. Needs `LOG_FORMAT` `ecs`. Puts back the logger's
- * level and output afterwards, then fails the test if any line holds a field
- * CDP's logging schema does not allow, or a value of the wrong type for it.
+ * level and output afterwards. A line holding a field CDP's logging schema does
+ * not allow, or a value of the wrong type for it, fails the running test.
  *
  * @returns {{
  *   lines: () => object[],
@@ -189,21 +192,17 @@ export const recordEcsLogLines = () => {
     levelBefore = logger.level
     logger.level = config.get('log.level')
     restoreOutput = writeLogsTo({
-      write: (line) => lines.push(JSON.parse(line))
+      write: (text) => {
+        const line = JSON.parse(text)
+        expectOnCdpSchema(line)
+        lines.push(line)
+      }
     })
   })
 
   afterEach(() => {
     restoreOutput()
     logger.level = levelBefore
-    expect(
-      lines
-        .map((line) => ({
-          message: line.message,
-          offSchemaFields: offSchemaFieldsOf(line)
-        }))
-        .filter(({ offSchemaFields }) => offSchemaFields.length > 0)
-    ).toEqual([])
   })
 
   const isExternalCallLine = (line) => line.event?.category === 'external-call'

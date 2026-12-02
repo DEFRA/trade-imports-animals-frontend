@@ -1,4 +1,4 @@
-import { createLogger } from './logger.js'
+import { createLogger, createLoggerWriting } from './logger.js'
 import {
   ECS_PLATFORM_FIELDS,
   recordEcsLogLines
@@ -18,6 +18,23 @@ describe('createLogger', () => {
         'log.level': 'fatal',
         message: 'Redis unreachable',
         server: { address: 'redis:6379' }
+      }
+    ])
+  })
+
+  test('Should write a line built by createLoggerWriting in the same ECS shape as the module logger', () => {
+    const written = []
+    createLoggerWriting((text) => written.push(JSON.parse(text)), {
+      enabled: true,
+      level: 'debug'
+    }).debug({ server: { address: 'cache:6380' } }, 'Cache up')
+
+    expect(written).toEqual([
+      {
+        ...ECS_PLATFORM_FIELDS,
+        'log.level': 'debug',
+        message: 'Cache up',
+        server: { address: 'cache:6380' }
       }
     ])
   })
