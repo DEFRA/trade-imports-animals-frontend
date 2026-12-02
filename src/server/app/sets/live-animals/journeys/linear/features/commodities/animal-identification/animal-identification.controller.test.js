@@ -1,3 +1,4 @@
+import { ecsLine } from '../../../../../../../../common/test-helpers/ecs-log-lines.js'
 import { SET_BASE, SET_ID } from '../../../../../set.js'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
@@ -11,7 +12,6 @@ import { records as recordsStub } from '../../../../../../../services/persistenc
 import { session as sessionStub } from '../../../../../../../services/persistence/session/stub.js'
 import {
   driveHandler,
-  ecsLine,
   expectNoRefusalLogged,
   expectOneRefusalLogged,
   expectRemovalRefusedLogged,

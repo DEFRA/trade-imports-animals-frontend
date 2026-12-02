@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect } from 'vitest'
 import { config } from '../../../config/config.js'
 import { createLogger, writeLogsTo } from '../helpers/logging/logger.js'
 import { loggerOptions } from '../helpers/logging/logger-options.js'
+import { messageNaming } from '../helpers/logging/message-naming.js'
 
 /**
  * Matches the fields the ECS format writes on every line, whatever the code
@@ -114,6 +115,14 @@ export const recordingLogger = ({ onLine = () => {} } = {}) => {
   return Object.assign(logger, { entries })
 }
 
+/** The whole ECS line for `message` at `level`, with `fields` as written. */
+export const ecsLine = ({ level, message, fields = {} }) => ({
+  ...ECS_PLATFORM_FIELDS,
+  'log.level': level,
+  message,
+  ...fields
+})
+
 /**
  * The warn line written when the backend refuses a request: its message names
  * each of `namedIds` as `<name> <id>`, and its error is a `BackendRequestError`
@@ -124,23 +133,19 @@ export const recordingLogger = ({ onLine = () => {} } = {}) => {
  * @param {object} line.error the error fields, such as `message` and `code`
  * @returns {object} the expected line
  */
-export const backendRefusalLine = ({ namedIds = {}, error, ...fields }) => {
-  const named = Object.entries(namedIds).map(([name, id]) => `${name} ${id}`)
-  return {
-    ...ECS_PLATFORM_FIELDS,
-    'log.level': 'warn',
-    message:
-      named.length === 0
-        ? 'Backend refused request'
-        : `Backend refused request for ${named.join(', ')}`,
-    ...fields,
-    error: {
-      type: 'BackendRequestError',
-      stack_trace: expect.stringMatching(/^BackendRequestError: /),
-      ...error
+export const backendRefusalLine = ({ namedIds = {}, error, ...fields }) =>
+  ecsLine({
+    level: 'warn',
+    message: messageNaming('Backend refused request', namedIds),
+    fields: {
+      ...fields,
+      error: {
+        type: 'BackendRequestError',
+        stack_trace: expect.stringMatching(/^BackendRequestError: /),
+        ...error
+      }
     }
-  }
-}
+  })
 
 /**
  * Keeps, parsed, every line the module logger and its child loggers write at

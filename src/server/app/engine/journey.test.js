@@ -1,3 +1,4 @@
+import { ecsLine } from '../../common/test-helpers/ecs-log-lines.js'
 import { SET_ID } from '../../../../test/fixtures/index.js'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import createFetchMock from 'vitest-fetch-mock'
@@ -33,7 +34,6 @@ import {
   backendJourneyId,
   backendNotification,
   completeNotification,
-  ecsLine,
   expectOneLogged,
   journeyRequest,
   recordingH

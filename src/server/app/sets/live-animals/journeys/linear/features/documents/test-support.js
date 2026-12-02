@@ -1,10 +1,10 @@
+import { ecsLine } from '../../../../../../../common/test-helpers/ecs-log-lines.js'
 import { randomUUID } from 'node:crypto'
 import { expect } from 'vitest'
 
 import { store } from '../../../../../../engine/store.js'
 import {
   driveHandler,
-  ecsLine,
   getHandlerEndingWith
 } from '../../../../../../engine/test-support.js'
 import { documentUploadSessions } from '../../../../../../services/cdp-uploader/index.js'

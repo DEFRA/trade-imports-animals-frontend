@@ -17,6 +17,7 @@ import { createLogger } from '../../common/helpers/logging/logger.js'
 import { withOrganisationId } from '../../common/helpers/organisation-id.js'
 import {
   backendRefusalLine,
+  ecsLine,
   recordEcsLogLines
 } from '../../common/test-helpers/ecs-log-lines.js'
 import { SET_ID } from '../sets/live-animals/set.js'
@@ -24,8 +25,7 @@ import { dispatchPages } from '../sets/live-animals/journeys/linear/features/ind
 import { buildDispatch } from '../flow/dispatch.js'
 import { pagePath } from './paths.js'
 import {
-  ecsLine,
-  saveFallbackLine,
+  saveFallbackLogged,
   expectOneLogged,
   expectOneRefusalLogged,
   expectOneSaveFallbackLogged,
@@ -376,7 +376,7 @@ describe('#recoverableSave', () => {
       })
     ])
     expect(ecsLog.linesWithMessage(SAVE_FALLBACK_LOG_MESSAGE)).toEqual([
-      ecsLine(saveFallbackLine({ journeyId: 'journey-1' }))
+      ecsLine(saveFallbackLogged({ journeyId: 'journey-1' }))
     ])
   })
 

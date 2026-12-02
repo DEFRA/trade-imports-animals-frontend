@@ -1,3 +1,4 @@
+import { ecsLine } from '../../../../../../../../common/test-helpers/ecs-log-lines.js'
 import { SET_ID } from '../../../../../set.js'
 import { describe, expect, it } from 'vitest'
 
@@ -8,7 +9,6 @@ import {
 import {
   authenticatedCredentials,
   driveHandler,
-  ecsLine,
   resetMocksAndConfigAfterTests,
   refusingSaves,
   reviewChangeLinkQuery,

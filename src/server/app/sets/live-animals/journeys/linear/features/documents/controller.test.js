@@ -1,3 +1,4 @@
+import { ecsLine } from '../../../../../../../common/test-helpers/ecs-log-lines.js'
 import { randomUUID } from 'node:crypto'
 import { SET_BASE, SET_ID } from '../../../../set.js'
 import Crumb from '@hapi/crumb'
@@ -48,9 +49,8 @@ import {
   refusingSaves,
   registerTestRequestLogger,
   registerTestSessionAuth,
-  saveFallbackLine,
-  ecsLine,
-  refusalLine,
+  saveFallbackLogged,
+  refusalLogged,
   loggedBackendRefusal,
   useStubbedJourney
 } from '../../../../../../engine/test-support.js'
@@ -326,7 +326,7 @@ const configureEngine = () => {
 const expectContinueRefusedLogged = (result, rejectedScans) =>
   expect(result.logger.entries).toContainEqual(
     ecsLine(
-      refusalLine({
+      refusalLogged({
         journeyId: result.journeyId,
         reason: 'scan-rejected',
         rejectedScans,
@@ -983,7 +983,7 @@ describe('documents — saving a document the service has taken on', () => {
     })
     expect(result.logger.entries).toContainEqual(
       ecsLine(
-        refusalLine({
+        refusalLogged({
           journeyId: journey.journeyId,
           reason: 'document-taken-on-but-not-listed',
           uploadId: session.uploadId,
@@ -2194,7 +2194,7 @@ describe('documents — backend and upload service failures', () => {
     expect(result.after).toEqual(seed)
     expect(result.logger.entries).toContainEqual(
       ecsLine(
-        saveFallbackLine({
+        saveFallbackLogged({
           journeyId: result.journeyId,
           action: 'remove-document',
           index: 0,
@@ -2224,7 +2224,7 @@ describe('documents — backend and upload service failures', () => {
     )
     expect(result.logger.entries).toContainEqual(
       ecsLine(
-        saveFallbackLine({
+        saveFallbackLogged({
           journeyId: result.journeyId,
           action: 'save-document-removal',
           index: 0,

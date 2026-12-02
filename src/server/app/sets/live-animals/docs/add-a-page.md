@@ -367,8 +367,8 @@ set-up in the test file:
   - `journeyRequest`, `stubH`, `recordingH` and `recordingLogger` build the
     request, toolkit and logger
   - the logger keeps each line as the ECS JSON CDP receives, and fails the test
-    on a field CDP's logging schema drops; `expectOneLogged`, `ecsLine`,
-    `refusalLine` and `saveFallbackLine` assert or build a whole line
+    on a field CDP's logging schema drops; `expectOneLogged` asserts a whole line,
+    `ecsLine` builds one, `refusalLogged` and `saveFallbackLogged` describe one
   - `expectBackLinkIsPage` asserts the Back link is a page of the journey, and
     `expectBackLinkIsPath` asserts it is a given path, such as a page carrying
     the trail
