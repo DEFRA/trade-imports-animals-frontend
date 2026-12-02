@@ -468,9 +468,15 @@ export const useReferenceDataServing = () => {
   }
 }
 
-/** Asserts the logger holds exactly one line, the whole ECS line given. */
+/**
+ * Asserts the logger holds exactly one line: the whole ECS line given, either
+ * as `{ level, message, fields }` or already built, by `ecsLine` or a helper
+ * such as `uploadLine`.
+ */
 export const expectOneLogged = (logger, logged) =>
-  expect(logger.entries).toEqual([ecsLine(logged)])
+  expect(logger.entries).toEqual([
+    'log.level' in logged ? logged : ecsLine(logged)
+  ])
 
 export const expectNoRefusalLogged = (logger) =>
   expect(

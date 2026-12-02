@@ -104,6 +104,27 @@ const nestedUnlessEmpty = (key, fields) => {
  * status the service answered with, and the correlation id and other details
  * named in its message.
  */
+const escapeRegExp = (text) =>
+  text.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)
+
+/** Stands for a correlation id the test does not know, in `uploadLine` or `messageForAnyCorrelationId`. */
+export const ANY_CORRELATION_ID = Symbol('any correlation id')
+
+/**
+ * The message `message` is logged with, naming some correlation id, whatever
+ * it is, and then any other `details`.
+ */
+export const messageForAnyCorrelationId = (message, details = {}) => {
+  const named = escapeRegExp(
+    messageNaming(message, { correlationId: ANY_CORRELATION_ID, ...details })
+  )
+  const anyId = named.replace(
+    escapeRegExp(String(ANY_CORRELATION_ID)),
+    String.raw`\S+`
+  )
+  return expect.stringMatching(new RegExp(`^${anyId}$`))
+}
+
 export const uploadLine = ({
   level,
   message,
@@ -118,7 +139,10 @@ export const uploadLine = ({
 }) =>
   ecsLine({
     level,
-    message: messageNaming(message, { correlationId, ...details }),
+    message:
+      correlationId === ANY_CORRELATION_ID
+        ? messageForAnyCorrelationId(message, details)
+        : messageNaming(message, { correlationId, ...details }),
     fields: {
       ...(err === undefined ? {} : { error: loggedErrorOf(err) }),
       ...(status === undefined

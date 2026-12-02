@@ -42,6 +42,7 @@ import { session as sessionStub } from '../../../../../../services/persistence/s
 import {
   amendmentOpenedFromChangeLink,
   driveHandler,
+  expectOneLogged,
   getHandlerOf,
   expectBackLinkIsPage,
   reviewChangeLinkQuery,
@@ -68,8 +69,9 @@ import { transportersPage } from '../transport/page.js'
 import {
   addDocumentSubmission,
   driveReturnFromUpload,
-  loggedErrorOf,
-  uploadLine
+  messageForAnyCorrelationId,
+  uploadLine,
+  ANY_CORRELATION_ID
 } from './test-support.js'
 import { copy } from './copy/copy.en.js'
 import { MAX_DOCUMENTS } from './contracts/max-documents.js'
@@ -389,11 +391,7 @@ describe('documents — taking on an upload the browser returns with', () => {
     expect(Object.keys(result.view.context.errors)).toEqual(fieldOrder)
     expect(result.view.context.errors.file).toBe(oversizeMessage(copy))
     expect(result.logger.entries.map(({ message }) => message)).toEqual([
-      expect.stringMatching(
-        new RegExp(
-          String.raw`^${UPLOAD_SESSION_OPENED_LINE} for correlationId \S+$`
-        )
-      )
+      messageForAnyCorrelationId(UPLOAD_SESSION_OPENED_LINE)
     ])
   })
 
@@ -1216,7 +1214,8 @@ describe('documents — removing one, and the document cap', () => {
     })
     expect(result.response.statusCode).toBe(400)
     expect(result.after).toEqual(seed)
-    expect(result.logger.entries).toEqual([
+    expectOneLogged(
+      result.logger,
       uploadLine({
         level: 'info',
         message: 'Document removal refused: no document at the index',
@@ -1224,7 +1223,7 @@ describe('documents — removing one, and the document cap', () => {
         reason: 'no-document-at-index',
         index: 7
       })
-    ])
+    )
   })
 
   it('Should refuse a remove whose index is not a number and delete nothing', async () => {
@@ -1328,11 +1327,7 @@ describe('documents — every save button finishes or refuses a part-filled docu
     })
     expect(result.after).toEqual(result.before)
     expect(result.logger.entries.map(({ message }) => message)).toEqual([
-      expect.stringMatching(
-        new RegExp(
-          String.raw`^${UPLOAD_SESSION_OPENED_LINE} for correlationId \S+$`
-        )
-      )
+      messageForAnyCorrelationId(UPLOAD_SESSION_OPENED_LINE)
     ])
   })
 
@@ -1760,7 +1755,8 @@ describe('documents — reading an uploaded file back', () => {
       seed: { documents: [storedDocument({ uploadId: 'up-held' })] }
     })
     expect(result.response.statusCode).toBe(404)
-    expect(result.logger.entries).toEqual([
+    expectOneLogged(
+      result.logger,
       uploadLine({
         level: 'info',
         message: 'Document file refused: upload not held by the journey',
@@ -1768,7 +1764,7 @@ describe('documents — reading an uploaded file back', () => {
         reason: 'upload-not-held',
         uploadId: UNHELD_UPLOAD_ID
       })
-    ])
+    )
   })
 
   it('Should answer 404 for a well-formed upload id the journey does not hold', async () => {
@@ -1850,17 +1846,14 @@ describe('documents — the add form when no upload session can be opened', () =
 
       expect(result.view.context.uploadFormUnavailable).toBe(true)
       expect(linesLogged(result, unrecorded)).toEqual([
-        ecsLine({
+        uploadLine({
           level: 'error',
-          message: expect.stringMatching(
-            new RegExp(String.raw`^${unrecorded} for correlationId \S+$`)
-          ),
-          fields: {
-            error: loggedErrorOf(err),
-            http: { response: { status_code: SERVICE_UNAVAILABLE } },
-            event: { reference: result.journeyId },
-            'cdp-uploader': { uploadId: expect.any(String) }
-          }
+          message: unrecorded,
+          correlationId: ANY_CORRELATION_ID,
+          err,
+          status: SERVICE_UNAVAILABLE,
+          journeyId: result.journeyId,
+          uploadId: expect.any(String)
         })
       ])
     } finally {
@@ -2128,13 +2121,12 @@ describe('documents — the session the add form posts to', () => {
         uploadStatus: UPLOAD_SCANNING,
         correlationId: spentSession
       }),
-      ecsLine({
+      uploadLine({
         level: 'info',
-        message: `${UPLOAD_SESSION_OPENED_LINE} for correlationId ${refreshed.view.context.uploadSession}`,
-        fields: {
-          event: { reference: opened.journeyId },
-          'cdp-uploader': { uploadId: expect.any(String) }
-        }
+        message: UPLOAD_SESSION_OPENED_LINE,
+        journeyId: opened.journeyId,
+        uploadId: expect.any(String),
+        correlationId: refreshed.view.context.uploadSession
       })
     ])
   })
@@ -2197,7 +2189,8 @@ describe('documents — backend and upload service failures', () => {
     })
     expect(result.response.redirect).toBeDefined()
     expect(result.after).toEqual(seed)
-    expect(result.logger.entries).toEqual([
+    expectOneLogged(
+      result.logger,
       uploadLine({
         level: 'warn',
         message: 'Document not removed: upload service failed, document kept',
@@ -2205,7 +2198,7 @@ describe('documents — backend and upload service failures', () => {
         journeyId: result.journeyId,
         uploadId
       })
-    ])
+    )
     spy.mockRestore()
   })
 
@@ -2235,9 +2228,7 @@ describe('documents — backend and upload service failures', () => {
   it('Should log that a retried removal found the document already gone, then save the notification without it', async () => {
     const result = await driveHandler(post, { payload: retryRemovalPayload })
     expect(result.response.redirect).toContain(DOCUMENTS_SLUG)
-    expect(result.logger.entries).toEqual([
-      alreadyRemovedLine(result.journeyId)
-    ])
+    expectOneLogged(result.logger, alreadyRemovedLine(result.journeyId))
   })
 
   it('Should log the retried removal save fallback at info, with the index and the upload id, when the notification still cannot be saved', async () => {
