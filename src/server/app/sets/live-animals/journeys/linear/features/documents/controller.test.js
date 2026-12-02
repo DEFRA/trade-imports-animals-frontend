@@ -44,6 +44,7 @@ import {
   driveHandler,
   expectOneLogged,
   getHandlerOf,
+  entriesWithMessageStarting,
   expectBackLinkIsPage,
   reviewChangeLinkQuery,
   postHandlerOf,
@@ -299,7 +300,7 @@ const summaryTexts = (result) =>
   (result.view.context.errorSummary?.errorList ?? []).map((item) => item.text)
 
 const linesLogged = (result, message) =>
-  result.logger.entries.filter((entry) => entry.message.startsWith(message))
+  entriesWithMessageStarting(result.logger, message)
 
 const linesAtLevel = ({ logger }, level) =>
   logger.entries.filter((line) => line['log.level'] === level)

@@ -9,6 +9,8 @@ import {
 import {
   authenticatedCredentials,
   driveHandler,
+  entriesWithMessageStarting,
+  expectOneLogged,
   resetMocksAndConfigAfterTests,
   refusingSaves,
   reviewChangeLinkQuery,
@@ -695,10 +697,6 @@ describe('GET /transporters — an unfinished add', () => {
 
   const RESTART_LOG_MESSAGE =
     'Transporter type question will restart blank: the trader never saved an add for it'
-  const restartLogEntries = (logger) =>
-    logger.entries.filter(({ message }) =>
-      message.startsWith(RESTART_LOG_MESSAGE)
-    )
 
   it('Should log the abandonment and commit the restart flag once, not again on a second GET of the same abandoned state', async () => {
     const first = await driveHandler(getHandler, {
@@ -706,7 +704,11 @@ describe('GET /transporters — an unfinished add', () => {
     })
 
     expect(restartFlagOf(first)).toBe(true)
-    expect(restartLogEntries(first.logger)).toHaveLength(1)
+    expectOneLogged(first.logger, {
+      level: 'info',
+      message: `${RESTART_LOG_MESSAGE} for transporterType ${PRIVATE}`,
+      fields: { event: { reference: first.journeyId } }
+    })
 
     const second = await driveHandler(getHandler, {
       journeyId: first.journeyId,
@@ -714,7 +716,9 @@ describe('GET /transporters — an unfinished add', () => {
       state: first.cookies
     })
 
-    expect(restartLogEntries(second.logger)).toHaveLength(0)
+    expect(
+      entriesWithMessageStarting(second.logger, RESTART_LOG_MESSAGE)
+    ).toEqual([])
     expect(second.cookies[flowOnlyAnswersCookie()]).toBeUndefined()
   })
 })
@@ -741,9 +745,7 @@ describe('/transporters — the address book unavailable while a stored pick is 
 
     expect(rowFor(result.view.context, GARCIA_ID).checked).toBe(true)
     expect(
-      result.logger.entries.filter(({ message }) =>
-        message.startsWith('Address book unavailable')
-      )
+      entriesWithMessageStarting(result.logger, 'Address book unavailable')
     ).toEqual([
       ecsLine({
         level: 'warn',

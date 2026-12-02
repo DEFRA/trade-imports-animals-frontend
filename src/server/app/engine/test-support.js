@@ -478,6 +478,9 @@ export const expectOneLogged = (logger, logged) =>
     'log.level' in logged ? logged : ecsLine(logged)
   ])
 
+export const entriesWithMessageStarting = (logger, text) =>
+  logger.entries.filter(({ message }) => message.startsWith(text))
+
 export const expectNoRefusalLogged = (logger) =>
   expect(
     logger.entries.filter(({ message }) =>
