@@ -203,7 +203,8 @@ describe('real records adapter — canonical fulfilment boundary', () => {
       {
         ...ECS_PLATFORM_FIELDS,
         'log.level': 'warn',
-        message: `Backend refused fulfilment read for organisation ${DEFAULT_TEST_ORG}: 403`,
+        message: `Backend refused fulfilment read for organisation ${DEFAULT_TEST_ORG}`,
+        http: { response: { status_code: 403 } },
         event: { reference: journeyId }
       }
     ])

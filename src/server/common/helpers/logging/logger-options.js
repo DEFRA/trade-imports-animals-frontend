@@ -2,6 +2,7 @@ import { ecsFormat } from '@elastic/ecs-pino-format'
 import { getTraceId } from '@defra/hapi-tracing'
 import { stdSerializers } from 'pino'
 
+import { responseStatusFields } from './log-fields.js'
 import { config } from '../../../../config/config.js'
 
 const logConfig = config.get('log')
@@ -32,15 +33,6 @@ const withErrorFields = ({ err: _err, ...ecsFields }, err) => {
   return { ...ecsFields, error: { message } }
 }
 
-const responseFieldsOf = (res, responseTime) =>
-  res === undefined
-    ? {}
-    : {
-        http: {
-          response: { status_code: res.statusCode, response_time: responseTime }
-        }
-      }
-
 const ecsOptions = () => {
   const options = ecsFormat({
     serviceVersion: config.get('serviceVersion'),
@@ -50,7 +42,7 @@ const ecsOptions = () => {
   const formatFields = ({ res, responseTime, tags: _tags, ...fields }) => {
     const ecsFields = {
       ...formatEcsFields(fields),
-      ...responseFieldsOf(res, responseTime)
+      ...responseStatusFields(res?.statusCode, responseTime)
     }
     return fields.err === undefined
       ? ecsFields

@@ -14,7 +14,11 @@ export const journeyEventFields = ({ journeyId, reason } = {}) =>
 export const uploadFields = ({ uploadId, uploadStatus } = {}) =>
   nestedUnlessEmpty('cdp-uploader', { uploadId, uploadStatus })
 
-export const responseStatusFields = (statusCode) =>
+export const responseStatusFields = (statusCode, responseTime) =>
   Number.isInteger(statusCode)
-    ? { http: { response: { status_code: statusCode } } }
+    ? {
+        http: {
+          response: { status_code: statusCode, response_time: responseTime }
+        }
+      }
     : {}

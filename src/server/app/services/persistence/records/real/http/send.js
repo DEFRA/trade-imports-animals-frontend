@@ -5,7 +5,10 @@ import { backendFetch } from '../../../../../../common/helpers/backend-client/ba
 import { markErrorLogged } from '../../../../../../common/helpers/logging/logged-error.js'
 import { BackendRequestError } from '../../errors.js'
 import { HTTP_CONFLICT } from '../config.js'
-import { journeyEventFields } from '../../../../../../common/helpers/logging/log-fields.js'
+import {
+  journeyEventFields,
+  responseStatusFields
+} from '../../../../../../common/helpers/logging/log-fields.js'
 import { messageNaming } from '../../../../../../common/helpers/logging/message-naming.js'
 import { logger } from '../logger.js'
 
@@ -20,7 +23,7 @@ const logUnreadRefusalCode = (err, response, journeyId) =>
   logger.warn(
     {
       err,
-      http: { response: { status_code: response.status } },
+      ...responseStatusFields(response.status),
       ...journeyEventFields({ journeyId })
     },
     'Backend refusal code could not be read'
