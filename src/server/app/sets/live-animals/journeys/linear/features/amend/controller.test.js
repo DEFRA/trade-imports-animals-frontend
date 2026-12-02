@@ -1,4 +1,3 @@
-import { ecsLine } from '../../../../../../../common/test-helpers/ecs-log-lines.js'
 import { SET_ID } from '../../../../set.js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -14,6 +13,8 @@ import {
 } from '../../../../../../engine/persistence/records.js'
 import {
   actWithSessionOrganisation,
+  authenticatedCredentials,
+  expectOneLogged,
   journeyRequest,
   stubH,
   useStubbedJourney
@@ -78,15 +79,11 @@ describe('amend routes', () => {
 
     await post(request, stubH())
 
-    expect(request.logger.entries).toEqual([
-      ecsLine({
-        level: 'info',
-        fields: { event: { reference: journeyId } },
-        message: expect.stringMatching(
-          /^Amendment started for organisationId \S+$/
-        )
-      })
-    ])
+    expectOneLogged(request.logger, {
+      level: 'info',
+      fields: { event: { reference: journeyId } },
+      message: `Amendment started for organisationId ${authenticatedCredentials.organisationId}`
+    })
   })
 
   it('Should change nothing and open the notification list for a reference no record exists for', async () => {
