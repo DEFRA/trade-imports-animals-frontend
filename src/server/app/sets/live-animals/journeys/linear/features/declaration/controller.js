@@ -1,5 +1,4 @@
-import { journeyEventFields } from '../../../../../../../common/helpers/logging/log-fields.js'
-import { messageNaming } from '../../../../../../../common/helpers/logging/message-naming.js'
+import { journeyLogArguments } from '../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import { pagePath } from '../../../../../../shared/paths.js'
 import { TEMPLATES } from '../../config.js'
 import * as state from '../../../../../../engine/index.js'
@@ -71,12 +70,16 @@ const postedConcurrencyToken = (payload) =>
 
 const logRefusalAndRedirect = (request, h, { journey, refusal, target }) => {
   request.logger.info(
-    journeyEventFields({ journeyId: journey.journeyId, reason: refusal }),
-    messageNaming('Declaration refused', {
-      status: journey.status,
-      concurrencyToken: journey.concurrencyToken,
-      postedConcurrencyToken: postedConcurrencyToken(request.payload ?? {})
-    })
+    ...journeyLogArguments(
+      {
+        journeyId: journey.journeyId,
+        reason: refusal,
+        status: journey.status,
+        concurrencyToken: journey.concurrencyToken,
+        postedConcurrencyToken: postedConcurrencyToken(request.payload ?? {})
+      },
+      'Declaration refused'
+    )
   )
   return h.redirect(target)
 }

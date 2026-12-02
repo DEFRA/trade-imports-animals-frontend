@@ -7,7 +7,7 @@ import {
   returnPath
 } from '../contracts/upload-session.js'
 import { ALLOWED_MIME_TYPES, MAX_FILE_SIZE_BYTES } from '../upload-config.js'
-import { uploadLogLine } from '../upload-log-line.js'
+import { documentsLogArguments } from '../documents-log-arguments.js'
 
 const openSession = async (request, journeyId) => {
   const correlationId = newCorrelationId()
@@ -22,7 +22,7 @@ const openSession = async (request, journeyId) => {
     await documentUploads.register({ journeyId, uploadId, correlationId })
   } catch (err) {
     request.logger.error(
-      ...uploadLogLine(
+      ...documentsLogArguments(
         { err, journeyId, uploadId, correlationId },
         'Could not record the upload session against the notification'
       )
@@ -30,7 +30,7 @@ const openSession = async (request, journeyId) => {
     throw err
   }
   request.logger.info(
-    ...uploadLogLine(
+    ...documentsLogArguments(
       { journeyId, uploadId, correlationId },
       'Upload session opened'
     )
@@ -50,7 +50,7 @@ const sessionStillOpenToAFile = async (request, journeyId, correlationId) => {
   const { uploadStatus } = await documentUploadSessions.read(uploadId)
   if (!awaitsItsFile(uploadStatus)) {
     request.logger.info(
-      ...uploadLogLine(
+      ...documentsLogArguments(
         { journeyId, uploadId, correlationId, uploadStatus },
         'Upload session has already taken a file, opening another'
       )
@@ -72,7 +72,7 @@ const sessionCarriedIn = async (request, journeyId) => {
     return await sessionStillOpenToAFile(request, journeyId, correlationId)
   } catch (err) {
     request.logger.warn(
-      ...uploadLogLine(
+      ...documentsLogArguments(
         { err, journeyId, correlationId },
         'Could not read the upload session this page already opened, opening another'
       )

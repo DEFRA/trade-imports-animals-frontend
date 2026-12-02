@@ -15,7 +15,7 @@ import {
 } from '../form/payload.js'
 import { atDocumentCapacity } from '../contracts/max-documents.js'
 import { attachmentTypeFor } from '../upload-config.js'
-import { uploadLogLine } from '../upload-log-line.js'
+import { documentsLogArguments } from '../documents-log-arguments.js'
 
 const submittedForm = async (uploadId) => {
   const { form } = await documentUploadSessions.read(uploadId)
@@ -34,7 +34,10 @@ const callOrRefuse = async (request, ids, call) => {
     return { value: await call() }
   } catch (err) {
     request.logger.error(
-      ...uploadLogLine({ ...ids, err }, 'Could not take on the returned upload')
+      ...documentsLogArguments(
+        { ...ids, err },
+        'Could not take on the returned upload'
+      )
     )
     return { takeOnFailed: true }
   }
@@ -85,7 +88,7 @@ export const claimUpload = async (request, correlationId, pageState) => {
   const registered = lookup.value
   if (!registered) {
     request.logger.info(
-      ...uploadLogLine(
+      ...documentsLogArguments(
         { journeyId, correlationId },
         'Returned upload is not registered against this notification'
       )
@@ -106,7 +109,7 @@ export const claimUpload = async (request, correlationId, pageState) => {
 
   if (!startsADocument(form) && !addsAnother) {
     request.logger.info(
-      ...uploadLogLine(
+      ...documentsLogArguments(
         { ...ids, saveChoice },
         'Returned upload left unclaimed: no document was started'
       )
@@ -117,7 +120,7 @@ export const claimUpload = async (request, correlationId, pageState) => {
   const values = documentFromPayload(form)
   if (atDocumentCapacity(pageState.documents)) {
     request.logger.info(
-      ...uploadLogLine(
+      ...documentsLogArguments(
         { ...ids, reason: 'at-document-capacity' },
         'Returned upload refused: the notification is at its document capacity'
       )
@@ -145,7 +148,10 @@ export const claimUpload = async (request, correlationId, pageState) => {
     return taken
   }
   request.logger.info(
-    ...uploadLogLine({ ...ids, saveChoice }, 'Took on the returned upload')
+    ...documentsLogArguments(
+      { ...ids, saveChoice },
+      'Took on the returned upload'
+    )
   )
   return { ...taken, saveChoice, addsAnother }
 }
