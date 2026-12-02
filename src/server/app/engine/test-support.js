@@ -188,13 +188,14 @@ export const recordingH = () => cookieRecorder()
 export const backendJourneyId = 'GBN-AG-26-ABC123'
 
 export const backendNotification = ({
+  journeyId = backendJourneyId,
   status = 'DRAFT',
   fulfilments = [],
   concurrencyToken = 0,
   submittedAt = null
 } = {}) =>
   JSON.stringify({
-    referenceNumber: backendJourneyId,
+    referenceNumber: journeyId,
     fulfilments,
     status,
     created: '2026-07-23T09:00:00Z',
