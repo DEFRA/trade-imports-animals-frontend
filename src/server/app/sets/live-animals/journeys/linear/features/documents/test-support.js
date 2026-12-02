@@ -14,6 +14,11 @@ import * as documents from './controller.js'
 import { RETURNED_HANDLE_QUERY } from './contracts/upload-session.js'
 import { documentsPage as page } from './page.js'
 import { ALLOWED_MIME_TYPES, MAX_FILE_SIZE_BYTES } from './upload-config.js'
+import {
+  journeyEventFields,
+  responseStatusFields,
+  uploadFields
+} from '../../../../../../../common/helpers/logging/log-fields.js'
 import { messageNaming } from '../../../../../../../common/helpers/logging/message-naming.js'
 
 export const documentsPageHandler = getHandlerEndingWith(documents, page.slug)
@@ -88,16 +93,6 @@ export const loggedErrorOf = (err) => ({
   ...(err.code === undefined ? {} : { code: err.code })
 })
 
-const definedFields = (fields) =>
-  Object.fromEntries(
-    Object.entries(fields).filter(([, value]) => value !== undefined)
-  )
-
-const nestedUnlessEmpty = (key, fields) => {
-  const defined = definedFields(fields)
-  return Object.keys(defined).length === 0 ? {} : { [key]: defined }
-}
-
 /**
  * The whole ECS line a documents log call writes: the journey id as its
  * event, the upload id and status as its upload fields, the error and the
@@ -145,10 +140,8 @@ export const uploadLine = ({
         : messageNaming(message, { correlationId, ...details }),
     fields: {
       ...(err === undefined ? {} : { error: loggedErrorOf(err) }),
-      ...(status === undefined
-        ? {}
-        : { http: { response: { status_code: status } } }),
-      event: definedFields({ reference: journeyId, reason }),
-      ...nestedUnlessEmpty('cdp-uploader', { uploadId, uploadStatus })
+      ...responseStatusFields(status),
+      ...journeyEventFields({ journeyId, reason }),
+      ...uploadFields({ uploadId, uploadStatus })
     }
   })
