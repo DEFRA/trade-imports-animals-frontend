@@ -95,7 +95,7 @@ describe('route area and page', () => {
     ],
     ['/', 'root', 'root'],
     ['/{p*}', 'unmatched', 'unmatched']
-  ])('%s is in area %s and shows page %s', (routePath, area, page) => {
+  ])('Should place %s in area %s and show page %s', (routePath, area, page) => {
     expect(routeArea(routePath)).toBe(area)
     expect(routePage(routePath)).toBe(page)
   })
@@ -137,7 +137,7 @@ describe('request metrics', () => {
       expect(emf.documentsWith(REQUEST_TIMER)).toHaveLength(count)
     )
 
-  test('a page request publishes its time from received to completed tagged method, area and status class', async () => {
+  test('Should publish a page request time from received to completed tagged method, area and status class', async () => {
     const { request } = await server.inject({ method: 'GET', url: ORIGIN_URL })
     const elapsedMs = request.info.completed - request.info.received
 
@@ -152,7 +152,7 @@ describe('request metrics', () => {
     expect(elapsedMs).toBeGreaterThan(0)
   })
 
-  test('a request no route matches is published in area unmatched with status class 4xx', async () => {
+  test('Should publish a request no route matches in area unmatched with status class 4xx', async () => {
     await server.inject({ method: 'GET', url: '/nowhere' })
 
     await requestTimesPublished(1)
@@ -161,7 +161,7 @@ describe('request metrics', () => {
     expect(document['status.class']).toBe('4xx')
   })
 
-  test('a request the client aborts is published with status class 4xx', async () => {
+  test('Should publish a request the client aborts with status class 4xx', async () => {
     let handlerStarted
     const handlerReached = new Promise((resolve) => {
       handlerStarted = resolve
@@ -191,7 +191,7 @@ describe('request metrics', () => {
     expect(emf.documentsWith(REQUEST_TIMER)[0]['status.class']).toBe('4xx')
   })
 
-  test('a health check is not published', async () => {
+  test('Should not publish a health check', async () => {
     await server.inject({ method: 'GET', url: '/health' })
     await server.inject({ method: 'GET', url: ORIGIN_URL })
 
@@ -199,7 +199,7 @@ describe('request metrics', () => {
     expect(emf.documentsWith(REQUEST_TIMER)[0].area).toBe('origin')
   })
 
-  test('a posted answer shown again with an error summary counts one validation failure for its page', async () => {
+  test('Should count one validation failure for its page when a posted answer is shown again with an error summary', async () => {
     await server.inject({
       method: 'POST',
       url: CONTACT_URL,
@@ -217,7 +217,7 @@ describe('request metrics', () => {
     )
   })
 
-  test('a posted answer shown with no error summary counts no validation failure', async () => {
+  test('Should count no validation failure when a posted answer is shown with no error summary', async () => {
     await server.inject({
       method: 'POST',
       url: CONTACT_URL,
@@ -229,7 +229,7 @@ describe('request metrics', () => {
     expect(emf.documentsWith(VALIDATION_FAILURE)).toEqual([])
   })
 
-  test('a page viewed with an error summary counts no validation failure', async () => {
+  test('Should count no validation failure when a page is viewed with an error summary', async () => {
     await server.inject({
       method: 'GET',
       url: CONTACT_URL
@@ -240,7 +240,7 @@ describe('request metrics', () => {
     expect(emf.documentsWith(VALIDATION_FAILURE)).toEqual([])
   })
 
-  test('publishes the page request counts tagged request.kind page when callCounts.metrics.enabled is on at registration', async () => {
+  test('Should publish the page request counts tagged request.kind page when callCounts.metrics.enabled is on at registration', async () => {
     config.set(PAGE_REQUEST_METRICS_ENABLED_KEY, true)
     await registerPageServer()
     await server.inject({ method: 'GET', url: ORIGIN_URL })
@@ -257,7 +257,7 @@ describe('request metrics', () => {
     ])
   })
 
-  test('a request an earlier onRequest extension answers publishes its time and no page request counts, and raises no error', async () => {
+  test('Should publish the time and no page request counts, and raise no error, when an earlier onRequest extension answers the request', async () => {
     const unhandledRejections = []
     const recordUnhandledRejection = (reason) =>
       unhandledRejections.push(reason)
@@ -283,7 +283,7 @@ describe('request metrics', () => {
     expect(unhandledRejections).toEqual([])
   })
 
-  test('publishes no page request counts when callCounts.metrics.enabled is off at registration', async () => {
+  test('Should publish no page request counts when callCounts.metrics.enabled is off at registration', async () => {
     config.set(PAGE_REQUEST_METRICS_ENABLED_KEY, false)
     await registerPageServer()
     await server.inject({ method: 'GET', url: ORIGIN_URL })
@@ -293,7 +293,7 @@ describe('request metrics', () => {
     expect(emf.documentsWith(PAGE_REQUEST_BACKEND_CALLS)).toEqual([])
   })
 
-  test('publishes no page request counts when callCounts.metrics.enabled is turned on after registration', async () => {
+  test('Should publish no page request counts when callCounts.metrics.enabled is turned on after registration', async () => {
     config.set(PAGE_REQUEST_METRICS_ENABLED_KEY, false)
     await registerPageServer()
     config.set(PAGE_REQUEST_METRICS_ENABLED_KEY, true)
@@ -313,7 +313,7 @@ describe('request metrics registration', () => {
     [true, 'on'],
     [false, 'off']
   ])(
-    'with call-count metrics enabled %s, logs once at info that it registered with them %s',
+    'Should log once at info, with call-count metrics enabled %s, that it registered with them %s',
     async (enabled, state) => {
       config.set(PAGE_REQUEST_METRICS_ENABLED_KEY, enabled)
       const server = hapi.server()
