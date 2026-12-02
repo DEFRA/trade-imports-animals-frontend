@@ -6,12 +6,12 @@ import {
 import { messageNaming } from '../../../../../../../common/helpers/logging/message-naming.js'
 
 export const uploadLogLine = (
-  { journeyId, uploadId, uploadStatus, correlationId, err, ...details },
+  { journeyId, reason, uploadId, uploadStatus, correlationId, err, ...details },
   message
 ) => [
   {
     ...(err === undefined ? {} : { err, ...responseStatusFields(err.status) }),
-    ...journeyEventFields({ journeyId }),
+    ...journeyEventFields({ journeyId, reason }),
     ...uploadFields({ uploadId, uploadStatus })
   },
   messageNaming(message, { correlationId, ...details })

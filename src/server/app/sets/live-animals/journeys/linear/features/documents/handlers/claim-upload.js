@@ -118,7 +118,7 @@ export const claimUpload = async (request, correlationId, pageState) => {
   if (atDocumentCapacity(pageState.documents)) {
     request.logger.info(
       ...uploadLogLine(
-        ids,
+        { ...ids, reason: 'at-document-capacity' },
         'Returned upload refused: the notification is at its document capacity'
       )
     )

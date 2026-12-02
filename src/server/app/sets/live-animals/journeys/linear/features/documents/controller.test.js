@@ -524,6 +524,31 @@ describe('documents — leaving the page by the save choice a returned upload ca
     expect(result.after.documents).toHaveLength(MAX_DOCUMENTS)
   })
 
+  it('Should log the at-capacity reason when a returned upload starts a document the notification has no room for', async () => {
+    const result = await driveClaimReadingForm(
+      { action: 'add', accompanyingDocumentReference: 'REF-1' },
+      { seed: { ...requiredEarlierAnswers(), ...documentsAtCapacity() } }
+    )
+
+    expect(result.after.documents).toHaveLength(MAX_DOCUMENTS)
+    expect(
+      linesLogged(
+        result,
+        'Returned upload refused: the notification is at its document capacity'
+      )
+    ).toEqual([
+      uploadLine({
+        level: 'info',
+        message:
+          'Returned upload refused: the notification is at its document capacity',
+        journeyId: result.session.journeyId,
+        uploadId: result.session.uploadId,
+        correlationId: result.session.correlationId,
+        reason: 'at-document-capacity'
+      })
+    ])
+  })
+
   it('Should refuse an untouched form returned with Save and add another, naming every missing detail', async () => {
     const result = await driveClaimReadingForm({ action: 'add' })
 
@@ -1196,6 +1221,7 @@ describe('documents — removing one, and the document cap', () => {
         level: 'info',
         message: 'Document removal refused: no document at the index',
         journeyId: result.journeyId,
+        reason: 'no-document-at-index',
         index: 7
       })
     ])
@@ -1254,7 +1280,8 @@ describe('documents — removing one, and the document cap', () => {
       uploadLine({
         level: 'info',
         message: CONTINUE_AT_CAPACITY_LINE,
-        journeyId: result.journeyId
+        journeyId: result.journeyId,
+        reason: 'at-document-capacity'
       })
     ])
   })
@@ -1738,6 +1765,7 @@ describe('documents — reading an uploaded file back', () => {
         level: 'info',
         message: 'Document file refused: upload not held by the journey',
         journeyId: result.journeyId,
+        reason: 'upload-not-held',
         uploadId: UNHELD_UPLOAD_ID
       })
     ])

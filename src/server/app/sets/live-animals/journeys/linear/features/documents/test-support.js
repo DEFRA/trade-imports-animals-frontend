@@ -108,6 +108,7 @@ export const uploadLine = ({
   level,
   message,
   journeyId,
+  reason,
   uploadId,
   uploadStatus,
   err,
@@ -123,7 +124,7 @@ export const uploadLine = ({
       ...(status === undefined
         ? {}
         : { http: { response: { status_code: status } } }),
-      event: { reference: journeyId },
+      event: definedFields({ reference: journeyId, reason }),
       ...nestedUnlessEmpty('cdp-uploader', { uploadId, uploadStatus })
     }
   })

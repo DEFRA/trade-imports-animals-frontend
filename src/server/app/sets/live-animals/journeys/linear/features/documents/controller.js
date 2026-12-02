@@ -187,7 +187,7 @@ const getFile = async (request, h) => {
   if (!ownsUpload(answers, evaluation, uploadId)) {
     request.logger.info(
       ...uploadLogLine(
-        { journeyId, uploadId },
+        { journeyId, uploadId, reason: 'upload-not-held' },
         'Document file refused: upload not held by the journey'
       )
     )
@@ -274,7 +274,11 @@ const postRemove = async (request, h, index, { retryUploadId = null } = {}) => {
   if (!entry) {
     request.logger.info(
       ...uploadLogLine(
-        { journeyId: request.params.journeyId, index },
+        {
+          journeyId: request.params.journeyId,
+          reason: 'no-document-at-index',
+          index
+        },
         'Document removal refused: no document at the index'
       )
     )
@@ -363,7 +367,7 @@ const refuseUnaddedDocument = async (request, h, payload) => {
   if (atDocumentCapacity(pageState.documents)) {
     request.logger.info(
       ...uploadLogLine(
-        { journeyId },
+        { journeyId, reason: 'at-document-capacity' },
         'Continue refused: the notification is at its document capacity'
       )
     )
