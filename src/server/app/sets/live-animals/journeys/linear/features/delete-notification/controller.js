@@ -29,12 +29,9 @@ const deletable = (journey) =>
   journey.status === state.SUBMITTED ||
   journey.status === state.AMEND
 
-const redirectDeleteRefused = (request, h, { journeyId, status }, refusal) => {
+const redirectDeleteRefused = (request, h, { journeyId, status }, reason) => {
   request.logger.info(
-    ...journeyLogArguments(
-      { journeyId, reason: refusal, status },
-      'Delete refused'
-    )
+    ...journeyLogArguments({ journeyId, reason, status }, 'Delete refused')
   )
   return h.redirect(dashboardPath())
 }
