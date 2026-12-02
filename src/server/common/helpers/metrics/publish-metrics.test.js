@@ -15,6 +15,20 @@ import {
   recordEcsLogLines
 } from '../../test-helpers/ecs-log-lines.js'
 
+const FLUSH_FAILURE = 'agent unavailable'
+
+const failEveryFlush = () => {
+  const metricsLogger = {
+    setNamespace: vi.fn(() => metricsLogger),
+    putMetric: vi.fn(() => metricsLogger),
+    flush: vi.fn().mockRejectedValue(new Error(FLUSH_FAILURE))
+  }
+  const getMetricsLogger = vi
+    .spyOn(Metrics.prototype, 'getMetricsLogger')
+    .mockReturnValue(metricsLogger)
+  onTestFinished(() => getMetricsLogger.mockRestore())
+}
+
 describe('publish metrics', () => {
   const ecsLog = recordEcsLogLines()
   const emf = recordEmfDocuments()
@@ -51,15 +65,7 @@ describe('publish metrics', () => {
   })
 
   test('a document that cannot be written is logged at warn with the error, and its metric names and dimensions in the message', async () => {
-    const metricsLogger = {
-      setNamespace: vi.fn(() => metricsLogger),
-      putMetric: vi.fn(() => metricsLogger),
-      flush: vi.fn().mockRejectedValue(new Error('agent unavailable'))
-    }
-    const getMetricsLogger = vi
-      .spyOn(Metrics.prototype, 'getMetricsLogger')
-      .mockReturnValue(metricsLogger)
-    onTestFinished(() => getMetricsLogger.mockRestore())
+    failEveryFlush()
 
     publishMetricsInBackground(
       { dependency: 'address-book', operation: 'list-addresses' },
@@ -76,8 +82,19 @@ describe('publish metrics', () => {
         'log.level': 'warn',
         message:
           'Could not publish metrics external.call.duration, external.call.failure for dependency address-book, operation list-addresses',
-        error: ecsError('agent unavailable')
+        error: ecsError(FLUSH_FAILURE)
       }
     ])
+  })
+
+  test('a document with no dimensions that cannot be written is logged without a dangling "for"', async () => {
+    failEveryFlush()
+
+    countEventInBackground('journey.started')
+
+    await vi.waitFor(() => expect(ecsLog.lines()).toHaveLength(1))
+    expect(ecsLog.lines()[0].message).toBe(
+      'Could not publish metrics journey.started'
+    )
   })
 })
