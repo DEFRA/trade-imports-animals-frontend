@@ -90,14 +90,16 @@ const drivePost = async ({
   }
 }
 
-const expectRefusalLogged = (result, expectedRefusal) =>
+const expectRefusalLogged = async (result, expectedRefusal) => {
+  const { status, concurrencyToken } = await store.get(result.journeyId)
   expectOneLogged(result.logger, {
     level: 'info',
     fields: {
       event: { reference: result.journeyId, reason: expectedRefusal }
     },
-    message: expect.stringMatching(/^Declaration refused for status \S+/)
+    message: `Declaration refused for status ${status}, concurrencyToken ${concurrencyToken}, postedConcurrencyToken ${result.reviewedConcurrencyToken}`
   })
+}
 
 const editElsewhere = (journeyId) =>
   store.seedAnswers(journeyId, { countryOfOrigin: 'DE' })
@@ -157,7 +159,7 @@ describe('#declaration', () => {
       expect(result.response).toEqual({
         redirect: reviewPath(result.journeyId, CHANGED)
       })
-      expectRefusalLogged(
+      await expectRefusalLogged(
         result,
         declaration.DECLARATION_REFUSAL.changedSinceReview
       )
@@ -171,7 +173,10 @@ describe('#declaration', () => {
       expect(result.response).toEqual({
         redirect: reviewPath(result.journeyId, REFUSED)
       })
-      expectRefusalLogged(result, declaration.DECLARATION_REFUSAL.reviewRefused)
+      await expectRefusalLogged(
+        result,
+        declaration.DECLARATION_REFUSAL.reviewRefused
+      )
     })
 
     it('Should log nothing when it renders the declaration', async () => {
@@ -195,7 +200,7 @@ describe('#declaration', () => {
           redirect: reviewPath(result.journeyId)
         })
         expect((await store.get(result.journeyId)).status).toBe('draft')
-        expectRefusalLogged(
+        await expectRefusalLogged(
           result,
           declaration.DECLARATION_REFUSAL.reviewNotRecorded
         )
@@ -225,7 +230,10 @@ describe('#declaration', () => {
         redirect: reviewPath(result.journeyId)
       })
       expect((await store.get(result.journeyId)).status).toBe('draft')
-      expectRefusalLogged(result, declaration.DECLARATION_REFUSAL.unknownStep)
+      await expectRefusalLogged(
+        result,
+        declaration.DECLARATION_REFUSAL.unknownStep
+      )
     })
   })
 })
@@ -443,8 +451,12 @@ describe('#declaration submit against the real records adapter', () => {
       expect(response).toEqual({
         redirect: reviewPath(failed.journeyId, CHANGED)
       })
-      expectRefusalLogged(
-        { journeyId: failed.journeyId, logger },
+      await expectRefusalLogged(
+        {
+          journeyId: failed.journeyId,
+          reviewedConcurrencyToken: failed.reviewedConcurrencyToken,
+          logger
+        },
         declaration.DECLARATION_REFUSAL.changedSinceReview
       )
       expect((await store.get(failed.journeyId)).status).toBe('draft')
