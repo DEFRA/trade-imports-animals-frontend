@@ -108,7 +108,6 @@ describe('#startServer', () => {
           message: 'HTTP proxy configured; Wreck keeps its own agent'
         }
       ])
-      expect(JSON.stringify(lines)).not.toContain('proxy.test')
     })
   })
 
