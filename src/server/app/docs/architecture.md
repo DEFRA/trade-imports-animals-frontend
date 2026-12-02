@@ -226,8 +226,9 @@ dependency and operation. A new client call adds its row there.
 A branch that changes what a request does — a refusal, a redirect away from the
 normal next page, a retry or a fallback — logs once through `request.logger`,
 so the line carries the request's trace id. Log the ids support searches by:
-`journeyId` always, plus the reason and any token or code the decision turned
-on. Log a caught error as `{ err }`, never only its message.
+the journey id as `event.reference` (written through `journeyEventFields`),
+plus the reason and any token or code the decision turned on, named in the
+message. Log a caught error as `{ err }`, never only its message.
 
 A refusal of the user's own input logs nothing: one the user can correct on the
 form as rendered (a blank answer, a typed value that fails its rule, or a
