@@ -349,7 +349,7 @@ export const setlessBase = (title) => ({
  * @param {() => Promise<*>} saveThunk - makes the save.
  * @param {(error: Error) => *} onRecoverableFailure - builds the response for a
  * recoverable backend failure, from the failure itself.
- * @param {object} [ids] - ids to log beside the journey id.
+ * @param {object} [ids] - ids named in the message.
  * @returns {Promise<{value: *}|{failure: *}>} the save's value, or the
  * fallback's response as `failure`.
  */
