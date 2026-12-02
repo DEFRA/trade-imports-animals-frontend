@@ -1,5 +1,5 @@
 import hapi from '@hapi/hapi'
-import { beforeEach, describe, expect, test } from 'vitest'
+import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 
 import { requestLogger } from './request-logger.js'
 import {
@@ -39,7 +39,7 @@ describe('#requestLogger lines', () => {
   const ecsLog = recordEcsLogLines()
   let server
 
-  beforeEach(async () => {
+  beforeAll(async () => {
     server = hapi.server()
     await server.register(requestLogger)
     server.route([
@@ -60,6 +60,8 @@ describe('#requestLogger lines', () => {
       }
     ])
   })
+
+  afterAll(() => server.stop({ timeout: 0 }))
 
   test('Should write a page line with only the request path from the request', async () => {
     await server.inject(PAGE_PATH)
