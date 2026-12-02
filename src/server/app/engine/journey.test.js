@@ -368,6 +368,8 @@ describe('#copyJourney', () => {
   })
 })
 
+const SERVICE_UNAVAILABLE_BODY = 'Service unavailable'
+
 describe('#copyJourney against the backend', () => {
   beforeEach(() => {
     configureRecords(SET_ID, recordsReal)
@@ -399,7 +401,7 @@ describe('#copyJourney against the backend', () => {
     fetchMocker.mockResponses(
       [backendNotification(), { status: 200 }],
       [backendNotification(), { status: 200 }],
-      ['Service unavailable', { status: 503 }],
+      [SERVICE_UNAVAILABLE_BODY, { status: 503 }],
       [backendNotification({ status: 'DELETED' }), { status: 200 }]
     )
     const request = journeyRequest(backendJourneyId, {
@@ -420,6 +422,28 @@ describe('#copyJourney against the backend', () => {
       fields: { event: { reference: backendJourneyId } },
       message: `Copying notification failed to carry its answers — removing the copy for copyJourneyId ${backendJourneyId}`
     })
+  })
+
+  it('Should log the copy that could not be removed under its own journey id', async () => {
+    fetchMocker.mockResponses(
+      [backendNotification(), { status: 200 }],
+      [backendNotification(), { status: 200 }],
+      [SERVICE_UNAVAILABLE_BODY, { status: 503 }],
+      [SERVICE_UNAVAILABLE_BODY, { status: 503 }]
+    )
+    const request = journeyRequest(backendJourneyId, {
+      knownJourneyIds: [backendJourneyId]
+    })
+
+    await expect(attemptCopy(request)).rejects.toThrow()
+
+    expect(request.logger.entries).toContainEqual(
+      expect.objectContaining({
+        'log.level': 'warn',
+        message: `Removing a copy whose carried-answers write failed also failed for sourceJourneyId ${backendJourneyId}`,
+        event: { reference: backendJourneyId }
+      })
+    )
   })
 
   it('Should still carry the error when the carried-answers write fails with one not already logged', async () => {

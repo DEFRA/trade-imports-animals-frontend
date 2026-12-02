@@ -201,12 +201,12 @@ const logCopyRemovalFailed = (
 ) => {
   request.logger.warn(
     {
-      ...journeyEventFields({ journeyId: sourceJourneyId }),
+      ...journeyEventFields({ journeyId: copyJourneyId }),
       ...errFieldUnlessLogged(err)
     },
     messageNaming(
       'Removing a copy whose carried-answers write failed also failed',
-      { copyJourneyId }
+      { sourceJourneyId }
     )
   )
 }
