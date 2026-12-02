@@ -36,15 +36,6 @@ export const addDocumentSubmission = (overrides = {}) => ({
   ...overrides
 })
 
-/**
- * Opens an upload session against a notification, records what the add-a-document form submitted
- * to it and reports the handle the browser returns with.
- *
- * @param {object} upload - the upload to stand up
- * @param {string} upload.journeyId - the notification the upload belongs to
- * @param {object} upload.submission - the submitted fields, `file` as an annotated multipart entry
- * @returns {Promise<{correlationId: string, uploadId: string}>} the handle and the session it opened
- */
 export const submitUploadForJourney = async ({ journeyId, submission }) => {
   const correlationId = randomUUID()
   const { uploadId } = await documentUploadSessions.open({
@@ -60,13 +51,6 @@ export const submitUploadForJourney = async ({ journeyId, submission }) => {
   return { correlationId, uploadId }
 }
 
-/**
- * Drives the documents page the way the upload service returns the browser to it: the submitted
- * form readable from the session it was posted to, and the correlation handle in the query.
- *
- * @param {object} [options] - `driveHandler` options, plus `submission` for what the form posted
- * @returns {Promise<object>} what `driveHandler` reports, plus the session's `uploadId`
- */
 export const driveReturnFromUpload = async ({
   submission = addDocumentSubmission(),
   query = {},
@@ -85,7 +69,6 @@ export const driveReturnFromUpload = async ({
   return { ...result, uploadId }
 }
 
-/** The ECS error fields the logger writes for `err`. */
 export const loggedErrorOf = (err) => ({
   type: err.name,
   message: err.message,
@@ -93,22 +76,11 @@ export const loggedErrorOf = (err) => ({
   ...(err.code === undefined ? {} : { code: err.code })
 })
 
-/**
- * The whole ECS line a documents log call writes: the journey id as its
- * event, the upload id and status as its upload fields, the error and the
- * status the service answered with, and the correlation id and other details
- * named in its message.
- */
 const escapeRegExp = (text) =>
   text.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)
 
-/** Stands for a correlation id the test does not know, in `uploadLine` or `messageForAnyCorrelationId`. */
 export const ANY_CORRELATION_ID = Symbol('any correlation id')
 
-/**
- * The message `message` is logged with, naming some correlation id, whatever
- * it is, and then any other `details`.
- */
 export const messageForAnyCorrelationId = (message, details = {}) => {
   const named = escapeRegExp(
     messageNaming(message, { correlationId: ANY_CORRELATION_ID, ...details })
