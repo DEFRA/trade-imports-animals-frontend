@@ -5,6 +5,7 @@ import {
   driveHandler,
   expectOneLogged,
   expectOneRefusalLogged,
+  expectOneSaveFallbackLogged,
   getHandlerOf,
   postHandlerOf,
   refusingSaves,
@@ -822,12 +823,8 @@ describe('permanent-address — a refused save', () => {
     expect(newAddressOption.checked).toBe(true)
     const [nameField] = cardsFrom(result)[0].addressFields
     expect(nameField.value).toBe(HAND_ENTERED_ADDRESS.nameOrOrganisationName)
-    expect(
-      result.logger.entries.filter(({ message }) =>
-        message.startsWith(
-          'Save failed on a recoverable backend error, fallback response sent'
-        )
-      )
-    ).toHaveLength(1)
+    expectOneSaveFallbackLogged(result.logger, {
+      journeyId: result.journeyId
+    })
   })
 })
