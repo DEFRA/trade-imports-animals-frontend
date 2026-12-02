@@ -19,6 +19,5 @@ export const exactTotalOf = (counts) => {
   if (wholeCounts.length === 0) {
     return undefined
   }
-  const emptySum = BigInt('0')
-  return wholeCounts.reduce((sum, count) => sum + count, emptySum).toString()
+  return wholeCounts.reduce((sum, count) => sum + count, 0n).toString()
 }

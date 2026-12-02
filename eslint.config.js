@@ -100,7 +100,7 @@ export default [
       'no-magic-numbers': [
         'error',
         {
-          ignore: [-1, 0, 1],
+          ignore: [-1, 0, 1, '0n'],
           ignoreDefaultValues: true,
           ignoreArrayIndexes: true
         }
