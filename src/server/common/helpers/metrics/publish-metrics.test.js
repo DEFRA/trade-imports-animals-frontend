@@ -33,7 +33,7 @@ describe('publish metrics', () => {
   const ecsLog = recordEcsLogLines()
   const emf = recordEmfDocuments()
 
-  test('counting an event publishes a count of 1 with exactly the dimensions given', async () => {
+  test('Should publish a count of 1 with exactly the dimensions given when counting an event', async () => {
     countEventInBackground('journey.validation.failure', { page: 'origin' })
 
     const document = await emf.onlyDocument()
@@ -47,7 +47,7 @@ describe('publish metrics', () => {
     expect(document['journey.validation.failure']).toBe(1)
   })
 
-  test('counting an event with frozen dimensions publishes it', async () => {
+  test('Should publish a counted event whose dimensions are frozen', async () => {
     countEventInBackground(
       'external.dependency.error',
       Object.freeze({ dependency: 'redis' })
@@ -56,7 +56,7 @@ describe('publish metrics', () => {
     expect((await emf.onlyDocument()).dependency).toBe('redis')
   })
 
-  test('counting an event with no dimensions publishes it under the empty dimension set', async () => {
+  test('Should publish a counted event with no dimensions under the empty dimension set', async () => {
     countEventInBackground('journey.started')
 
     const document = await emf.onlyDocument()
@@ -64,7 +64,7 @@ describe('publish metrics', () => {
     expect(document['journey.started']).toBe(1)
   })
 
-  test('a document that cannot be written is logged at warn with the error, and its metric names and dimensions in the message', async () => {
+  test('Should log a document that cannot be written at warn with the error, and its metric names and dimensions in the message', async () => {
     failEveryFlush()
 
     publishMetricsInBackground(
@@ -87,7 +87,7 @@ describe('publish metrics', () => {
     ])
   })
 
-  test('a document with no dimensions that cannot be written is logged without a dangling "for"', async () => {
+  test('Should log a document with no dimensions that cannot be written without a dangling "for"', async () => {
     failEveryFlush()
 
     countEventInBackground('journey.started')
