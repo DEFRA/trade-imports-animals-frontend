@@ -22,6 +22,14 @@ describe('#messageNaming', () => {
     )
   })
 
+  test('Should write a list of objects as each item JSON, joined with commas', () => {
+    expect(
+      messageNaming(REFUSED, {
+        scans: [{ uploadId: 'u-1' }, { uploadId: 'u-2' }]
+      })
+    ).toBe(`${REFUSED} for scans {"uploadId":"u-1"},{"uploadId":"u-2"}`)
+  })
+
   test('Should leave out a value that is null, missing, empty text or an empty list', () => {
     expect(
       messageNaming(REFUSED, {
