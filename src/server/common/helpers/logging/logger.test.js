@@ -7,7 +7,7 @@ import {
 describe('createLogger', () => {
   const ecsLog = recordEcsLogLines()
 
-  test('writes a fatal line from a child logger in ECS, with the child bindings', () => {
+  test('Should write a fatal line from a child logger in ECS, with the child bindings', () => {
     createLogger()
       .child({ server: { address: 'redis:6379' } })
       .fatal('Redis unreachable')
@@ -22,7 +22,7 @@ describe('createLogger', () => {
     ])
   })
 
-  test('writes an err as the ECS error with its type, message, own code and stack trace', () => {
+  test('Should write an err as the ECS error with its type, message, own code and stack trace', () => {
     const err = Object.assign(new Error('token stale'), {
       code: 'STALE_CONCURRENCY_TOKEN'
     })
@@ -41,7 +41,7 @@ describe('createLogger', () => {
     ['text', 'access_denied', 'access_denied'],
     ['an object', { reason: 'denied' }, '{"reason":"denied"}']
   ])(
-    'writes an err that is %s, not an Error, as the ECS error message',
+    'Should write an err that is %s, not an Error, as the ECS error message',
     (_kind, err, message) => {
       createLogger().error({ err }, 'Sign-in failed')
 
@@ -56,7 +56,7 @@ describe('createLogger', () => {
     }
   )
 
-  test('writes a field named error that is not an err as it was given', () => {
+  test('Should write a field named error that is not an err as it was given', () => {
     createLogger().warn({ error: { code: 'QUOTA' } }, 'Refused')
 
     expect(ecsLog.lines()[0].error).toEqual({ code: 'QUOTA' })
