@@ -1,4 +1,5 @@
-import { dashboardPath, pagePath, pageRoutePath } from '../paths.js'
+import { dashboardPath, pagePath } from '../paths.js'
+import { confirmationRoutes } from './confirmation-routes.js'
 import * as state from '../../engine/index.js'
 import { softDeleteJourney } from '../../engine/journey.js'
 import { HTTP_STATUS_INTERNAL_SERVER_ERROR } from '../../lib/http-status.js'
@@ -99,20 +100,5 @@ export const deleteNotificationController = ({ page, copy, summaryRowsOf }) => {
         )
   }
 
-  return {
-    routes: [
-      {
-        method: 'GET',
-        path: pageRoutePath(page.slug),
-        options: kit.pageRouteOptions(page),
-        handler: get
-      },
-      {
-        method: 'POST',
-        path: pageRoutePath(page.slug),
-        options: kit.pageRouteOptions(page),
-        handler: post
-      }
-    ]
-  }
+  return { routes: confirmationRoutes({ slug: page.slug, page, get, post }) }
 }

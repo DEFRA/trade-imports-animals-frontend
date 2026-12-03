@@ -1,4 +1,5 @@
-import { dashboardPath, pagePath, pageRoutePath } from '../paths.js'
+import { dashboardPath, pagePath } from '../paths.js'
+import { confirmationRoutes } from './confirmation-routes.js'
 import * as state from '../../engine/index.js'
 import { amendableJourney, amendJourney } from '../../engine/journey.js'
 import { organisationIdOf } from '../../../common/helpers/organisation-id.js'
@@ -13,6 +14,22 @@ const view = 'shared/notification-actions/amend'
 export const AMEND_REFUSAL = Object.freeze({
   notStarted: 'amendment-not-started'
 })
+
+const redirectStarted = (request, h, started) => {
+  request.logger.info(
+    {
+      setId: currentSetId(),
+      journeyId: started.journeyId,
+      organisationId: organisationIdOf(request)
+    },
+    'Amendment started'
+  )
+  return h.redirect(
+    kit.withTrail(pagePath(started.journeyId, kit.CYA_SLUG), [
+      kit.TRAIL_START.dashboard
+    ])
+  )
+}
 
 /**
  * The page that asks a trader to confirm amending a submitted notification.
@@ -93,35 +110,8 @@ export const amendNotificationController = ({
       return h.redirect(dashboardPath())
     }
 
-    request.logger.info(
-      {
-        setId: currentSetId(),
-        journeyId: started.journeyId,
-        organisationId: organisationIdOf(request)
-      },
-      'Amendment started'
-    )
-    return h.redirect(
-      kit.withTrail(pagePath(started.journeyId, kit.CYA_SLUG), [
-        kit.TRAIL_START.dashboard
-      ])
-    )
+    return redirectStarted(request, h, started)
   }
 
-  return {
-    routes: [
-      {
-        method: 'GET',
-        path: pageRoutePath(page.slug),
-        options: kit.pageRouteOptions(page),
-        handler: get
-      },
-      {
-        method: 'POST',
-        path: pageRoutePath(page.slug),
-        options: kit.pageRouteOptions(page),
-        handler: post
-      }
-    ]
-  }
+  return { routes: confirmationRoutes({ slug: page.slug, page, get, post }) }
 }

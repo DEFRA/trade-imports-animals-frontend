@@ -1,4 +1,5 @@
-import { dashboardPath, pagePath, pageRoutePath } from '../paths.js'
+import { dashboardPath, pagePath } from '../paths.js'
+import { confirmationRoutes } from './confirmation-routes.js'
 import * as state from '../../engine/index.js'
 import { cancelAmendJourney } from '../../engine/journey.js'
 import { HTTP_STATUS_INTERNAL_SERVER_ERROR } from '../../lib/http-status.js'
@@ -88,19 +89,6 @@ export const cancelAmendController = ({ page, copy }) => {
   }
 
   return {
-    routes: [
-      {
-        method: 'GET',
-        path: pageRoutePath(kit.CANCEL_AMEND_SLUG),
-        options: kit.pageRouteOptions(page),
-        handler: get
-      },
-      {
-        method: 'POST',
-        path: pageRoutePath(kit.CANCEL_AMEND_SLUG),
-        options: kit.pageRouteOptions(page),
-        handler: post
-      }
-    ]
+    routes: confirmationRoutes({ slug: kit.CANCEL_AMEND_SLUG, page, get, post })
   }
 }
