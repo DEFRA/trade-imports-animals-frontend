@@ -8,6 +8,35 @@ const isAlreadySaved = (pageState, uploadId) =>
     ({ entry: document }) => document.uploadId === uploadId
   )
 
+const saveClaimedEntryOf =
+  ({ renderAfterServiceFailure }) =>
+  (request, h, pageState, entry, correlationId) =>
+    kit.recoverableSave(
+      request,
+      async () => {
+        await state.appendEntry(request, h, 'documents', entry)
+      },
+      async (err) => {
+        request.logger.error(
+          {
+            err,
+            journeyId: pageState.journey.journeyId,
+            uploadId: entry.uploadId,
+            correlationId
+          },
+          'Took on the returned upload but could not save the document'
+        )
+        return renderAfterServiceFailure(request, h, pageState, EMPTY_FORM, {
+          unsavedDocument: { uploadId: entry.uploadId, correlationId }
+        })
+      },
+      {
+        action: 'save-document-taken-on',
+        uploadId: entry.uploadId,
+        correlationId
+      }
+    )
+
 /**
  * The step that takes on the upload a returning browser brought back.
  *
@@ -37,32 +66,7 @@ export const claimReturnedUploadOf = ({
       })
     ).code(HTTP_STATUS_BAD_REQUEST)
 
-  const saveClaimedEntry = (request, h, pageState, entry, correlationId) =>
-    kit.recoverableSave(
-      request,
-      async () => {
-        await state.appendEntry(request, h, 'documents', entry)
-      },
-      async (err) => {
-        request.logger.error(
-          {
-            err,
-            journeyId: pageState.journey.journeyId,
-            uploadId: entry.uploadId,
-            correlationId
-          },
-          'Took on the returned upload but could not save the document'
-        )
-        return renderAfterServiceFailure(request, h, pageState, EMPTY_FORM, {
-          unsavedDocument: { uploadId: entry.uploadId, correlationId }
-        })
-      },
-      {
-        action: 'save-document-taken-on',
-        uploadId: entry.uploadId,
-        correlationId
-      }
-    )
+  const saveClaimedEntry = saveClaimedEntryOf({ renderAfterServiceFailure })
 
   const routeAfterClaim = (request, h, { saveChoice, addsAnother }) =>
     addsAnother ? backToPage(request, h) : leavePage(request, h, saveChoice)

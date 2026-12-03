@@ -68,121 +68,85 @@ const redirectUnlessPageOpens = (page, request, h, current) => {
   return h.redirect(kit.carryTrail(request, askingPagePath(missing, journeyId)))
 }
 
-export const transitCountriesController = ({ page, copy }) => {
-  const validation = transitCountriesValidation(copy)
-  const meta = { ...page, collects: ['transitedCountries'], validation }
+const labelSelectedCountries = (offeredSelected) =>
+  Promise.all(
+    offeredSelected.map(async (code) => ({
+      code,
+      label: await countries.countryDisplayLabel(code)
+    }))
+  )
 
-  const render = async (
-    request,
-    h,
-    current,
-    selected,
-    { errors = {}, status = '', chosen = '', recoverableError = false } = {}
-  ) => {
-    const options =
-      await countries.countryAndSubdivisionOptionsNamedWithCountry()
-    const offered = offeredCodesOf(options)
-    const { offered: offeredSelected } = partitionByOffered(selected, offered)
-    const offeredLabelled = await Promise.all(
-      offeredSelected.map(async (code) => ({
-        code,
-        label: await countries.countryDisplayLabel(code)
-      }))
-    )
-    const chosenLabel = offered.has(chosen)
-      ? await countries.countryDisplayLabel(chosen)
-      : ''
-    const rows = countryRows(offeredLabelled)
-    return h.view(
-      'shared/transport-pages/transit-countries/transit-countries',
-      {
-        ...kit.base(copy.pageTitle, {
-          backLink: kit.trailBackLink(request),
-          journey: current.journey,
-          page,
-          recoverableError
-        }),
-        copy,
-        errors,
-        errorSummary: kit.errorSummary(errors),
-        countryItems: [
-          { value: '', text: copy.country.selectText },
-          ...options
-        ],
-        selectedCountries: offeredSelected,
-        countryRows: rows,
-        countriesTable: countriesTable(rows, copy),
-        hasCountries: offeredSelected.length > 0,
-        showCountryField:
-          Object.keys(errors).length > 0 ||
-          offeredSelected.length < MAX_TRANSITED_COUNTRIES,
-        atLimit: offeredSelected.length >= MAX_TRANSITED_COUNTRIES,
-        limitMessage: copy.limitReached(MAX_TRANSITED_COUNTRIES),
-        chosenValue: chosen,
-        chosenLabel,
-        status
-      }
-    )
-  }
+const renderTransitCountries = async (
+  { page, copy },
+  request,
+  h,
+  current,
+  selected,
+  { errors = {}, status = '', chosen = '', recoverableError = false } = {}
+) => {
+  const options = await countries.countryAndSubdivisionOptionsNamedWithCountry()
+  const offered = offeredCodesOf(options)
+  const { offered: offeredSelected } = partitionByOffered(selected, offered)
+  const offeredLabelled = await labelSelectedCountries(offeredSelected)
+  const chosenLabel = offered.has(chosen)
+    ? await countries.countryDisplayLabel(chosen)
+    : ''
+  const rows = countryRows(offeredLabelled)
+  return h.view('shared/transport-pages/transit-countries/transit-countries', {
+    ...kit.base(copy.pageTitle, {
+      backLink: kit.trailBackLink(request),
+      journey: current.journey,
+      page,
+      recoverableError
+    }),
+    copy,
+    errors,
+    errorSummary: kit.errorSummary(errors),
+    countryItems: [{ value: '', text: copy.country.selectText }, ...options],
+    selectedCountries: offeredSelected,
+    countryRows: rows,
+    countriesTable: countriesTable(rows, copy),
+    hasCountries: offeredSelected.length > 0,
+    showCountryField:
+      Object.keys(errors).length > 0 ||
+      offeredSelected.length < MAX_TRANSITED_COUNTRIES,
+    atLimit: offeredSelected.length >= MAX_TRANSITED_COUNTRIES,
+    limitMessage: copy.limitReached(MAX_TRANSITED_COUNTRIES),
+    chosenValue: chosen,
+    chosenLabel,
+    status
+  })
+}
 
-  const withLimitNotice = (message, selected) =>
-    selected.length >= MAX_TRANSITED_COUNTRIES
-      ? `${message} ${copy.limitReached(MAX_TRANSITED_COUNTRIES)}`
-      : message
+const withLimitNotice = (copy, message, selected) =>
+  selected.length >= MAX_TRANSITED_COUNTRIES
+    ? `${message} ${copy.limitReached(MAX_TRANSITED_COUNTRIES)}`
+    : message
 
-  const addRefusal = async (chosen, selected, offered) => {
-    const reason = addRefusalReason(chosen, selected, offered)
-    return (
-      reason && { reason, message: await refusalMessage(copy, reason, chosen) }
-    )
-  }
+const addRefusal = async (copy, chosen, selected, offered) => {
+  const reason = addRefusalReason(chosen, selected, offered)
+  return (
+    reason && { reason, message: await refusalMessage(copy, reason, chosen) }
+  )
+}
 
-  const logRefusalUnlessUsersOwnInput = (
-    request,
-    refusal,
-    { errors, chosen }
-  ) => {
-    if (!isUsersOwnInputRefusal(refusal.reason)) {
-      kit.logRefusal(request, {
-        fieldErrors: errors,
-        reason: refusal.reason,
-        code: chosen
-      })
-    }
-  }
-  const postAdd = async (request, h, current, selected) => {
-    const chosen = String(request.payload?.[COUNTRY_FIELD] ?? '').trim()
-    const offered = await loadOfferedCodes()
-    const refusal = await addRefusal(chosen, selected, offered)
-    if (refusal) {
-      const errors = { [COUNTRY_FIELD]: refusal.message }
-      logRefusalUnlessUsersOwnInput(request, refusal, { errors, chosen })
-      return (
-        await render(request, h, current, selected, { errors, chosen })
-      ).code(HTTP_STATUS_BAD_REQUEST)
-    }
-    const added = [...selected, chosen]
-    const chosenLabel = await countries.countryDisplayLabel(chosen)
-    return render(request, h, current, added, {
-      status: withLimitNotice(copy.added(chosenLabel), added)
+const logRefusalUnlessUsersOwnInput = (
+  request,
+  refusal,
+  { errors, chosen }
+) => {
+  if (!isUsersOwnInputRefusal(refusal.reason)) {
+    kit.logRefusal(request, {
+      fieldErrors: errors,
+      reason: refusal.reason,
+      code: chosen
     })
   }
+}
 
-  const postRemove = async (request, h, current, selected, code) => {
-    const remaining = selected.filter((entry) => entry !== code)
-    const codeLabel = await countries.countryDisplayLabel(code)
-    return render(request, h, current, remaining, {
-      status: copy.removed(codeLabel)
-    })
-  }
-
-  const renderSaveUnavailable = async (request, h, current, selected) => {
-    return (
-      await render(request, h, current, selected, { recoverableError: true })
-    ).code(HTTP_STATUS_INTERNAL_SERVER_ERROR)
-  }
-
-  const postContinue = async (request, h, current, payload, selected) => {
+const continueHandler =
+  ({ page, validation, render }) =>
+  async (request, h, current, payload, selected) => {
     const { answers, errors, refusal } = await validation.onSubmit(payload)
     if (hasErrors(errors)) {
       kit.logRefusal(request, { fieldErrors: errors, ...refusal })
@@ -197,7 +161,12 @@ export const transitCountriesController = ({ page, copy }) => {
       async () => {
         committed = await state.commit(request, h, answers)
       },
-      () => renderSaveUnavailable(request, h, current, selected)
+      async () =>
+        (
+          await render(request, h, current, selected, {
+            recoverableError: true
+          })
+        ).code(HTTP_STATUS_INTERNAL_SERVER_ERROR)
     )
     if (failure) {
       return failure
@@ -205,6 +174,41 @@ export const transitCountriesController = ({ page, copy }) => {
 
     return h.redirect(kit.nextTarget(request, page, committed.scope))
   }
+
+export const transitCountriesController = ({ page, copy }) => {
+  const validation = transitCountriesValidation(copy)
+  const meta = { ...page, collects: ['transitedCountries'], validation }
+
+  const render = (...renderArguments) =>
+    renderTransitCountries({ page, copy }, ...renderArguments)
+
+  const postAdd = async (request, h, current, selected) => {
+    const chosen = String(request.payload?.[COUNTRY_FIELD] ?? '').trim()
+    const offered = await loadOfferedCodes()
+    const refusal = await addRefusal(copy, chosen, selected, offered)
+    if (refusal) {
+      const errors = { [COUNTRY_FIELD]: refusal.message }
+      logRefusalUnlessUsersOwnInput(request, refusal, { errors, chosen })
+      return (
+        await render(request, h, current, selected, { errors, chosen })
+      ).code(HTTP_STATUS_BAD_REQUEST)
+    }
+    const added = [...selected, chosen]
+    const chosenLabel = await countries.countryDisplayLabel(chosen)
+    return render(request, h, current, added, {
+      status: withLimitNotice(copy, copy.added(chosenLabel), added)
+    })
+  }
+
+  const postRemove = async (request, h, current, selected, code) => {
+    const remaining = selected.filter((entry) => entry !== code)
+    const codeLabel = await countries.countryDisplayLabel(code)
+    return render(request, h, current, remaining, {
+      status: copy.removed(codeLabel)
+    })
+  }
+
+  const postContinue = continueHandler({ page, validation, render })
 
   const get = async (request, h) => {
     const current = await state.get(request, h)

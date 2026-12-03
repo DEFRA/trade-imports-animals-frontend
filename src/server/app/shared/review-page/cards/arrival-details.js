@@ -7,6 +7,36 @@ import { dateText, toArray } from '../rows/value-text.js'
 
 const transitCountriesApply = (scope) => scope.has('transitedCountries')
 
+const transitCountriesGroups = async (
+  { copy, transitCountriesPage },
+  { journeyId, changeLinkTrail, answers, scope, readOnly }
+) => {
+  if (!transitCountriesApply(scope)) {
+    return []
+  }
+  const labels = await Promise.all(
+    toArray(answers.transitedCountries).map(countries.countryDisplayLabel)
+  )
+  return [
+    {
+      heading: copy.groups.transitCountries,
+      rows: [
+        {
+          ...row(copy.rows.transitedCountries, labels.join(', ')),
+          ...editableActions({
+            readOnly,
+            actions: changeAction(
+              { journeyId, changeLinkTrail },
+              transitCountriesPage.slug,
+              copy.hidden.rows.transitCountries
+            )
+          })
+        }
+      ]
+    }
+  ]
+}
+
 /**
  * The arrival details card of a set's review.
  *
@@ -25,39 +55,6 @@ export const arrivalDetailsCardOf = ({
   portOfEntryPage,
   transitCountriesPage
 }) => {
-  const transitCountriesGroups = async ({
-    journeyId,
-    changeLinkTrail,
-    answers,
-    scope,
-    readOnly
-  }) => {
-    if (!transitCountriesApply(scope)) {
-      return []
-    }
-    const labels = await Promise.all(
-      toArray(answers.transitedCountries).map(countries.countryDisplayLabel)
-    )
-    return [
-      {
-        heading: copy.groups.transitCountries,
-        rows: [
-          {
-            ...row(copy.rows.transitedCountries, labels.join(', ')),
-            ...editableActions({
-              readOnly,
-              actions: changeAction(
-                { journeyId, changeLinkTrail },
-                transitCountriesPage.slug,
-                copy.hidden.rows.transitCountries
-              )
-            })
-          }
-        ]
-      }
-    ]
-  }
-
   return async ({ journeyId, changeLinkTrail, answers, scope, readOnly }) => ({
     id: 'arrivalDetails',
     title: copy.cards.arrivalDetails,
@@ -88,12 +85,15 @@ export const arrivalDetailsCardOf = ({
         answers.transportDocumentReference
       )
     ],
-    groups: await transitCountriesGroups({
-      journeyId,
-      changeLinkTrail,
-      answers,
-      scope,
-      readOnly
-    })
+    groups: await transitCountriesGroups(
+      { copy, transitCountriesPage },
+      {
+        journeyId,
+        changeLinkTrail,
+        answers,
+        scope,
+        readOnly
+      }
+    )
   })
 }

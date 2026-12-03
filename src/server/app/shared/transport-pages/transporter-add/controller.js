@@ -24,22 +24,9 @@ const logRefusalUnlessNothingWasChosen = (
   }
 }
 
-export const transporterAddController = ({
-  page,
-  transportersPage,
-  commercialTransporterDetailsPage,
-  privateTransporterDetailsPage,
-  copy
-}) => {
-  const fields = compose(
-    requiredOneOf(
-      'transporterType',
-      transportReference.transporterTypes(),
-      copy.errors.transporterTypeRequired
-    )
-  )
-
-  const render = (request, h, journey, values, { errors = {} } = {}) =>
+const renderHandler =
+  ({ page, transportersPage, copy }) =>
+  (request, h, journey, values, { errors = {} } = {}) =>
     h.view('shared/transport-pages/transporter-add/transporter-add', {
       ...kit.base(copy.title, {
         backLink: kit.carryTrail(
@@ -55,6 +42,23 @@ export const transporterAddController = ({
       errors,
       errorSummary: kit.errorSummary(errors)
     })
+
+export const transporterAddController = ({
+  page,
+  transportersPage,
+  commercialTransporterDetailsPage,
+  privateTransporterDetailsPage,
+  copy
+}) => {
+  const fields = compose(
+    requiredOneOf(
+      'transporterType',
+      transportReference.transporterTypes(),
+      copy.errors.transporterTypeRequired
+    )
+  )
+
+  const render = renderHandler({ page, transportersPage, copy })
 
   const get = async (request, h) => {
     const { journey, answers, flowOnlyAnswers } = await state.get(request, h)

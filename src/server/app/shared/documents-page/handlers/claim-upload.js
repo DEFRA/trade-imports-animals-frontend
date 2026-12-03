@@ -50,6 +50,25 @@ const takeOn = async (request, ids, form, upload) => {
     : { entry }
 }
 
+const findRegisteredUpload = async (request, { journeyId, correlationId }) => {
+  const lookup = await callOrRefuse(
+    request,
+    { journeyId, uploadId: null, correlationId },
+    () => documentUploads.findByCorrelationId({ journeyId, correlationId })
+  )
+  if (lookup.takeOnFailed) {
+    return lookup
+  }
+  if (!lookup.value) {
+    request.logger.info(
+      { journeyId, correlationId },
+      'Returned upload is not registered against this notification'
+    )
+    return null
+  }
+  return { registered: lookup.value }
+}
+
 /**
  * The claim step of a set's documents page, worded by its copy.
  *
@@ -78,22 +97,14 @@ export const claimUploadOf = ({ copy, maxDocuments }) => {
 
   return async (request, correlationId, pageState) => {
     const journeyId = pageState.journey.journeyId
-    const lookup = await callOrRefuse(
-      request,
-      { journeyId, uploadId: null, correlationId },
-      () => documentUploads.findByCorrelationId({ journeyId, correlationId })
-    )
-    if (lookup.takeOnFailed) {
+    const lookup = await findRegisteredUpload(request, {
+      journeyId,
+      correlationId
+    })
+    if (!lookup?.registered) {
       return lookup
     }
-    const registered = lookup.value
-    if (!registered) {
-      request.logger.info(
-        { journeyId, correlationId },
-        'Returned upload is not registered against this notification'
-      )
-      return null
-    }
+    const { registered } = lookup
 
     const ids = { journeyId, uploadId: registered.uploadId, correlationId }
     const session = await callOrRefuse(request, ids, () =>

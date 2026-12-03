@@ -67,54 +67,21 @@ const getFile = async (request, h) => {
   return fileResponse(h, await documentUploads.streamFile(uploadId))
 }
 
-/**
- * The documents page of a set: the add-a-document form, the list of documents added, their scan
- * status and their files, worded by the set's copy.
- *
- * @param {object} binding
- * @param {object} binding.page - the set's documents page.
- * @param {object} binding.copy - the set's documents copy.
- * @param {number} binding.maxDocuments - how many documents a notification may hold.
- * @returns {{meta: object, routes: object[]}} the page's dispatch meta and its routes.
- */
-export const documentsPageController = ({ page, copy, maxDocuments }) => {
-  const validation = documentsValidation(copy)
-  const meta = { ...page, collects: ['documents'], validation }
-
-  const claimUpload = claimUploadOf({ copy, maxDocuments })
-  const { capacityExceededError, documentAddErrors, fileRequiredFieldError } =
-    documentFormErrors({ copy, maxDocuments })
-
-  const render = renderOf({
-    view: 'shared/documents-page/template',
-    page,
-    copy,
-    sharedCopy,
-    maxDocuments
-  })
-
-  const addFormSessionFields = async (request, journeyId) => {
-    try {
-      return await addFormSession(request, journeyId, page)
-    } catch (err) {
-      request.logger.error(
-        { err, status: err.status, journeyId },
-        'Could not open an upload session'
-      )
-      return {}
-    }
+const addFormSessionFieldsOf = (page) => async (request, journeyId) => {
+  try {
+    return await addFormSession(request, journeyId, page)
+  } catch (err) {
+    request.logger.error(
+      { err, status: err.status, journeyId },
+      'Could not open an upload session'
+    )
+    return {}
   }
+}
 
-  const backToPage = (request, h) =>
-    h.redirect(documentsPageHref(request, request.params.journeyId, page))
-
-  const renderAfterServiceFailure = async (
-    request,
-    h,
-    pageState,
-    values,
-    { unsavedDocument } = {}
-  ) =>
+const renderAfterServiceFailureOf =
+  ({ render, addFormSessionFields }) =>
+  async (request, h, pageState, values, { unsavedDocument } = {}) =>
     (
       await render(request, h, pageState, values, {
         extra: {
@@ -125,6 +92,13 @@ export const documentsPageController = ({ page, copy, maxDocuments }) => {
       })
     ).code(HTTP_STATUS_INTERNAL_SERVER_ERROR)
 
+const leavePageOf = ({
+  page,
+  copy,
+  render,
+  addFormSessionFields,
+  renderAfterServiceFailure
+}) => {
   const continueToNextPage = async (request, h, pageState, saveChoice) =>
     h.redirect(kit.nextTarget(request, page, pageState.scope, { saveChoice }))
 
@@ -141,7 +115,7 @@ export const documentsPageController = ({ page, copy, maxDocuments }) => {
     ).code(HTTP_STATUS_BAD_REQUEST)
   }
 
-  const leavePage = async (request, h, saveChoice) => {
+  return async (request, h, saveChoice) => {
     const pageState = await loadPage(request, h)
     if (saveChoice.hubExit) {
       return continueToNextPage(request, h, pageState, saveChoice)
@@ -164,36 +138,18 @@ export const documentsPageController = ({ page, copy, maxDocuments }) => {
     }
     return continueToNextPage(request, h, pageState, saveChoice)
   }
+}
 
-  const get = async (request, h) => {
-    const pageState = await loadPage(request, h)
-    const correlationId = returnedCorrelationId(request)
-    if (correlationId) {
-      return claimReturnedUpload(request, h, pageState, correlationId)
-    }
-    const addForm = await addFormSessionFields(
-      request,
-      pageState.journey.journeyId
-    )
-    return render(request, h, pageState, EMPTY_FORM, { extra: addForm })
-  }
+const refuseUnaddedDocumentOf = ({
+  copy,
+  maxDocuments,
+  render,
+  addFormSessionFields
+}) => {
+  const { capacityExceededError, documentAddErrors, fileRequiredFieldError } =
+    documentFormErrors({ copy, maxDocuments })
 
-  const claimReturnedUpload = claimReturnedUploadOf({
-    claimUpload,
-    render,
-    addFormSessionFields,
-    renderAfterServiceFailure,
-    backToPage,
-    leavePage
-  })
-
-  const postRemove = removeDocumentOf({
-    render,
-    addFormSessionFields,
-    backToPage
-  })
-
-  const refuseUnaddedDocument = async (request, h, payload) => {
+  return async (request, h, payload) => {
     const pageState = await loadPage(request, h)
     const journeyId = pageState.journey.journeyId
     const values = documentFromPayload(payload)
@@ -221,6 +177,119 @@ export const documentsPageController = ({ page, copy, maxDocuments }) => {
         extra: addForm
       })
     ).code(HTTP_STATUS_BAD_REQUEST)
+  }
+}
+
+const routesOf = (page, { get, post }) => [
+  {
+    method: 'GET',
+    path: pageRoutePath(page.slug),
+    options: pageRouteOptions(page),
+    handler: get
+  },
+  {
+    method: 'POST',
+    path: pageRoutePath(page.slug),
+    options: pageRouteOptions(page),
+    handler: post
+  },
+  {
+    method: 'GET',
+    path: pageRoutePath(`${page.slug}/status`),
+    options: pageRouteOptions(page),
+    handler: getStatus
+  },
+  {
+    method: 'GET',
+    path: pageRoutePath(`${page.slug}/{uploadId}/file`),
+    options: {
+      ...pageRouteOptions(page),
+      validate: {
+        params: Joi.object({
+          journeyId: Joi.string().required(),
+          uploadId: Joi.string().pattern(UPLOAD_ID_PATTERN).required()
+        })
+      }
+    },
+    handler: getFile
+  }
+]
+
+/**
+ * The documents page of a set: the add-a-document form, the list of documents added, their scan
+ * status and their files, worded by the set's copy.
+ *
+ * @param {object} binding
+ * @param {object} binding.page - the set's documents page.
+ * @param {object} binding.copy - the set's documents copy.
+ * @param {number} binding.maxDocuments - how many documents a notification may hold.
+ * @returns {{meta: object, routes: object[]}} the page's dispatch meta and its routes.
+ */
+export const documentsPageController = ({ page, copy, maxDocuments }) => {
+  const validation = documentsValidation(copy)
+  const meta = { ...page, collects: ['documents'], validation }
+
+  const claimUpload = claimUploadOf({ copy, maxDocuments })
+
+  const render = renderOf({
+    view: 'shared/documents-page/template',
+    page,
+    copy,
+    sharedCopy,
+    maxDocuments
+  })
+
+  const addFormSessionFields = addFormSessionFieldsOf(page)
+
+  const backToPage = (request, h) =>
+    h.redirect(documentsPageHref(request, request.params.journeyId, page))
+
+  const renderAfterServiceFailure = renderAfterServiceFailureOf({
+    render,
+    addFormSessionFields
+  })
+
+  const leavePage = leavePageOf({
+    page,
+    copy,
+    render,
+    addFormSessionFields,
+    renderAfterServiceFailure
+  })
+
+  const claimReturnedUpload = claimReturnedUploadOf({
+    claimUpload,
+    render,
+    addFormSessionFields,
+    renderAfterServiceFailure,
+    backToPage,
+    leavePage
+  })
+
+  const postRemove = removeDocumentOf({
+    render,
+    addFormSessionFields,
+    backToPage
+  })
+
+  const refuseUnaddedDocument = refuseUnaddedDocumentOf({
+    copy,
+    maxDocuments,
+    render,
+    addFormSessionFields
+  })
+
+  const get = async (request, h) => {
+    const pageState = await loadPage(request, h)
+    const correlationId = returnedCorrelationId(request)
+    if (correlationId) {
+      return claimReturnedUpload(request, h, pageState, correlationId)
+    }
+    const addForm = await addFormSessionFields(
+      request,
+      pageState.journey.journeyId
+    )
+    return render(request, h, pageState, EMPTY_FORM, { extra: addForm })
   }
 
   const retryTakingOnTheUpload = async (request, h, correlationId) => {
@@ -255,40 +324,5 @@ export const documentsPageController = ({ page, copy, maxDocuments }) => {
     return leavePage(request, h, kit.requestSaveChoice(request))
   }
 
-  const routes = [
-    {
-      method: 'GET',
-      path: pageRoutePath(page.slug),
-      options: pageRouteOptions(page),
-      handler: get
-    },
-    {
-      method: 'POST',
-      path: pageRoutePath(page.slug),
-      options: pageRouteOptions(page),
-      handler: post
-    },
-    {
-      method: 'GET',
-      path: pageRoutePath(`${page.slug}/status`),
-      options: pageRouteOptions(page),
-      handler: getStatus
-    },
-    {
-      method: 'GET',
-      path: pageRoutePath(`${page.slug}/{uploadId}/file`),
-      options: {
-        ...pageRouteOptions(page),
-        validate: {
-          params: Joi.object({
-            journeyId: Joi.string().required(),
-            uploadId: Joi.string().pattern(UPLOAD_ID_PATTERN).required()
-          })
-        }
-      },
-      handler: getFile
-    }
-  ]
-
-  return { meta, routes }
+  return { meta, routes: routesOf(page, { get, post }) }
 }

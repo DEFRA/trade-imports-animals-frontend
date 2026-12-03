@@ -11,21 +11,20 @@ import { loadPage } from './load-page.js'
 const documentAt = (answers, evaluation, index) =>
   state.collectionView(answers, ['documents'], evaluation)[index]?.entry
 
-/**
- * The remove step of a set's documents page.
- *
- * @param {object} steps
- * @param {Function} steps.render - renders the page.
- * @param {Function} steps.addFormSessionFields - opens the add form's upload session.
- * @param {Function} steps.backToPage - redirects to the documents page.
- * @returns {Function} `(request, h, index, { retryUploadId }) => Promise<object>`: removes the
- *   document at the index, or retries the removal left unsaved for the given upload.
- */
-export const removeDocumentOf = ({
-  render,
-  addFormSessionFields,
-  backToPage
-}) => {
+const removeUpload = async (request, uploadId) => {
+  try {
+    await documentUploads.remove(uploadId)
+    return true
+  } catch (err) {
+    request.logger.warn(
+      { journeyId: request.params.journeyId, uploadId, err },
+      'Document not removed: upload service failed, document kept'
+    )
+    return false
+  }
+}
+
+const retryStepsOf = ({ render, addFormSessionFields, backToPage }) => {
   const renderRemovalLeftToRetry = async (
     request,
     h,
@@ -64,6 +63,30 @@ export const removeDocumentOf = ({
     }
     return backToPage(request, h)
   }
+
+  return { renderRemovalLeftToRetry, retryProjectionSave }
+}
+
+/**
+ * The remove step of a set's documents page.
+ *
+ * @param {object} steps
+ * @param {Function} steps.render - renders the page.
+ * @param {Function} steps.addFormSessionFields - opens the add form's upload session.
+ * @param {Function} steps.backToPage - redirects to the documents page.
+ * @returns {Function} `(request, h, index, { retryUploadId }) => Promise<object>`: removes the
+ *   document at the index, or retries the removal left unsaved for the given upload.
+ */
+export const removeDocumentOf = ({
+  render,
+  addFormSessionFields,
+  backToPage
+}) => {
+  const { renderRemovalLeftToRetry, retryProjectionSave } = retryStepsOf({
+    render,
+    addFormSessionFields,
+    backToPage
+  })
 
   const postRemove = async (
     request,
@@ -106,17 +129,8 @@ export const removeDocumentOf = ({
     }
 
     if (entry.uploadId && !retryUploadId) {
-      try {
-        await documentUploads.remove(entry.uploadId)
-      } catch (err) {
-        request.logger.warn(
-          {
-            journeyId: request.params.journeyId,
-            uploadId: entry.uploadId,
-            err
-          },
-          'Document not removed: upload service failed, document kept'
-        )
+      const removed = await removeUpload(request, entry.uploadId)
+      if (!removed) {
         return backToPage(request, h)
       }
     }

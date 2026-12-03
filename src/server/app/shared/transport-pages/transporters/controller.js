@@ -73,31 +73,21 @@ const restartTransporterTypeIfAbandoned = async (
   await state.commit(request, h, transporterTypeRestartPatch())
 }
 
-export const transportersController = ({ page, transporterAddPage, copy }) => {
-  const validation = transportersValidation(copy)
-  const {
-    matchingTransporters,
-    shownCountMessages,
-    transporterRows,
-    transporterTableRows
-  } = transporterListRows(copy)
-  const meta = {
-    ...page,
-    collects: [
-      'transporterType',
-      'commercialTransporter',
-      'privateTransporter'
-    ],
-    validation
-  }
-
-  const render = async (
+const renderHandler =
+  ({ page, transporterAddPage, copy, listRows }) =>
+  async (
     request,
     h,
     current,
     values,
     { errors = {}, recoverableError = false, successBanner = null } = {}
   ) => {
+    const {
+      matchingTransporters,
+      shownCountMessages,
+      transporterRows,
+      transporterTableRows
+    } = listRows
     const { journey } = current
     const query = String(values.query ?? '')
     const available = await availableTransporters(request)
@@ -137,36 +127,9 @@ export const transportersController = ({ page, transporterAddPage, copy }) => {
     })
   }
 
-  const get = async (request, h) => {
-    const current = await state.get(request, h)
-    const { answers, storedAnswers, flowOnlyAnswers } = current
-    const { errors } = await validation.onStored(answers, {
-      request,
-      storedAnswers
-    })
-    await restartTransporterTypeIfAbandoned(
-      request,
-      h,
-      answers,
-      flowOnlyAnswers,
-      current.journey.journeyId
-    )
-    const successBanner = await takeAddedTransporterBanner(
-      request,
-      h,
-      flowOnlyAnswers,
-      copy.addedBanner
-    )
-    return render(
-      request,
-      h,
-      current,
-      { selectedId: await selectedIdFor(request, answers) },
-      { errors, successBanner }
-    )
-  }
-
-  const post = async (request, h) => {
+const postHandler =
+  ({ page, validation, render }) =>
+  async (request, h) => {
     const payload = request.payload ?? {}
     const query = String(payload.search ?? '')
 
@@ -221,6 +184,52 @@ export const transportersController = ({ page, transporterAddPage, copy }) => {
     const { scope } = committed
     return h.redirect(kit.nextTarget(request, page, scope))
   }
+
+export const transportersController = ({ page, transporterAddPage, copy }) => {
+  const validation = transportersValidation(copy)
+  const listRows = transporterListRows(copy)
+  const meta = {
+    ...page,
+    collects: [
+      'transporterType',
+      'commercialTransporter',
+      'privateTransporter'
+    ],
+    validation
+  }
+
+  const render = renderHandler({ page, transporterAddPage, copy, listRows })
+
+  const get = async (request, h) => {
+    const current = await state.get(request, h)
+    const { answers, storedAnswers, flowOnlyAnswers } = current
+    const { errors } = await validation.onStored(answers, {
+      request,
+      storedAnswers
+    })
+    await restartTransporterTypeIfAbandoned(
+      request,
+      h,
+      answers,
+      flowOnlyAnswers,
+      current.journey.journeyId
+    )
+    const successBanner = await takeAddedTransporterBanner(
+      request,
+      h,
+      flowOnlyAnswers,
+      copy.addedBanner
+    )
+    return render(
+      request,
+      h,
+      current,
+      { selectedId: await selectedIdFor(request, answers) },
+      { errors, successBanner }
+    )
+  }
+
+  const post = postHandler({ page, validation, render })
 
   return { meta, routes: kit.pageRoutes(page, { get, post }) }
 }

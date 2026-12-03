@@ -141,6 +141,16 @@ const saveTransporterToAddressBook = async (request, values) =>
     WIRE_PRIVATE
   )
 
+const formErrorsOf = async (copy, payload) => {
+  const { errors } = validate(await privateFields(copy), payload)
+  return Object.fromEntries(
+    FIELD_ORDER.filter((field) => errors?.[field]).map((field) => [
+      field,
+      errors[field]
+    ])
+  )
+}
+
 export const privateTransporterDetailsController = ({
   page,
   transportersPage,
@@ -200,22 +210,12 @@ export const privateTransporterDetailsController = ({
     return render(request, h, journey, values, { errors })
   }
 
-  const formErrors = async (payload) => {
-    const { errors } = validate(await privateFields(copy), payload)
-    return Object.fromEntries(
-      FIELD_ORDER.filter((field) => errors?.[field]).map((field) => [
-        field,
-        errors[field]
-      ])
-    )
-  }
-
   const post = saveTransporterDetails({
     transporterType: PRIVATE,
     transportersPage,
     transporterAddPage,
     trimmedValues,
-    formErrors,
+    formErrors: (payload) => formErrorsOf(copy, payload),
     record: privateTransporterRecord,
     render,
     saveTransporterToAddressBook

@@ -11,38 +11,26 @@ import { meansOfTransportLabel } from '../means-of-transport-label.js'
 import { arrivalWindow } from './arrival-window.js'
 import { portOfEntryValidation } from './validate.js'
 
-export const portOfEntryController = ({ page, copy }) => {
-  const validation = portOfEntryValidation(copy)
-  const meta = {
-    ...page,
-    collects: [
-      'arrivalDateAtPort',
-      'portOfEntry',
-      'meansOfTransport',
-      'transportIdentification',
-      'transportDocumentReference'
-    ],
-    validation
-  }
+const portItems = async (copy, selected) => [
+  { value: '', text: copy.port.selectText },
+  ...(await ports.portOptions()).map((option) => ({
+    ...option,
+    selected: option.value === selected
+  }))
+]
 
-  const portItems = async (selected) => [
-    { value: '', text: copy.port.selectText },
-    ...(await ports.portOptions()).map((option) => ({
-      ...option,
-      selected: option.value === selected
-    }))
-  ]
+const meansItems = (copy, selected) => [
+  { value: '', text: copy.means.selectText },
+  ...transportReference.meansOfTransport().map((code) => ({
+    value: code,
+    text: meansOfTransportLabel(copy.means.options, code),
+    selected: code === selected
+  }))
+]
 
-  const meansItems = (selected) => [
-    { value: '', text: copy.means.selectText },
-    ...transportReference.meansOfTransport().map((code) => ({
-      value: code,
-      text: meansOfTransportLabel(copy.means.options, code),
-      selected: code === selected
-    }))
-  ]
-
-  const render = async (
+const renderHandler =
+  ({ page, copy }) =>
+  async (
     request,
     h,
     current,
@@ -63,8 +51,8 @@ export const portOfEntryController = ({ page, copy }) => {
       values,
       errors,
       errorSummary: kit.errorSummary(errors),
-      portItems: await portItems(values.portOfEntry),
-      meansItems: meansItems(values.meansOfTransport),
+      portItems: await portItems(copy, values.portOfEntry),
+      meansItems: meansItems(copy, values.meansOfTransport),
       arrivalDate: kit.dateField('arrivalDateAtPort', {
         label: copy.arrivalDate.label,
         hint: copy.arrivalDate.hint,
@@ -76,6 +64,22 @@ export const portOfEntryController = ({ page, copy }) => {
       })
     })
   }
+
+export const portOfEntryController = ({ page, copy }) => {
+  const validation = portOfEntryValidation(copy)
+  const meta = {
+    ...page,
+    collects: [
+      'arrivalDateAtPort',
+      'portOfEntry',
+      'meansOfTransport',
+      'transportIdentification',
+      'transportDocumentReference'
+    ],
+    validation
+  }
+
+  const render = renderHandler({ page, copy })
 
   const get = async (request, h) => {
     const current = await state.get(request, h)

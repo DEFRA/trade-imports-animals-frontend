@@ -27,6 +27,115 @@ const saveButtonsUploadPath = (extra, addFormClosed) =>
     ? undefined
     : extra.uploadPath
 
+const addFormStateOf = (
+  { copy, maxDocuments },
+  documents,
+  uploadFormUnavailable
+) => {
+  const atCapacity = atDocumentCapacity(documents, maxDocuments)
+  return {
+    addFormClosed: uploadFormUnavailable || atCapacity,
+    addFormClosedReason: atCapacity
+      ? copy.errors.maxDocuments(maxDocuments)
+      : copy.errors.uploadUnavailable
+  }
+}
+
+const errorSummaryOf = (
+  { copy, sharedCopy, maxDocuments },
+  documents,
+  { errors, summaryErrors, uploadFormUnavailable }
+) => {
+  const { uploadUnavailableError } = documentFormErrors({ copy, maxDocuments })
+  const errorList = [
+    ...rejectedErrors(copy, documents),
+    ...summaryErrors,
+    ...(kit.errorSummary(errors)?.errorList ?? []),
+    ...(uploadFormUnavailable ? uploadUnavailableError() : [])
+  ]
+  return errorList.length
+    ? { titleText: sharedCopy.errorSummary.title, errorList }
+    : null
+}
+
+const uploadLimitsOf = ({ copy, maxDocuments }) => ({
+  acceptAttribute: ACCEPT_ATTRIBUTE,
+  allowedFileTypesHint: allowedFileTypesHint(copy),
+  maxFileSizeLabel: MAX_FILE_SIZE_LABEL,
+  maxFileSize: MAX_FILE_SIZE_BYTES,
+  maxDocuments,
+  oversizeFileMessage: oversizeMessage(copy)
+})
+
+const renderDocumentsPage = async (
+  binding,
+  request,
+  h,
+  { journey, documents },
+  values,
+  { errors = {}, summaryErrors = [], extra = {} } = {}
+) => {
+  const { view, page, copy, sharedCopy } = binding
+  const { documentRows } = documentRowsOf({ copy, page })
+  const { scanCopyJson } = scanStatusFragments(copy)
+  const attempt = getAttempt(request)
+  const anyPending = documents.some(
+    (item) => item.scanStatus === SCAN_STATUS.PENDING
+  )
+  const uploadFormUnavailable = !extra.uploadPath
+  const addForm = addFormStateOf(binding, documents, uploadFormUnavailable)
+  return h
+    .view(view, {
+      ...kit.base(copy.title, {
+        backLink: kit.trailBackLink(request),
+        journey,
+        page,
+        surface: 'display'
+      }),
+      ...extra,
+      uploadFormUnavailable,
+      recoverableErrorBody:
+        extra.unsavedDocument &&
+        unsavedDocumentBody(
+          copy,
+          sharedCopy.saveActions.saveAndContinue,
+          extra.unsavedDocument
+        ),
+      ...addForm,
+      saveButtonsUploadPath: saveButtonsUploadPath(
+        extra,
+        addForm.addFormClosed
+      ),
+      copy,
+      rows: documentRows(documents, journey.journeyId),
+      additionalDocumentRows: copy.guidance.additional.rows.map((row) => [
+        { text: row.consignment },
+        { text: row.documents }
+      ]),
+      hasDocuments: documents.length > 0,
+      values,
+      errors,
+      errorSummary: errorSummaryOf(binding, documents, {
+        errors,
+        summaryErrors,
+        uploadFormUnavailable
+      }),
+      anyPending,
+      timedOut: anyPending && attempt >= MAX_POLL_ATTEMPTS,
+      refreshHref: refreshHref(request, attempt + 1, extra.uploadSession, page),
+      ...uploadLimitsOf(binding),
+      scanCopyJson,
+      documentTypeItems: documentTypeItems(copy),
+      dateOfIssue: kit.dateField('accompanyingDocumentDateOfIssue', {
+        label: copy.dateOfIssue.label,
+        hint: copy.dateOfIssue.hint,
+        value: values.accompanyingDocumentDateOfIssue ?? {},
+        error: errors.accompanyingDocumentDateOfIssue
+      })
+    })
+    .header('Cache-Control', 'no-store')
+}
+
 /**
  * The render step of a set's documents page.
  *
@@ -39,112 +148,5 @@ const saveButtonsUploadPath = (extra, addFormClosed) =>
  * @returns {Function} `(request, h, pageState, values, options) => Promise<object>`, the page's
  *   response.
  */
-export const renderOf = ({ view, page, copy, sharedCopy, maxDocuments }) => {
-  const { uploadUnavailableError } = documentFormErrors({ copy, maxDocuments })
-  const { documentRows } = documentRowsOf({ copy, page })
-  const { scanCopyJson } = scanStatusFragments(copy)
-
-  const addFormState = (documents, uploadFormUnavailable) => {
-    const atCapacity = atDocumentCapacity(documents, maxDocuments)
-    return {
-      addFormClosed: uploadFormUnavailable || atCapacity,
-      addFormClosedReason: atCapacity
-        ? copy.errors.maxDocuments(maxDocuments)
-        : copy.errors.uploadUnavailable
-    }
-  }
-
-  const errorSummaryFor = (
-    documents,
-    { errors, summaryErrors, uploadFormUnavailable }
-  ) => {
-    const errorList = [
-      ...rejectedErrors(copy, documents),
-      ...summaryErrors,
-      ...(kit.errorSummary(errors)?.errorList ?? []),
-      ...(uploadFormUnavailable ? uploadUnavailableError() : [])
-    ]
-    return errorList.length
-      ? { titleText: sharedCopy.errorSummary.title, errorList }
-      : null
-  }
-
-  const uploadLimits = () => ({
-    acceptAttribute: ACCEPT_ATTRIBUTE,
-    allowedFileTypesHint: allowedFileTypesHint(copy),
-    maxFileSizeLabel: MAX_FILE_SIZE_LABEL,
-    maxFileSize: MAX_FILE_SIZE_BYTES,
-    maxDocuments,
-    oversizeFileMessage: oversizeMessage(copy)
-  })
-
-  return async (
-    request,
-    h,
-    { journey, documents },
-    values,
-    { errors = {}, summaryErrors = [], extra = {} } = {}
-  ) => {
-    const attempt = getAttempt(request)
-    const anyPending = documents.some(
-      (item) => item.scanStatus === SCAN_STATUS.PENDING
-    )
-    const uploadFormUnavailable = !extra.uploadPath
-    const addForm = addFormState(documents, uploadFormUnavailable)
-    return h
-      .view(view, {
-        ...kit.base(copy.title, {
-          backLink: kit.trailBackLink(request),
-          journey,
-          page,
-          surface: 'display'
-        }),
-        ...extra,
-        uploadFormUnavailable,
-        recoverableErrorBody:
-          extra.unsavedDocument &&
-          unsavedDocumentBody(
-            copy,
-            sharedCopy.saveActions.saveAndContinue,
-            extra.unsavedDocument
-          ),
-        ...addForm,
-        saveButtonsUploadPath: saveButtonsUploadPath(
-          extra,
-          addForm.addFormClosed
-        ),
-        copy,
-        rows: documentRows(documents, journey.journeyId),
-        additionalDocumentRows: copy.guidance.additional.rows.map((row) => [
-          { text: row.consignment },
-          { text: row.documents }
-        ]),
-        hasDocuments: documents.length > 0,
-        values,
-        errors,
-        errorSummary: errorSummaryFor(documents, {
-          errors,
-          summaryErrors,
-          uploadFormUnavailable
-        }),
-        anyPending,
-        timedOut: anyPending && attempt >= MAX_POLL_ATTEMPTS,
-        refreshHref: refreshHref(
-          request,
-          attempt + 1,
-          extra.uploadSession,
-          page
-        ),
-        ...uploadLimits(),
-        scanCopyJson,
-        documentTypeItems: documentTypeItems(copy),
-        dateOfIssue: kit.dateField('accompanyingDocumentDateOfIssue', {
-          label: copy.dateOfIssue.label,
-          hint: copy.dateOfIssue.hint,
-          value: values.accompanyingDocumentDateOfIssue ?? {},
-          error: errors.accompanyingDocumentDateOfIssue
-        })
-      })
-      .header('Cache-Control', 'no-store')
-  }
-}
+export const renderOf = (binding) => (request, h, pageState, values, options) =>
+  renderDocumentsPage(binding, request, h, pageState, values, options)
