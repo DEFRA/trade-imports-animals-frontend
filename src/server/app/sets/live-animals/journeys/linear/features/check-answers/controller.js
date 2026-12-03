@@ -5,7 +5,6 @@ import {
 } from '../../../../../../shared/paths.js'
 import * as state from '../../../../../../engine/index.js'
 import {
-  cancelAmendControl,
   CYA_SLUG,
   errorSummary,
   journeyStrip,
@@ -20,7 +19,11 @@ import { notificationViewPage as page } from './page.js'
 import { copy as en } from './copy/copy.en.js'
 import { copy as cy } from './copy/copy.cy.js'
 import { buildSections } from './view-model/index.js'
-import { deleteButtonFor, viewHeader } from './view-model/view-header.js'
+import { viewHeader } from './view-model/view-header.js'
+import {
+  cancelAmendButtonFor,
+  deleteButtonFor
+} from '../../../../../../shared/review-page/review-buttons.js'
 import { changeHref } from '../../../../../../shared/review-page/rows/change-link.js'
 import { invalidPartyErrors } from './view-model/invalid-parties.js'
 import { speciesErrors } from './view-model/species-errors.js'
@@ -87,13 +90,6 @@ const backLinkFor = (request, journey) =>
         ? hubPath(journey.journeyId)
         : dashboardPath()
   })
-
-const cancelAmendButtonFor = (journey) => {
-  const cancelAmend = cancelAmendControl(journey)
-  return cancelAmend
-    ? { ...cancelAmend, classes: 'govuk-button--secondary' }
-    : null
-}
 
 const reviewTitle = (journey) =>
   journey.status === state.AMEND && journey.answersDifferFromSubmitted

@@ -1,11 +1,15 @@
 import { expect, test } from '@playwright/test'
 import {
+  amendFromList,
+  deleteFromReview,
+  formSubmittedBy
+} from '../../../../../../../../../fit/notification-actions.js'
+import {
   addDocument,
   amendChangeOriginAndOpenCancel,
-  amendFromList,
+  amendTarget,
   backLink,
   changeOriginOnAmendment,
-  deleteFromReview,
   openDocuments,
   submitCompleteNotification,
   BASE,
@@ -36,7 +40,6 @@ import {
   reviewCardFor,
   viewHeaderTag,
   formControls,
-  formSubmittedBy,
   reviewFootControls,
   INFECTED_DOCUMENT_FILE_NAME,
   STILL_SCANNING_DOCUMENT_FILE_NAME,
@@ -1520,7 +1523,7 @@ test.describe('check-answers feature amendment review', () => {
   test.beforeEach(async ({ page }) => {
     await signIn(page)
     reference = await submitCompleteNotification(page)
-    await amendFromList(page, reference)
+    await amendFromList(page, reference, amendTarget)
     await openNotificationView(page)
   })
 
@@ -1633,7 +1636,7 @@ test.describe('check-answers feature amendment review after a cancelled amendmen
       .getByRole('button', { name: cancelAmendCopy.confirmButton })
       .click()
 
-    await amendFromList(page, reference)
+    await amendFromList(page, reference, amendTarget)
     await openNotificationView(page)
 
     await expect(

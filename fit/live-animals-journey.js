@@ -53,6 +53,9 @@ import {
   parties
 } from '../src/server/app/services/transporters/index.js'
 
+import { documentNamed } from './document-entries.js'
+export { documentNamed }
+import { amendFromList, cancelAmendLink } from './notification-actions.js'
 import { signIn } from './sign-in.js'
 
 export { signIn }
@@ -507,15 +510,6 @@ export const notificationReferenceHeading = (page) =>
 export const viewHeaderTag = (page, statusText) =>
   page.getByRole('main').getByText(statusText, { exact: true })
 
-export const formSubmittedBy = async (button) => {
-  const formId = await button.getAttribute('form')
-  const page = button.page()
-  return {
-    form: page.locator(`form[id="${formId}"]`),
-    submitButtons: page.locator(`button[form="${formId}"]`)
-  }
-}
-
 export const journeyStrip = (page) => page.locator('.app-journey-strip')
 
 export const journeyStripStatus = (page, statusText) =>
@@ -531,21 +525,6 @@ export const expectDraftReview = async (page) => {
 
 export const INFECTED_DOCUMENT_FILE_NAME = 'virus-invoice.pdf'
 export const STILL_SCANNING_DOCUMENT_FILE_NAME = 'never-scans.pdf'
-
-/**
- * An ITAHC entry for the documents page, with the reference and file name the
- * test chooses.
- *
- * @param {string} reference
- * @param {string} filename
- * @returns {{ accompanyingDocumentReference: string, accompanyingDocumentType: string, accompanyingDocumentDateOfIssue: { day: string, month: string, year: string }, filename: string }}
- */
-export const documentNamed = (reference, filename) => ({
-  accompanyingDocumentReference: reference,
-  accompanyingDocumentType: 'ITAHC',
-  accompanyingDocumentDateOfIssue: { day: '3', month: '1', year: '2026' },
-  filename
-})
 
 export const rowFor = (page, label) =>
   page
@@ -1768,17 +1747,6 @@ export const submitCompleteNotification = async (
   return journeyIdFromPage(page)
 }
 
-export const amendFromList = async (page, reference) => {
-  await page.goto(BASE)
-  await page
-    .getByRole('link', { name: `Amend notification ${reference}` })
-    .click()
-  await expect(
-    page.getByRole('heading', { name: amendCopy.title, level: 1 })
-  ).toBeVisible()
-  await page.getByRole('button', { name: amendCopy.confirmButton }).click()
-}
-
 /**
  * Opens the page's current URL in a new signed-in context with JavaScript
  * switched off, hands that page to `use`, and closes the context afterwards.
@@ -1801,18 +1769,6 @@ export const withoutJavaScript = async (page, browser, use) => {
   }
 }
 
-export const deleteFromReview = async (page, confirmationTitle) => {
-  await page
-    .getByRole('button', {
-      name: sharedAppCopy.notificationActions.delete.text,
-      exact: true
-    })
-    .click()
-  await expect(
-    page.getByRole('heading', { level: 1, name: confirmationTitle })
-  ).toBeVisible()
-}
-
 export const changeOriginOnAmendment = async (page, internalReference) => {
   await page.getByRole('link', { name: 'Change origin of import' }).click()
   await chooseCountryOfOrigin(page, 'France')
@@ -1826,14 +1782,10 @@ export const changeOriginOnAmendment = async (page, internalReference) => {
   await openNotificationView(page)
 }
 
-export const cancelAmendLink = (page) =>
-  page.locator('.app-journey-strip').getByRole('link', {
-    name: sharedAppCopy.journeyStrip.cancelAmend,
-    exact: true
-  })
+export const amendTarget = { base: BASE, copy: amendCopy }
 
 export const amendChangeOriginAndOpenCancel = async (page, reference) => {
-  await amendFromList(page, reference)
+  await amendFromList(page, reference, amendTarget)
   await expect(cancelAmendLink(page)).toBeVisible()
   await changeOriginOnAmendment(page, 'DiscardMe99')
   await cancelAmendLink(page).click()

@@ -78,6 +78,19 @@ export const copy = {
   submit: {
     button: 'Parhau'
   },
+  warningIcon: 'Rhybudd',
+  viewHeader: {
+    amend: 'Diwygio’r hysbysiad hwn',
+    dateCreated: (date) => `Dyddiad creu: ${date}`,
+    dateSubmitted: (date) => `Dyddiad cyflwyno: ${date}`
+  },
+  importReferences: {
+    heading: 'Cyfeirnodau mewnforio',
+    warning:
+      'Rhaid i chi ddefnyddio’r cyfeirnod a’r cod cywir ar y datganiad tollau neu bydd oedi i’ch llwyth.',
+    notificationReference: 'Cyfeirnod yr hysbysiad',
+    customsDocumentCode: 'Cod dogfen tollau'
+  },
   errors: {
     cards: {
       originOfImport: 'Cwblhewch darddiad y mewnforio',

@@ -154,6 +154,52 @@ export const groups = obligations.filter((obligation) =>
   obligations.some((other) => other.within === obligation)
 )
 
-export const carriedOnCopy = obligations.map((obligation) => obligation.name)
+export const carriedOnCopy = [
+  poApprovedReferenceNumber,
+  countryOfOrigin,
+  countryOfOriginSubdivisionCode,
+  regionCodeRequirement,
+  regionCode,
+  internalReferenceNumber,
+  commodityLine,
+  commodityCode,
+  speciesLatinName,
+  speciesCommonName,
+  temperature,
+  reasonForImport,
+  purposeInInternalMarket,
+  destinationCountry,
+  portOfExit,
+  animalsCertifiedFor,
+  placeOfOrigin,
+  consignor,
+  consignee,
+  importer,
+  placeOfDestination
+].map((obligation) => obligation.name)
 
-export const givenAgainOnCopy = []
+export const givenAgainOnCopy = [
+  quantity,
+  numberOfPackages,
+  totalGrossWeight,
+  donorNameOrId,
+  collectionDate,
+  productionDate,
+  identificationMark,
+  portOfEntry,
+  arrivalDateAtPort,
+  meansOfTransport,
+  transportIdentification,
+  transportDocumentReference,
+  transitedCountries,
+  transporterType,
+  commercialTransporter,
+  privateTransporter,
+  documents,
+  accompanyingDocumentType,
+  accompanyingDocumentAttachmentType,
+  accompanyingDocumentReference,
+  accompanyingDocumentDateOfIssue,
+  documentUploadId,
+  documentFilename
+].map((obligation) => obligation.name)

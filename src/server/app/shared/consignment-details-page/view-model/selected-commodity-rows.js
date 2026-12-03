@@ -6,7 +6,10 @@ import {
 } from '../../../../common/constants/table-cells.js'
 import { visuallyHiddenText } from '../../../../common/visually-hidden-text.js'
 import { escapeHtml } from '../../../../../shared/escape-html.js'
-import { speciesLabel } from '../../commodity-search-page/species-label.js'
+import {
+  speciesDisplayName,
+  speciesLabel
+} from '../../commodity-search-page/species-label.js'
 import { buildCommodityGroups } from './commodity-groups.js'
 
 const labelOf = ({ entry }) => speciesLabel(entry)
@@ -32,6 +35,37 @@ export const buildSelectedCommodityRows = (lines, listsSpeciesIndividually) =>
       ? speciesRows(group)
       : [commodityRow(group)]
   )
+
+const latinNamesOf = (lines) =>
+  lines.map(({ entry }) => speciesDisplayName(entry)).join(', ')
+
+const commodityRowLabel = (commodities, { code, lines, perSpecies }) =>
+  perSpecies
+    ? lines[0].entry.speciesCommonName ||
+      speciesDisplayName(lines[0].entry) ||
+      code
+    : (commodities.commodityNameFor(code) ?? code)
+
+const commodityRowSummaryLabel = (commodities, row) => {
+  const latinNames = latinNamesOf(row.lines)
+  const label = commodityRowLabel(commodities, row)
+  return latinNames ? `${label} (${latinNames})` : label
+}
+
+/**
+ * The commodity line of a notification summary: each commodity named by its
+ * name, by its species for a code listed species by species, and by its code
+ * when the set holds no name, with the Latin names in brackets.
+ *
+ * @param {{ commodityNameFor: Function, listsSpeciesIndividually: Function }} commodities -
+ * the set's commodity service.
+ * @param {Array<object>} lines - the notification's commodity lines.
+ * @returns {string} the commodities, comma-separated.
+ */
+export const commoditySummaryLabelOf = (commodities, lines) =>
+  buildSelectedCommodityRows(lines, commodities.listsSpeciesIndividually)
+    .map((row) => commodityRowSummaryLabel(commodities, row))
+    .join(', ')
 
 const speciesHtml = (labels) => labels.map(escapeHtml).join(',<br>')
 

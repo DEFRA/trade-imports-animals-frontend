@@ -50,9 +50,11 @@ call the evaluator or service persistence adapters directly.
 
 User-facing text lives in English and Welsh copy modules beside the feature. A
 template extends `shared/layout.njk`. The layout resolves from the
-`src/server/app` Nunjucks root, while the feature view name starts with the journey
-prefix from [`journeys/linear/config.js`](../journeys/linear/config.js):
-`live-animals/journeys/linear`.
+`src/server/app` Nunjucks root. A feature's own template is named under the
+journey prefix from [`journeys/linear/config.js`](../journeys/linear/config.js):
+`live-animals/journeys/linear`. A feature that binds a shared page (the
+declaration, the transport pages, the notification actions under
+`shared/notification-actions`) renders that shared page's view.
 
 [`src/server/app/copy-convention.test.js`](../../../copy-convention.test.js) requires
 a complete copy folder for a templated feature.

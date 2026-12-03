@@ -49,9 +49,9 @@ const JOURNEY_REFUSAL = Object.freeze({
 
 const logJourneyActionRefused = (
   request,
-  { action, journeyId, reason, ...fields }
+  { action, journeyId, refusal, ...fields }
 ) => {
-  request.logger.info({ journeyId, reason, ...fields }, `${action} refused`)
+  request.logger.info({ journeyId, refusal, ...fields }, `${action} refused`)
 }
 
 const JOURNEY_MEMO = Symbol('currentJourney')
@@ -141,7 +141,7 @@ export const amendableJourney = async (request, h, journeyId) => {
     logJourneyActionRefused(request, {
       action: 'Amend',
       journeyId,
-      reason: JOURNEY_REFUSAL.NOT_FOUND
+      refusal: JOURNEY_REFUSAL.NOT_FOUND
     })
     return undefined
   }
@@ -149,7 +149,7 @@ export const amendableJourney = async (request, h, journeyId) => {
     logJourneyActionRefused(request, {
       action: 'Amend',
       journeyId,
-      reason: JOURNEY_REFUSAL.NOT_EDITABLE,
+      refusal: JOURNEY_REFUSAL.NOT_EDITABLE,
       status: journey.status
     })
     return undefined
@@ -223,7 +223,7 @@ export const copyJourney = async (request, h, journeyId, concurrencyToken) => {
     logJourneyActionRefused(request, {
       action: 'Copy',
       journeyId,
-      reason: JOURNEY_REFUSAL.NOT_FOUND
+      refusal: JOURNEY_REFUSAL.NOT_FOUND
     })
     return undefined
   }

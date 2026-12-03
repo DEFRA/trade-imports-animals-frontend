@@ -33,8 +33,7 @@ import { reviewHref } from '../../../../../../shared/review-page/review-href.js'
 import { dispatchPages } from '../index.js'
 import { DELETE_REFUSAL, routes } from './controller.js'
 
-const DELETE_TEMPLATE =
-  'live-animals/journeys/linear/features/delete-notification/template'
+const DELETE_TEMPLATE = 'shared/notification-actions/delete-notification'
 
 const NOT_APPLICABLE = 'Not applicable'
 const DELETE_REFUSED_MESSAGE = 'Delete refused'
@@ -126,6 +125,7 @@ describe('delete notification routes', () => {
     expectOneLogged(getRequest.logger, {
       level: 'info',
       fields: {
+        setId: SET_ID,
         journeyId: journey.journeyId,
         status: DELETED,
         refusal: DELETE_REFUSAL.notDeletable
@@ -135,9 +135,32 @@ describe('delete notification routes', () => {
     expectOneLogged(postRequest.logger, {
       level: 'info',
       fields: {
+        setId: SET_ID,
         journeyId: journey.journeyId,
         status: DELETED,
         refusal: DELETE_REFUSAL.notDeletable
+      },
+      message: DELETE_REFUSED_MESSAGE
+    })
+  })
+
+  it('Should open the notification list without the deleted banner and log the refusal once when no journey is found to delete', async () => {
+    const journey = await records.create()
+    configureRecords(SET_ID, {
+      ...recordsStub,
+      softDelete: async () => undefined
+    })
+    const request = journeyRequest(journey.journeyId)
+
+    const response = await post(request, stubH())
+
+    expect(response).toEqual({ redirect: dashboardPath() })
+    expectOneLogged(request.logger, {
+      level: 'info',
+      fields: {
+        setId: SET_ID,
+        journeyId: journey.journeyId,
+        refusal: DELETE_REFUSAL.journeyNotFound
       },
       message: DELETE_REFUSED_MESSAGE
     })

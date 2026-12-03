@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import {
   buildChangeableCommoditiesTable,
-  buildRemovableCommoditiesTable
+  buildRemovableCommoditiesTable,
+  commoditySummaryLabelOf
 } from './selected-commodity-rows.js'
 import {
   ESCAPED_LABEL,
@@ -103,5 +104,44 @@ describe('#buildChangeableCommoditiesTable', () => {
         }
       ]
     ])
+  })
+})
+
+describe('#commoditySummaryLabelOf', () => {
+  const lineOf = (commodityCode, speciesLatinName, speciesCommonName) => ({
+    entry: { commodityCode, speciesLatinName, speciesCommonName }
+  })
+
+  const named = {
+    commodityNameFor: (code) => (code === '0102' ? 'Cattle' : undefined),
+    listsSpeciesIndividually: (code) => code === '01061900'
+  }
+
+  it('Should name a group by the name the set holds for its code, with the Latin names in brackets', () => {
+    expect(
+      commoditySummaryLabelOf(named, [
+        lineOf('0102', 'Bos taurus'),
+        lineOf('0102', 'Bison bison')
+      ])
+    ).toBe('Cattle (Bos taurus, Bison bison)')
+  })
+
+  it('Should name a group by its code when the set holds no name for it', () => {
+    expect(
+      commoditySummaryLabelOf(named, [
+        lineOf('05111000', 'Bos taurus'),
+        lineOf('05111000', 'Bison bison'),
+        lineOf('05119985', 'Felis catus')
+      ])
+    ).toBe('05111000 (Bos taurus, Bison bison), 05119985 (Felis catus)')
+  })
+
+  it('Should name each line of a code listed species by species by its common name', () => {
+    expect(
+      commoditySummaryLabelOf(named, [
+        lineOf('01061900', 'Felis catus', 'Domestic Cat'),
+        lineOf('01061900', 'Canis lupus familiaris', 'Domestic Dog')
+      ])
+    ).toBe('Domestic Cat (Felis catus), Domestic Dog (Canis lupus familiaris)')
   })
 })

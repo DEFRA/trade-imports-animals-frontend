@@ -191,7 +191,7 @@ describe('#amendableJourney', () => {
     expect(request.logger.entries).toEqual([
       {
         level: 'info',
-        fields: { journeyId, reason: 'not-editable', status },
+        fields: { journeyId, refusal: 'not-editable', status },
         message: 'Amend refused'
       }
     ])
@@ -245,7 +245,7 @@ describe('#amendableJourney against the backend', () => {
     expect(request.logger.entries).toEqual([
       {
         level: 'info',
-        fields: { journeyId: backendJourneyId, reason: 'not-found' },
+        fields: { journeyId: backendJourneyId, refusal: 'not-found' },
         message: 'Amend refused'
       }
     ])
@@ -312,7 +312,7 @@ describe('#copyJourney', () => {
     expect(request.logger.entries).toEqual([
       {
         level: 'info',
-        fields: { journeyId: 'unknown', reason: 'not-found' },
+        fields: { journeyId: 'unknown', refusal: 'not-found' },
         message: 'Copy refused'
       }
     ])

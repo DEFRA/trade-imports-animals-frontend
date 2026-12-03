@@ -1,9 +1,12 @@
 import { expect, test } from '@playwright/test'
-
 import {
   amendFromList,
+  deleteFromReview
+} from '../../../../../../../../../fit/notification-actions.js'
+
+import {
+  amendTarget,
   BASE,
-  deleteFromReview,
   expectNoSeriousOrCriticalViolations,
   journeyIdFromPage,
   journeyUrl,
@@ -167,7 +170,7 @@ test.describe('delete-notification feature (amending)', () => {
   test.beforeEach(async ({ page }) => {
     await signIn(page)
     const reference = await submitCompleteNotification(page)
-    await amendFromList(page, reference)
+    await amendFromList(page, reference, amendTarget)
     await deleteFromReview(page, copy.title)
   })
 

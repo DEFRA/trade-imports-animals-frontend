@@ -19,6 +19,7 @@ import {
 } from '../../../../../../engine/test-support.js'
 import { records as recordsStub } from '../../../../../../services/persistence/records/stub/index.js'
 import { records as realRecords } from '../../../../../../services/persistence/records/real/index.js'
+import { AMEND_REFUSAL } from '../../../../../../shared/notification-actions/amend.js'
 import { dispatchPages } from '../index.js'
 import { routes } from './controller.js'
 
@@ -44,9 +45,7 @@ describe('amend routes', () => {
 
     const response = await get(journeyRequest(journeyId), stubH())
 
-    expect(response.view).toBe(
-      'live-animals/journeys/linear/features/amend/template'
-    )
+    expect(response.view).toBe('shared/notification-actions/amend')
     expect(response.context).toMatchObject({
       pageTitle: 'Amend notification',
       heading: 'Amend notification',
@@ -80,7 +79,11 @@ describe('amend routes', () => {
     expect(request.logger.entries).toEqual([
       {
         level: 'info',
-        fields: { journeyId, organisationId: expect.any(String) },
+        fields: {
+          setId: SET_ID,
+          journeyId,
+          organisationId: expect.any(String)
+        },
         message: 'Amendment started'
       }
     ])
@@ -139,6 +142,27 @@ describe('amend routes', () => {
     expect((await records.load({ journeyId })).status).toBe(AMEND)
   })
 
+  it('Should open the notification list and log the refusal once with the set and journey ids when the write starts no amendment', async () => {
+    const journeyId = await submittedJourney()
+    configureRecords(SET_ID, { ...recordsStub, amend: async () => undefined })
+    const request = journeyRequest(journeyId)
+
+    const response = await post(request, stubH())
+
+    expect(response).toEqual({ redirect: dashboardPath() })
+    expect(request.logger.entries).toEqual([
+      {
+        level: 'info',
+        fields: {
+          setId: SET_ID,
+          journeyId,
+          refusal: AMEND_REFUSAL.notStarted
+        },
+        message: 'Amend refused'
+      }
+    ])
+  })
+
   const postAmendWithBackendFailure = async (status, statusText) => {
     configureRecords(SET_ID, {
       ...recordsStub,
@@ -169,8 +193,6 @@ describe('amend routes', () => {
 
     expect(response.statusCode).toBe(500)
     expect(response.context.recoverableError).toBe(true)
-    expect(response.view).toBe(
-      'live-animals/journeys/linear/features/amend/template'
-    )
+    expect(response.view).toBe('shared/notification-actions/amend')
   })
 })

@@ -12,7 +12,7 @@ import {
   signIn,
   values
 } from '../../../../../../../../../../fit/germinal-products-journey.js'
-import { continueTransporterType } from '../../../../../../../../../../fit/live-animals-journey.js'
+import { continueTransporterType } from '../../../../../../../../../../fit/germinal-products-journey.js'
 import {
   fillCommercialTransporter,
   fillPrivateTransporter,

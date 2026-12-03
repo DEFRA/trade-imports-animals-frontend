@@ -14,6 +14,10 @@ import {
   useStubbedJourney
 } from '../../../../../../engine/test-support.js'
 import { store } from '../../../../../../engine/store.js'
+import { records } from '../../../../../../engine/persistence/records.js'
+import { formatMomentAsLongDay } from '../../../../../../lib/validate/index.js'
+import { copy as sharedCopy } from '../../../../../../shared/copy.en.js'
+import { pagePath } from '../../../../../../shared/paths.js'
 import { dispatchPages } from '../index.js'
 import { routes } from './controller.js'
 import { isReviewRefused } from './refusal.js'
@@ -23,6 +27,15 @@ const getHandler = routes.find((route) => route.method === 'GET').handler
 
 const reviewOf = (seed, options = {}) =>
   driveHandler(getHandler, { seed, ...options })
+
+const submittedReviewOf = async (seed) => {
+  const { journeyId } = await store.create()
+  await store.seedAnswers(journeyId, seed)
+  await store.submit(journeyId)
+  const h = stubH()
+  await getHandler(journeyRequest(journeyId), h)
+  return { journeyId, view: h.captured.view }
+}
 
 const sectionNamed = ({ view }, heading) =>
   view.context.sections.find((section) => section.heading === heading)
@@ -84,15 +97,10 @@ describe('germinal review Commodity details card', () => {
       ...completeGerminalNotification([identifiedGerminalBovineLine]),
       temperature: 'chilled'
     }
-    const { journeyId } = await store.create()
-    await store.seedAnswers(journeyId, seed)
-    await store.submit(journeyId)
-
-    const h = stubH()
-    await getHandler(journeyRequest(journeyId), h)
+    const submitted = await submittedReviewOf(seed)
     const draft = await reviewOf(seed)
 
-    expect(actionPathsOf(h.captured.view.context.sections)).toEqual([])
+    expect(actionPathsOf(submitted.view.context.sections)).toEqual([])
     expect(actionPathsOf(draft.view.context.sections)).not.toEqual([])
   })
 })
@@ -270,17 +278,11 @@ describe('germinal review additional details card', () => {
   })
 
   it('Should carry the same card with no Change link once the notification is submitted', async () => {
-    const { journeyId } = await store.create()
-    await store.seedAnswers(
-      journeyId,
+    const submitted = await submittedReviewOf(
       completeGerminalNotification([identifiedGerminalBovineLine])
     )
-    await store.submit(journeyId)
 
-    const h = stubH()
-    await getHandler(journeyRequest(journeyId), h)
-
-    const card = goodsOf({ view: h.captured.view }).cards.at(-1)
+    const card = goodsOf(submitted).cards.at(-1)
     expect(rowText(card.rows[0])).toBe('Germinal products')
     expect(card.actions).toBeUndefined()
     expect(changeLinkOf(card.rows[0])).toBeUndefined()
@@ -370,20 +372,71 @@ describe('germinal review document card Change link', () => {
   })
 
   it('Should carry no Change link on the Document 1 card once the notification is submitted', async () => {
-    const { journeyId } = await store.create()
-    await store.seedAnswers(journeyId, {
+    const submitted = await submittedReviewOf({
       ...completeGerminalNotification([identifiedGerminalBovineLine]),
       documents: [uploadedDocument]
     })
-    await store.submit(journeyId)
 
-    const h = stubH()
-    await getHandler(journeyRequest(journeyId), h)
-
-    const [card] = sectionNamed(
-      { view: h.captured.view },
-      copy.sections.documents
-    ).cards
+    const [card] = sectionNamed(submitted, copy.sections.documents).cards
     expect(card.actions).toBeUndefined()
+  })
+})
+
+describe('germinal review of a submitted notification', () => {
+  const submittedReview = async () => {
+    const { journeyId, view } = await submittedReviewOf(
+      completeGerminalNotification([identifiedGerminalBovineLine])
+    )
+    return { journeyId, context: view.context }
+  }
+
+  it('Should title the page and head it with the notification reference', async () => {
+    const { journeyId, context } = await submittedReview()
+
+    expect(context.pageTitle).toBe(journeyId)
+    expect(context.heading).toBe(journeyId)
+    expect(context.journeyStrip).toBeNull()
+  })
+
+  it('Should offer Amend and Delete as links to the germinal pages and Copy as new as a form of its own', async () => {
+    const { journeyId, context } = await submittedReview()
+
+    expect(context.viewHeader.actions).toEqual({
+      amend: {
+        text: 'Amend this notification',
+        href: pagePath(journeyId, 'amend')
+      },
+      copy: expect.objectContaining({
+        text: 'Copy as new',
+        postAction: pagePath(journeyId, 'copy')
+      }),
+      delete: expect.objectContaining({
+        href: pagePath(journeyId, 'delete')
+      })
+    })
+  })
+
+  it('Should head a submitted notification with the Submitted status and the date it was submitted', async () => {
+    const { journeyId, context } = await submittedReview()
+    const { submittedAt } = await records.load({ journeyId })
+
+    expect(context.viewHeader.status.text).toBe(
+      sharedCopy.journeyStrip.submitted
+    )
+    expect(context.viewHeader.dateLine).toBe(
+      copy.viewHeader.dateSubmitted(
+        formatMomentAsLongDay(new Date(submittedAt))
+      )
+    )
+  })
+
+  it('Should keep Review your notification as the title and heading of a draft, with no header', async () => {
+    const draft = await reviewOf(
+      completeGerminalNotification([identifiedGerminalBovineLine])
+    )
+
+    expect(draft.view.context.pageTitle).toBe('Review your notification')
+    expect(draft.view.context.heading).toBe('Review your notification')
+    expect(draft.view.context.viewHeader).toBeNull()
   })
 })

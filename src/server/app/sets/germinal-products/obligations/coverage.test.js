@@ -84,8 +84,27 @@ describe('the obligations the germinal pages collect', () => {
     ).toEqual(partyNames.map(() => 'mandatory'))
   })
 
-  it('carries every answer onto a copy and gives none again', () => {
-    expect(carriedOnCopy).toEqual(obligations.map(({ name }) => name))
-    expect(givenAgainOnCopy).toEqual([])
+  it('puts every obligation on exactly one of the two copy lists', () => {
+    const names = obligations.map(({ name }) => name)
+
+    expect([...carriedOnCopy, ...givenAgainOnCopy].toSorted()).toEqual(
+      names.toSorted()
+    )
+  })
+
+  it('carries what the consignment is certified for, its temperature and the PO approved reference number onto a copy', () => {
+    expect(carriedOnCopy).toEqual(
+      expect.arrayContaining([
+        'animalsCertifiedFor',
+        'temperature',
+        'poApprovedReferenceNumber'
+      ])
+    )
+  })
+
+  it('gives the quantity and the documents again on a copy', () => {
+    expect(givenAgainOnCopy).toEqual(
+      expect.arrayContaining(['quantity', 'documents'])
+    )
   })
 })

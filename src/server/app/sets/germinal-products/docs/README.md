@@ -54,8 +54,10 @@ What differs in this set:
 - its features folder is `sets/germinal-products/journeys/linear/features`
 - its unit script is `test:germinal-products`
 - its fit project is `germinal-products-features`
-- it has the dashboard, hub, origin, commodities, import reason, transport, documents, addresses, check-answers, declaration, confirmation, start and system features, with no
+- it has the dashboard, hub, origin, commodities, import reason, transport, documents, addresses, check-answers, declaration, confirmation, amend, cancel-amend, delete-notification, notification-actions, start and system features, with no
   additional-details, cph-number or permanent-address features; its transport and documents features bind the shared transport pages (`shared/transport-pages/`) and Upload documents page (`shared/documents-page/`) with the set's own pages, copy and document cap, its start feature holds the answers a new draft opens with (certified for Germinal products) and its commodities feature holds the search page, the Commodity details page and the Identification details page, a line holding its commodity code, species names, quantity, number of packages, total gross weight, donor name or ID, collection date, production date and identification number or mark
+
+The amend, cancel-amend, delete-notification and notification-actions features bind the shared notification actions (`shared/notification-actions/`) with the set's own pages and copy. The amend page shows a summary of the notification and no status strip, the Commodity row of that summary names each commodity by its code, and the Number row is the total quantity. A submitted notification's view carries the shared view header, titled with its reference. A copy carries the trade answers (the PO approved reference number, origin with its region code, internal reference, the commodity line with its species names, temperature, import reason, purpose in the internal market, destination country, port of exit, certified for and the five parties) and leaves the quantities, identification, arrival, transport and documents to be given again.
 
 ## Platform guides used by this set
 

@@ -79,9 +79,7 @@ describe('cancel amendment routes', () => {
 
     const response = await get(journeyRequest(journeyId), h)
 
-    expect(response.view).toBe(
-      'live-animals/journeys/linear/features/cancel-amend/template'
-    )
+    expect(response.view).toBe('shared/notification-actions/cancel-amend')
     expect(response.context).toMatchObject({
       pageTitle: 'Are you sure you want to cancel this amendment?',
       heading: 'Are you sure you want to cancel this amendment?',
@@ -151,9 +149,32 @@ describe('cancel amendment routes', () => {
     expectOneLogged(request.logger, {
       level: 'info',
       fields: {
+        setId: SET_ID,
         journeyId: submitted.journeyId,
         status: SUBMITTED,
         refusal: CANCEL_AMEND_REFUSAL.notInAmend
+      },
+      message: 'Cancel amend refused'
+    })
+  })
+
+  it('Should open the notification list and log the refusal once when no journey is found to restore', async () => {
+    const journeyId = await startAmend()
+    configureRecords(SET_ID, {
+      ...recordsStub,
+      cancelAmend: async () => undefined
+    })
+    const request = journeyRequest(journeyId)
+
+    const response = await post(request, stubH())
+
+    expect(response).toEqual({ redirect: dashboardPath() })
+    expectOneLogged(request.logger, {
+      level: 'info',
+      fields: {
+        setId: SET_ID,
+        journeyId,
+        refusal: CANCEL_AMEND_REFUSAL.journeyNotFound
       },
       message: 'Cancel amend refused'
     })
@@ -196,8 +217,6 @@ describe('cancel amendment routes', () => {
 
     expect(response.statusCode).toBe(500)
     expect(response.context.recoverableError).toBe(true)
-    expect(response.view).toBe(
-      'live-animals/journeys/linear/features/cancel-amend/template'
-    )
+    expect(response.view).toBe('shared/notification-actions/cancel-amend')
   })
 })

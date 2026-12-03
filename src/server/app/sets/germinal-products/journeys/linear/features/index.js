@@ -1,4 +1,8 @@
 import * as addresses from './addresses/controller.js'
+import * as amend from './amend/controller.js'
+import * as cancelAmend from './cancel-amend/controller.js'
+import * as deleteNotification from './delete-notification/controller.js'
+import * as notificationActions from './notification-actions/controller.js'
 import * as addressReturn from './addresses/address-return/controller.js'
 import * as partyEdit from './addresses/party-edit/party-edit.controller.js'
 import * as partyPicker from './addresses/party-picker/party-picker.controller.js'
@@ -38,6 +42,10 @@ export const dispatchPages = [
 export const allRoutes = [
   ...dashboard.routes,
   ...cya.routes,
+  ...amend.routes,
+  ...cancelAmend.routes,
+  ...notificationActions.routes,
+  ...deleteNotification.routes,
   ...hub.routes,
   ...origin.routes,
   ...commodities.routes,

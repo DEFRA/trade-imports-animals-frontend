@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import { AMEND, DRAFT, SUBMITTED } from '../../../../../../../engine/index.js'
 import { pagePath } from '../../../../../../../shared/paths.js'
-import { deleteButtonFor, viewHeader } from './view-header.js'
+import { deleteButtonFor } from '../../../../../../../shared/review-page/review-buttons.js'
+import { viewHeader } from './view-header.js'
 
 const LATE_EVENING_INSTANT = '2026-07-21T23:30:00Z'
 const REFERENCE = 'GBN-2026-0001-0001'

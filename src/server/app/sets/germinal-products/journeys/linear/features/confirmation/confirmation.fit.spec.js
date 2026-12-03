@@ -5,7 +5,7 @@ import {
   expectNoSeriousOrCriticalViolations,
   signIn
 } from '../../../../../../../../../fit/germinal-products-journey.js'
-import { documentNamed } from '../../../../../../../../../fit/live-animals-journey.js'
+import { documentNamed } from '../../../../../../../../../fit/document-entries.js'
 import { copy } from './copy/copy.en.js'
 
 test.describe('germinal confirmation', () => {

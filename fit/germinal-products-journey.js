@@ -11,7 +11,9 @@ import { copy as transportCopy } from '../src/server/app/sets/germinal-products/
 import { copy as documentsCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/documents/copy/copy.en.js'
 import { copy as overviewCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/hub/copy/copy.en.js'
 import { copy as reviewCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/check-answers/copy/copy.en.js'
+import { copy as amendCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/amend/copy/copy.en.js'
 import { copy as declarationCopy } from '../src/server/app/shared/declaration-page/copy/copy.en.js'
+import { copy as sharedAppCopy } from '../src/server/app/shared/copy.en.js'
 import { copy as confirmationCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/confirmation/copy/copy.en.js'
 import { PARTIES } from '../src/server/app/sets/germinal-products/journeys/linear/features/addresses/parties.js'
 import {
@@ -95,7 +97,7 @@ export {
   withoutJavaScript
 }
 
-const france = countriesOrigin.find(({ code }) => code === 'FR')
+export const france = countriesOrigin.find(({ code }) => code === 'FR')
 
 export const BASE = SET_BASE
 
@@ -193,8 +195,11 @@ export const quantityField = (page) =>
 
 export const SEEDED_QUANTITY = '40'
 
-export const answerCommodityDetails = async (page) => {
+export const answerCommodityDetails = async (page, { temperature } = {}) => {
   await quantityField(page).first().fill(SEEDED_QUANTITY)
+  if (temperature) {
+    await page.getByRole('radio', { name: temperature }).check()
+  }
   await saveAndContinue(page).click()
 }
 
@@ -206,9 +211,9 @@ export const expectIdentificationOpen = (page) =>
     })
   ).toBeVisible()
 
-export const openIdentification = async (page) => {
+export const openIdentification = async (page, options) => {
   await openCommodityDetails(page)
-  await answerCommodityDetails(page)
+  await answerCommodityDetails(page, options)
   await expectIdentificationOpen(page)
 }
 
@@ -241,8 +246,11 @@ export const identifyEverySpecies = async (page) => {
   await saveAndContinue(page).click()
 }
 
-export const completeNotification = async (page, { documents = [] } = {}) => {
-  await openIdentification(page)
+export const completeNotification = async (
+  page,
+  { documents = [], temperature } = {}
+) => {
+  await openIdentification(page, { temperature })
   await identifyEverySpecies(page)
   await expectArrivalDetailsOpen(page)
   await answerTransportAndDocuments(page, { documents })
@@ -339,3 +347,85 @@ export const answerTransportAndDocuments = async (
   }
   await passDocuments(page)
 }
+
+export const submitCompleteNotification = async (page, options) => {
+  await declareAndSubmit(page, options)
+  return journeyIdFromPage(page)
+}
+
+export const notificationUrl = (reference, slug) =>
+  slug
+    ? `${BASE}/notifications/${reference}/${slug}`
+    : `${BASE}/notifications/${reference}`
+
+export const openNotificationView = async (page, reference) => {
+  await page.goto(notificationUrl(reference, 'notification-view'))
+  await expect(
+    page.getByRole('heading', { level: 1, name: reference, exact: true })
+  ).toBeVisible()
+}
+
+export const expectNotificationListOpen = async (page) => {
+  await expect(page).toHaveURL(new RegExp(`${BASE}(\\?.*)?$`))
+  await expect(
+    page.getByRole('heading', { name: dashboardCopy.notificationsHeading })
+  ).toBeVisible()
+}
+
+export const copyFromList = (page, sourceReference) =>
+  page
+    .getByRole('button', {
+      name: `${sharedAppCopy.notificationActions.copy.text} ${dashboardCopy.actionHidden(sourceReference)}`
+    })
+    .click()
+
+export const GERMINAL_COMMODITY_SUMMARY = `${GERMINAL_CATTLE_CODE} (${BOS_TAURUS_ROW.speciesLatinName})`
+
+export const expectActionSummary = async (page, labels, reference) => {
+  await expect(page.locator('.govuk-summary-list__key')).toHaveText([
+    labels.referenceNumberLabel,
+    labels.commodityLabel,
+    labels.numberLabel,
+    labels.originLabel
+  ])
+  await expect(page.locator('.govuk-summary-list__value')).toHaveText([
+    reference,
+    GERMINAL_COMMODITY_SUMMARY,
+    SEEDED_QUANTITY,
+    france.name
+  ])
+}
+
+export const startAmendment = async (page, reference) => {
+  await openNotificationView(page, reference)
+  await page
+    .getByRole('button', { name: reviewCopy.viewHeader.amend, exact: true })
+    .click()
+  await page.getByRole('button', { name: amendCopy.confirmButton }).click()
+}
+
+export const AMENDED_ORIGIN = countriesOrigin.find(
+  ({ code }) => code === 'AT'
+).name
+
+export const changeOriginOnAmendment = async (page, countryName) => {
+  await page
+    .getByRole('link', {
+      name: new RegExp(`^Change ${reviewCopy.hidden.cards.originOfImport}`)
+    })
+    .click()
+  await chooseCountryOfOrigin(page, countryName)
+  await saveAndContinue(page).click()
+  await expectCommoditiesOpen(page)
+}
+
+export const summaryRowOf = (page, key) =>
+  page
+    .locator('.govuk-summary-list__row')
+    .filter({ has: page.locator('dt', { hasText: key }) })
+
+export const continueTransporterType = (page) =>
+  page.getByRole('button', {
+    name: transportCopy.transporterAdd.continueButton,
+    exact: true
+  })

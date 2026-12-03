@@ -225,8 +225,9 @@ describe('copy notification action', () => {
       expectOneLogged(request.logger, {
         level: 'info',
         fields: {
+          setId: SET_ID,
           journeyId: backendJourneyId,
-          reason: 'stale-concurrency-token',
+          refusal: 'stale-concurrency-token',
           copyOrigin: 'notification-view',
           postedConcurrencyToken: '0'
         },
@@ -250,8 +251,9 @@ describe('copy notification action', () => {
       expectOneLogged(request.logger, {
         level: 'info',
         fields: {
+          setId: SET_ID,
           journeyId: backendJourneyId,
-          reason: 'stale-concurrency-token',
+          refusal: 'stale-concurrency-token',
           copyOrigin: 'dashboard',
           postedConcurrencyToken: '0'
         },
