@@ -42,11 +42,14 @@ import {
   pageRoutes,
   recoverableSave,
   SAVE_FALLBACK_LOG_MESSAGE,
+  STALE_SAVE_LOG_MESSAGE,
+  UNOPENED_PAGE_LOG_MESSAGE,
   requestSaveChoice,
   returnedSaveChoice,
   setlessBase,
   withTrail
 } from './kit.js'
+import { messageNaming } from '../../common/helpers/logging/message-naming.js'
 
 describe('#requestSaveChoice — what a request says about how it was saved', () => {
   const params = { journeyId: 'journey-1' }
@@ -227,8 +230,9 @@ describe('#pageRoutes — a save refused as stale', () => {
     expectOneLogged(logger, {
       level: 'info',
       fields: { event: { reference: 'journey-1' } },
-      message:
-        'Save refused: the notification changed since the page was shown for postedConcurrencyToken 3'
+      message: messageNaming(STALE_SAVE_LOG_MESSAGE, {
+        postedConcurrencyToken: '3'
+      })
     })
   })
 })
@@ -500,7 +504,11 @@ describe('#nextTarget — Save and continue when a required earlier answer is mi
     expectOneLogged(request.logger, {
       level: 'info',
       fields: { event: { reference: 'j-1' } },
-      message: `Save and continue opened the page that asks for a missing earlier answer for savedPageId ${PORT_OF_ENTRY}, unopenedPageId transit-countries, missingAnswerIds commodityCode`
+      message: messageNaming(UNOPENED_PAGE_LOG_MESSAGE, {
+        savedPageId: PORT_OF_ENTRY,
+        unopenedPageId: 'transit-countries',
+        missingAnswerIds: ['commodityCode']
+      })
     })
   })
 

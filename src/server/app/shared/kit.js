@@ -140,6 +140,10 @@ export const fieldError = (fieldErrors, field) =>
   fieldErrors?.[field] ? { text: fieldErrors[field] } : undefined
 
 export const REFUSAL_LOG_MESSAGE = 'Answer refused, page shown again'
+export const UNOPENED_PAGE_LOG_MESSAGE =
+  'Save and continue opened the page that asks for a missing earlier answer'
+export const STALE_SAVE_LOG_MESSAGE =
+  'Save refused: the notification changed since the page was shown'
 export const SAVE_FALLBACK_LOG_MESSAGE =
   'Save failed on a recoverable backend error, fallback response sent'
 
@@ -223,14 +227,11 @@ const nextPagePath = (request, page, scope) => {
   if (landing.unopened) {
     request.logger.info(
       journeyEventFields({ journeyId }),
-      messageNaming(
-        'Save and continue opened the page that asks for a missing earlier answer',
-        {
-          savedPageId: page.id,
-          unopenedPageId: landing.unopened.pageId,
-          missingAnswerIds: landing.unopened.missingAnswerIds
-        }
-      )
+      messageNaming(UNOPENED_PAGE_LOG_MESSAGE, {
+        savedPageId: page.id,
+        unopenedPageId: landing.unopened.pageId,
+        missingAnswerIds: landing.unopened.missingAnswerIds
+      })
     )
   }
   return landing.path
@@ -386,10 +387,9 @@ const redirectOnStaleAction = (post) => async (request, h) => {
     if (isStaleConcurrencyRefusal(error)) {
       request.logger.info(
         journeyEventFields({ journeyId: request.params.journeyId }),
-        messageNaming(
-          'Save refused: the notification changed since the page was shown',
-          { postedConcurrencyToken: request.payload?.concurrencyToken }
-        )
+        messageNaming(STALE_SAVE_LOG_MESSAGE, {
+          postedConcurrencyToken: request.payload?.concurrencyToken
+        })
       )
       const query = request.url.searchParams
       query.set('staleAction', '1')
