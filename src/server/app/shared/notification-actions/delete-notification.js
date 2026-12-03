@@ -100,5 +100,5 @@ export const deleteNotificationController = ({ page, copy, summaryRowsOf }) => {
         )
   }
 
-  return { routes: confirmationRoutes({ slug: page.slug, page, get, post }) }
+  return { routes: confirmationRoutes({ page, get, post }) }
 }

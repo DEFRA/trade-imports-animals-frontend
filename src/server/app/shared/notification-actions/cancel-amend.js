@@ -89,6 +89,6 @@ export const cancelAmendController = ({ page, copy }) => {
   }
 
   return {
-    routes: confirmationRoutes({ slug: kit.CANCEL_AMEND_SLUG, page, get, post })
+    routes: confirmationRoutes({ page, get, post })
   }
 }
