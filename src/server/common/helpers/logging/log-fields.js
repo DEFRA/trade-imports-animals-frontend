@@ -18,7 +18,10 @@ export const responseStatusFields = (statusCode, responseTime) =>
   Number.isInteger(statusCode)
     ? {
         http: {
-          response: { status_code: statusCode, response_time: responseTime }
+          response: definedOnly({
+            status_code: statusCode,
+            response_time: responseTime
+          })
         }
       }
     : {}

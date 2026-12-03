@@ -60,8 +60,14 @@ describe('#uploadFields', () => {
 })
 
 describe('#responseStatusFields', () => {
-  test('Should put a status code in http.response.status_code', () => {
-    expect(responseStatusFields(503)).toEqual({
+  test('Should put a status code in http.response.status_code and a response time in http.response.response_time', () => {
+    expect(responseStatusFields(503, 120)).toStrictEqual({
+      http: { response: { status_code: 503, response_time: 120 } }
+    })
+  })
+
+  test('Should write only http.response.status_code for a status code with no response time', () => {
+    expect(responseStatusFields(503)).toStrictEqual({
       http: { response: { status_code: 503 } }
     })
   })
