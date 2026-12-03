@@ -470,8 +470,7 @@ export const useReferenceDataServing = () => {
 
 /**
  * Asserts the logger holds exactly one line: the ECS line `ecsLine` builds for
- * `logged`, a `{ level, message, fields }` description such as a helper like
- * `uploadLogged` returns.
+ * `logged`, a `{ level, message, fields }` description.
  */
 export const expectOneLogged = (logger, logged) =>
   expect(logger.entries).toEqual([ecsLine(logged)])
