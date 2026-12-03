@@ -31,6 +31,10 @@ const view = 'shared/declaration-page/template'
 
 const copy = copyFor({ en, cy })
 
+const fields = compose(
+  requiredOneOf('declaration', ['confirmed'], copy.errors.declarationRequired)
+)
+
 const postedConcurrencyToken = (payload) =>
   payload.concurrencyToken == null || payload.concurrencyToken === ''
     ? undefined
@@ -50,140 +54,125 @@ const logRefusalAndRedirect = (request, h, { journey, refusal, target }) => {
   return h.redirect(target)
 }
 
-/**
- * The declaration page of a set: a review step that records nothing, then the
- * declaration itself, which submits the notification.
- *
- * @param {object} binding
- * @param {object} binding.page - the declaration page of the set.
- * @param {object} binding.confirmationPage - the page a submission goes on to.
- * @param {Function} binding.isReviewRefused - `(request, h) => Promise<boolean>`,
- * whether the set's review still refuses Continue.
- * @returns {{ meta: object, routes: object[] }}
- */
-export const declarationPageController = ({
-  page,
-  confirmationPage,
-  isReviewRefused
-}) => {
-  const fields = compose(
-    requiredOneOf('declaration', ['confirmed'], copy.errors.declarationRequired)
-  )
-
-  const render = (
-    h,
-    journey,
-    reviewedConcurrencyToken,
-    values,
-    { errors = {}, recoverableError = false } = {}
-  ) =>
-    h.view(view, {
-      ...kit.base(copy.title, {
-        backLink: pagePath(journey.journeyId, kit.CYA_SLUG),
-        journey,
-        showJourneyStrip: false,
-        recoverableError
-      }),
-      concurrencyToken: reviewedConcurrencyToken,
-      copy,
-      submissionDate: formatMomentAsLongDay(new Date()),
-      values,
-      errors,
-      errorSummary: kit.errorSummary(errors)
-    })
-
-  const get = async (request, h) => {
-    const { journey } = await state.get(request, h)
-    if (journey.status === state.SUBMITTED) {
-      return logRefusalAndRedirect(request, h, {
-        journey,
-        refusal: DECLARATION_REFUSAL.alreadySubmitted,
-        target: pagePath(journey.journeyId, confirmationPage.slug)
-      })
-    }
-    return logRefusalAndRedirect(request, h, {
+const render = (
+  h,
+  journey,
+  reviewedConcurrencyToken,
+  values,
+  { errors = {}, recoverableError = false } = {}
+) =>
+  h.view(view, {
+    ...kit.base(copy.title, {
+      backLink: pagePath(journey.journeyId, kit.CYA_SLUG),
       journey,
-      refusal: DECLARATION_REFUSAL.openedBeforeReview,
-      target: reviewHref(journey.journeyId)
-    })
+      showJourneyStrip: false,
+      recoverableError
+    }),
+    concurrencyToken: reviewedConcurrencyToken,
+    copy,
+    submissionDate: formatMomentAsLongDay(new Date()),
+    values,
+    errors,
+    errorSummary: kit.errorSummary(errors)
+  })
+
+const redirectAlreadySubmitted = (request, h, journey, confirmationPage) =>
+  logRefusalAndRedirect(request, h, {
+    journey,
+    refusal: DECLARATION_REFUSAL.alreadySubmitted,
+    target: pagePath(journey.journeyId, confirmationPage.slug)
+  })
+
+const handleGet = (confirmationPage) => async (request, h) => {
+  const { journey } = await state.get(request, h)
+  if (journey.status === state.SUBMITTED) {
+    return redirectAlreadySubmitted(request, h, journey, confirmationPage)
+  }
+  return logRefusalAndRedirect(request, h, {
+    journey,
+    refusal: DECLARATION_REFUSAL.openedBeforeReview,
+    target: reviewHref(journey.journeyId)
+  })
+}
+
+const submitDeclaration = async (
+  request,
+  h,
+  journey,
+  reviewedConcurrencyToken,
+  values
+) => {
+  try {
+    return await kit.recoverableSave(
+      request,
+      async () => {
+        await state.commit(request, h, values)
+        return state.submitJourney(request, h, {
+          concurrencyToken: reviewedConcurrencyToken
+        })
+      },
+      () =>
+        render(h, journey, reviewedConcurrencyToken, values, {
+          recoverableError: true
+        }).code(HTTP_STATUS_INTERNAL_SERVER_ERROR)
+    )
+  } catch (error) {
+    if (state.isStaleConcurrencyRefusal(error)) {
+      return {
+        failure: logRefusalAndRedirect(request, h, {
+          journey,
+          refusal: DECLARATION_REFUSAL.changedSinceReview,
+          target: reviewHref(journey.journeyId, { staleAction: true })
+        })
+      }
+    }
+    throw error
+  }
+}
+
+const declare = async (
+  request,
+  h,
+  { journey, reviewedConcurrencyToken, confirmationPage }
+) => {
+  const payload = request.payload
+  const values = { declaration: payload.declaration ?? '' }
+  const { errors } = validate(fields, payload)
+  if (errors) {
+    return render(h, journey, reviewedConcurrencyToken, values, {
+      errors
+    }).code(HTTP_STATUS_BAD_REQUEST)
   }
 
-  const submitDeclaration = async (
+  const { value: result, failure } = await submitDeclaration(
     request,
     h,
     journey,
     reviewedConcurrencyToken,
     values
-  ) => {
-    try {
-      return await kit.recoverableSave(
-        request,
-        async () => {
-          await state.commit(request, h, values)
-          return state.submitJourney(request, h, {
-            concurrencyToken: reviewedConcurrencyToken
-          })
-        },
-        () =>
-          render(h, journey, reviewedConcurrencyToken, values, {
-            recoverableError: true
-          }).code(HTTP_STATUS_INTERNAL_SERVER_ERROR)
-      )
-    } catch (error) {
-      if (state.isStaleConcurrencyRefusal(error)) {
-        return {
-          failure: logRefusalAndRedirect(request, h, {
-            journey,
-            refusal: DECLARATION_REFUSAL.changedSinceReview,
-            target: reviewHref(journey.journeyId, { staleAction: true })
-          })
-        }
-      }
-      throw error
-    }
+  )
+  if (failure) {
+    return failure
   }
 
-  const declare = async (request, h, journey, reviewedConcurrencyToken) => {
-    const payload = request.payload
-    const values = { declaration: payload.declaration ?? '' }
-    const { errors } = validate(fields, payload)
-    if (errors) {
-      return render(h, journey, reviewedConcurrencyToken, values, {
-        errors
-      }).code(HTTP_STATUS_BAD_REQUEST)
-    }
-
-    const { value: result, failure } = await submitDeclaration(
-      request,
-      h,
+  if (!result.ok) {
+    return logRefusalAndRedirect(request, h, {
       journey,
-      reviewedConcurrencyToken,
-      values
-    )
-    if (failure) {
-      return failure
-    }
-
-    if (!result.ok) {
-      return logRefusalAndRedirect(request, h, {
-        journey,
-        refusal: DECLARATION_REFUSAL.notReadyToSubmit,
-        target: reviewHref(journey.journeyId, { refused: true })
-      })
-    }
-    return h.redirect(pagePath(journey.journeyId, confirmationPage.slug))
+      refusal: DECLARATION_REFUSAL.notReadyToSubmit,
+      target: reviewHref(journey.journeyId, { refused: true })
+    })
   }
+  return h.redirect(pagePath(journey.journeyId, confirmationPage.slug))
+}
 
-  const post = async (request, h) => {
+const handlePost =
+  ({ confirmationPage, isReviewRefused }) =>
+  async (request, h) => {
     const reviewStep = 'review'
     const declareStep = 'declare'
     const { journey } = await state.get(request, h)
     if (journey.status === state.SUBMITTED) {
-      return logRefusalAndRedirect(request, h, {
-        journey,
-        refusal: DECLARATION_REFUSAL.alreadySubmitted,
-        target: pagePath(journey.journeyId, confirmationPage.slug)
-      })
+      return redirectAlreadySubmitted(request, h, journey, confirmationPage)
     }
 
     const payload = request.payload ?? {}
@@ -227,11 +216,32 @@ export const declarationPageController = ({
         declaration: ''
       })
     }
-    return declare(request, h, journey, reviewedConcurrencyToken)
+    return declare(request, h, {
+      journey,
+      reviewedConcurrencyToken,
+      confirmationPage
+    })
   }
 
-  return {
-    meta: { ...page, collects: ['declaration'] },
-    routes: kit.pageRoutes(page, { get, post })
-  }
-}
+/**
+ * The declaration page of a set: a review step that records nothing, then the
+ * declaration itself, which submits the notification.
+ *
+ * @param {object} binding
+ * @param {object} binding.page - the declaration page of the set.
+ * @param {object} binding.confirmationPage - the page a submission goes on to.
+ * @param {Function} binding.isReviewRefused - `(request, h) => Promise<boolean>`,
+ * whether the set's review still refuses Continue.
+ * @returns {{ meta: object, routes: object[] }}
+ */
+export const declarationPageController = ({
+  page,
+  confirmationPage,
+  isReviewRefused
+}) => ({
+  meta: { ...page, collects: ['declaration'] },
+  routes: kit.pageRoutes(page, {
+    get: handleGet(confirmationPage),
+    post: handlePost({ confirmationPage, isReviewRefused })
+  })
+})
