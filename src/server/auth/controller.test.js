@@ -7,6 +7,7 @@ import { sessionAuth } from '../common/test-helpers/session-auth.js'
 import { recordEmfDocuments } from '../common/test-helpers/emf-documents.js'
 import {
   ECS_PLATFORM_FIELDS,
+  ecsRequestFields,
   recordEcsLogLines
 } from '../common/test-helpers/ecs-log-lines.js'
 import { verifyToken } from '../../auth/verify-token.js'
@@ -210,6 +211,7 @@ describe('#authController', () => {
           ...ECS_PLATFORM_FIELDS,
           'log.level': 'error',
           message: 'Sign-in rejected: missing organisationId in Defra ID token',
+          ...ecsRequestFields(),
           url: { path: SIGN_IN_OIDC_URL },
           user: { id: 'defra-id-subject-1' }
         }
@@ -227,6 +229,7 @@ describe('#authController', () => {
           ...ECS_PLATFORM_FIELDS,
           'log.level': 'error',
           message: 'Bell auth failed for /auth/sign-in-oidc',
+          ...ecsRequestFields(),
           url: { path: SIGN_IN_OIDC_URL },
           error: {
             type: 'Error',

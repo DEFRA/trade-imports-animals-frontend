@@ -369,8 +369,6 @@ describe('#copyJourney', () => {
   })
 })
 
-const SERVICE_UNAVAILABLE_BODY = 'Service unavailable'
-
 describe('#copyJourney against the backend', () => {
   beforeEach(() => {
     configureRecords(SET_ID, recordsReal)
@@ -379,6 +377,7 @@ describe('#copyJourney against the backend', () => {
   })
 
   const copyJourneyId = 'GBN-AG-26-COPY01'
+  const SERVICE_UNAVAILABLE_BODY = 'Service unavailable'
 
   const copyFulfilmentsAndPutRequests = (copyId = backendJourneyId) => [
     {

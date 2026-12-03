@@ -26,7 +26,7 @@ export const getFulfilment = async (journeyId) => {
         ...journeyEventFields({ journeyId })
       },
       messageNaming('Backend refused fulfilment read', {
-        organisation: currentOrganisationId()
+        organisationId: currentOrganisationId()
       })
     )
     return undefined

@@ -14,13 +14,13 @@ describe('#journeyEventFields', () => {
   })
 
   test('Should write only event.reference for a journey id with no reason', () => {
-    expect(journeyEventFields({ journeyId: 'journey-1' })).toEqual({
+    expect(journeyEventFields({ journeyId: 'journey-1' })).toStrictEqual({
       event: { reference: 'journey-1' }
     })
   })
 
   test('Should write only event.reason for a reason with no journey id', () => {
-    expect(journeyEventFields({ reason: 'not-found' })).toEqual({
+    expect(journeyEventFields({ reason: 'not-found' })).toStrictEqual({
       event: { reason: 'not-found' }
     })
   })
@@ -45,7 +45,7 @@ describe('#uploadFields', () => {
   })
 
   test('Should leave out a missing status', () => {
-    expect(uploadFields({ uploadId: 'up-1' })).toEqual({
+    expect(uploadFields({ uploadId: 'up-1' })).toStrictEqual({
       'cdp-uploader': { uploadId: 'up-1' }
     })
   })

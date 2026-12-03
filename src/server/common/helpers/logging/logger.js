@@ -7,7 +7,7 @@ let output = transport ? pino.transport(transport) : pino.destination(1)
 
 /**
  * Builds a logger from the service's own ECS options that writes each line to
- * `write`. The module logger and test loggers are both built here.
+ * `write`.
  *
  * @param {(line: string) => void} write - receives each line as written
  * @param {object} [overrides] - pino options that replace the service's own

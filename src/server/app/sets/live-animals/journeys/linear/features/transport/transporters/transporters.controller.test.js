@@ -757,7 +757,8 @@ describe('/transporters — the address book unavailable while a stored pick is 
               'address-book refused to list transporters: 503 Service Unavailable',
             stack_trace: expect.stringMatching(/^BackendRequestError: /)
           },
-          event: { reference: result.journeyId }
+          event: { reference: result.journeyId },
+          http: { response: { status_code: 503 } }
         }
       })
     ])

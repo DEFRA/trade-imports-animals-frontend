@@ -56,9 +56,9 @@ describe('createRetryingKeepAliveAgent over a real connection', () => {
             server: { address: `127.0.0.1:${port}` },
             error: {
               type: 'Error',
-              message: expect.stringContaining('ECONNREFUSED'),
+              message: `connect ECONNREFUSED 127.0.0.1:${port}`,
               code: 'ECONNREFUSED',
-              stack_trace: expect.any(String)
+              stack_trace: expect.stringMatching(/^Error: connect ECONNREFUSED/)
             }
           }
         ],

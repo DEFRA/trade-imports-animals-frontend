@@ -1,4 +1,6 @@
 import { SET_ID } from '../../../../set.js'
+import { recordingLogger } from '../../../../../../../common/test-helpers/ecs-log-lines.js'
+import { messageNaming } from '../../../../../../../common/helpers/logging/message-naming.js'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import { pagePath } from '../../../../../../shared/paths.js'
@@ -13,7 +15,6 @@ import {
   fetchMock,
   journeyRequest,
   postHandlerOf,
-  recordingLogger,
   resetMocksAndConfigAfterTests,
   stubH,
   actWithSessionOrganisation,
@@ -97,7 +98,11 @@ const expectRefusalLogged = async (result, expectedRefusal) => {
     fields: {
       event: { reference: result.journeyId, reason: expectedRefusal }
     },
-    message: `Declaration refused for status ${status}, concurrencyToken ${concurrencyToken}, postedConcurrencyToken ${result.reviewedConcurrencyToken}`
+    message: messageNaming('Declaration refused', {
+      status,
+      concurrencyToken,
+      postedConcurrencyToken: result.reviewedConcurrencyToken
+    })
   })
 }
 
@@ -117,23 +122,33 @@ describe('#declaration', () => {
   useReadyDeclarationJourney()
 
   describe('GET /declaration', () => {
-    it('Should send a bookmark or typed URL back to the review', async () => {
+    it('Should send a bookmark or typed URL back to the review, logging why', async () => {
       const { journeyId } = await store.create()
+      const request = journeyRequest(journeyId)
 
-      const response = await get(journeyRequest(journeyId), stubH())
+      const response = await get(request, stubH())
 
       expect(response).toEqual({ redirect: reviewPath(journeyId) })
+      await expectRefusalLogged(
+        { journeyId, logger: request.logger },
+        declaration.DECLARATION_REFUSAL.openedBeforeReview
+      )
     })
 
-    it('Should redirect a GET on a journey submitted to the confirmation page', async () => {
+    it('Should redirect a GET on a journey submitted to the confirmation page, logging why', async () => {
       const { journeyId } = await store.create()
       await store.submit(journeyId)
+      const request = journeyRequest(journeyId)
 
-      const response = await get(journeyRequest(journeyId), stubH())
+      const response = await get(request, stubH())
 
       expect(response).toEqual({
         redirect: pagePath(journeyId, 'confirmation')
       })
+      await expectRefusalLogged(
+        { journeyId, logger: request.logger },
+        declaration.DECLARATION_REFUSAL.alreadySubmitted
+      )
     })
   })
 
@@ -312,6 +327,10 @@ describe('#declaration submit', () => {
       expect(result.response).toEqual({
         redirect: reviewPath(result.journeyId, REFUSED)
       })
+      await expectRefusalLogged(
+        result,
+        declaration.DECLARATION_REFUSAL.reviewRefused
+      )
       expect((await store.get(result.journeyId)).status).toBe('draft')
     })
 
@@ -323,6 +342,28 @@ describe('#declaration submit', () => {
       expect(result.response).toEqual({
         redirect: reviewPath(result.journeyId, REFUSED)
       })
+      await expectRefusalLogged(
+        result,
+        declaration.DECLARATION_REFUSAL.reviewRefused
+      )
+    })
+
+    it('Should log the refusal and redirect to the review when the notification stops being ready between the review check and the submit', async () => {
+      let readinessChecks = 0
+      configureReadyForCheckYourAnswers(SET_ID, () => {
+        readinessChecks += 1
+        return readinessChecks === 1
+      })
+
+      const result = await drivePost({ payload: { declaration: 'confirmed' } })
+
+      expect(result.response).toEqual({
+        redirect: reviewPath(result.journeyId, REFUSED)
+      })
+      await expectRefusalLogged(
+        result,
+        declaration.DECLARATION_REFUSAL.notReadyToSubmit
+      )
     })
 
     it('Should redirect to the review when a stored answer has gone stale', async () => {
@@ -334,6 +375,10 @@ describe('#declaration submit', () => {
       expect(result.response).toEqual({
         redirect: reviewPath(result.journeyId, REFUSED)
       })
+      await expectRefusalLogged(
+        result,
+        declaration.DECLARATION_REFUSAL.reviewRefused
+      )
       expect((await store.get(result.journeyId)).status).toBe('draft')
     })
 
@@ -346,6 +391,10 @@ describe('#declaration submit', () => {
       expect(result.response).toEqual({
         redirect: reviewPath(result.journeyId, REFUSED)
       })
+      await expectRefusalLogged(
+        result,
+        declaration.DECLARATION_REFUSAL.reviewRefused
+      )
       expect((await store.get(result.journeyId)).status).toBe('draft')
     })
 
@@ -353,16 +402,19 @@ describe('#declaration submit', () => {
       const { journeyId } = await store.create()
       await store.submit(journeyId)
 
-      const response = await post(
-        journeyRequest(journeyId, {
-          payload: { step: 'declare', declaration: 'confirmed' }
-        }),
-        stubH()
-      )
+      const request = journeyRequest(journeyId, {
+        payload: { step: 'declare', declaration: 'confirmed' }
+      })
+
+      const response = await post(request, stubH())
 
       expect(response).toEqual({
         redirect: pagePath(journeyId, 'confirmation')
       })
+      await expectRefusalLogged(
+        { journeyId, logger: request.logger },
+        declaration.DECLARATION_REFUSAL.alreadySubmitted
+      )
     })
   })
 })

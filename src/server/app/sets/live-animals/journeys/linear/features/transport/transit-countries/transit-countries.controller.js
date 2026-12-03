@@ -1,5 +1,4 @@
-import { journeyEventFields } from '../../../../../../../../common/helpers/logging/log-fields.js'
-import { messageNaming } from '../../../../../../../../common/helpers/logging/message-naming.js'
+import { journeyLogArguments } from '../../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import { TEMPLATES } from '../../../config.js'
 import * as state from '../../../../../../../engine/index.js'
 import {
@@ -132,13 +131,13 @@ const redirectUnlessPageOpens = (request, h, current) => {
   const { journeyId } = current.journey
   if (!pageAppliesTo(page, current.scope)) {
     request.logger.info(
-      journeyEventFields({
-        journeyId,
-        reason: 'out-of-scope-for-means-of-transport'
-      }),
-      messageNaming(
-        'Redirected to the overview: transit countries is out of scope for the means of transport',
-        { meansOfTransport: current.answers.meansOfTransport ?? 'none' }
+      ...journeyLogArguments(
+        {
+          journeyId,
+          reason: 'out-of-scope-for-means-of-transport',
+          meansOfTransport: current.answers.meansOfTransport ?? 'none'
+        },
+        'Redirected to the overview: transit countries is out of scope for the means of transport'
       )
     )
     return h.redirect(hubPath(journeyId))
@@ -148,13 +147,13 @@ const redirectUnlessPageOpens = (request, h, current) => {
     return null
   }
   request.logger.info(
-    journeyEventFields({
-      journeyId,
-      reason: 'required-earlier-answer-missing'
-    }),
-    messageNaming(
-      'Redirected to the page that asks for a missing earlier answer: transit countries needs it',
-      { missingAnswerIds: missing.missingAnswerIds }
+    ...journeyLogArguments(
+      {
+        journeyId,
+        reason: 'required-earlier-answer-missing',
+        missingAnswerIds: missing.missingAnswerIds
+      },
+      'Redirected to the page that asks for a missing earlier answer: transit countries needs it'
     )
   )
   return h.redirect(kit.carryTrail(request, askingPagePath(missing, journeyId)))
@@ -226,10 +225,9 @@ const get = async (request, h) => {
   if (hasErrors(errors)) {
     const { reason, ...refusalDetails } = refusal ?? {}
     request.logger.info(
-      journeyEventFields({ journeyId: current.journey.journeyId, reason }),
-      messageNaming(
-        'Stored transit countries refused: banner shown',
-        refusalDetails
+      ...journeyLogArguments(
+        { journeyId: current.journey.journeyId, reason, ...refusalDetails },
+        'Stored transit countries refused: banner shown'
       )
     )
   }

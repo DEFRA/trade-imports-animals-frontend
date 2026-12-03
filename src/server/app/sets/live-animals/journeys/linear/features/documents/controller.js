@@ -16,6 +16,7 @@ import { copy as sharedEn } from '../../../../../../shared/copy.en.js'
 import { copy as sharedCy } from '../../../../../../shared/copy.cy.js'
 import { documentUploads } from '../../../../../../services/document-uploads/index.js'
 import { atDocumentCapacity } from './contracts/max-documents.js'
+import { DOCUMENTS_REFUSAL } from './contracts/documents-refusal.js'
 import { isRemoveAction, removeIndexOf } from './contracts/remove-action.js'
 import { UPLOAD_ID_PATTERN, ownsUpload } from './contracts/upload-id.js'
 import { copy as en } from './copy/copy.en.js'
@@ -190,7 +191,7 @@ const getFile = async (request, h) => {
   if (!ownsUpload(answers, evaluation, uploadId)) {
     request.logger.info(
       ...documentsLogArguments(
-        { journeyId, uploadId, reason: 'upload-not-held' },
+        { journeyId, uploadId, reason: DOCUMENTS_REFUSAL.uploadNotHeld },
         'Document file refused: upload not held by the journey'
       )
     )
@@ -279,7 +280,7 @@ const postRemove = async (request, h, index, { retryUploadId = null } = {}) => {
       ...documentsLogArguments(
         {
           journeyId: request.params.journeyId,
-          reason: 'no-document-at-index',
+          reason: DOCUMENTS_REFUSAL.noDocumentAtIndex,
           index
         },
         'Document removal refused: no document at the index'
@@ -328,7 +329,7 @@ const continueToNextPage = async (request, h, pageState, saveChoice) =>
 const renderRejectedDocumentRefusal = async (request, h, pageState) => {
   kit.logRefusal(request, {
     fieldErrors: { documents: copy.errors.someRejected },
-    reason: 'scan-rejected',
+    reason: DOCUMENTS_REFUSAL.scanRejected,
     rejectedScans: rejectedScans(pageState.documents)
   })
   return (
@@ -349,7 +350,7 @@ const leavePage = async (request, h, saveChoice) => {
   const unsaved = await unsavedClaimedUpload(request, pageState)
   if (unsaved.uploadId) {
     kit.logRefusal(request, {
-      reason: 'document-taken-on-but-not-listed',
+      reason: DOCUMENTS_REFUSAL.documentTakenOnButNotListed,
       uploadId: unsaved.uploadId,
       correlationId: unsaved.correlationId
     })
@@ -370,7 +371,7 @@ const refuseUnaddedDocument = async (request, h, payload) => {
   if (atDocumentCapacity(pageState.documents)) {
     request.logger.info(
       ...documentsLogArguments(
-        { journeyId, reason: 'at-document-capacity' },
+        { journeyId, reason: DOCUMENTS_REFUSAL.atDocumentCapacity },
         'Continue refused: the notification is at its document capacity'
       )
     )

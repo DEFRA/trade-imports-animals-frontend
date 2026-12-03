@@ -92,7 +92,7 @@ export const messageForAnyCorrelationId = (message, details = {}) => {
   return expect.stringMatching(new RegExp(`^${anyId}$`))
 }
 
-export const uploadLogged = ({
+export const documentsLineFields = ({
   level,
   message,
   journeyId,
@@ -117,4 +117,4 @@ export const uploadLogged = ({
   }
 })
 
-export const uploadLine = (upload) => ecsLine(uploadLogged(upload))
+export const documentsLine = (upload) => ecsLine(documentsLineFields(upload))

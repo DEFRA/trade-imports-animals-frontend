@@ -18,19 +18,19 @@ import { withOrganisationId } from '../../common/helpers/organisation-id.js'
 import {
   backendRefusalLine,
   ecsLine,
-  recordEcsLogLines
+  recordEcsLogLines,
+  recordingLogger
 } from '../../common/test-helpers/ecs-log-lines.js'
 import { SET_ID } from '../sets/live-animals/set.js'
 import { dispatchPages } from '../sets/live-animals/journeys/linear/features/index.js'
 import { buildDispatch } from '../flow/dispatch.js'
 import { pagePath } from './paths.js'
 import {
-  saveFallbackLogged,
+  saveFallbackLogLine,
   expectOneLogged,
   expectOneRefusalLogged,
   expectOneSaveFallbackLogged,
   journeyRequest,
-  recordingLogger,
   loggedBackendRefusal
 } from '../engine/test-support.js'
 import {
@@ -323,6 +323,7 @@ describe('#recoverableSave', () => {
       message: SAVE_FALLBACK_LOG_MESSAGE,
       fields: {
         event: { reference: 'journey-1' },
+        http: { response: { status_code: 503 } },
         error: {
           type: 'BackendRequestError',
           message:
@@ -340,7 +341,6 @@ describe('#recoverableSave', () => {
     })
     const request = {
       params: { journeyId: 'journey-1' },
-      route: { path: '/notifications/{journeyId}/origin' },
       logger: createLogger()
     }
 
@@ -379,7 +379,7 @@ describe('#recoverableSave', () => {
       })
     ])
     expect(ecsLog.linesWithMessage(SAVE_FALLBACK_LOG_MESSAGE)).toEqual([
-      ecsLine(saveFallbackLogged({ journeyId: 'journey-1' }))
+      ecsLine(saveFallbackLogLine({ journeyId: 'journey-1' }))
     ])
   })
 
@@ -488,9 +488,7 @@ describe('#nextTarget — Save and continue when a required earlier answer is mi
   })
 
   it('Should land on What are you importing? with the page saved on the trail, logging the unopened page', () => {
-    const request = journeyRequest('j-1', {
-      route: { path: `/notifications/{journeyId}/${PORT_OF_ENTRY}` }
-    })
+    const request = journeyRequest('j-1')
 
     const target = nextTarget(
       request,

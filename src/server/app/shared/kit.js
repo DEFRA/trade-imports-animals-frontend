@@ -12,9 +12,7 @@ import { copyFor } from './copy.js'
 import { copy as sharedEn } from './copy.en.js'
 import { copy as sharedCy } from './copy.cy.js'
 import { isRecoverableBackendError } from '../services/persistence/records/errors.js'
-import { errFieldUnlessLogged } from '../../common/helpers/logging/logged-error.js'
-import { journeyEventFields } from '../../common/helpers/logging/log-fields.js'
-import { messageNaming } from '../../common/helpers/logging/message-naming.js'
+import { journeyLogArguments } from '../../common/helpers/logging/journey-log-arguments.js'
 import { carryTrail, pushTrail, readReturnMarker } from './trail.js'
 
 export {
@@ -166,11 +164,15 @@ export const logRefusal = (
   { fieldErrors = {}, level = 'info', reason, ...details } = {}
 ) =>
   request.logger[level](
-    journeyEventFields({ journeyId: request.params.journeyId, reason }),
-    messageNaming(REFUSAL_LOG_MESSAGE, {
-      ...details,
-      errorCodes: Object.keys(fieldErrors)
-    })
+    ...journeyLogArguments(
+      {
+        journeyId: request.params.journeyId,
+        reason,
+        ...details,
+        errorCodes: Object.keys(fieldErrors)
+      },
+      REFUSAL_LOG_MESSAGE
+    )
   )
 
 const HUB_EXIT_FIELD = 'exit'
@@ -226,12 +228,15 @@ const nextPagePath = (request, page, scope) => {
   }
   if (landing.unopened) {
     request.logger.info(
-      journeyEventFields({ journeyId }),
-      messageNaming(UNOPENED_PAGE_LOG_MESSAGE, {
-        savedPageId: page.id,
-        unopenedPageId: landing.unopened.pageId,
-        missingAnswerIds: landing.unopened.missingAnswerIds
-      })
+      ...journeyLogArguments(
+        {
+          journeyId,
+          savedPageId: page.id,
+          unopenedPageId: landing.unopened.pageId,
+          missingAnswerIds: landing.unopened.missingAnswerIds
+        },
+        UNOPENED_PAGE_LOG_MESSAGE
+      )
     )
   }
   return landing.path
@@ -368,11 +373,10 @@ export const recoverableSave = async (
     }
     if (isRecoverableBackendError(error)) {
       request.logger.info(
-        {
-          ...journeyEventFields({ journeyId: request.params.journeyId }),
-          ...errFieldUnlessLogged(error)
-        },
-        messageNaming(SAVE_FALLBACK_LOG_MESSAGE, ids)
+        ...journeyLogArguments(
+          { journeyId: request.params.journeyId, err: error, ...ids },
+          SAVE_FALLBACK_LOG_MESSAGE
+        )
       )
       return { failure: await onRecoverableFailure(error) }
     }
@@ -386,10 +390,13 @@ const redirectOnStaleAction = (post) => async (request, h) => {
   } catch (error) {
     if (isStaleConcurrencyRefusal(error)) {
       request.logger.info(
-        journeyEventFields({ journeyId: request.params.journeyId }),
-        messageNaming(STALE_SAVE_LOG_MESSAGE, {
-          postedConcurrencyToken: request.payload?.concurrencyToken
-        })
+        ...journeyLogArguments(
+          {
+            journeyId: request.params.journeyId,
+            postedConcurrencyToken: request.payload?.concurrencyToken
+          },
+          STALE_SAVE_LOG_MESSAGE
+        )
       )
       const query = request.url.searchParams
       query.set('staleAction', '1')

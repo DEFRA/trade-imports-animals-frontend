@@ -1,5 +1,4 @@
-import { journeyEventFields } from '../../../../../../../common/helpers/logging/log-fields.js'
-import { messageNaming } from '../../../../../../../common/helpers/logging/message-naming.js'
+import { journeyLogArguments } from '../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import { pagePath } from '../../../../../../shared/paths.js'
 import { TEMPLATES } from '../../config.js'
 import * as state from '../../../../../../engine/index.js'
@@ -43,13 +42,13 @@ const isOutOfScope = (scope) => !scope.has('countyParishHoldingCph')
 
 const logOutOfScope = (request, answers, evaluation) =>
   request.logger.info(
-    journeyEventFields({
-      journeyId: request.params.journeyId,
-      reason: 'cph-number-not-in-scope'
-    }),
-    messageNaming(
-      'County parish holding number skipped: no commodity on this consignment needs one',
-      { commodityCodes: commodityCodesOf(linesOf(answers, evaluation)) }
+    ...journeyLogArguments(
+      {
+        journeyId: request.params.journeyId,
+        reason: 'cph-number-not-in-scope',
+        commodityCodes: commodityCodesOf(linesOf(answers, evaluation))
+      },
+      'County parish holding number skipped: no commodity on this consignment needs one'
     )
   )
 

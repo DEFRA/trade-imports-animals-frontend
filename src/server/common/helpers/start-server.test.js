@@ -104,6 +104,23 @@ describe('#startServer', () => {
     })
   })
 
+  describe('When the server stops', () => {
+    const ecsLog = recordEcsLogLines()
+
+    test('writes one whole schema-clean line saying so', async () => {
+      const server = await startServer()
+      await server.stop({ timeout: 0 })
+
+      expect(ecsLog.linesWithMessage('Server stopped')).toEqual([
+        {
+          ...ECS_PLATFORM_FIELDS,
+          'log.level': 'info',
+          message: 'Server stopped'
+        }
+      ])
+    })
+  })
+
   describe('When an HTTP proxy is configured', () => {
     const ecsLog = recordEcsLogLines()
     restoreConfigAfterEach(['httpProxy'])

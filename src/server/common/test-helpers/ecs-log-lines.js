@@ -21,6 +21,17 @@ export const ECS_PLATFORM_FIELDS = {
   'service.name': expect.any(String)
 }
 
+/**
+ * The request method and id that every line written through `request.logger`
+ * carries beside `url.path`. Spread it into an expected line.
+ *
+ * @param {string} [method] - the request's method, in capitals
+ */
+export const ecsRequestFields = (method = 'GET') => ({
+  'http.request.method': method,
+  'http.request.id': expect.stringMatching(/^\d+:/)
+})
+
 /** The ECS `error` an `Error` with `message` is written as. */
 export const ecsError = (message) => ({
   type: 'Error',
@@ -100,6 +111,12 @@ const expectOnCdpSchema = (line) => {
     .toEqual([])
 }
 
+const parsedOnCdpSchema = (text) => {
+  const line = JSON.parse(text)
+  expectOnCdpSchema(line)
+  return line
+}
+
 /**
  * A logger built by the service's logger module that keeps each line it
  * writes, at debug and above, parsed in `entries`, in the order written. A
@@ -115,8 +132,7 @@ export const recordingLogger = ({ onLine = () => {} } = {}) => {
   const entries = []
   const logger = createLoggerWriting(
     (text) => {
-      const line = JSON.parse(text)
-      expectOnCdpSchema(line)
+      const line = parsedOnCdpSchema(text)
       entries.push(line)
       onLine(line)
     },
@@ -193,9 +209,7 @@ export const recordEcsLogLines = () => {
     logger.level = config.get('log.level')
     restoreOutput = writeLogsTo({
       write: (text) => {
-        const line = JSON.parse(text)
-        expectOnCdpSchema(line)
-        lines.push(line)
+        lines.push(parsedOnCdpSchema(text))
       }
     })
   })

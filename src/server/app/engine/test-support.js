@@ -87,8 +87,6 @@ const stubView = (captured) => (view, context) => {
   return rendered
 }
 
-export { recordingLogger }
-
 export const registerTestRequestLogger = (server) => {
   server.decorate('request', 'logger', () => recordingLogger(), { apply: true })
 }
@@ -484,7 +482,7 @@ export const expectNoRefusalLogged = (logger) =>
 /** The refusal as logged: the journey id and reason as its event, at info unless
  * `level` says otherwise, with the other details and the error codes named in
  * its message. */
-export const refusalLogged = ({
+export const refusalLogLine = ({
   journeyId,
   reason,
   errorCodes = [],
@@ -497,18 +495,18 @@ export const refusalLogged = ({
 })
 
 export const expectOneRefusalLogged = (logger, refusal) =>
-  expectOneLogged(logger, refusalLogged(refusal))
+  expectOneLogged(logger, refusalLogLine(refusal))
 
 /** The save fallback as logged: the journey id as its event, at info, with the ids
  * the page passed named in its message and no error. */
-export const saveFallbackLogged = ({ journeyId, ...ids }) => ({
+export const saveFallbackLogLine = ({ journeyId, ...ids }) => ({
   level: 'info',
   message: messageNaming(SAVE_FALLBACK_LOG_MESSAGE, ids),
   fields: journeyEventFields({ journeyId })
 })
 
 export const expectOneSaveFallbackLogged = (logger, fallback) =>
-  expectOneLogged(logger, saveFallbackLogged(fallback))
+  expectOneLogged(logger, saveFallbackLogLine(fallback))
 
 /** Asserts a save fallback: the page re-rendered with its recoverable
  * banner at HTTP 500, having logged the fallback once, at info, with the ids

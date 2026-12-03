@@ -14,6 +14,7 @@ import {
   startsADocument
 } from '../form/payload.js'
 import { atDocumentCapacity } from '../contracts/max-documents.js'
+import { DOCUMENTS_REFUSAL } from '../contracts/documents-refusal.js'
 import { attachmentTypeFor } from '../upload-config.js'
 import { documentsLogArguments } from '../documents-log-arguments.js'
 
@@ -89,7 +90,11 @@ export const claimUpload = async (request, correlationId, pageState) => {
   if (!registered) {
     request.logger.info(
       ...documentsLogArguments(
-        { journeyId, correlationId },
+        {
+          journeyId,
+          correlationId,
+          reason: DOCUMENTS_REFUSAL.uploadNotRegistered
+        },
         'Returned upload is not registered against this notification'
       )
     )
@@ -121,7 +126,7 @@ export const claimUpload = async (request, correlationId, pageState) => {
   if (atDocumentCapacity(pageState.documents)) {
     request.logger.info(
       ...documentsLogArguments(
-        { ...ids, reason: 'at-document-capacity' },
+        { ...ids, reason: DOCUMENTS_REFUSAL.atDocumentCapacity },
         'Returned upload refused: the notification is at its document capacity'
       )
     )
