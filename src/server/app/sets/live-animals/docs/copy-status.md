@@ -26,7 +26,7 @@ the number shown and the total.
 The declaration's Welsh responsibility bullets both complete the "nes iddo naill
 ai:" lead-in, so both take the soft-mutated form: glirio (clirio) and gyrraedd
 (cyrraedd). A translator must review them in
-`journeys/linear/features/declaration/copy/copy.cy.js`.
+`shared/declaration-page/copy/copy.cy.js`.
 
 The Welsh document-type labels are machine drafts. A translator must review all
 thirteen in `journeys/linear/features/documents/copy/copy.cy.js`, which the

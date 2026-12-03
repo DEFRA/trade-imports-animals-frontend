@@ -8,7 +8,7 @@ import { copyJourney } from '../../../../../../engine/journey.js'
 import { HTTP_STATUS_INTERNAL_SERVER_ERROR } from '../../../../../../lib/http-status.js'
 import * as kit from '../../../../../../shared/kit.js'
 import { renderNotificationView } from '../check-answers/controller.js'
-import { reviewHref } from '../check-answers/review-href.js'
+import { reviewHref } from '../../../../../../shared/review-page/review-href.js'
 import { renderDashboard } from '../dashboard/controller.js'
 import { notificationActionSlugs } from '../../../../../../shared/notification-action-slugs.js'
 import { notificationActionsPage } from './page.js'
@@ -23,7 +23,7 @@ const recoverCopy = (request, h) =>
 
 const staleCopyRedirectTarget = (request) =>
   copyStartedFromNotificationView(request)
-    ? reviewHref(request.params.journeyId, { changed: true })
+    ? reviewHref(request.params.journeyId, { staleAction: true })
     : `${dashboardPath()}?staleAction=1`
 
 const copyPost = async (request, h) => {

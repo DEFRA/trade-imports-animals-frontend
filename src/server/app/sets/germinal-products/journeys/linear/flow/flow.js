@@ -1,6 +1,9 @@
 import { STORED_SEARCH_ROWS } from '../../../../../shared/commodity-search-page/selection/rows.js'
 import { addressesPage } from '../features/addresses/page.js'
+import { notificationViewPage } from '../features/check-answers/page.js'
+import { confirmationPage } from '../features/confirmation/page.js'
 import { dashboardPage } from '../features/dashboard/page.js'
+import { declarationPage } from '../features/declaration/page.js'
 import {
   commoditiesPage,
   consignmentDetailsPage,
@@ -9,7 +12,7 @@ import {
 import { importReasonPage } from '../features/import-reason/page.js'
 import { originPage } from '../features/origin/page.js'
 
-export const FLOW_ONLY_KEYS = [STORED_SEARCH_ROWS]
+export const FLOW_ONLY_KEYS = ['declaration', STORED_SEARCH_ROWS]
 
 export const sections = [
   {
@@ -27,6 +30,11 @@ export const sections = [
   {
     id: 'consignment-parties',
     pages: [addressesPage]
+  },
+  {
+    id: 'review',
+    gate: (scope) => scope.readyForCheckYourAnswers,
+    pages: [notificationViewPage, declarationPage, confirmationPage]
   }
 ]
 

@@ -18,7 +18,13 @@ machinery, bound with its page, copy, the quantity, number of packages and
 total gross weight asked of each species, the temperature asked once for the
 page, and a commodity that never lists its species individually.
 
+Its review page renders through `shared/review-page/` (template, rows, card
+errors, reviewed token and review link) with the set's own cards and species
+blocks. Its declaration and confirmation pages bind `shared/declaration-page/`
+and `shared/confirmation-page/`, and its overview binds `shared/overview-page/`.
+
 The rules that are not page code (the entry guard, the task row status, the
+stored-answer row demotion in `flow/stored-answers.js`, the
 notification list, the action slugs and the section caption lookup) are the
 platform's, in `flow/` and `shared/`, and both sets use them. The shared
 application platform is documented in the [platform index](../../../docs/README.md).
@@ -48,8 +54,8 @@ What differs in this set:
 - its features folder is `sets/germinal-products/journeys/linear/features`
 - its unit script is `test:germinal-products`
 - its fit project is `germinal-products-features`
-- it has the dashboard, hub, origin, commodities, import reason, addresses and system features, with no
-  check-answers, cph-number or permanent-address features, and its commodities feature holds the search page, the Commodity details page and the Identification details page, a line holding its commodity code, species names, quantity, number of packages, total gross weight, donor name or ID, collection date, production date and identification number or mark
+- it has the dashboard, hub, origin, commodities, import reason, addresses, check-answers, declaration, confirmation and system features, with no
+  cph-number or permanent-address features, and its commodities feature holds the search page, the Commodity details page and the Identification details page, a line holding its commodity code, species names, quantity, number of packages, total gross weight, donor name or ID, collection date, production date and identification number or mark
 
 ## Platform guides used by this set
 

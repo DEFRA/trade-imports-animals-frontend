@@ -1,5 +1,15 @@
 export const copy = {
   title: 'Trosolwg',
+  commodityTotals: {
+    heading: 'Eich nwyddau',
+    quantityLabel: 'Unedau/darnau',
+    quantityCaption: 'Cyfanswm y nifer yn y llwyth hwn',
+    quantityRegionLabel: 'Crynodeb nifer',
+    packagesLabel: 'Pecynnau/blychau',
+    packagesCaption: 'Cyfanswm nifer y pecynnau yn y llwyth hwn',
+    packagesRegionLabel: 'Crynodeb pecynnau'
+  },
+  reviewAndSubmit: 'Adolygu a chyflwyno',
   returnToDashboard: 'Dychwelyd i’r dangosfwrdd',
   statuses: {
     complete: 'Wedi’i gwblhau',

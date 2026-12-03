@@ -9,9 +9,15 @@ import {
 } from '../../../../transport/page.js'
 import { meansOfTransportLabel } from '../../../../transport/means-of-transport-label.js'
 import { transitedCountriesApplies } from '../../applicability.js'
-import { changeAction, editableActions } from '../../rows/change-link.js'
-import { row } from '../../rows/summary-row.js'
-import { dateText, toArray } from '../../rows/value-text.js'
+import {
+  changeAction,
+  editableActions
+} from '../../../../../../../../../shared/review-page/rows/change-link.js'
+import { row } from '../../../../../../../../../shared/review-page/rows/summary-row.js'
+import {
+  dateText,
+  toArray
+} from '../../../../../../../../../shared/review-page/rows/value-text.js'
 
 const copy = copyFor({ en, cy })
 

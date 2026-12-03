@@ -4,8 +4,11 @@ import { copy as en } from '../../../copy/copy.en.js'
 import { copy as cy } from '../../../copy/copy.cy.js'
 import { additionalDetailsPage } from '../../../../additional-details/page.js'
 import { unweanedApplies } from '../../applicability.js'
-import { changeAction, editableActions } from '../../rows/change-link.js'
-import { row } from '../../rows/summary-row.js'
+import {
+  changeAction,
+  editableActions
+} from '../../../../../../../../../shared/review-page/rows/change-link.js'
+import { row } from '../../../../../../../../../shared/review-page/rows/summary-row.js'
 
 const copy = copyFor({ en, cy })
 

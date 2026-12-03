@@ -3,7 +3,6 @@ import {
   hubPath,
   pagePath
 } from '../../../../../../shared/paths.js'
-import { TEMPLATES } from '../../config.js'
 import * as state from '../../../../../../engine/index.js'
 import {
   cancelAmendControl,
@@ -22,7 +21,7 @@ import { copy as en } from './copy/copy.en.js'
 import { copy as cy } from './copy/copy.cy.js'
 import { buildSections } from './view-model/index.js'
 import { deleteButtonFor, viewHeader } from './view-model/view-header.js'
-import { changeHref } from './view-model/rows/change-link.js'
+import { changeHref } from '../../../../../../shared/review-page/rows/change-link.js'
 import { invalidPartyErrors } from './view-model/invalid-parties.js'
 import { speciesErrors } from './view-model/species-errors.js'
 import {
@@ -31,31 +30,22 @@ import {
   REVIEW_CARDS,
   withCardErrors
 } from './view-model/incomplete-cards.js'
-import { cardStoredErrors } from '../../flow/stored-answers.js'
+import { cardStoredErrors } from '../../../../../../flow/stored-answers.js'
 import { partiesFromStoredAnswers } from '../../../../../../shared/consignment-addresses/frozen-parties.js'
 import { permanentAddressesFromStoredAnswers } from '../permanent-address/saved-addresses.js'
 import { PARTIES, partyOf } from '../addresses/parties.js'
 import { partyEditHref } from '../../../../../../shared/consignment-addresses/party-edit/edit-href.js'
 import { documentScanCardErrors, unlistedSpeciesErrors } from './refusal.js'
-import { recordReviewed } from './reviewed.js'
+import { recordReviewed } from '../../../../../../shared/review-page/reviewed.js'
+import { anchorsOf } from '../../../../../../shared/review-page/card-errors.js'
+import { reviewPageCopy } from '../../../../../../shared/review-page/review-copy.js'
 import { declarationPage } from '../declaration/page.js'
 
-const view = `${TEMPLATES}/features/check-answers/template`
+const view = 'shared/review-page/template'
 
 const copy = copyFor({ en, cy })
 
 const PARTY_KEY_PREFIX = 'party:'
-
-const anchorsOf = (sections) =>
-  new Set(
-    sections.flatMap((section) => [
-      section.anchor,
-      ...section.cards.flatMap((card) => [
-        card.anchor,
-        ...(card.speciesBlocks ?? []).map((block) => block.anchor)
-      ])
-    ])
-  )
 
 const reviewErrorSummary = (
   journeyId,
@@ -149,6 +139,7 @@ const renderCya = async (
     pageTitle: title,
     heading: title,
     copy,
+    reviewPageCopy,
     sharedCopy,
     concurrencyToken: journey.concurrencyToken,
     declarationHref: pagePath(journey.journeyId, declarationPage.slug),

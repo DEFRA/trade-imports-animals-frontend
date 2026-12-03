@@ -436,3 +436,51 @@ describe('POST consignment-details — removals', () => {
     )
   })
 })
+
+describe('germinal Commodity details stored reading', () => {
+  const storedErrorsOf = async (commodityLines) =>
+    (await consignmentDetails.meta.validation.onStored({ commodityLines }))
+      .errors
+
+  it('Should report no error for a stored line holding no quantity, while the same blank refuses a submit', async () => {
+    expect(await storedErrorsOf([BOS_TAURUS_ROW])).toEqual({})
+
+    const submitted = await driveHandler(post, {
+      seed: { commodityLines: [BOS_TAURUS_ROW] },
+      payload: { 'quantity-0': '' }
+    })
+    expect(submitted.view.statusCode).toBe(HTTP_STATUS_BAD_REQUEST)
+  })
+
+  it('Should report the whole-number message for a stored quantity of 0', async () => {
+    expect(
+      await storedErrorsOf([{ ...BOS_TAURUS_ROW, quantity: '0' }])
+    ).toEqual({
+      'quantity-0': copy.consignmentDetails.errors.quantityWholeNumber
+    })
+  })
+
+  it.each([
+    ['numberOfPackages', copy.consignmentDetails.errors.packagesWholeNumber],
+    ['totalGrossWeight', copy.consignmentDetails.errors.totalGrossWeightInvalid]
+  ])('Should report the %s rule for a stored 0', async (answer, text) => {
+    expect(
+      await storedErrorsOf([
+        { ...BOS_TAURUS_ROW, quantity: '4', [answer]: '0' }
+      ])
+    ).toEqual({ [`${answer}-0`]: text })
+  })
+
+  it('Should report no error for a valid stored line', async () => {
+    expect(
+      await storedErrorsOf([
+        {
+          ...BOS_TAURUS_ROW,
+          quantity: '4',
+          numberOfPackages: '2',
+          totalGrossWeight: '12.5'
+        }
+      ])
+    ).toEqual({})
+  })
+})

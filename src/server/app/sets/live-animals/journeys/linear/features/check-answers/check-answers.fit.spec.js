@@ -67,13 +67,14 @@ import { copy as importReasonCopy } from '../import-reason/copy/copy.en.js'
 import { copy as dashboardCopy } from '../dashboard/copy/copy.en.js'
 import { copy as hubCopy } from '../hub/copy/copy.en.js'
 import { copy as documentsCopy } from '../documents/copy/copy.en.js'
-import { copy as declarationCopy } from '../declaration/copy/copy.en.js'
+import { copy as declarationCopy } from '../../../../../../shared/declaration-page/copy/copy.en.js'
 import { copy as deleteCopy } from '../delete-notification/copy/copy.en.js'
 import { copy as cancelAmendCopy } from '../cancel-amend/copy/copy.en.js'
 import { copy as addressesCopy } from '../addresses/copy/copy.en.js'
 import { copy as transportCopy } from '../transport/copy/copy.en.js'
 import { copy as sharedCopy } from '../../../../../../shared/copy.en.js'
 import { formatMomentAsLongDay } from '../../../../../../lib/validate/index.js'
+import { copy as reviewCopy } from '../../../../../../shared/review-page/copy/copy.en.js'
 import { copy } from './copy/copy.en.js'
 
 const SPECIES_BLOCK_SELECTOR = '[id^="species-block-"]'
@@ -139,15 +140,15 @@ const answerCellFor = (page, label) =>
   rowFor(page, label).getByRole('definition').first()
 
 const expectOnlyHiddenMissing = async (page, answerCell) => {
-  await expect(answerCell).toHaveText(copy.missing)
+  await expect(answerCell).toHaveText(reviewCopy.missing)
   await expectStyle(
-    answerCell.getByText(copy.missing, { exact: true }),
+    answerCell.getByText(reviewCopy.missing, { exact: true }),
     await govukVisuallyHiddenStyleOf(page)
   )
 }
 
 const cardChangeLink = (page, hiddenText) =>
-  page.getByRole('link', { name: `${copy.change} ${hiddenText}` })
+  page.getByRole('link', { name: `${reviewCopy.change} ${hiddenText}` })
 
 const expectCopyAsNewOpensDifferentDraftWithoutJavaScript = (
   page,
@@ -763,7 +764,9 @@ test.describe('check-answers feature change links', () => {
     await openNotificationView(page)
 
     await expect(
-      page.getByRole('link', { name: new RegExp(`^${copy.change}\\b`) })
+      page.getByRole('link', {
+        name: new RegExp(`^${reviewCopy.change}\\b`)
+      })
     ).toHaveText(
       [
         copy.hidden.cards.originOfImport,
@@ -775,7 +778,7 @@ test.describe('check-answers feature change links', () => {
         copy.hidden.document(1),
         copy.hidden.cards.consignmentAddresses
       ].map((hiddenText) => {
-        const name = RegExp.escape(`${copy.change} ${hiddenText}`)
+        const name = RegExp.escape(`${reviewCopy.change} ${hiddenText}`)
         return new RegExp(`^${name}( \\(.+\\))?$`)
       })
     )
@@ -889,7 +892,7 @@ test.describe('check-answers feature navigation and submission', () => {
     )
 
     const changeLink = arrivalDetails.getByRole('link', {
-      name: `${copy.change} ${copy.hidden.rows.transitCountries}`
+      name: `${reviewCopy.change} ${copy.hidden.rows.transitCountries}`
     })
     await expect(changeLink).toHaveAttribute(
       'href',
@@ -987,7 +990,7 @@ test.describe('check-answers feature unfinished notification', () => {
       reviewCardFor(page, copy.cards.arrivalDetails).getByText(
         copy.errors.cards.arrivalDetails
       )
-    ).toContainText(copy.errors.prefix)
+    ).toContainText(reviewCopy.errors.prefix)
   })
 
   test('names the unfinished main import reason and additional details cards in the error summary and on each card', async ({
@@ -1188,7 +1191,7 @@ test.describe('check-answers feature draft notification reached from Review and 
     for (const heading of cardHeadings) {
       await expect(
         reviewCardFor(page, heading).getByRole('link', {
-          name: new RegExp(`^${copy.change}`)
+          name: new RegExp(`^${reviewCopy.change}`)
         })
       ).not.toHaveCount(0)
     }
@@ -1486,7 +1489,8 @@ test.describe('check-answers feature submitted notification', () => {
   })
 
   test('offers no Change links', async ({ page }) => {
-    await expect(page.getByRole('link', { name: copy.change })).toHaveCount(0)
+    const changeLinks = page.getByRole('link', { name: reviewCopy.change })
+    await expect(changeLinks).toHaveCount(0)
   })
 })
 
@@ -1537,7 +1541,9 @@ test.describe('check-answers feature amendment review', () => {
       await expect(
         page.getByRole('heading', { name: sharedCopy.errorSummary.title })
       ).toHaveCount(0)
-      await expect(main(page).getByText(copy.errors.prefix)).toHaveCount(0)
+      await expect(main(page).getByText(reviewCopy.errors.prefix)).toHaveCount(
+        0
+      )
     })
 
     test('Continue on an amendment with a missing answer shows the error summary naming the arrival date', async ({

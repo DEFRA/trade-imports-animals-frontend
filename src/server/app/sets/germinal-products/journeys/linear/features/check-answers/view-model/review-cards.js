@@ -1,0 +1,53 @@
+import { copyFor } from '../../../../../../../shared/copy.js'
+import {
+  cardAnchorOf,
+  decorateWithCardErrors,
+  errorAnchorHref,
+  unfinishedCardErrors
+} from '../../../../../../../shared/review-page/card-errors.js'
+import { copy as en } from '../copy/copy.en.js'
+import { copy as cy } from '../copy/copy.cy.js'
+
+const copy = copyFor({ en, cy })
+
+export const REVIEW_CARDS = [
+  { id: 'originOfImport', anchor: 'origin-of-import', rows: ['origin'] },
+  {
+    id: 'whatAreYouImporting',
+    anchor: 'what-are-you-importing',
+    rows: ['commodities']
+  },
+  {
+    id: 'mainImportReason',
+    anchor: 'main-import-reason',
+    rows: ['importReason']
+  },
+  {
+    id: 'commodityDetails',
+    anchor: 'commodity-details',
+    fallbackAnchor: 'description-of-the-goods',
+    rows: ['consignmentDetails', 'identification']
+  },
+  {
+    id: 'consignmentAddresses',
+    anchor: 'addresses',
+    rows: ['addresses']
+  }
+]
+
+export const incompleteCardErrors = (answers, scope, evaluation) =>
+  unfinishedCardErrors(
+    REVIEW_CARDS,
+    copy.errors.cards,
+    answers,
+    scope,
+    evaluation
+  )
+
+export const reviewCardAnchor = (id) => cardAnchorOf(REVIEW_CARDS, id)
+
+export const reviewErrorAnchorHref = (key, pageAnchors) =>
+  errorAnchorHref(REVIEW_CARDS, key, pageAnchors)
+
+export const withCardErrors = (sections, cardErrors) =>
+  decorateWithCardErrors(REVIEW_CARDS, sections, cardErrors)

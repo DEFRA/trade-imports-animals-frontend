@@ -1,6 +1,5 @@
 import { expect, test } from '@playwright/test'
 import {
-  BASE,
   answerCommodities,
   answerCommodityDetails,
   answerImportReason,
@@ -8,25 +7,24 @@ import {
   backLink,
   expectIdentificationOpen,
   expectNoSeriousOrCriticalViolations,
-  journeyIdFromPage,
+  openOverview,
   pickEveryParty,
+  quantityField,
+  saveAndContinue,
   signIn,
   startNotificationFromList,
   taskRow
 } from '../../../../../../../../../fit/germinal-products-journey.js'
 import { countriesOrigin } from '../../../../../../services/_capture/fixtures.js'
 import { copy as originCopy } from '../origin/copy/copy.en.js'
+import { copy as commoditiesCopy } from '../commodities/copy/copy.en.js'
 import { copy as addressesCopy } from '../addresses/copy/copy.en.js'
 import { PARTIES } from '../addresses/parties.js'
 import { copy } from './copy/copy.en.js'
 
-const france = countriesOrigin.find(({ code }) => code === 'FR')
+const TOTAL_VALUE = '.app-commodity-total__value'
 
-const openOverview = async (page) => {
-  const reference = journeyIdFromPage(page)
-  await page.goto(`${BASE}/notifications/${reference}`)
-  await expect(page.getByRole('heading', { name: copy.title })).toBeVisible()
-}
+const france = countriesOrigin.find(({ code }) => code === 'FR')
 
 test.describe('germinal overview', () => {
   test.beforeEach(async ({ page }) => {
@@ -40,7 +38,9 @@ test.describe('germinal overview', () => {
   }) => {
     await openOverview(page)
 
-    const sectionHeadings = page.getByRole('heading', { level: 3 })
+    const sectionHeadings = page
+      .getByRole('region', { name: copy.taskListHeading })
+      .getByRole('heading', { level: 3 })
     await expect(sectionHeadings).toHaveText([
       copy.groups['about-the-consignment'],
       copy.groups['description-of-the-goods'],
@@ -159,5 +159,91 @@ test.describe('germinal overview', () => {
     await openOverview(page)
 
     await expectNoSeriousOrCriticalViolations(page, 'Germinal overview')
+  })
+
+  test('shows Your commodities with the Quantity summary and Packages summary regions both reading 0 before any quantity is given', async ({
+    page
+  }) => {
+    await openOverview(page)
+
+    const totals = copy.commodityTotals
+    await expect(
+      page.getByRole('region', { name: totals.heading })
+    ).toBeVisible()
+    const quantityCard = page.getByRole('region', {
+      name: totals.quantityRegionLabel
+    })
+    await expect(quantityCard).toContainText(totals.quantityLabel)
+    await expect(quantityCard).toContainText(totals.quantityCaption)
+    await expect(quantityCard.locator(TOTAL_VALUE)).toHaveText('0')
+    const packagesCard = page.getByRole('region', {
+      name: totals.packagesRegionLabel
+    })
+    await expect(packagesCard).toContainText(totals.packagesLabel)
+    await expect(packagesCard).toContainText(totals.packagesCaption)
+    await expect(packagesCard.locator(TOTAL_VALUE)).toHaveText('0')
+  })
+
+  test('names the task list and each numbered section as regions by their headings', async ({
+    page
+  }) => {
+    await openOverview(page)
+
+    await expect(
+      page.getByRole('region', { name: copy.taskListHeading })
+    ).toBeVisible()
+    for (const heading of Object.values(copy.groups)) {
+      await expect(page.getByRole('region', { name: heading })).toBeVisible()
+    }
+  })
+
+  test('offers Review and submit then Return to dashboard', async ({
+    page
+  }) => {
+    await openOverview(page)
+
+    await expect(page.locator('.govuk-button-group .govuk-button')).toHaveText([
+      copy.reviewAndSubmit,
+      copy.returnToDashboard
+    ])
+  })
+
+  test('has the browser title Overview - Import notification service - GOV.UK', async ({
+    page
+  }) => {
+    await openOverview(page)
+
+    await expect(page).toHaveTitle(
+      'Overview - Import notification service - GOV.UK'
+    )
+  })
+
+  test('totals the quantity and packages entered on Commodity details, and has no serious or critical axe violations', async ({
+    page
+  }) => {
+    await answerCommodities(page)
+    await answerImportReason(page)
+    await quantityField(page).first().fill('12')
+    await page
+      .getByLabel(commoditiesCopy.consignmentDetails.packages.label)
+      .first()
+      .fill('3')
+    await saveAndContinue(page).click()
+    await openOverview(page)
+
+    await expect(
+      page
+        .getByRole('region', { name: copy.commodityTotals.quantityRegionLabel })
+        .locator(TOTAL_VALUE)
+    ).toHaveText('12')
+    await expect(
+      page
+        .getByRole('region', { name: copy.commodityTotals.packagesRegionLabel })
+        .locator(TOTAL_VALUE)
+    ).toHaveText('3')
+    await expectNoSeriousOrCriticalViolations(
+      page,
+      'Germinal overview with totals'
+    )
   })
 })

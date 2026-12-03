@@ -11,7 +11,7 @@ import * as kit from '../../../../../../shared/kit.js'
 import { copyFor } from '../../../../../../shared/copy.js'
 import { copy as en } from './copy/copy.en.js'
 import { copy as cy } from './copy/copy.cy.js'
-import { reviewHref } from '../check-answers/review-href.js'
+import { reviewHref } from '../../../../../../shared/review-page/review-href.js'
 import { cancelAmendPage } from './page.js'
 
 const { CANCEL_AMEND_SLUG } = kit

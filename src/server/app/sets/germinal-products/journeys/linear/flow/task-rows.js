@@ -5,6 +5,7 @@ import {
   consignmentDetailsPage,
   identificationPage
 } from '../features/commodities/page.js'
+import { IDENTIFIER_FIELDS } from '../features/commodities/identified-species.js'
 import { importReasonPage } from '../features/import-reason/page.js'
 import { originPage } from '../features/origin/page.js'
 
@@ -20,10 +21,7 @@ export const taskRows = [
           'quantity',
           'numberOfPackages',
           'totalGrossWeight',
-          'donorNameOrId',
-          'collectionDate',
-          'productionDate',
-          'identificationMark'
+          ...IDENTIFIER_FIELDS
         ]
       }
     ]
@@ -42,17 +40,7 @@ export const taskRows = [
   {
     id: 'identification',
     pages: [identificationPage],
-    parts: [
-      {
-        collection: 'commodityLines',
-        only: [
-          'donorNameOrId',
-          'collectionDate',
-          'productionDate',
-          'identificationMark'
-        ]
-      }
-    ],
+    parts: [{ collection: 'commodityLines', only: IDENTIFIER_FIELDS }],
     conditional: true,
     applies: hasAnyCommodityLine
   },

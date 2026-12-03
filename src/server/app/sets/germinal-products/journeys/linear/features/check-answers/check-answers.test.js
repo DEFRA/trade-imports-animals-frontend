@@ -1,0 +1,247 @@
+import {
+  completeGerminalNotification,
+  germinalBovineLine,
+  useGerminalProductsSet
+} from '../../../../test-support.js'
+import { SET_ID } from '../../../../set.js'
+import { describe, expect, it } from 'vitest'
+
+import {
+  driveHandler,
+  journeyRequest,
+  stubH,
+  useStubbedJourney
+} from '../../../../../../engine/test-support.js'
+import { store } from '../../../../../../engine/store.js'
+import { dispatchPages } from '../index.js'
+import { routes } from './controller.js'
+import { isReviewRefused } from './refusal.js'
+import { copy } from './copy/copy.en.js'
+
+const getHandler = routes.find((route) => route.method === 'GET').handler
+
+const IDENTIFIED_LINE = {
+  ...germinalBovineLine,
+  quantity: '12',
+  totalGrossWeight: '12.5',
+  numberOfPackages: '3',
+  donorNameOrId: 'Donor 7',
+  collectionDate: { day: '27', month: '3', year: '2026' }
+}
+
+const reviewOf = (seed, options = {}) =>
+  driveHandler(getHandler, { seed, ...options })
+
+const sectionNamed = ({ view }, heading) =>
+  view.context.sections.find((section) => section.heading === heading)
+
+const goodsOf = (result) =>
+  sectionNamed(result, copy.sections.descriptionOfTheGoods)
+
+const rowText = (row) => row.value.text
+
+const changeLinkOf = (row) => row.actions?.items[0]
+
+const actionPathsOf = (node, path = 'sections') => {
+  if (Array.isArray(node)) {
+    return node.flatMap((child, index) =>
+      actionPathsOf(child, `${path}[${index}]`)
+    )
+  }
+  if (node === null || typeof node !== 'object') {
+    return []
+  }
+  return Object.entries(node).flatMap(([key, child]) =>
+    key === 'actions'
+      ? [`${path}.actions`]
+      : actionPathsOf(child, `${path}.${key}`)
+  )
+}
+
+const errorTextsOf = ({ view }) =>
+  view.context.errorSummary?.errorList.map(({ text }) => text) ?? []
+
+useGerminalProductsSet()
+useStubbedJourney(SET_ID, dispatchPages)
+
+describe('germinal review Commodity details card', () => {
+  it('Should open the goods section with a Commodity details card that has no header Change link', async () => {
+    const result = await reviewOf(
+      completeGerminalNotification([IDENTIFIED_LINE])
+    )
+
+    const [first] = goodsOf(result).cards
+    expect(first.title).toBe(copy.cards.commodityDetails)
+    expect(first.actions).toBeUndefined()
+  })
+
+  it('Should show the chosen temperature with its own Change link to Commodity details', async () => {
+    const result = await reviewOf({
+      ...completeGerminalNotification([IDENTIFIED_LINE]),
+      temperature: 'chilled'
+    })
+
+    const [temperatureRow] = goodsOf(result).cards[0].rows
+    expect(temperatureRow.key.text).toBe('Temperature')
+    expect(rowText(temperatureRow)).toBe('Chilled')
+    expect(changeLinkOf(temperatureRow).href).toContain('/consignment-details')
+  })
+
+  it('Should carry no actions on any card, row, species block or card header once submitted, where a draft carries them', async () => {
+    const seed = {
+      ...completeGerminalNotification([IDENTIFIED_LINE]),
+      temperature: 'chilled'
+    }
+    const { journeyId } = await store.create()
+    await store.seedAnswers(journeyId, seed)
+    await store.submit(journeyId)
+
+    const h = stubH()
+    await getHandler(journeyRequest(journeyId), h)
+    const draft = await reviewOf(seed)
+
+    expect(actionPathsOf(h.captured.view.context.sections)).toEqual([])
+    expect(actionPathsOf(draft.view.context.sections)).not.toEqual([])
+  })
+})
+
+describe('germinal review species block', () => {
+  const blockOf = async (line) => {
+    const result = await reviewOf(completeGerminalNotification([line]))
+    return goodsOf(result).cards[1].speciesBlocks[0]
+  }
+
+  it('Should read back the weight in kilograms, the quantity and the number of packages', async () => {
+    const block = await blockOf(IDENTIFIED_LINE)
+
+    expect(block.rows.map(({ key, value }) => [key.text, value.text])).toEqual([
+      ['Total gross weight', '12.5 kg'],
+      ['Quantity (unit/pieces)', '12'],
+      ['Number of packages', '3']
+    ])
+  })
+
+  it('Should list every identifier field in page order, with Not applicable for an empty one', async () => {
+    const block = await blockOf(IDENTIFIED_LINE)
+
+    expect(
+      block.identificationDetails.rows.map(({ key, value }) => [
+        key.text,
+        value.text
+      ])
+    ).toEqual([
+      ['Donor name/ID', 'Donor 7'],
+      ['Collection date', '27/3/2026'],
+      ['Production date', 'Not applicable'],
+      ['Identification number/mark', 'Not applicable']
+    ])
+  })
+
+  it('Should carry one Change link to the identification page for the whole identification list and none on its rows', async () => {
+    const block = await blockOf(IDENTIFIED_LINE)
+
+    expect(block.identificationDetails.actions.items).toHaveLength(1)
+    expect(block.identificationDetails.actions.items[0].href).toContain(
+      '/commodities/identification'
+    )
+    expect(
+      block.identificationDetails.rows.every(({ actions }) => !actions)
+    ).toBe(true)
+  })
+})
+
+describe('germinal review consignment addresses card', () => {
+  it('Should show the five parties and nothing else', async () => {
+    const result = await reviewOf(
+      completeGerminalNotification([IDENTIFIED_LINE])
+    )
+
+    const addresses = sectionNamed(result, copy.sections.addresses).cards[0]
+    expect(addresses.rows.map(({ key }) => key.text)).toEqual([
+      'Place of origin',
+      'Consignor',
+      'Consignee',
+      'Importer',
+      'Place of destination'
+    ])
+  })
+})
+
+describe('germinal review species errors', () => {
+  it('Should name a species with no quantity and link to its block', async () => {
+    const result = await reviewOf(
+      completeGerminalNotification([germinalBovineLine])
+    )
+
+    expect(errorTextsOf(result)).toContain('Enter the quantity for bos taurus')
+    expect(
+      result.view.context.errorSummary.errorList.find(
+        ({ text }) => text === 'Enter the quantity for bos taurus'
+      ).href
+    ).toBe('#species-block-0')
+  })
+
+  it('Should name the only species when it has a quantity and no identifier', async () => {
+    const result = await reviewOf(
+      completeGerminalNotification([{ ...germinalBovineLine, quantity: '4' }])
+    )
+
+    const entry = result.view.context.errorSummary.errorList.find(
+      ({ text }) => text === 'Enter at least 1 animal identifier for bos taurus'
+    )
+    expect(entry.href).toBe('#species-block-0')
+  })
+
+  it('Should name only the species that lacks an identifier when several are selected', async () => {
+    const result = await reviewOf(
+      completeGerminalNotification([
+        IDENTIFIED_LINE,
+        {
+          ...germinalBovineLine,
+          speciesLatinName: 'Bubalus bubalis',
+          quantity: '4'
+        }
+      ])
+    )
+
+    const identifierMessages = errorTextsOf(result).filter((text) =>
+      text.startsWith('Enter at least 1 animal identifier')
+    )
+    expect(identifierMessages).toEqual([
+      'Enter at least 1 animal identifier for bubalus bubalis'
+    ])
+    expect(
+      result.view.context.errorSummary.errorList.find(({ text }) =>
+        text.includes('bubalus')
+      ).href
+    ).toBe('#species-block-1')
+  })
+
+  it('Should show nothing unfinished when every species has a quantity and an identifier', async () => {
+    const result = await reviewOf(
+      completeGerminalNotification([IDENTIFIED_LINE])
+    )
+
+    expect(errorTextsOf(result)).toEqual([])
+  })
+})
+
+describe('germinal review refusal', () => {
+  const refusedFor = async (seed) =>
+    (await driveHandler((request, h) => isReviewRefused(request, h), { seed }))
+      .response
+
+  it('Should refuse Continue while a species lacks an identifier', async () => {
+    expect(
+      await refusedFor(
+        completeGerminalNotification([{ ...germinalBovineLine, quantity: '4' }])
+      )
+    ).toBe(true)
+  })
+
+  it('Should not refuse Continue once every species has an identifier and every task is complete', async () => {
+    expect(
+      await refusedFor(completeGerminalNotification([IDENTIFIED_LINE]))
+    ).toBe(false)
+  })
+})

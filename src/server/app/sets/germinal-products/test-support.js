@@ -61,3 +61,27 @@ export const withGerminalOriginSaved = (seed) => ({
   ...germinalOriginSaved,
   ...seed
 })
+
+const partyAnswer = (name) => ({ name, address: { countryCode: 'FR' } })
+
+export const germinalPartiesSaved = {
+  placeOfOrigin: partyAnswer('Origin Farm'),
+  consignor: partyAnswer('Sender Ltd'),
+  consignee: partyAnswer('Buyer Ltd'),
+  importer: partyAnswer('Importer Ltd'),
+  placeOfDestination: partyAnswer('Destination Yard')
+}
+
+export const germinalBovineLine = {
+  commodityCode: '05111000',
+  speciesLatinName: 'Bos taurus',
+  speciesCommonName: 'Domestic Cattle'
+}
+
+export const completeGerminalNotification = (commodityLines) => ({
+  ...germinalOriginSaved,
+  ...germinalPartiesSaved,
+  reasonForImport: 'internalMarket',
+  purposeInInternalMarket: 'breeding',
+  commodityLines
+})

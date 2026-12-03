@@ -18,6 +18,10 @@ import { pagePath } from '../../../../../../shared/paths.js'
 import { listsSpeciesIndividually } from '../../../../services/commodities/index.js'
 import { TEMPLATES } from '../../config.js'
 import { commodityQuestionHref } from './commodity-question-detour.js'
+import {
+  IDENTIFIER_FIELDS,
+  IDENTIFIER_FIELD_KINDS
+} from './identified-species.js'
 import { consignmentDetailsPage, identificationPage as page } from './page.js'
 import { copy as en } from './copy/copy.en.js'
 import { copy as cy } from './copy/copy.cy.js'
@@ -32,21 +36,30 @@ const selectedCommoditiesCopy = localisedCopy.selectedCommodities
 
 const fieldOf = (name, index) => lineFieldOf({ name }, index)
 
-const savedAnswersOf = (entry) => ({
-  donorNameOrId: entry.donorNameOrId ?? '',
-  collectionDate: entry.collectionDate ?? {},
-  productionDate: entry.productionDate ?? {},
-  identificationMark: entry.identificationMark ?? ''
-})
+const emptyAnswerOf = (kind) => (kind === 'date' ? {} : '')
+
+const savedAnswersOf = (entry) =>
+  Object.fromEntries(
+    IDENTIFIER_FIELDS.map((name) => [
+      name,
+      entry[name] ?? emptyAnswerOf(IDENTIFIER_FIELD_KINDS[name])
+    ])
+  )
 
 const postedText = (payload, name) => (payload[name] ?? '').toString().trim()
 
-const postedAnswersOf = (payload, index) => ({
-  donorNameOrId: postedText(payload, fieldOf('donorNameOrId', index)),
-  collectionDate: kit.readDateAnswer(payload, fieldOf('collectionDate', index)),
-  productionDate: kit.readDateAnswer(payload, fieldOf('productionDate', index)),
-  identificationMark: postedText(payload, fieldOf('identificationMark', index))
-})
+const postedAnswerOf = (payload, name, index) =>
+  IDENTIFIER_FIELD_KINDS[name] === 'date'
+    ? kit.readDateAnswer(payload, fieldOf(name, index))
+    : postedText(payload, fieldOf(name, index))
+
+const postedAnswersOf = (payload, index) =>
+  Object.fromEntries(
+    IDENTIFIER_FIELDS.map((name) => [
+      name,
+      postedAnswerOf(payload, name, index)
+    ])
+  )
 
 const textField = (name, index, answers) => ({
   kind: 'text',
@@ -72,12 +85,11 @@ const panelOf = ({ index, entry }, answers, changeCountHref) => {
     title: label,
     changeCountHref,
     formHeading: copy.formHeading(label),
-    fields: [
-      textField('donorNameOrId', index, answers),
-      dateField('collectionDate', index, answers),
-      dateField('productionDate', index, answers),
-      textField('identificationMark', index, answers)
-    ]
+    fields: IDENTIFIER_FIELDS.map((name) =>
+      IDENTIFIER_FIELD_KINDS[name] === 'date'
+        ? dateField(name, index, answers)
+        : textField(name, index, answers)
+    )
   }
 }
 

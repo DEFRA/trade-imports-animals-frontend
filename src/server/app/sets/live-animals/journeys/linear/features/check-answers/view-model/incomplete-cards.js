@@ -1,13 +1,12 @@
-import {
-  rowReady,
-  rowStatus
-} from '../../../../../../../flow/section-status.js'
 import { copyFor } from '../../../../../../../shared/copy.js'
-import { taskRowById } from '../../../flow/task-rows.js'
+import {
+  cardAnchorOf,
+  decorateWithCardErrors,
+  errorAnchorHref,
+  unfinishedCardErrors
+} from '../../../../../../../shared/review-page/card-errors.js'
 import { copy as en } from '../copy/copy.en.js'
 import { copy as cy } from '../copy/copy.cy.js'
-import { missingCell } from './rows/value-text.js'
-import { speciesBlockHref } from './species-errors.js'
 
 const copy = copyFor({ en, cy })
 
@@ -56,95 +55,19 @@ export const REVIEW_CARDS = [
   }
 ]
 
-const cardById = new Map(REVIEW_CARDS.map((card) => [card.id, card]))
-
-const cardUnfinished = (card, answers, scope, evaluation) =>
-  card.rows.some(
-    (rowId) =>
-      !rowReady(
-        rowStatus(taskRowById(rowId), answers, scope.inScope, evaluation)
-      )
-  )
-
-/**
- * The cards that still have answers outstanding, in page order.
- *
- * @param {object} answers - the nested answer POJO.
- * @param {object} scope - the request scope (`inScope` is the pathKey Set).
- * @param {object} evaluation - the request-level evaluator result.
- * @returns {object} map of card id to message. Empty means nothing is missing.
- */
 export const incompleteCardErrors = (answers, scope, evaluation) =>
-  Object.fromEntries(
-    REVIEW_CARDS.filter((card) =>
-      cardUnfinished(card, answers, scope, evaluation)
-    ).map((card) => [card.id, copy.errors.cards[card.id]])
+  unfinishedCardErrors(
+    REVIEW_CARDS,
+    copy.errors.cards,
+    answers,
+    scope,
+    evaluation
   )
 
-export const reviewCardAnchor = (id) => cardById.get(id).anchor
+export const reviewCardAnchor = (id) => cardAnchorOf(REVIEW_CARDS, id)
 
-const cardHref = (card, pageAnchors) =>
-  pageAnchors.has(card.anchor) || !card.fallbackAnchor
-    ? `#${card.anchor}`
-    : `#${card.fallbackAnchor}`
+export const reviewErrorAnchorHref = (key, pageAnchors) =>
+  errorAnchorHref(REVIEW_CARDS, key, pageAnchors)
 
-/** Returns the in-page anchor for a review error key, or undefined for an unknown key. */
-export const reviewErrorAnchorHref = (key, pageAnchors) => {
-  const card = cardById.get(key)
-  return card ? cardHref(card, pageAnchors) : speciesBlockHref(key)
-}
-
-const isEmptyRow = (row) => row.value?.empty === true
-
-const blankEmptyRows = (rows) =>
-  Array.isArray(rows)
-    ? rows.map((row) =>
-        isEmptyRow(row) ? { ...row, value: missingCell() } : row
-      )
-    : rows
-
-const blankEmptyValues = (card) => ({
-  ...card,
-  rows: blankEmptyRows(card.rows),
-  ...(Array.isArray(card.groups)
-    ? {
-        groups: card.groups.map((group) => ({
-          ...group,
-          rows: blankEmptyRows(group.rows)
-        }))
-      }
-    : {})
-})
-
-const decorateCard = (card, cardErrors, { carriesAnchor }) => {
-  const known = cardById.get(card.id)
-  if (!known) {
-    return card
-  }
-  const decorated = {
-    ...card,
-    ...(carriesAnchor ? { anchor: known.anchor } : {}),
-    error: cardErrors[card.id] ?? null
-  }
-  return decorated.error ? blankEmptyValues(decorated) : decorated
-}
-
-/**
- * Give each card with a known id that id's message when it is unfinished, and
- * the first card of each id the anchor the error summary links to.
- *
- * @param {object[]} sections - the review sections, in page order.
- * @param {object} [cardErrors] - map of card id to message.
- * @returns {object[]} the sections with their cards decorated.
- */
-export const withCardErrors = (sections, cardErrors = {}) => {
-  const anchored = new Set()
-  return sections.map((section) => ({
-    ...section,
-    cards: section.cards.map((card) => {
-      const carriesAnchor = !anchored.has(card.id)
-      anchored.add(card.id)
-      return decorateCard(card, cardErrors, { carriesAnchor })
-    })
-  }))
-}
+export const withCardErrors = (sections, cardErrors) =>
+  decorateWithCardErrors(REVIEW_CARDS, sections, cardErrors)

@@ -7,6 +7,11 @@ import { copy as addressesCopy } from '../src/server/app/sets/germinal-products/
 import { copy as originCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/origin/copy/copy.en.js'
 import { copy as commoditiesCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/commodities/copy/copy.en.js'
 import { copy as importReasonCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/import-reason/copy/copy.en.js'
+import { copy as overviewCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/hub/copy/copy.en.js'
+import { copy as reviewCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/check-answers/copy/copy.en.js'
+import { copy as declarationCopy } from '../src/server/app/shared/declaration-page/copy/copy.en.js'
+import { copy as confirmationCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/confirmation/copy/copy.en.js'
+import { PARTIES } from '../src/server/app/sets/germinal-products/journeys/linear/features/addresses/parties.js'
 import {
   BOS_TAURUS_ROW,
   GERMINAL_CATTLE_CODE
@@ -164,8 +169,10 @@ export const openCommodityDetails = async (page) => {
 export const quantityField = (page) =>
   page.getByLabel(commoditiesCopy.consignmentDetails.quantity.label)
 
+export const SEEDED_QUANTITY = '40'
+
 export const answerCommodityDetails = async (page) => {
-  await quantityField(page).first().fill('40')
+  await quantityField(page).first().fill(SEEDED_QUANTITY)
   await saveAndContinue(page).click()
 }
 
@@ -192,5 +199,62 @@ export const openAddresses = async (page) => {
   await passIdentification(page)
   await expect(
     page.getByRole('heading', { level: 1, name: addressesCopy.page.title })
+  ).toBeVisible()
+}
+
+export const openOverview = async (page) => {
+  const reference = journeyIdFromPage(page)
+  await page.goto(`${BASE}/notifications/${reference}`)
+  await expect(
+    page.getByRole('heading', { name: overviewCopy.title })
+  ).toBeVisible()
+}
+
+export const DONOR_NAME_OR_ID = 'Donor-7731'
+
+export const identifyEverySpecies = async (page) => {
+  await page
+    .getByLabel(commoditiesCopy.identification.donorNameOrId.label)
+    .first()
+    .fill(DONOR_NAME_OR_ID)
+  await saveAndContinue(page).click()
+}
+
+export const completeNotification = async (page) => {
+  await openIdentification(page)
+  await identifyEverySpecies(page)
+  await expect(
+    page.getByRole('heading', { level: 1, name: addressesCopy.page.title })
+  ).toBeVisible()
+  await pickEveryParty(page, PARTIES)
+}
+
+export const openReview = async (page) => {
+  await completeNotification(page)
+  await openOverview(page)
+  await page.getByRole('button', { name: overviewCopy.reviewAndSubmit }).click()
+  await expect(
+    page.getByRole('heading', { level: 1, name: reviewCopy.title })
+  ).toBeVisible()
+}
+
+export const openDeclaration = async (page) => {
+  await openReview(page)
+  await page.getByRole('button', { name: reviewCopy.submit.button }).click()
+  await expect(
+    page.getByRole('heading', { level: 1, name: declarationCopy.title })
+  ).toBeVisible()
+}
+
+export const declareAndSubmit = async (page) => {
+  await openDeclaration(page)
+  await page
+    .getByRole('checkbox', { name: declarationCopy.declarationLabel })
+    .check()
+  await page
+    .getByRole('button', { name: declarationCopy.continueButton })
+    .click()
+  await expect(
+    page.getByRole('heading', { level: 1, name: confirmationCopy.title })
   ).toBeVisible()
 }

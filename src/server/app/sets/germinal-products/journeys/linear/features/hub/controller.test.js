@@ -207,11 +207,96 @@ describe('germinal overview', () => {
     )
   })
 
-  it('Should return to the dashboard and offer no review link', async () => {
-    const { view } = await driveHandler(getHandler)
+  it('Should return to the dashboard and link Review and submit to the review page carrying the overview trail', async () => {
+    const { view, journeyId } = await driveHandler(getHandler)
 
     expect(view.context.dashboardHref).toBe(dashboardPath())
-    expect(view.context.reviewHref).toBeUndefined()
+    expect(view.context.reviewHref).toBe(
+      pagePathFrom('overview', journeyId, 'notification-view')
+    )
     expect(view.context.heading).toBe('Overview')
+  })
+})
+
+describe('germinal overview Commodity details completeness', () => {
+  const commodityDetailsStatusOf = async (seed) => {
+    const { view } = await driveHandler(getHandler, { seed })
+    return rowsOf(view.context.groups).find(
+      (item) => item.title.text === COMMODITY_DETAILS_ROW_TITLE
+    ).status.tag.text
+  }
+
+  const lineWith = (answers) => ({ ...BOS_TAURUS_ROW, ...answers })
+
+  it('Should tag Commodity details Complete with a quantity on every species and packages, weight and temperature blank', async () => {
+    expect(
+      await commodityDetailsStatusOf({
+        commodityLines: [lineWith({ quantity: '12' })]
+      })
+    ).toBe('Complete')
+  })
+
+  it('Should tag Commodity details Complete with a quantity, packages of 1 or more and a weight above 0', async () => {
+    expect(
+      await commodityDetailsStatusOf({
+        commodityLines: [
+          lineWith({
+            quantity: '12',
+            numberOfPackages: '3',
+            totalGrossWeight: '12.5'
+          })
+        ]
+      })
+    ).toBe('Complete')
+  })
+
+  it.each([
+    ['a number of packages of 0', { numberOfPackages: '0' }],
+    ['a total gross weight of 0', { totalGrossWeight: '0' }]
+  ])('Should tag Commodity details To do with %s', async (_name, invalid) => {
+    expect(
+      await commodityDetailsStatusOf({
+        commodityLines: [lineWith({ quantity: '12', ...invalid })]
+      })
+    ).toBe('To do')
+  })
+
+  it('Should tag Commodity details To do with no species chosen', async () => {
+    expect(await commodityDetailsStatusOf({})).toBe('To do')
+  })
+})
+
+describe('germinal overview commodity totals', () => {
+  const totalsOf = async (commodityLines) => {
+    const { view } = await driveHandler(getHandler, {
+      seed: { commodityLines }
+    })
+    return view.context.commodityTotals
+  }
+
+  it('Should total the quantities and the numbers of packages across the lines', async () => {
+    expect(
+      await totalsOf([
+        { ...BOS_TAURUS_ROW, quantity: '12', numberOfPackages: '3' },
+        { ...BOS_TAURUS_ROW, quantity: '8', numberOfPackages: '1' }
+      ])
+    ).toEqual({ quantity: '20', packages: '4' })
+  })
+
+  it('Should read 0 for both totals before any line has a quantity or a number of packages', async () => {
+    expect(await totalsOf([])).toEqual({ quantity: '0', packages: '0' })
+    expect(await totalsOf([BOS_TAURUS_ROW])).toEqual({
+      quantity: '0',
+      packages: '0'
+    })
+  })
+
+  it('Should add nothing for a quantity that is 0 or not a number', async () => {
+    expect(
+      await totalsOf([
+        { ...BOS_TAURUS_ROW, quantity: '0' },
+        { ...BOS_TAURUS_ROW, quantity: 'abc' }
+      ])
+    ).toEqual({ quantity: '0', packages: '0' })
   })
 })

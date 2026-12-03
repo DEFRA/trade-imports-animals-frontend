@@ -64,5 +64,3 @@ export const taskRows = [
     extraAnswerGiven: everyAddressableAnimalHasPermanentAddress
   }
 ]
-
-export const taskRowById = (id) => taskRows.find((row) => row.id === id)

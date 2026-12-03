@@ -47,10 +47,10 @@ The reusable code lives in these directories:
 - `model/` — pure obligation evaluation, state queries and helper metadata
 - `bridge/` — the translation between obligations and page-shaped fulfilments
 - `engine/` — stateful reads, writes and abstract persistence ports
-- `flow/` — dispatch, gates, prerequisites, navigation, the entry guard, the task row status rule, the section caption lookup and injected journey policy
+- `flow/` — dispatch, gates, prerequisites, navigation, the entry guard, the task row status rule, the stored-answer row and card validity, the section caption lookup and injected journey policy
 - `services/` — IO adapters and reference-data services
 - `lib/` — small generic helpers, including validation
-- `shared/` — common controller and template support, the notification list rules in `shared/notification-list/` (sort, paging, search, row view model and actions), the consignment addresses page, party pickers, party edit pages and address-return page in `shared/consignment-addresses/`, the main import reason page in `shared/import-reason-page/` and the commodity search page in `shared/commodity-search-page/` and the Commodity details page in `shared/consignment-details-page/`, which each set binds with its own page, copy and offered lists
+- `shared/` — common controller and template support, the notification list rules in `shared/notification-list/` (sort, paging, search, row view model and actions), the consignment addresses page, party pickers, party edit pages and address-return page in `shared/consignment-addresses/`, the main import reason page in `shared/import-reason-page/` and the commodity search page in `shared/commodity-search-page/`, the Commodity details page in `shared/consignment-details-page/`, the review page's rows, template, cards and card errors in `shared/review-page/`, the overview page in `shared/overview-page/`, the total card macro in `shared/commodity-total.njk`, the declaration page in `shared/declaration-page/` and the confirmation page in `shared/confirmation-page/`, which each set binds with its own page, copy and offered lists
 - `analysis/` — journey simulation and reachability tooling
 
 `src/shared/` holds pure helpers that both the browser bundle (`src/client/`) and the server import, such as `escape-html.js`.
@@ -270,7 +270,7 @@ A refusal answered by a redirect logs its own named line with the journey id
 and the reason.
 
 The canonical example is the declaration refusal in
-[`declaration/controller.js`](../sets/live-animals/journeys/linear/features/declaration/controller.js):
+[`declaration-page/controller.js`](../shared/declaration-page/controller.js):
 
 ```js
 request.logger.info(

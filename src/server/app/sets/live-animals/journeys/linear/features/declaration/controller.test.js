@@ -8,6 +8,7 @@ import { records as recordsStub } from '../../../../../../services/persistence/r
 import { records as realRecords } from '../../../../../../services/persistence/records/real/index.js'
 import { configureReadyForCheckYourAnswers } from '../../../../../../engine/read.js'
 import {
+  driveHandler,
   expectOneLogged,
   expectNoRefusalLogged,
   fetchMock,
@@ -27,7 +28,13 @@ import {
 import { dispatchPages } from '../index.js'
 
 import * as declaration from './controller.js'
-import { continueRequest, reviewedState } from './test-support.js'
+import { DECLARATION_REFUSAL } from '../../../../../../shared/declaration-page/controller.js'
+import {
+  continueRequest,
+  declarationRoutesFromReview,
+  reviewedState
+} from './test-support.js'
+import { copy as declarationCopy } from '../../../../../../shared/declaration-page/copy/copy.en.js'
 import { flowOnlyAnswersCookie } from '../../../../../../engine/persistence/session.js'
 
 const post = postHandlerOf(declaration)
@@ -140,9 +147,7 @@ describe('#declaration', () => {
     it('Should render the declaration carrying the token the review was rendered with', async () => {
       const result = await drivePost({ step: 'review' })
 
-      expect(result.view.view).toBe(
-        'live-animals/journeys/linear/features/declaration/template'
-      )
+      expect(result.view.view).toBe('shared/declaration-page/template')
       expect(result.view.context.concurrencyToken).toBe(
         result.reviewedConcurrencyToken
       )
@@ -158,10 +163,7 @@ describe('#declaration', () => {
       expect(result.response).toEqual({
         redirect: reviewPath(result.journeyId, CHANGED)
       })
-      expectRefusalLogged(
-        result,
-        declaration.DECLARATION_REFUSAL.changedSinceReview
-      )
+      expectRefusalLogged(result, DECLARATION_REFUSAL.changedSinceReview)
     })
 
     it('Should log the refusal and send the trader back to the review with its errors in focus when it is refused', async () => {
@@ -172,7 +174,7 @@ describe('#declaration', () => {
       expect(result.response).toEqual({
         redirect: reviewPath(result.journeyId, REFUSED)
       })
-      expectRefusalLogged(result, declaration.DECLARATION_REFUSAL.reviewRefused)
+      expectRefusalLogged(result, DECLARATION_REFUSAL.reviewRefused)
     })
 
     it('Should log nothing when it renders the declaration', async () => {
@@ -196,10 +198,7 @@ describe('#declaration', () => {
           redirect: reviewPath(result.journeyId)
         })
         expect((await store.get(result.journeyId)).status).toBe('draft')
-        expectRefusalLogged(
-          result,
-          declaration.DECLARATION_REFUSAL.reviewNotRecorded
-        )
+        expectRefusalLogged(result, DECLARATION_REFUSAL.reviewNotRecorded)
       }
     )
 
@@ -226,7 +225,7 @@ describe('#declaration', () => {
         redirect: reviewPath(result.journeyId)
       })
       expect((await store.get(result.journeyId)).status).toBe('draft')
-      expectRefusalLogged(result, declaration.DECLARATION_REFUSAL.unknownStep)
+      expectRefusalLogged(result, DECLARATION_REFUSAL.unknownStep)
     })
   })
 })
@@ -446,7 +445,7 @@ describe('#declaration submit against the real records adapter', () => {
       })
       expectRefusalLogged(
         { journeyId: failed.journeyId, logger },
-        declaration.DECLARATION_REFUSAL.changedSinceReview
+        DECLARATION_REFUSAL.changedSinceReview
       )
       expect((await store.get(failed.journeyId)).status).toBe('draft')
     })
@@ -470,12 +469,26 @@ describe('#declaration submit against the real records adapter', () => {
       expect(result.view.context.values).toEqual({
         declaration: 'confirmed'
       })
-      expect(result.view.view).toBe(
-        'live-animals/journeys/linear/features/declaration/template'
-      )
+      expect(result.view.view).toBe('shared/declaration-page/template')
       expectOneSaveFallbackLogged(result.logger, {
         journeyId: result.journeyId
       })
     })
+  })
+})
+
+describe('declaration reached from the review', () => {
+  useStubbedJourney(SET_ID, dispatchPages)
+  beforeEach(() => {
+    configureReadyForCheckYourAnswers(SET_ID, () => true)
+  })
+
+  it('Should supply the shared declaration copy and the shared chrome copy', async () => {
+    const result = await driveHandler(declarationRoutesFromReview[0].handler)
+    expect(result.view.context.copy).toEqual(declarationCopy)
+    expect(result.view.context.pageTitle).toBe(declarationCopy.title)
+    expect(result.view.context.sharedCopy.errorSummary.title).toBe(
+      'There is a problem'
+    )
   })
 })

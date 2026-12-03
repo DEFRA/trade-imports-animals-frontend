@@ -3,7 +3,7 @@ import {
   HTTP_STATUS_INTERNAL_SERVER_ERROR
 } from '../../lib/http-status.js'
 import * as state from '../../engine/index.js'
-import { compose, validate } from '../../lib/validate/index.js'
+import { compose, pageValidation, validate } from '../../lib/validate/index.js'
 import * as kit from '../kit.js'
 import {
   isRemoveAction,
@@ -28,20 +28,36 @@ const view = 'shared/consignment-details-page/template'
 
 const noFurtherIssues = () => []
 
-const lineChecksFor = ({ lineQuestions }, lines) =>
+const lineChecksFor = ({ lineQuestions }, lines, reading) =>
   lineQuestions.flatMap((question) =>
     lines
       .filter(({ entry }) => question.appliesTo(entry))
-      .map(({ index }) => question.check(lineFieldOf(question, index)))
+      .map(({ index }) => question.check(lineFieldOf(question, index), reading))
   )
 
-const pageChecksFor = ({ pageQuestions }) =>
+const pageChecksFor = ({ pageQuestions }, reading) =>
   pageQuestions
     .filter((question) => question.check)
-    .map((question) => question.check(question.name))
+    .map((question) => question.check(question.name, reading))
 
-const fieldChecksFor = (form, lines) =>
-  compose(...lineChecksFor(form, lines), ...pageChecksFor(form))
+const fieldChecksFor = (form, lines, reading) =>
+  compose(
+    ...lineChecksFor(form, lines, reading),
+    ...pageChecksFor(form, reading)
+  )
+
+const storedLinesOf = (answers) =>
+  (answers.commodityLines ?? []).map((entry, index) => ({ entry, index }))
+
+const storedValidationOf = (form) =>
+  pageValidation({
+    fields: ({ lines }, { stored }) => fieldChecksFor(form, lines, { stored }),
+    fromPayload: (payload) => payload,
+    fromAnswers: (answers) => {
+      const lines = storedLinesOf(answers)
+      return { lines, ...storedValues(form, lines, answers) }
+    }
+  })
 
 const pageQuestionViews = ({ pageQuestions }, values, errors) =>
   pageQuestions.map(({ name, view: questionView }) => ({
@@ -244,7 +260,7 @@ const postPage = async (binding, request, h) => {
 
   const values = payloadValues(binding.form, payload, lines)
   const { value: cleaned, errors } = validate(
-    fieldChecksFor(binding.form, lines),
+    fieldChecksFor(binding.form, lines, { stored: false }),
     payload
   )
   if (errors) {
@@ -295,7 +311,8 @@ export const consignmentDetailsPageController = ({
   }
   const meta = {
     ...page,
-    collects: pageQuestions.map(({ name }) => name)
+    collects: pageQuestions.map(({ name }) => name),
+    validation: storedValidationOf(binding.form)
   }
   return {
     meta,

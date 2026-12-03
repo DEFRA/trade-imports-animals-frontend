@@ -90,6 +90,10 @@ const templateSourceOf = (view) =>
   readFileSync(path.join(SETS_ROOT, `${view}.njk`), 'utf8')
 const sharedTemplateSourceOf = (view) =>
   readFileSync(path.join(APP_ROOT, `${view}.njk`), 'utf8')
+const templateSourceOfView = (view) =>
+  view.view.startsWith('shared/')
+    ? sharedTemplateSourceOf(view.view)
+    : templateSourceOf(view.view)
 
 const CAPTIONED_PAGES = [
   [
@@ -172,9 +176,7 @@ describe('section caption — the view model names the section', () => {
       const view = await renderOf(routes, answers)
 
       expect(view.context.caption).toBe(expected)
-      expect(sharedTemplateSourceOf(view.view)).toContain(
-        'sectionCaption(caption'
-      )
+      expect(templateSourceOfView(view)).toContain('sectionCaption(caption')
     }
   )
 
@@ -184,7 +186,7 @@ describe('section caption — the view model names the section', () => {
       const view = await renderOf(routes, answers)
 
       expect(view.context.caption).toBeUndefined()
-      expect(templateSourceOf(view.view)).not.toContain('sectionCaption(')
+      expect(templateSourceOfView(view)).not.toContain('sectionCaption(')
     }
   )
 })

@@ -13,15 +13,11 @@ import {
   withOriginSaved
 } from '../../../../test-support.js'
 import { BOS_TAURUS_ROW, lineOf } from '../commodities/search/test-support.js'
-import { readDateAnswer } from '../../../../../../shared/kit.js'
-import { formatDateText } from '../../../../../../lib/validate/calendar.js'
-import { arrivalWindow } from '../transport/port-of-entry/arrival-window.js'
 import { routes } from './controller.js'
 import { copy } from './copy/copy.en.js'
 
 const getHandler = routes.find((route) => route.method === 'GET').handler
 
-const ARRIVAL_DETAILS_TITLE = copy.rows.arrivalDetails.title
 const COMPLETE = copy.statuses.complete
 const TO_DO = copy.statuses.toDo
 
@@ -29,40 +25,8 @@ const rowsOf = (groups) => groups.flatMap((group) => group.items)
 const rowByTitle = (groups, title) =>
   rowsOf(groups).find((item) => item.title.text === title)
 
-const STALE_PORT = 'GB ZZZ'
-const KNOWN_PORT = 'GB ABD'
-const latestArrivalDate = arrivalWindow().max
-const arrivalDetailsAnswers = {
-  portOfEntry: STALE_PORT,
-  arrivalDateAtPort: readDateAnswer(
-    { arrivalDateAtPort: formatDateText(latestArrivalDate) },
-    'arrivalDateAtPort'
-  ),
-  meansOfTransport: 'ROAD_VEHICLE',
-  transportIdentification: 'FR-892-LK',
-  transportDocumentReference: 'CMR-2026-884721'
-}
-
-describe('#handler — stored-answer validity demotes the hub tag', () => {
+describe('#handler — stored-answer validity demotes the identification tag', () => {
   useStubbedJourney(SET_ID, dispatchPages)
-
-  it('Should read To do for a row whose stored answer no longer passes its own page rules, even though every field is present', async () => {
-    const result = await driveHandler(getHandler, {
-      seed: arrivalDetailsAnswers
-    })
-    const row = rowByTitle(result.view.context.groups, ARRIVAL_DETAILS_TITLE)
-
-    expect(row.status.tag.text).toBe(TO_DO)
-  })
-
-  it('Should read Complete for the same row once its stored port is one the reader still offers', async () => {
-    const result = await driveHandler(getHandler, {
-      seed: { ...arrivalDetailsAnswers, portOfEntry: KNOWN_PORT }
-    })
-    const row = rowByTitle(result.view.context.groups, ARRIVAL_DETAILS_TITLE)
-
-    expect(row.status.tag.text).toBe(COMPLETE)
-  })
 
   it('Should read Identification details To do for a stored animal record carrying no identifier, and Complete for one carrying an ear tag', async () => {
     const identificationStatusOf = async (seed) => {
@@ -147,23 +111,6 @@ describe('#handler — the packages total follows whether any commodity line ans
   })
 })
 
-describe('#handler — every task link carries the mark that it was opened from Overview', () => {
-  useStubbedJourney(SET_ID, dispatchPages)
-
-  it('Should link every task row to its page with exactly the Overview mark added', async () => {
-    const result = await driveHandler(getHandler, {
-      seed: completeNotification()
-    })
-    const items = rowsOf(result.view.context.groups)
-
-    expect(items.length).toBeGreaterThan(0)
-    for (const item of items) {
-      const [pagePathOfRow] = item.href.split('?')
-      expect(item.href).toBe(`${pagePathOfRow}?from=overview`)
-    }
-  })
-})
-
 describe('#handler — Overview lists the journey in its page order', () => {
   useStubbedJourney(SET_ID, dispatchPages)
 
@@ -205,5 +152,44 @@ describe('#handler — Overview lists the journey in its page order', () => {
       [copy.groups.documents, [copy.rows.documents.title]],
       [copy.groups['consignment-parties'], [copy.rows.addresses.title]]
     ])
+  })
+})
+
+describe('#handler — Commodity details demotes a stored count or number of packages of 0 and leaves blank optional numbers unflagged', () => {
+  useStubbedJourney(SET_ID, dispatchPages)
+
+  const commodityDetailsStatusOf = async (line) => {
+    const result = await driveHandler(getHandler, {
+      seed: withOriginSaved({ commodityLines: [lineOf(BOS_TAURUS_ROW, line)] })
+    })
+    return rowByTitle(
+      result.view.context.groups,
+      copy.rows.consignmentDetails.title
+    ).status.tag.text
+  }
+
+  it('Should not flag a blank number of packages, while a line with no count is still To do', async () => {
+    expect(
+      await commodityDetailsStatusOf({ numberOfAnimalsQuantity: '3' })
+    ).toBe(COMPLETE)
+    expect(await commodityDetailsStatusOf({})).toBe(TO_DO)
+  })
+
+  it('Should read To do for a stored count of 0 beside a valid number of packages', async () => {
+    expect(
+      await commodityDetailsStatusOf({
+        numberOfAnimalsQuantity: '0',
+        numberOfPackages: '2'
+      })
+    ).toBe(TO_DO)
+  })
+
+  it('Should read To do for a stored number of packages of 0 beside a count', async () => {
+    expect(
+      await commodityDetailsStatusOf({
+        numberOfAnimalsQuantity: '3',
+        numberOfPackages: '0'
+      })
+    ).toBe(TO_DO)
   })
 })

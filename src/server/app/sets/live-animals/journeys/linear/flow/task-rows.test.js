@@ -22,7 +22,8 @@ import {
 } from '../../../../../flow/section-status.js'
 import { rowEntry } from '../../../../../flow/navigation.js'
 import { sectionGatePasses } from '../../../../../flow/gates.js'
-import { taskRowById, taskRows } from './task-rows.js'
+import { taskRowOfId } from '../../../../../flow/journey-flow.js'
+import { taskRows } from './task-rows.js'
 import {
   BOS_TAURUS_ROW,
   EQUUS_CABALUS_ROW,
@@ -36,7 +37,7 @@ const happyPath = completeNotification()
 const statusIn = (rowId, answers) => {
   const evaluation = evaluateAnswers(answers)
   return rowStatus(
-    taskRowById(rowId),
+    taskRowOfId(rowId),
     answers,
     makeScope(answers).inScope,
     evaluation
@@ -376,7 +377,7 @@ describe('#rowStatus — the conditional animal-identification row', () => {
   })
 
   it('Should mark the animal-identification row conditional', () => {
-    expect(taskRowById('animalIdentification').conditional).toBe(true)
+    expect(taskRowOfId('animalIdentification').conditional).toBe(true)
   })
 })
 
@@ -492,19 +493,19 @@ describe('#rowEntry — every row opens on a page, in any order', () => {
 
   it('Should enter a row at its first gate-passing page', () => {
     const scope = makeScope(unlocked)
-    expect(rowEntry(taskRowById('commodities'), scope, 'journey-1')).toMatch(
+    expect(rowEntry(taskRowOfId('commodities'), scope, 'journey-1')).toMatch(
       /\/commodities$/
     )
     expect(
-      rowEntry(taskRowById('consignmentDetails'), scope, 'journey-1')
+      rowEntry(taskRowOfId('consignmentDetails'), scope, 'journey-1')
     ).toMatch(/\/consignment-details$/)
-    expect(rowEntry(taskRowById('arrivalDetails'), scope, 'journey-1')).toMatch(
+    expect(rowEntry(taskRowOfId('arrivalDetails'), scope, 'journey-1')).toMatch(
       /\/port-of-entry$/
     )
-    expect(rowEntry(taskRowById('transporter'), scope, 'journey-1')).toMatch(
+    expect(rowEntry(taskRowOfId('transporter'), scope, 'journey-1')).toMatch(
       /\/transporters$/
     )
-    expect(rowEntry(taskRowById('addresses'), scope, 'journey-1')).toMatch(
+    expect(rowEntry(taskRowOfId('addresses'), scope, 'journey-1')).toMatch(
       /\/addresses$/
     )
   })

@@ -1051,3 +1051,37 @@ describe('#consignmentDetailsController — backend unavailable', () => {
     })
   })
 })
+
+describe('#consignmentDetailsController — stored reading', () => {
+  const storedErrorsOf = async (line) =>
+    (
+      await consignmentDetails.meta.validation.onStored({
+        commodityLines: [{ commodityCode: '0102', ...line }]
+      })
+    ).errors
+
+  it('Should report no error for a stored line with no animals count, while the same blank refuses a submit', async () => {
+    expect(await storedErrorsOf({})).toEqual({})
+
+    const submitted = await driveHandler(post, {
+      seed: { commodityLines: [{ commodityCode: '0102' }] },
+      payload: { 'numberOfAnimalsQuantity-0': '' }
+    })
+    expect(submitted.view.statusCode).toBe(HTTP_STATUS_BAD_REQUEST)
+  })
+
+  it('Should report an error for a stored animals count of 0', async () => {
+    expect(
+      Object.keys(await storedErrorsOf({ numberOfAnimalsQuantity: '0' }))
+    ).toEqual([animalsField(0)])
+  })
+
+  it('Should report an error for a stored number of packages of 0 beside a valid count', async () => {
+    expect(
+      await storedErrorsOf({
+        numberOfAnimalsQuantity: '3',
+        numberOfPackages: '0'
+      })
+    ).toEqual({ 'numberOfPackages-0': PACKAGES_WHOLE_NUMBER_MESSAGE })
+  })
+})

@@ -5,9 +5,12 @@ import { copy as cy } from '../../copy/copy.cy.js'
 import { copy as documentsEn } from '../../../documents/copy/copy.en.js'
 import { copy as documentsCy } from '../../../documents/copy/copy.cy.js'
 import { documentsPage } from '../../../documents/page.js'
-import { changeAction, editableActions } from '../rows/change-link.js'
-import { row } from '../rows/summary-row.js'
-import { dateText } from '../rows/value-text.js'
+import {
+  changeAction,
+  editableActions
+} from '../../../../../../../../shared/review-page/rows/change-link.js'
+import { row } from '../../../../../../../../shared/review-page/rows/summary-row.js'
+import { dateText } from '../../../../../../../../shared/review-page/rows/value-text.js'
 
 const copy = copyFor({ en, cy })
 const documentsCopy = copyFor({ en: documentsEn, cy: documentsCy })

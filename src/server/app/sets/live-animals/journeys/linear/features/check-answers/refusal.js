@@ -1,8 +1,8 @@
 import * as state from '../../../../../../engine/index.js'
-import { cardStoredErrors } from '../../flow/stored-answers.js'
+import { cardStoredErrors } from '../../../../../../flow/stored-answers.js'
 import { REVIEW_CARDS } from './view-model/incomplete-cards.js'
 import { invalidPartyErrors } from './view-model/invalid-parties.js'
-import { toArray } from './view-model/rows/value-text.js'
+import { toArray } from '../../../../../../shared/review-page/rows/value-text.js'
 import {
   hasRejectedDocuments,
   withScanStatus

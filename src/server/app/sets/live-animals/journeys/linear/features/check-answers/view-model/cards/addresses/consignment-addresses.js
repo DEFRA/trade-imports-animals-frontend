@@ -5,9 +5,12 @@ import { addressesPage } from '../../../../addresses/page.js'
 import { PARTIES } from '../../../../addresses/parties.js'
 import { displayedCphNumber } from '../../../../cph-number/shape.js'
 import { cphApplies } from '../../applicability.js'
-import { changeAction, editableActions } from '../../rows/change-link.js'
-import { partyRow } from '../../rows/party-row.js'
-import { row } from '../../rows/summary-row.js'
+import {
+  changeAction,
+  editableActions
+} from '../../../../../../../../../shared/review-page/rows/change-link.js'
+import { partyRow } from '../../../../../../../../../shared/review-page/rows/party-row.js'
+import { row } from '../../../../../../../../../shared/review-page/rows/summary-row.js'
 
 const copy = copyFor({ en, cy })
 

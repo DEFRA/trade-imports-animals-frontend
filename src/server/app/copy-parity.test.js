@@ -47,6 +47,7 @@ const featuresWithCopy = setFeatureIds.filter((setFeature) => {
 //   locales.
 const IDENTICAL_ALLOWLIST = new Set([
   'live-animals/confirmation:help.importsEmail',
+  'germinal-products/confirmation:help.importsEmail',
   'shared:layout.govukSuffix',
   'live-animals/documents:guidance.additional.linkHref',
   'live-animals/transport:transporters.guidance.linkHref',

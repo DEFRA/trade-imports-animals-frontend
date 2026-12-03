@@ -3,10 +3,13 @@ import { copy as en } from '../../../copy/copy.en.js'
 import { copy as cy } from '../../../copy/copy.cy.js'
 import { transportersPage } from '../../../../transport/page.js'
 import { addressParts } from '../../../../../../../../../shared/consignment-addresses/party-picker/view-model/address-lines.js'
-import { changeAction, editableActions } from '../../rows/change-link.js'
-import { row } from '../../rows/summary-row.js'
+import {
+  changeAction,
+  editableActions
+} from '../../../../../../../../../shared/review-page/rows/change-link.js'
+import { row } from '../../../../../../../../../shared/review-page/rows/summary-row.js'
 import { escapeHtml } from '../../../../../../../../../../../shared/escape-html.js'
-import { notApplicableCell } from '../../rows/value-text.js'
+import { notApplicableCell } from '../../../../../../../../../shared/review-page/rows/value-text.js'
 
 const copy = copyFor({ en, cy })
 

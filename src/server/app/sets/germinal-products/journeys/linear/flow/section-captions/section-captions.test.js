@@ -6,6 +6,12 @@ import { copy as en } from './copy/copy.en.js'
 
 const ABOUT_THE_CONSIGNMENT = 'About the consignment'
 
+const PAGES_WITHOUT_A_CAPTION = [
+  'notification-view',
+  'declaration',
+  'confirmation'
+]
+
 describe('#sectionCaptionOf — the section a germinal page names above its heading', () => {
   it('Should caption the list Dashboard, the origin, commodities and import reason pages About the consignment and addresses Addresses', () => {
     expect(sectionCaptionOf('dashboard')).toBe('Dashboard')
@@ -24,11 +30,11 @@ describe('#sectionCaptionOf — the section a germinal page names above its head
     expect(sectionCaptionOf(undefined)).toBeUndefined()
   })
 
-  it('Should caption every flow page', () => {
-    const undecided = allFlowPages
-      .map((page) => page.id)
+  it('Should caption every flow page except the review, declaration and confirmation pages', () => {
+    const uncaptioned = allFlowPages
+      .map(({ id }) => id)
       .filter((pageId) => sectionCaptionOf(pageId) === undefined)
-    expect(undecided).toEqual([])
+    expect(uncaptioned).toEqual(PAGES_WITHOUT_A_CAPTION)
   })
 
   it('Should back every section with a caption string and leave none unused', () => {

@@ -1,4 +1,7 @@
-import { requiredIntegerInRange } from '../../../../../../../lib/validate/index.js'
+import {
+  integerInRange,
+  requiredIntegerInRange
+} from '../../../../../../../lib/validate/index.js'
 import { copyFor } from '../../../../../../../shared/copy.js'
 import { lineFieldOf } from '../../../../../../../shared/consignment-details-page/view-model/values.js'
 import {
@@ -13,9 +16,9 @@ const copy = copyFor({ en, cy }).consignmentDetails
 const animalsQuestion = {
   name: 'numberOfAnimalsQuantity',
   appliesTo: () => true,
-  check: (field) => {
+  check: (field, { stored }) => {
     const maxNumberOfAnimals = 9223372036854775807n
-    return requiredIntegerInRange(field, {
+    return (stored ? integerInRange : requiredIntegerInRange)(field, {
       min: 1,
       max: maxNumberOfAnimals,
       messages: {

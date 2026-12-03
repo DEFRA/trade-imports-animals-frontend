@@ -105,7 +105,7 @@ token no longer matches and the trader goes back to the review with the
 "notification has been updated" banner (`?staleAction=1`).
 
 The review's GET also records the token in the session
-(`check-answers/reviewed.js`), and both declaration steps require the posted
+(`shared/review-page/reviewed.js`), and both declaration steps require the posted
 token to match it, so a token copied off another page cannot reach the
 declaration without the review. A refused Continue or Submit goes back with
 `?refused=1`, which moves focus to the review's error summary; the review names

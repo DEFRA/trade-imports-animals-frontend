@@ -27,6 +27,8 @@ export const configureJourneyFlow = (setId, journeyFlow) => {
 
 export const journeySections = () => configured().sections
 export const journeyTaskRows = () => configured().taskRows
+export const taskRowOfId = (rowId) =>
+  journeyTaskRows().find((row) => row.id === rowId)
 export const journeyRowStatus = (...args) => configured().rowStatus(...args)
 export const journeyInsTypeQuestionUrl = (...args) =>
   configured().insTypeQuestionUrl(...args)

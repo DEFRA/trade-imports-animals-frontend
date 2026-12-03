@@ -5,7 +5,10 @@ import { linesOf } from '../../../../../../../../../shared/consignment-details-p
 import { consignmentDetailsPage } from '../../../../commodities/page.js'
 import { buildCommodityGroups } from '../../../../../../../../../shared/consignment-details-page/view-model/commodity-groups.js'
 import { reviewCardAnchor } from '../../incomplete-cards.js'
-import { changeAction, editableActions } from '../../rows/change-link.js'
+import {
+  changeAction,
+  editableActions
+} from '../../../../../../../../../shared/review-page/rows/change-link.js'
 import { speciesBlock } from './species/species-block.js'
 
 const copy = copyFor({ en, cy })

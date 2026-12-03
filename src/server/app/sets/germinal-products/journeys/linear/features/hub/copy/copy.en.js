@@ -1,5 +1,15 @@
 export const copy = {
   title: 'Overview',
+  commodityTotals: {
+    heading: 'Your commodities',
+    quantityLabel: 'Units/pieces',
+    quantityCaption: 'Total quantity in this consignment',
+    quantityRegionLabel: 'Quantity summary',
+    packagesLabel: 'Packages/boxes',
+    packagesCaption: 'Total number of packages in this consignment',
+    packagesRegionLabel: 'Packages summary'
+  },
+  reviewAndSubmit: 'Review and submit',
   returnToDashboard: 'Return to dashboard',
   statuses: {
     complete: 'Complete',

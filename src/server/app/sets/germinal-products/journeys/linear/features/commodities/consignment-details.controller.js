@@ -1,5 +1,6 @@
 import {
   decimalInRange,
+  integerInRange,
   oneOfOrBlank,
   requiredIntegerInRange
 } from '../../../../../../lib/validate/index.js'
@@ -21,8 +22,8 @@ const copy = localisedCopy.consignmentDetails
 const quantityQuestion = {
   name: 'quantity',
   appliesTo: () => true,
-  check: (field) =>
-    requiredIntegerInRange(field, {
+  check: (field, { stored }) =>
+    (stored ? integerInRange : requiredIntegerInRange)(field, {
       min: 1,
       max: 1000,
       messages: {
