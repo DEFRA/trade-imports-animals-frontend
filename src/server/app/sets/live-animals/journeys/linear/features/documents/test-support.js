@@ -92,7 +92,7 @@ export const messageForAnyCorrelationId = (message, details = {}) => {
   return expect.stringMatching(new RegExp(`^${anyId}$`))
 }
 
-export const uploadLine = ({
+export const uploadLogged = ({
   level,
   message,
   journeyId,
@@ -103,17 +103,18 @@ export const uploadLine = ({
   status,
   correlationId,
   ...details
-}) =>
-  ecsLine({
-    level,
-    message:
-      correlationId === ANY_CORRELATION_ID
-        ? messageForAnyCorrelationId(message, details)
-        : messageNaming(message, { correlationId, ...details }),
-    fields: {
-      ...(err === undefined ? {} : { error: loggedErrorOf(err) }),
-      ...responseStatusFields(status),
-      ...journeyEventFields({ journeyId, reason }),
-      ...uploadFields({ uploadId, uploadStatus })
-    }
-  })
+}) => ({
+  level,
+  message:
+    correlationId === ANY_CORRELATION_ID
+      ? messageForAnyCorrelationId(message, details)
+      : messageNaming(message, { correlationId, ...details }),
+  fields: {
+    ...(err === undefined ? {} : { error: loggedErrorOf(err) }),
+    ...responseStatusFields(status),
+    ...journeyEventFields({ journeyId, reason }),
+    ...uploadFields({ uploadId, uploadStatus })
+  }
+})
+
+export const uploadLine = (upload) => ecsLine(uploadLogged(upload))
