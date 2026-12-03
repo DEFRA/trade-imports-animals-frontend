@@ -215,6 +215,62 @@ const routesOf = (page, { get, post }) => [
   }
 ]
 
+const getOf =
+  ({ claimReturnedUpload, addFormSessionFields, render }) =>
+  async (request, h) => {
+    const pageState = await loadPage(request, h)
+    const correlationId = returnedCorrelationId(request)
+    if (correlationId) {
+      return claimReturnedUpload(request, h, pageState, correlationId)
+    }
+    const addForm = await addFormSessionFields(
+      request,
+      pageState.journey.journeyId
+    )
+    return render(request, h, pageState, EMPTY_FORM, { extra: addForm })
+  }
+
+const retryTakingOnTheUploadOf =
+  (claimReturnedUpload) => async (request, h, correlationId) => {
+    const pageState = await loadPage(request, h)
+    request.logger.info(
+      { journeyId: pageState.journey.journeyId, correlationId },
+      'Taking on the returned upload again, to save the document it was taken on for'
+    )
+    return claimReturnedUpload(request, h, pageState, correlationId)
+  }
+
+const postOf = ({
+  claimReturnedUpload,
+  postRemove,
+  refuseUnaddedDocument,
+  leavePage
+}) => {
+  const retryTakingOnTheUpload = retryTakingOnTheUploadOf(claimReturnedUpload)
+  return async (request, h) => {
+    const payload = request.payload ?? {}
+    const action = payload.action ?? ''
+    if (isCorrelationHandle(payload.retryAddCorrelationId)) {
+      return retryTakingOnTheUpload(request, h, payload.retryAddCorrelationId)
+    }
+    if (
+      payload.retryRemoveUploadId &&
+      UPLOAD_ID_PATTERN.test(payload.retryRemoveUploadId)
+    ) {
+      return postRemove(request, h, Number(payload.retryRemoveIndex), {
+        retryUploadId: payload.retryRemoveUploadId
+      })
+    }
+    if (isRemoveAction(action)) {
+      return postRemove(request, h, removeIndexOf(action))
+    }
+    if (startsADocument(payload)) {
+      return refuseUnaddedDocument(request, h, payload)
+    }
+    return leavePage(request, h, kit.requestSaveChoice(request))
+  }
+}
+
 /**
  * The documents page of a set: the add-a-document form, the list of documents added, their scan
  * status and their files, worded by the set's copy.
@@ -279,50 +335,14 @@ export const documentsPageController = ({ page, copy, maxDocuments }) => {
     addFormSessionFields
   })
 
-  const get = async (request, h) => {
-    const pageState = await loadPage(request, h)
-    const correlationId = returnedCorrelationId(request)
-    if (correlationId) {
-      return claimReturnedUpload(request, h, pageState, correlationId)
-    }
-    const addForm = await addFormSessionFields(
-      request,
-      pageState.journey.journeyId
-    )
-    return render(request, h, pageState, EMPTY_FORM, { extra: addForm })
-  }
+  const get = getOf({ claimReturnedUpload, addFormSessionFields, render })
 
-  const retryTakingOnTheUpload = async (request, h, correlationId) => {
-    const pageState = await loadPage(request, h)
-    request.logger.info(
-      { journeyId: pageState.journey.journeyId, correlationId },
-      'Taking on the returned upload again, to save the document it was taken on for'
-    )
-    return claimReturnedUpload(request, h, pageState, correlationId)
-  }
-
-  const post = async (request, h) => {
-    const payload = request.payload ?? {}
-    const action = payload.action ?? ''
-    if (isCorrelationHandle(payload.retryAddCorrelationId)) {
-      return retryTakingOnTheUpload(request, h, payload.retryAddCorrelationId)
-    }
-    if (
-      payload.retryRemoveUploadId &&
-      UPLOAD_ID_PATTERN.test(payload.retryRemoveUploadId)
-    ) {
-      return postRemove(request, h, Number(payload.retryRemoveIndex), {
-        retryUploadId: payload.retryRemoveUploadId
-      })
-    }
-    if (isRemoveAction(action)) {
-      return postRemove(request, h, removeIndexOf(action))
-    }
-    if (startsADocument(payload)) {
-      return refuseUnaddedDocument(request, h, payload)
-    }
-    return leavePage(request, h, kit.requestSaveChoice(request))
-  }
+  const post = postOf({
+    claimReturnedUpload,
+    postRemove,
+    refuseUnaddedDocument,
+    leavePage
+  })
 
   return { meta, routes: routesOf(page, { get, post }) }
 }
