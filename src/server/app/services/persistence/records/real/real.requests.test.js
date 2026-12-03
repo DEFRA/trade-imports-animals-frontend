@@ -191,7 +191,7 @@ describe('real records adapter — canonical fulfilment boundary', () => {
     }
   )
 
-  it('Should log one warn line with the journey as event.reference, and the organisation and status in the message, when the fulfilment GET returns 403', async () => {
+  it('Should log one warn line with the journey as event.reference, the organisation in the message and the status as http.response.status_code, when the fulfilment GET returns 403', async () => {
     fetchMocker.mockResponse('Forbidden', { status: 403 })
 
     const loaded = await asDefaultOrganisation(() =>
