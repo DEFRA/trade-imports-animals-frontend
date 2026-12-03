@@ -98,6 +98,15 @@ export const copy = {
     identificationMark: {
       label: 'Identification number/mark'
     },
-    dateHint: 'For example, 27/03/2026'
+    dateHint: 'For example, 27/03/2026',
+    errors: {
+      donorNameOrIdMaxLength: 'Donor name/ID must be 58 characters or less',
+      identificationMarkMaxLength:
+        'Identification number/mark must be 58 characters or less',
+      collectionDateFormat: 'Enter a collection date in the format DD/MM/YYYY',
+      productionDateFormat: 'Enter a production date in the format DD/MM/YYYY',
+      collectionDateInvalid: 'Collection date must be a real date',
+      productionDateInvalid: 'Production date must be a real date'
+    }
   }
 }

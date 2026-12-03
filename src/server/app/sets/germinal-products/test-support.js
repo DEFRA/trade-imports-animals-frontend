@@ -88,3 +88,12 @@ export const completeGerminalNotification = (commodityLines) => ({
   purposeInInternalMarket: 'breeding',
   commodityLines
 })
+
+export const identifiedGerminalBovineLine = {
+  ...germinalBovineLine,
+  quantity: '12',
+  totalGrossWeight: '12.5',
+  numberOfPackages: '3',
+  donorNameOrId: 'Donor 7',
+  collectionDate: { day: '27', month: '3', year: '2026' }
+}

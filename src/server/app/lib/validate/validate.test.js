@@ -677,6 +677,29 @@ describe('#dateTextInRange — inclusive bounds on a dd/mm/yyyy input', () => {
     }
   )
 
+  it('Should word a value not in the day, month and four-digit year shape with the format message and an unreal date with the invalid message', () => {
+    const FORMAT_MESSAGE = 'Enter an arrival date in the format DD/MM/YYYY'
+    const withFormatMessage = dateTextInRange('arrivalDateAtPort', {
+      invalidMessage: INVALID_MESSAGE,
+      formatMessage: FORMAT_MESSAGE
+    })
+
+    for (const value of ['2026-09-01', '1/9/26']) {
+      expect(
+        validate(withFormatMessage, { arrivalDateAtPort: value }).errors
+      ).toEqual({
+        arrivalDateAtPort: FORMAT_MESSAGE
+      })
+    }
+    for (const value of ['31/02/2026', '99/99/2026']) {
+      expect(
+        validate(withFormatMessage, { arrivalDateAtPort: value }).errors
+      ).toEqual({
+        arrivalDateAtPort: INVALID_MESSAGE
+      })
+    }
+  })
+
   it('Should fall back to the invalid message when no range message is given', () => {
     const withoutRangeMessage = dateTextInRange('arrivalDateAtPort', {
       min: new Date(Date.UTC(2026, 2, 1)),

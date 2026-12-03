@@ -177,8 +177,8 @@ export const logRefusal = (
     REFUSAL_LOG_MESSAGE
   )
 
-const HUB_EXIT_FIELD = 'exit'
-const HUB_EXIT_VALUE = 'hub'
+export const HUB_EXIT_FIELD = 'exit'
+export const HUB_EXIT_VALUE = 'hub'
 
 /**
  * The save choice a request carries: whether Save and return to overview was

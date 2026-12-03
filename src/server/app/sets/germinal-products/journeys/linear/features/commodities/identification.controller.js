@@ -1,6 +1,10 @@
 import * as state from '../../../../../../engine/index.js'
-import { HTTP_STATUS_INTERNAL_SERVER_ERROR } from '../../../../../../lib/http-status.js'
+import {
+  HTTP_STATUS_BAD_REQUEST,
+  HTTP_STATUS_INTERNAL_SERVER_ERROR
+} from '../../../../../../lib/http-status.js'
 import { exactTotalOf } from '../../../../../../lib/count-total.js'
+import { hasErrors } from '../../../../../../lib/validate/index.js'
 import { copyFor } from '../../../../../../shared/copy.js'
 import { speciesLabel } from '../../../../../../shared/commodity-search-page/species-label.js'
 import {
@@ -12,7 +16,6 @@ import {
   buildSelectedCommodityRows
 } from '../../../../../../shared/consignment-details-page/view-model/selected-commodity-rows.js'
 import { buildCommodityGroups } from '../../../../../../shared/consignment-details-page/view-model/commodity-groups.js'
-import { lineFieldOf } from '../../../../../../shared/consignment-details-page/view-model/values.js'
 import * as kit from '../../../../../../shared/kit.js'
 import { pagePath } from '../../../../../../shared/paths.js'
 import { listsSpeciesIndividually } from '../../../../services/commodities/index.js'
@@ -22,11 +25,19 @@ import {
   IDENTIFIER_FIELDS,
   IDENTIFIER_FIELD_KINDS
 } from './identified-species.js'
+import {
+  identificationValidation,
+  identifierFieldOf
+} from './identification-validation.js'
 import { consignmentDetailsPage, identificationPage as page } from './page.js'
 import { copy as en } from './copy/copy.en.js'
 import { copy as cy } from './copy/copy.cy.js'
 
-export const meta = { ...page, collects: [] }
+export const meta = {
+  ...page,
+  collects: [],
+  validation: identificationValidation
+}
 
 const view = `${TEMPLATES}/features/commodities/identification`
 
@@ -34,50 +45,31 @@ const localisedCopy = copyFor({ en, cy })
 const copy = localisedCopy.identification
 const selectedCommoditiesCopy = localisedCopy.selectedCommodities
 
-const fieldOf = (name, index) => lineFieldOf({ name }, index)
-
-const emptyAnswerOf = (kind) => (kind === 'date' ? {} : '')
-
-const savedAnswersOf = (entry) =>
-  Object.fromEntries(
-    IDENTIFIER_FIELDS.map((name) => [
-      name,
-      entry[name] ?? emptyAnswerOf(IDENTIFIER_FIELD_KINDS[name])
-    ])
-  )
-
-const postedText = (payload, name) => (payload[name] ?? '').toString().trim()
-
-const postedAnswerOf = (payload, name, index) =>
-  IDENTIFIER_FIELD_KINDS[name] === 'date'
-    ? kit.readDateAnswer(payload, fieldOf(name, index))
-    : postedText(payload, fieldOf(name, index))
-
-const postedAnswersOf = (payload, index) =>
-  Object.fromEntries(
-    IDENTIFIER_FIELDS.map((name) => [
-      name,
-      postedAnswerOf(payload, name, index)
-    ])
-  )
-
-const textField = (name, index, answers) => ({
-  kind: 'text',
-  id: fieldOf(name, index),
-  label: copy[name].label,
-  value: answers[name]
-})
-
-const dateField = (name, index, answers) => ({
-  kind: 'date',
-  picker: kit.dateField(fieldOf(name, index), {
+const textField = (name, index, values, errors) => {
+  const id = identifierFieldOf(name, index)
+  return {
+    kind: 'text',
+    id,
     label: copy[name].label,
-    hint: copy.dateHint,
-    value: answers[name]
-  })
-})
+    value: values[id],
+    errorMessage: kit.fieldError(errors, id)
+  }
+}
 
-const panelOf = ({ index, entry }, answers, changeCountHref) => {
+const dateField = (name, index, values, errors) => {
+  const id = identifierFieldOf(name, index)
+  return {
+    kind: 'date',
+    picker: kit.dateField(id, {
+      label: copy[name].label,
+      hint: copy.dateHint,
+      value: values[id],
+      error: errors[id]
+    })
+  }
+}
+
+const panelOf = ({ index, entry }, values, errors, changeCountHref) => {
   const label = speciesLabel(entry)
   return {
     index,
@@ -87,17 +79,17 @@ const panelOf = ({ index, entry }, answers, changeCountHref) => {
     formHeading: copy.formHeading(label),
     fields: IDENTIFIER_FIELDS.map((name) =>
       IDENTIFIER_FIELD_KINDS[name] === 'date'
-        ? dateField(name, index, answers)
-        : textField(name, index, answers)
+        ? dateField(name, index, values, errors)
+        : textField(name, index, values, errors)
     )
   }
 }
 
-const buildSections = (lines, answersOf, changeCountHref) =>
+const buildSections = (lines, values, errors, changeCountHref) =>
   buildCommodityGroups(lines).map(({ heading, lines: groupLines }) => ({
     heading,
     panels: groupLines.map((line) =>
-      panelOf(line, answersOf(line), changeCountHref)
+      panelOf(line, values, errors, changeCountHref)
     )
   }))
 
@@ -120,7 +112,7 @@ const selectedTableOf = (lines, addHref) =>
 const render = (
   request,
   h,
-  { journey, lines, answersOf, recoverableError = false }
+  { journey, lines, values, errors = {}, recoverableError = false }
 ) => {
   const addHref = commodityQuestionHref(request, page)
   const changeCountHref = kit.pushTrail(
@@ -140,7 +132,8 @@ const render = (
     selectedCommoditiesCopy,
     selectedTable: selectedTableOf(lines, addHref),
     addHref,
-    sections: buildSections(lines, answersOf, changeCountHref)
+    errorSummary: kit.errorSummary(errors),
+    sections: buildSections(lines, values, errors, changeCountHref)
   })
 }
 
@@ -155,13 +148,6 @@ const skipWhenNoCommodityLine = (request, { answers, evaluation, scope }) => {
   return kit.nextTargetKeepingTrail(request, page, scope)
 }
 
-const patchOf = (lines, payload) => ({
-  commodityLines: lines.map(({ index, entry }) => ({
-    ...entry,
-    ...postedAnswersOf(payload, index)
-  }))
-})
-
 const get = async (request, h) => {
   const current = await state.get(request, h)
   const skipped = skipWhenNoCommodityLine(request, current)
@@ -172,7 +158,7 @@ const get = async (request, h) => {
   return render(request, h, {
     journey,
     lines: linesOf(answers, evaluation),
-    answersOf: ({ entry }) => savedAnswersOf(entry)
+    values: identificationValidation.fromAnswers(answers)
   })
 }
 
@@ -184,15 +170,30 @@ const post = async (request, h) => {
   }
   const { answers, evaluation, journey } = current
   const lines = linesOf(answers, evaluation)
-  const payload = request.payload ?? {}
+  const {
+    values,
+    answers: identifierAnswers,
+    errors
+  } = await identificationValidation.onSubmit(request.payload ?? {}, { lines })
+  if (hasErrors(errors)) {
+    return render(request, h, { journey, lines, values, errors }).code(
+      HTTP_STATUS_BAD_REQUEST
+    )
+  }
   const { value: committed, failure } = await kit.recoverableSave(
     request,
-    () => state.commit(request, h, patchOf(lines, payload)),
+    () =>
+      state.commit(request, h, {
+        commodityLines: lines.map(({ index, entry }) => ({
+          ...entry,
+          ...identifierAnswers[index]
+        }))
+      }),
     () =>
       render(request, h, {
         journey,
         lines,
-        answersOf: ({ index }) => postedAnswersOf(payload, index),
+        values,
         recoverableError: true
       }).code(HTTP_STATUS_INTERNAL_SERVER_ERROR)
   )

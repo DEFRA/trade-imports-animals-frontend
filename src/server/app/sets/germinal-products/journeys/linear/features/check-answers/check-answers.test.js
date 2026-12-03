@@ -1,6 +1,7 @@
 import {
   completeGerminalNotification,
   germinalBovineLine,
+  identifiedGerminalBovineLine,
   useGerminalProductsSet
 } from '../../../../test-support.js'
 import { SET_ID } from '../../../../set.js'
@@ -19,15 +20,6 @@ import { isReviewRefused } from './refusal.js'
 import { copy } from './copy/copy.en.js'
 
 const getHandler = routes.find((route) => route.method === 'GET').handler
-
-const IDENTIFIED_LINE = {
-  ...germinalBovineLine,
-  quantity: '12',
-  totalGrossWeight: '12.5',
-  numberOfPackages: '3',
-  donorNameOrId: 'Donor 7',
-  collectionDate: { day: '27', month: '3', year: '2026' }
-}
 
 const reviewOf = (seed, options = {}) =>
   driveHandler(getHandler, { seed, ...options })
@@ -67,7 +59,7 @@ useStubbedJourney(SET_ID, dispatchPages)
 describe('germinal review Commodity details card', () => {
   it('Should open the goods section with a Commodity details card that has no header Change link', async () => {
     const result = await reviewOf(
-      completeGerminalNotification([IDENTIFIED_LINE])
+      completeGerminalNotification([identifiedGerminalBovineLine])
     )
 
     const [first] = goodsOf(result).cards
@@ -77,7 +69,7 @@ describe('germinal review Commodity details card', () => {
 
   it('Should show the chosen temperature with its own Change link to Commodity details', async () => {
     const result = await reviewOf({
-      ...completeGerminalNotification([IDENTIFIED_LINE]),
+      ...completeGerminalNotification([identifiedGerminalBovineLine]),
       temperature: 'chilled'
     })
 
@@ -89,7 +81,7 @@ describe('germinal review Commodity details card', () => {
 
   it('Should carry no actions on any card, row, species block or card header once submitted, where a draft carries them', async () => {
     const seed = {
-      ...completeGerminalNotification([IDENTIFIED_LINE]),
+      ...completeGerminalNotification([identifiedGerminalBovineLine]),
       temperature: 'chilled'
     }
     const { journeyId } = await store.create()
@@ -112,7 +104,7 @@ describe('germinal review species block', () => {
   }
 
   it('Should read back the weight in kilograms, the quantity and the number of packages', async () => {
-    const block = await blockOf(IDENTIFIED_LINE)
+    const block = await blockOf(identifiedGerminalBovineLine)
 
     expect(block.rows.map(({ key, value }) => [key.text, value.text])).toEqual([
       ['Total gross weight', '12.5 kg'],
@@ -122,7 +114,7 @@ describe('germinal review species block', () => {
   })
 
   it('Should list every identifier field in page order, with Not applicable for an empty one', async () => {
-    const block = await blockOf(IDENTIFIED_LINE)
+    const block = await blockOf(identifiedGerminalBovineLine)
 
     expect(
       block.identificationDetails.rows.map(({ key, value }) => [
@@ -138,7 +130,7 @@ describe('germinal review species block', () => {
   })
 
   it('Should carry one Change link to the identification page for the whole identification list and none on its rows', async () => {
-    const block = await blockOf(IDENTIFIED_LINE)
+    const block = await blockOf(identifiedGerminalBovineLine)
 
     expect(block.identificationDetails.actions.items).toHaveLength(1)
     expect(block.identificationDetails.actions.items[0].href).toContain(
@@ -153,7 +145,7 @@ describe('germinal review species block', () => {
 describe('germinal review consignment addresses card', () => {
   it('Should show the five parties and nothing else', async () => {
     const result = await reviewOf(
-      completeGerminalNotification([IDENTIFIED_LINE])
+      completeGerminalNotification([identifiedGerminalBovineLine])
     )
 
     const addresses = sectionNamed(result, copy.sections.addresses).cards[0]
@@ -192,10 +184,23 @@ describe('germinal review species errors', () => {
     expect(entry.href).toBe('#species-block-0')
   })
 
+  it('Should list Complete commodity details beside the species entry when the only species lacks an identifier', async () => {
+    const result = await reviewOf(
+      completeGerminalNotification([
+        { ...germinalBovineLine, quantity: '4', totalGrossWeight: '5' }
+      ])
+    )
+
+    expect(errorTextsOf(result)).toEqual([
+      'Enter at least 1 animal identifier for bos taurus',
+      'Complete commodity details'
+    ])
+  })
+
   it('Should name only the species that lacks an identifier when several are selected', async () => {
     const result = await reviewOf(
       completeGerminalNotification([
-        IDENTIFIED_LINE,
+        identifiedGerminalBovineLine,
         {
           ...germinalBovineLine,
           speciesLatinName: 'Bubalus bubalis',
@@ -219,7 +224,7 @@ describe('germinal review species errors', () => {
 
   it('Should show nothing unfinished when every species has a quantity and an identifier', async () => {
     const result = await reviewOf(
-      completeGerminalNotification([IDENTIFIED_LINE])
+      completeGerminalNotification([identifiedGerminalBovineLine])
     )
 
     expect(errorTextsOf(result)).toEqual([])
@@ -241,7 +246,9 @@ describe('germinal review refusal', () => {
 
   it('Should not refuse Continue once every species has an identifier and every task is complete', async () => {
     expect(
-      await refusedFor(completeGerminalNotification([IDENTIFIED_LINE]))
+      await refusedFor(
+        completeGerminalNotification([identifiedGerminalBovineLine])
+      )
     ).toBe(false)
   })
 })
@@ -251,7 +258,7 @@ describe('germinal review additional details card', () => {
 
   it('Should end the goods section with an Additional details card holding one Certified for row reading Germinal products and no Change link', async () => {
     const result = await reviewOf(
-      completeGerminalNotification([IDENTIFIED_LINE])
+      completeGerminalNotification([identifiedGerminalBovineLine])
     )
 
     const card = additionalDetailsOf(result)
@@ -266,7 +273,7 @@ describe('germinal review additional details card', () => {
     const { journeyId } = await store.create()
     await store.seedAnswers(
       journeyId,
-      completeGerminalNotification([IDENTIFIED_LINE])
+      completeGerminalNotification([identifiedGerminalBovineLine])
     )
     await store.submit(journeyId)
 
@@ -283,7 +290,7 @@ describe('germinal review additional details card', () => {
 describe('germinal review transport and documents sections', () => {
   it('Should list Arrival details and Transport details in section 3, with no Transit countries group for an air journey', async () => {
     const result = await reviewOf(
-      completeGerminalNotification([IDENTIFIED_LINE])
+      completeGerminalNotification([identifiedGerminalBovineLine])
     )
 
     const section = sectionNamed(result, copy.sections.transportAndArrival)
@@ -296,7 +303,7 @@ describe('germinal review transport and documents sections', () => {
 
   it('Should add a Transit countries group to Arrival details for a road journey', async () => {
     const result = await reviewOf({
-      ...completeGerminalNotification([IDENTIFIED_LINE]),
+      ...completeGerminalNotification([identifiedGerminalBovineLine]),
       meansOfTransport: 'ROAD_VEHICLE',
       transitedCountries: ['FR']
     })
@@ -309,7 +316,7 @@ describe('germinal review transport and documents sections', () => {
 
   it('Should list one card per uploaded document in section 4', async () => {
     const result = await reviewOf({
-      ...completeGerminalNotification([IDENTIFIED_LINE]),
+      ...completeGerminalNotification([identifiedGerminalBovineLine]),
       documents: [
         {
           accompanyingDocumentReference: 'ITAHC-001',
@@ -332,7 +339,7 @@ describe('germinal review transport and documents sections', () => {
 describe('germinal review unfinished transport card', () => {
   it('Should name the Arrival details card in the error summary, linked to that card, when its answers are missing', async () => {
     const { portOfEntry, meansOfTransport, ...unfinished } =
-      completeGerminalNotification([IDENTIFIED_LINE])
+      completeGerminalNotification([identifiedGerminalBovineLine])
 
     const result = await reviewOf(unfinished)
 
@@ -354,7 +361,7 @@ describe('germinal review document card Change link', () => {
 
   it('Should link the Document 1 card to the Upload documents page on a draft', async () => {
     const result = await reviewOf({
-      ...completeGerminalNotification([IDENTIFIED_LINE]),
+      ...completeGerminalNotification([identifiedGerminalBovineLine]),
       documents: [uploadedDocument]
     })
 
@@ -365,7 +372,7 @@ describe('germinal review document card Change link', () => {
   it('Should carry no Change link on the Document 1 card once the notification is submitted', async () => {
     const { journeyId } = await store.create()
     await store.seedAnswers(journeyId, {
-      ...completeGerminalNotification([IDENTIFIED_LINE]),
+      ...completeGerminalNotification([identifiedGerminalBovineLine]),
       documents: [uploadedDocument]
     })
     await store.submit(journeyId)

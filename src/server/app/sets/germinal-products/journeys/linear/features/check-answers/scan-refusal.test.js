@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   completeGerminalNotification,
-  germinalBovineLine,
+  identifiedGerminalBovineLine,
   useGerminalProductsSet
 } from '../../../../test-support.js'
 import { SET_ID } from '../../../../set.js'
@@ -25,15 +25,6 @@ const getHandler = routes.find((route) => route.method === 'GET').handler
 const PENDING_FILENAME = 'notes-never-scans.pdf'
 const REJECTED_FILENAME = 'virus-alert.pdf'
 
-const IDENTIFIED_LINE = {
-  ...germinalBovineLine,
-  quantity: '12',
-  totalGrossWeight: '12.5',
-  numberOfPackages: '3',
-  donorNameOrId: 'Donor 7',
-  collectionDate: { day: '27', month: '3', year: '2026' }
-}
-
 const scannedDocument = (uploadId, filename) => ({
   accompanyingDocumentReference: `ITAHC-${uploadId}`,
   accompanyingDocumentType: 'ITAHC',
@@ -44,7 +35,7 @@ const scannedDocument = (uploadId, filename) => ({
 })
 
 const completeNotificationHolding = (documents) => ({
-  ...completeGerminalNotification([IDENTIFIED_LINE]),
+  ...completeGerminalNotification([identifiedGerminalBovineLine]),
   documents
 })
 

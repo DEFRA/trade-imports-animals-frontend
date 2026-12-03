@@ -484,3 +484,38 @@ describe('germinal Commodity details stored reading', () => {
     ).toEqual({})
   })
 })
+
+describe('POST consignment-details — Save and return to overview', () => {
+  const refusedAnswers = {
+    'quantity-0': '',
+    'quantity-1': '3',
+    'totalGrossWeight-0': '0',
+    'totalGrossWeight-1': '1001'
+  }
+
+  it('Should show the same errors in the same order as Save and continue, keep what was typed and save nothing', async () => {
+    const seed = seedTwoSpeciesOfOneCommodity()
+    const continued = await driveHandler(post, {
+      seed,
+      payload: refusedAnswers
+    })
+    const returned = await driveHandler(post, {
+      seed,
+      payload: { ...refusedAnswers, exit: 'hub' }
+    })
+
+    expect(returned.response.statusCode).toBe(HTTP_STATUS_BAD_REQUEST)
+    expect(summaryOf(returned)).toEqual(summaryOf(continued))
+    expect(summaryOf(returned).map(([text]) => text)).toEqual([
+      copy.consignmentDetails.errors.quantityRequired,
+      copy.consignmentDetails.errors.totalGrossWeightInvalid,
+      copy.consignmentDetails.errors.totalGrossWeightAboveMax
+    ])
+    const [firstLine, secondLine] = linesOf(returned)
+    expect(valueRenderedFor(firstLine, quantityQuestion)).toBe('')
+    expect(valueRenderedFor(firstLine, totalGrossWeightQuestion)).toBe('0')
+    expect(valueRenderedFor(secondLine, quantityQuestion)).toBe('3')
+    expect(valueRenderedFor(secondLine, totalGrossWeightQuestion)).toBe('1001')
+    expect(returned.after.commodityLines).toEqual(seed.commodityLines)
+  })
+})

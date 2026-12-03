@@ -8,7 +8,7 @@ export const questionsAskedOf = (lineQuestions, entry) =>
 const formValue = (value) =>
   typeof value === 'number' ? value.toString() : (value ?? '')
 
-const postedText = (value) => (value ?? '').toString().trim()
+export const postedText = (value) => (value ?? '').toString().trim()
 
 export const storedValues = (
   { lineQuestions, pageQuestions },

@@ -50,7 +50,8 @@
                     name: field.id,
                     label: { text: field.label },
                     classes: "govuk-input--width-20",
-                    value: field.value
+                    value: field.value,
+                    errorMessage: field.errorMessage
                   }) }}
                 {% endif %}
               {% endfor %}

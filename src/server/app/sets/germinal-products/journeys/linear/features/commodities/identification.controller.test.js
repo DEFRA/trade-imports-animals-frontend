@@ -12,7 +12,12 @@ import {
   useStubbedJourney
 } from '../../../../../../engine/test-support.js'
 import { pagePath, hubPath } from '../../../../../../shared/paths.js'
-import { TRAIL_START, withTrail } from '../../../../../../shared/kit.js'
+import {
+  HUB_EXIT_FIELD,
+  HUB_EXIT_VALUE,
+  TRAIL_START,
+  withTrail
+} from '../../../../../../shared/kit.js'
 import {
   useGerminalProductsSet,
   withGerminalOriginSaved
@@ -21,9 +26,14 @@ import { SET_ID } from '../../../../set.js'
 import { dispatchPages } from '../index.js'
 
 import * as identification from './identification.controller.js'
+import { copy } from './copy/copy.en.js'
 import { BOS_TAURUS_ROW } from './test-support.js'
 
 const DONOR = 'Donor-7731'
+const DONOR_FIELD = 'donorNameOrId-0'
+const COLLECTION_FIELD = 'collectionDate-0'
+const PRODUCTION_FIELD = 'productionDate-0'
+const MARK_FIELD = 'identificationMark-0'
 const NO_LINE_LOG_MESSAGE =
   'Identification details skipped: the notification holds no commodity line to identify'
 
@@ -45,10 +55,10 @@ const seedTwoSpeciesOfOneCommodity = (lines = {}) =>
   })
 
 const typedAnswers = {
-  'donorNameOrId-0': DONOR,
-  'collectionDate-0': '27/3/2026',
-  'productionDate-0': '2/4/2026',
-  'identificationMark-0': 'MARK-5521',
+  [DONOR_FIELD]: DONOR,
+  [COLLECTION_FIELD]: '27/3/2026',
+  [PRODUCTION_FIELD]: '2/4/2026',
+  [MARK_FIELD]: 'MARK-5521',
   'donorNameOrId-1': 'Donor-9',
   'collectionDate-1': '',
   'productionDate-1': '',
@@ -108,12 +118,7 @@ describe('GET Identification details', () => {
     })
 
     expect(panelsOf(result).map(fieldIdsOf)).toEqual([
-      [
-        'donorNameOrId-0',
-        'collectionDate-0',
-        'productionDate-0',
-        'identificationMark-0'
-      ],
+      [DONOR_FIELD, COLLECTION_FIELD, PRODUCTION_FIELD, MARK_FIELD],
       [
         'donorNameOrId-1',
         'collectionDate-1',
@@ -142,8 +147,8 @@ describe('GET Identification details', () => {
       .fields.filter((field) => field.kind === 'date')
       .map((field) => field.picker)
     expect(datePickers.map((picker) => picker.id)).toEqual([
-      'collectionDate-0',
-      'productionDate-0'
+      COLLECTION_FIELD,
+      PRODUCTION_FIELD
     ])
     expect(datePickers.map((picker) => picker.hint?.text)).toEqual([
       'For example, 27/03/2026',
@@ -271,7 +276,7 @@ describe('POST Identification details', () => {
   it('Should save the same answers and return to the overview when Save and return to overview is pressed', async () => {
     const result = await driveHandler(post, {
       seed: seedTwoSpeciesOfOneCommodity(),
-      payload: { ...typedAnswers, exit: 'hub' }
+      payload: { ...typedAnswers, [HUB_EXIT_FIELD]: HUB_EXIT_VALUE }
     })
 
     expect(result.response.redirect).toBe(hubPath(result.journeyId))
@@ -281,15 +286,6 @@ describe('POST Identification details', () => {
       productionDate: { day: '2', month: '4', year: '2026' },
       identificationMark: 'MARK-5521'
     })
-  })
-
-  it('Should keep a date that is not day, month and year text as typed', async () => {
-    const result = await driveHandler(post, {
-      seed: seedTwoSpeciesOfOneCommodity(),
-      payload: { ...typedAnswers, 'collectionDate-0': 'last spring' }
-    })
-
-    expect(result.after.commodityLines[0].collectionDate).toBe('last spring')
   })
 
   it('Should render again at 500 with the typed answers and log the save fallback once when the save fails', async () => {
@@ -303,5 +299,199 @@ describe('POST Identification details', () => {
     expect(result.view.context.recoverableError).toBe(true)
     expect(panelsOf(result)[0].fields[0].value).toBe(DONOR)
     expectOneSaveFallbackLogged(result.logger, { journeyId: result.journeyId })
+  })
+})
+
+const BLANK_ANSWERS = Object.fromEntries(
+  Object.keys(typedAnswers).map((field) => [field, ''])
+)
+
+const messageOf = (panel, id) => {
+  const field = panel.fields.find(
+    (candidate) => (candidate.id ?? candidate.picker.id) === id
+  )
+  return field.errorMessage?.text ?? field.picker?.errorMessage?.text
+}
+
+const summaryOf = ({ view }) =>
+  view.context.errorSummary?.errorList.map(({ text, href }) => [text, href])
+
+const postIdentificationAnswers = (answers, extra = {}) =>
+  driveHandler(post, {
+    seed: seedTwoSpeciesOfOneCommodity(),
+    payload: { ...BLANK_ANSWERS, ...answers, ...extra }
+  })
+
+const errors = copy.identification.errors
+const WRONG_SHAPE_DATE = '2026-09-01'
+const UNREAL_DATE = '31/02/2026'
+const LONG_TEXT = 'x'.repeat(59)
+const SAVING_TEXT = 'Ab 1-/.,é'.padEnd(58, 'z')
+
+describe('POST Identification details checks', () => {
+  it.each([
+    [DONOR_FIELD, LONG_TEXT, errors.donorNameOrIdMaxLength],
+    [MARK_FIELD, LONG_TEXT, errors.identificationMarkMaxLength],
+    [COLLECTION_FIELD, WRONG_SHAPE_DATE, errors.collectionDateFormat],
+    [PRODUCTION_FIELD, WRONG_SHAPE_DATE, errors.productionDateFormat],
+    [COLLECTION_FIELD, UNREAL_DATE, errors.collectionDateInvalid],
+    [PRODUCTION_FIELD, UNREAL_DATE, errors.productionDateInvalid]
+  ])(
+    'Should refuse %s of %s at 400 with %s on the summary and on the field, keeping what was typed',
+    async (field, typed, message) => {
+      const result = await postIdentificationAnswers({ [field]: typed })
+
+      expect(result.response.statusCode).toBe(400)
+      expect(summaryOf(result)).toEqual([[message, `#${field}`]])
+      expect(messageOf(panelsOf(result)[0], field)).toBe(message)
+      expect(result.after.commodityLines[0]).toEqual({
+        ...BOS_TAURUS_ROW,
+        quantity: '3'
+      })
+    }
+  )
+
+  it('Should keep what was typed in a refused date field', async () => {
+    const result = await postIdentificationAnswers({
+      [COLLECTION_FIELD]: UNREAL_DATE
+    })
+
+    const date = panelsOf(result)[0].fields.find(
+      (field) => field.picker?.id === COLLECTION_FIELD
+    ).picker
+    expect(date.value).toBe(UNREAL_DATE)
+  })
+
+  it('Should save 58 characters of letters, digits, spaces and punctuation in the donor and the mark', async () => {
+    const result = await postIdentificationAnswers({
+      [DONOR_FIELD]: SAVING_TEXT,
+      [MARK_FIELD]: SAVING_TEXT
+    })
+
+    expect(result.response.redirect).toBe(
+      afterSavingOpensArrivalDetails(result.journeyId)
+    )
+    expect(result.after.commodityLines[0]).toMatchObject({
+      donorNameOrId: SAVING_TEXT,
+      identificationMark: SAVING_TEXT
+    })
+  })
+
+  it.each([
+    ['a one-digit day and month', '1/9/2026'],
+    ['a past date', '1/1/1990'],
+    ['a future date', '31/12/2099']
+  ])(
+    'Should save %s as typed for the collection date',
+    async (_title, typed) => {
+      const result = await postIdentificationAnswers({
+        [COLLECTION_FIELD]: typed
+      })
+
+      expect(result.after.commodityLines[0].collectionDate).toEqual({
+        day: typed.split('/')[0],
+        month: typed.split('/')[1],
+        year: typed.split('/')[2]
+      })
+    }
+  )
+
+  it('Should save a production date earlier than the collection date', async () => {
+    const result = await postIdentificationAnswers({
+      [COLLECTION_FIELD]: '1/9/2026',
+      [PRODUCTION_FIELD]: '1/1/2020'
+    })
+
+    expect(result.response.redirect).toBe(
+      afterSavingOpensArrivalDetails(result.journeyId)
+    )
+    expect(result.after.commodityLines[0].productionDate).toEqual({
+      day: '1',
+      month: '1',
+      year: '2020'
+    })
+  })
+
+  it.each([
+    ['a wholly blank form', {}],
+    ['a form with only a mark', { [MARK_FIELD]: 'M1' }]
+  ])(
+    'Should save %s with no error summary and open Arrival details',
+    async (_title, answers) => {
+      const result = await postIdentificationAnswers(answers)
+
+      expect(result.view).toBeUndefined()
+      expect(result.response.redirect).toBe(
+        afterSavingOpensArrivalDetails(result.journeyId)
+      )
+    }
+  )
+
+  it('Should list several errors in the order the fields are asked, each linking to its own field', async () => {
+    const result = await postIdentificationAnswers({
+      [DONOR_FIELD]: LONG_TEXT,
+      [COLLECTION_FIELD]: WRONG_SHAPE_DATE,
+      [PRODUCTION_FIELD]: UNREAL_DATE,
+      [MARK_FIELD]: LONG_TEXT
+    })
+
+    expect(summaryOf(result)).toEqual([
+      [errors.donorNameOrIdMaxLength, `#${DONOR_FIELD}`],
+      [errors.collectionDateFormat, `#${COLLECTION_FIELD}`],
+      [errors.productionDateInvalid, `#${PRODUCTION_FIELD}`],
+      [errors.identificationMarkMaxLength, `#${MARK_FIELD}`]
+    ])
+    expect(result.view.context.errorSummary.titleText).toBe(
+      'There is a problem'
+    )
+  })
+
+  it('Should ignore identification answers posted for a line the notification does not have', async () => {
+    const result = await postIdentificationAnswers({
+      'donorNameOrId-7': LONG_TEXT
+    })
+
+    expect(result.view).toBeUndefined()
+    expect(result.response.redirect).toBe(
+      afterSavingOpensArrivalDetails(result.journeyId)
+    )
+  })
+
+  it('Should list the first species errors before the second species errors', async () => {
+    const result = await postIdentificationAnswers({
+      [MARK_FIELD]: LONG_TEXT,
+      'donorNameOrId-1': LONG_TEXT
+    })
+
+    expect(summaryOf(result).map(([, href]) => href)).toEqual([
+      `#${MARK_FIELD}`,
+      '#donorNameOrId-1'
+    ])
+  })
+
+  it('Should give Save and return to overview the same errors in the same order as Save and continue, and stay on the page', async () => {
+    const answers = {
+      [DONOR_FIELD]: LONG_TEXT,
+      [COLLECTION_FIELD]: UNREAL_DATE
+    }
+
+    const hub = await postIdentificationAnswers(answers, {
+      [HUB_EXIT_FIELD]: HUB_EXIT_VALUE
+    })
+    const next = await postIdentificationAnswers(answers)
+
+    expect(hub.response.statusCode).toBe(400)
+    expect(summaryOf(hub)).toEqual(summaryOf(next))
+    expect(summaryOf(hub)).toHaveLength(2)
+  })
+
+  it('Should report a stored over-long donor against its field when read through the page validation', async () => {
+    const { errors: stored } = await identification.meta.validation.onStored({
+      commodityLines: [{ ...BOS_TAURUS_ROW, donorNameOrId: LONG_TEXT }]
+    })
+
+    expect(stored).toEqual({
+      [DONOR_FIELD]: errors.donorNameOrIdMaxLength
+    })
   })
 })

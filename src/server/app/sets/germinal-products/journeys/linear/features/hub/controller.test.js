@@ -1,6 +1,7 @@
 import {
   completeGerminalNotification,
   germinalBovineLine,
+  identifiedGerminalBovineLine,
   useGerminalProductsSet,
   withGerminalOriginSaved
 } from '../../../../test-support.js'
@@ -375,4 +376,56 @@ describe('germinal overview Transit countries task', () => {
       ).not.toContain(TRANSIT_COUNTRIES_ROW_TITLE)
     }
   )
+})
+
+describe('germinal overview Identification details completeness', () => {
+  const identificationStatusOf = async (commodityLines) => {
+    const { view } = await driveHandler(getHandler, {
+      seed: completeGerminalNotification(commodityLines)
+    })
+    return rowsOf(view.context.groups).find(
+      (item) => item.title.text === IDENTIFICATION_ROW_TITLE
+    ).status.tag.text
+  }
+
+  const SECOND_SPECIES = {
+    ...germinalBovineLine,
+    speciesLatinName: 'Bubalus bubalis'
+  }
+
+  it('Should tag Identification details To do when the only species has no identifier', async () => {
+    expect(
+      await identificationStatusOf([{ ...germinalBovineLine, quantity: '12' }])
+    ).toBe('To do')
+  })
+
+  it('Should tag Identification details Complete when the only species has just a donor', async () => {
+    expect(
+      await identificationStatusOf([
+        {
+          ...germinalBovineLine,
+          quantity: '12',
+          donorNameOrId: 'Donor 7'
+        }
+      ])
+    ).toBe('Complete')
+  })
+
+  it('Should tag Identification details To do when only the first of two species is identified', async () => {
+    expect(
+      await identificationStatusOf([
+        identifiedGerminalBovineLine,
+        { ...SECOND_SPECIES, quantity: '4' }
+      ])
+    ).toBe('To do')
+  })
+
+  it('Should tag Identification details Complete when both species are identified', async () => {
+    expect(
+      await identificationStatusOf([
+        identifiedGerminalBovineLine,
+        { ...SECOND_SPECIES, quantity: '4', identificationMark: 'M1' }
+      ])
+    ).toBe('Complete')
+  })
 })

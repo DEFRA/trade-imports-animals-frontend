@@ -1,6 +1,6 @@
 import Joi from 'joi'
 
-import { isRealDate, parseDateText } from './calendar.js'
+import { isDateTextShape, isRealDate, parseDateText } from './calendar.js'
 import { copyFor } from '../../shared/copy.js'
 import { validatorDefaults as en } from '../../shared/copy.en.js'
 import { validatorDefaults as cy } from '../../shared/copy.cy.js'
@@ -16,6 +16,7 @@ const UK_PHONE_MAX_DIGITS = 15
 const INVALID_ERROR_CODE = 'any.invalid'
 const ONLY_ERROR_CODE = 'any.only'
 const RANGE_ERROR_CODE = 'date.range'
+const FORMAT_ERROR_CODE = 'date.format'
 const NUMBER_ERROR_CODE = 'number.base'
 const NUMBER_MIN_ERROR_CODE = 'number.min'
 const NUMBER_MAX_ERROR_CODE = 'number.max'
@@ -142,8 +143,7 @@ export const ukPhone = (name, message = defaults.ukPhone) =>
 
 /**
  * Save-blocking membership of an allow-list. An empty allow-list rejects every
- * value: `Joi.valid()` with no arguments leaves the `only` flag unset, so the
- * rule would otherwise degrade to any non-empty string.
+ * value.
  * @param {string} name
  * @param {readonly string[]} values - the values the field accepts.
  * @param {string | { required: string, only?: string }} messageOrMessages -
@@ -385,6 +385,9 @@ const isOutsideBounds = (date, min, max) =>
   (max != null && date.getTime() > max.getTime())
 
 const dateWithinBounds = (min, max) => (raw, helpers) => {
+  if (!isDateTextShape(String(raw).trim())) {
+    return helpers.error(FORMAT_ERROR_CODE)
+  }
   const parsed = parseDateText(raw)
   if (!parsed) {
     return helpers.error(INVALID_ERROR_CODE)
@@ -395,22 +398,24 @@ const dateWithinBounds = (min, max) => (raw, helpers) => {
 }
 
 /**
- * Blank passes, so the range rule never makes an optional field required.
+ * Blank passes.
  * @param {string} name
  * @param {object} [options]
- * @param {Date} [options.min] - Inclusive, and midnight UTC: the comparison is
- * on raw timestamps, so a `new Date()` carrying a time silently loses that day.
- * Build bounds with the `calendar.js` helpers.
+ * @param {Date} [options.min] - Inclusive, midnight UTC. Build bounds with the
+ * `calendar.js` helpers.
  * @param {Date} [options.max] - Inclusive, midnight UTC, same contract.
- * @param {string} [options.invalidMessage] - Shown when the value is not a real
- * calendar date, and when the value is out of range but no `rangeMessage` is
- * given.
+ * @param {string} [options.invalidMessage] - Shown when the value is in the
+ * day/month/four-digit-year shape but is not a real calendar date, when the
+ * value is out of range but no `rangeMessage` is given, and when the value is
+ * not in that shape but no `formatMessage` is given.
+ * @param {string} [options.formatMessage] - Shown when the value is not in the
+ * day/month/four-digit-year shape.
  * @param {string} [options.rangeMessage] - Shown when a real date falls outside
  * the bounds.
  */
 export const dateTextInRange = (
   name,
-  { min, max, invalidMessage = defaults.date, rangeMessage } = {}
+  { min, max, invalidMessage = defaults.date, formatMessage, rangeMessage } = {}
 ) =>
   single(
     name,
@@ -419,6 +424,7 @@ export const dateTextInRange = (
       .allow('')
       .custom(dateWithinBounds(min, max))
       .messages({
+        [FORMAT_ERROR_CODE]: formatMessage ?? invalidMessage,
         [INVALID_ERROR_CODE]: invalidMessage,
         [RANGE_ERROR_CODE]: rangeMessage ?? invalidMessage
       })
@@ -437,6 +443,7 @@ export const requiredDateTextInRange = (name, { min, max, messages }) =>
       .messages({
         'string.empty': messages.required,
         'any.required': messages.required,
+        [FORMAT_ERROR_CODE]: messages.invalid ?? defaults.date,
         [INVALID_ERROR_CODE]: messages.invalid ?? defaults.date,
         [RANGE_ERROR_CODE]: messages.range ?? messages.invalid ?? defaults.date
       })

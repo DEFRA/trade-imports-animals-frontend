@@ -102,6 +102,16 @@ export const copy = {
     identificationMark: {
       label: 'Rhif/marc adnabod'
     },
-    dateHint: 'Er enghraifft, 27/03/2026'
+    dateHint: 'Er enghraifft, 27/03/2026',
+    errors: {
+      donorNameOrIdMaxLength: 'Rhaid i enw/ID y rhoddwr fod yn 58 nod neu lai',
+      identificationMarkMaxLength:
+        'Rhaid i rif/marc adnabod fod yn 58 nod neu lai',
+      collectionDateFormat: 'Rhowch ddyddiad casglu yn y fformat DD/MM/BBBB',
+      productionDateFormat: 'Rhowch ddyddiad cynhyrchu yn y fformat DD/MM/BBBB',
+      collectionDateInvalid: 'Rhaid i’r dyddiad casglu fod yn ddyddiad go iawn',
+      productionDateInvalid:
+        'Rhaid i’r dyddiad cynhyrchu fod yn ddyddiad go iawn'
+    }
   }
 }
