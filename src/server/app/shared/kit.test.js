@@ -40,7 +40,6 @@ import {
   logRefusal,
   nextTarget,
   pageRoutes,
-  REFUSAL_LOG_MESSAGE,
   recoverableSave,
   SAVE_FALLBACK_LOG_MESSAGE,
   requestSaveChoice,
@@ -426,10 +425,9 @@ describe('#logRefusal', () => {
       }
     })
 
-    expectOneLogged(request.logger, {
-      level: 'info',
-      fields: { event: { reference: 'journey-1' } },
-      message: `${REFUSAL_LOG_MESSAGE} for errorCodes postcode,email`
+    expectOneRefusalLogged(request.logger, {
+      journeyId: 'journey-1',
+      errorCodes: ['postcode', 'email']
     })
   })
 
