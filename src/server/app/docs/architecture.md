@@ -250,7 +250,10 @@ which drops any other field without an error. `journeyEventFields`,
 put the journey id, a refusal reason, an upload and a dependency's status in
 their schema fields, and `messageNaming` in
 [`message-naming.js`](../../common/helpers/logging/message-naming.js) names
-every other value in the message. The logger the tests record with fails a
+every other value in the message.
+[`journeyLogArguments`](../../common/helpers/logging/journey-log-arguments.js)
+writes a journey line through both: the journey id and reason as event fields,
+every other value named in the message. The logger the tests record with fails a
 test whose line holds a field off the schema.
 
 `fieldErrors` is an optional map of field key to the message the page shows; it
@@ -281,16 +284,20 @@ The canonical example is the declaration refusal in
 
 ```js
 request.logger.info(
-  journeyEventFields({ journeyId: journey.journeyId, reason: refusal }),
-  messageNaming('Declaration refused', {
-    status: journey.status,
-    concurrencyToken: journey.concurrencyToken,
-    postedConcurrencyToken: postedConcurrencyToken(request.payload ?? {})
-  })
+  ...journeyLogArguments(
+    {
+      journeyId: journey.journeyId,
+      reason,
+      status: journey.status,
+      concurrencyToken: journey.concurrencyToken,
+      postedConcurrencyToken: postedConcurrencyToken(request.payload ?? {})
+    },
+    'Declaration refused'
+  )
 )
 ```
 
-`refusal` is one of the `DECLARATION_REFUSAL` values, written as
+`reason` is one of the `DECLARATION_REFUSAL` values, written as
 `event.reason`, so support can filter on each reason by name.
 
 Nothing logs a request or response body at INFO.
