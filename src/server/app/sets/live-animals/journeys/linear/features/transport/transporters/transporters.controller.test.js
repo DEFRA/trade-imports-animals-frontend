@@ -39,7 +39,7 @@ import {
   TRANSPORTER_ADD_IN_PROGRESS,
   TRANSPORTER_TYPE_CHOSEN,
   TRANSPORTER_TYPE_RESTART
-} from '../transporter-add-session.js'
+} from '../../../../../../../shared/transport-pages/transporter-add-session.js'
 import { copy } from '../copy/copy.en.js'
 import { WIRE_PRIVATE } from '../../../../../../../services/transporters/wire-types.js'
 

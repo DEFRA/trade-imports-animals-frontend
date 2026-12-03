@@ -6,8 +6,14 @@ import {
   identificationPage
 } from '../features/commodities/page.js'
 import { IDENTIFIER_FIELDS } from '../features/commodities/identified-species.js'
+import { documentsPage } from '../features/documents/page.js'
 import { importReasonPage } from '../features/import-reason/page.js'
 import { originPage } from '../features/origin/page.js'
+import {
+  portOfEntryPage,
+  transitCountriesPage,
+  transportersPage
+} from '../features/transport/page.js'
 
 export const taskRows = [
   { id: 'origin', pages: [originPage] },
@@ -44,5 +50,9 @@ export const taskRows = [
     conditional: true,
     applies: hasAnyCommodityLine
   },
+  { id: 'arrivalDetails', pages: [portOfEntryPage] },
+  { id: 'transitCountries', pages: [transitCountriesPage], conditional: true },
+  { id: 'transporter', pages: [transportersPage] },
+  { id: 'documents', pages: [documentsPage] },
   { id: 'addresses', pages: [addressesPage] }
 ]

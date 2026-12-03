@@ -1,0 +1,233 @@
+import { expect, test } from '@playwright/test'
+import {
+  addTransitCountry,
+  BASE,
+  journeyIdFromPage,
+  answerArrivalDetailsBy,
+  chooseTypeAheadOption,
+  expectArrivalDetailsOpen,
+  expectCaptionAboveHeading,
+  expectTransitCountriesOpen,
+  expectTransportersOpen,
+  chooseMeansOfTransport,
+  openIdentification,
+  passIdentification,
+  saveAndContinue,
+  signIn,
+  AIR
+} from '../../../../../../../../../../fit/germinal-products-journey.js'
+import { countryAndSubdivisionEntriesNamedWithCountry } from '../../../../../../../services/_capture/fixtures.js'
+import { copy as captionCopy } from '../../../flow/section-captions/copy/copy.en.js'
+import { MAX_TRANSITED_COUNTRIES } from '../../../../../../../shared/transport-pages/transit-countries/validate.js'
+import { copy } from '../copy/copy.en.js'
+
+const ROAD = 'ROAD_VEHICLE'
+const RAIL = 'RAILWAY'
+
+const openPage = (page, slug) =>
+  page.goto(`${BASE}/notifications/${journeyIdFromPage(page)}/${slug}`)
+
+const openArrivalDetails = async (page) => {
+  await openIdentification(page)
+  await passIdentification(page)
+  await expectArrivalDetailsOpen(page)
+}
+
+const arriveBy = async (page, meansOfTransport) => {
+  await openArrivalDetails(page)
+  await answerArrivalDetailsBy(page, meansOfTransport)
+}
+
+const openTransitCountries = async (page) => {
+  await arriveBy(page, ROAD)
+  await expectTransitCountriesOpen(page)
+}
+
+const transitCountryLabel = copy.transitCountries.country.label
+
+const removeControl = (page, name) =>
+  page.getByRole('button', { name: `Remove ${name}` })
+
+test.describe('germinal arrival details', () => {
+  test.beforeEach(async ({ page }) => {
+    await signIn(page)
+  })
+
+  test('asks the five arrival questions in order, under the Transport and arrival caption', async ({
+    page
+  }) => {
+    await openArrivalDetails(page)
+
+    const labels = [
+      copy.portOfEntry.arrivalDate.label,
+      copy.portOfEntry.port.label,
+      copy.portOfEntry.means.label,
+      copy.portOfEntry.identification.label,
+      copy.portOfEntry.documentReference.label
+    ]
+    const positions = []
+    for (const label of labels) {
+      const box = await page.getByLabel(label).first().boundingBox()
+      positions.push(box.y)
+    }
+    expect(positions).toEqual([...positions].sort((a, b) => a - b))
+    await expectCaptionAboveHeading(page, {
+      captionText: captionCopy.sections.transportAndArrival,
+      headingName: copy.portOfEntry.title
+    })
+  })
+
+  test.describe('where Save and continue goes', () => {
+    for (const [name, means] of [
+      ['Rail', RAIL],
+      ['Road', ROAD]
+    ]) {
+      test(`opens transit countries for ${name}`, async ({ page }) => {
+        await arriveBy(page, means)
+
+        await expectTransitCountriesOpen(page)
+      })
+    }
+
+    test('opens the transporter list for Air', async ({ page }) => {
+      await arriveBy(page, AIR)
+
+      await expectTransportersOpen(page)
+    })
+
+    test('opens the transporter list for Sea', async ({ page }) => {
+      await arriveBy(page, 'VESSEL')
+
+      await expectTransportersOpen(page)
+    })
+  })
+
+  test('clears the saved transit countries when arrival is saved by air, so the list is empty when road is chosen again', async ({
+    page
+  }) => {
+    await openTransitCountries(page)
+    await addTransitCountry(page, 'France')
+    await saveAndContinue(page).click()
+    await expectTransportersOpen(page)
+    await openPage(page, 'port-of-entry')
+    await chooseMeansOfTransport(page, AIR)
+    await saveAndContinue(page).click()
+    await expectTransportersOpen(page)
+    await openPage(page, 'port-of-entry')
+    await chooseMeansOfTransport(page, ROAD)
+    await saveAndContinue(page).click()
+
+    await expectTransitCountriesOpen(page)
+    await expect(removeControl(page, 'France')).toHaveCount(0)
+  })
+})
+
+test.describe('germinal transit countries', () => {
+  test.beforeEach(async ({ page }) => {
+    await signIn(page)
+  })
+
+  test('heads transit countries with its caption, browser title, search label and hint', async ({
+    page
+  }) => {
+    await openTransitCountries(page)
+
+    await expect(page).toHaveTitle(
+      /^Transit countries - Import notification service - GOV\.UK$/
+    )
+    await expectCaptionAboveHeading(page, {
+      captionText: captionCopy.sections.movement,
+      headingName: copy.transitCountries.title
+    })
+    await expect(page.getByLabel(transitCountryLabel)).toBeVisible()
+    await expect(page.locator('#transitedCountry-hint')).toHaveText(
+      copy.transitCountries.country.hint
+    )
+  })
+
+  test('offers each subdivision as "<territory> (<parent>)", in alphabetical order by that label', async ({
+    page
+  }) => {
+    await openTransitCountries(page)
+
+    const offered = countryAndSubdivisionEntriesNamedWithCountry().map(
+      ({ name }) => name
+    )
+    expect(offered).toEqual([...offered].sort((a, b) => a.localeCompare(b)))
+    const subdivision = offered.find((name) => name.includes('('))
+    await chooseTypeAheadOption(page, {
+      label: transitCountryLabel,
+      query: subdivision,
+      optionName: subdivision
+    })
+    await page
+      .getByRole('button', { name: copy.transitCountries.add, exact: true })
+      .click()
+    await expect(
+      page.getByRole('cell', { name: subdivision, exact: true })
+    ).toBeVisible()
+  })
+
+  test('lists added countries under a Country heading in the order added, each with its own Remove control, and again on return', async ({
+    page
+  }) => {
+    await openTransitCountries(page)
+    await addTransitCountry(page, 'France')
+    await addTransitCountry(page, 'Belgium')
+
+    await expect(
+      page.getByRole('columnheader', {
+        name: copy.transitCountries.table.country
+      })
+    ).toBeVisible()
+    await expect(removeControl(page, 'France')).toBeVisible()
+    await expect(removeControl(page, 'Belgium')).toBeVisible()
+    await saveAndContinue(page).click()
+    await expectTransportersOpen(page)
+    await openPage(page, 'transit-countries')
+
+    const cells = page.getByRole('cell', { name: /^(France|Belgium)$/ })
+    await expect(cells).toHaveText(['France', 'Belgium'])
+  })
+
+  test('shows the limit message in place of the search once twelve countries are added', async ({
+    page
+  }) => {
+    await openTransitCountries(page)
+    const offered = countryAndSubdivisionEntriesNamedWithCountry()
+    for (const { name } of offered.slice(0, MAX_TRANSITED_COUNTRIES)) {
+      await addTransitCountry(page, name)
+    }
+
+    await expect(
+      page.getByText(
+        copy.transitCountries.limitReached(MAX_TRANSITED_COUNTRIES)
+      )
+    ).toBeVisible()
+    await expect(page.getByLabel(transitCountryLabel)).toHaveCount(0)
+    await expect(
+      page.getByRole('button', { name: copy.transitCountries.add, exact: true })
+    ).toHaveCount(0)
+  })
+
+  test('opens the transporter list on Save and continue with no country added', async ({
+    page
+  }) => {
+    await openTransitCountries(page)
+
+    await saveAndContinue(page).click()
+
+    await expectTransportersOpen(page)
+  })
+
+  test('shows the overview when opened with air saved as the means of transport', async ({
+    page
+  }) => {
+    await arriveBy(page, AIR)
+    await expectTransportersOpen(page)
+
+    await page.goto(page.url().replace(/transporters.*$/, 'transit-countries'))
+
+    await expect(page).toHaveURL(/\/notifications\/[^/]+$/)
+  })
+})

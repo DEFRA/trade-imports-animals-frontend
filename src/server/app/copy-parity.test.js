@@ -51,6 +51,8 @@ const IDENTICAL_ALLOWLIST = new Set([
   'shared:layout.govukSuffix',
   'live-animals/documents:guidance.additional.linkHref',
   'live-animals/transport:transporters.guidance.linkHref',
+  'germinal-products/documents:guidance.additional.linkHref',
+  'germinal-products/transport:transporters.guidance.linkHref',
   'live-animals/commodities:search.help.lookupHref',
   'germinal-products/commodities:search.help.lookupHref',
   'live-animals/cph-number:help.whereToFindHref',

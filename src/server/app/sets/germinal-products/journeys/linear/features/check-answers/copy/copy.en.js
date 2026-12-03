@@ -3,6 +3,8 @@ export const copy = {
   sections: {
     aboutTheConsignment: '1. About the consignment',
     descriptionOfTheGoods: '2. Description of the goods',
+    transportAndArrival: '3. Transport and arrival',
+    documents: '4. Uploaded documents',
     addresses: '5. Addresses'
   },
   cards: {
@@ -10,9 +12,31 @@ export const copy = {
     mainImportReason: 'Main import reason',
     whatAreYouImporting: 'What are you importing?',
     commodityDetails: 'Commodity details',
+    additionalDetails: 'Additional details',
+    arrivalDetails: 'Arrival details',
+    transportDetails: 'Transport details',
     consignmentAddresses: 'Consignment addresses'
   },
+  groups: {
+    transitCountries: 'Transit countries'
+  },
   rows: {
+    certifiedFor: 'Certified for',
+    portOfEntry: 'Port of entry',
+    arrivalDate: 'Arrival date at port of entry',
+    meansOfTransport: 'Means of transport to the port of entry',
+    transitedCountries: 'Countries that the consignment will travel through',
+    transportIdentification: 'Transport identification',
+    transportDocumentReference: 'Transport document reference',
+    name: 'Name',
+    address: 'Address',
+    country: 'Country',
+    approvalNumber: 'Approval number',
+    type: 'Type',
+    documentReference: 'Document reference',
+    documentType: 'Document type',
+    dateOfIssue: 'Date of issue',
+    attachment: 'Attachment',
     countryOfOrigin: 'Country of origin',
     regionCode: 'Region of origin code',
     internalReference: 'Internal reference number',
@@ -28,13 +52,20 @@ export const copy = {
   identificationDetails: {
     heading: 'Identification details'
   },
+  documentN: (n) => `Document ${n}`,
   weightInKilograms: (weight, unit) => `${weight} ${unit}`,
   hidden: {
     cards: {
       originOfImport: 'origin of import',
       mainImportReason: 'main import reason',
       whatAreYouImporting: 'what are you importing',
+      arrivalDetails: 'arrival details',
+      transportDetails: 'transport details',
       consignmentAddresses: 'consignment addresses'
+    },
+    document: (n) => `document ${n}`,
+    rows: {
+      transitCountries: 'transit countries'
     },
     temperature: 'temperature',
     commodity: (title) => `commodity ${title}`,
@@ -52,7 +83,10 @@ export const copy = {
       mainImportReason: 'Complete main import reason',
       whatAreYouImporting: 'Complete what are you importing?',
       commodityDetails: 'Complete commodity details',
-      consignmentAddresses: 'Complete consignment addresses'
+      arrivalDetails: 'Complete arrival details',
+      transportDetails: 'Complete transport details',
+      consignmentAddresses: 'Complete consignment addresses',
+      documents: 'Complete documents'
     },
     species: {
       noQuantity: (species) => `Enter the quantity for ${species}`,

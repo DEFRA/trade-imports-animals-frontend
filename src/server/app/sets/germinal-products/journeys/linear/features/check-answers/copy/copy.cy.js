@@ -4,6 +4,8 @@ export const copy = {
   sections: {
     aboutTheConsignment: '1. Am y llwyth',
     descriptionOfTheGoods: '2. Disgrifiad o’r nwyddau',
+    transportAndArrival: '3. Cludiant a chyrraedd',
+    documents: '4. Dogfennau wedi’u huwchlwytho',
     addresses: '5. Cyfeiriadau'
   },
   cards: {
@@ -11,9 +13,31 @@ export const copy = {
     mainImportReason: 'Prif reswm mewnforio',
     whatAreYouImporting: 'Beth ydych chi’n ei fewnforio?',
     commodityDetails: 'Manylion y nwyddau',
+    additionalDetails: 'Manylion ychwanegol',
+    arrivalDetails: 'Manylion cyrraedd',
+    transportDetails: 'Manylion cludo',
     consignmentAddresses: 'Cyfeiriadau’r llwyth'
   },
+  groups: {
+    transitCountries: 'Gwledydd tramwy'
+  },
   rows: {
+    certifiedFor: 'Wedi’i ardystio ar gyfer',
+    portOfEntry: 'Porthladd mynediad',
+    arrivalDate: 'Dyddiad cyrraedd y porthladd mynediad',
+    meansOfTransport: 'Cyfrwng cludo i’r porthladd mynediad',
+    transitedCountries: 'Gwledydd y bydd y llwyth yn teithio drwyddynt',
+    transportIdentification: 'Adnabod y cludiant',
+    transportDocumentReference: 'Cyfeirnod dogfen cludo',
+    name: 'Enw',
+    address: 'Cyfeiriad',
+    country: 'Gwlad',
+    approvalNumber: 'Rhif cymeradwyo',
+    type: 'Math',
+    documentReference: 'Cyfeirnod y ddogfen',
+    documentType: 'Math o ddogfen',
+    dateOfIssue: 'Dyddiad cyhoeddi',
+    attachment: 'Atodiad',
     countryOfOrigin: 'Gwlad tarddiad',
     regionCode: 'Cod rhanbarth tarddiad',
     internalReference: 'Cyfeirnod mewnol',
@@ -29,13 +53,20 @@ export const copy = {
   identificationDetails: {
     heading: 'Manylion adnabod'
   },
+  documentN: (n) => `Dogfen ${n}`,
   weightInKilograms: (weight, unit) => `${weight} ${unit}`,
   hidden: {
     cards: {
       originOfImport: 'tarddiad y mewnforio',
       mainImportReason: 'prif reswm mewnforio',
       whatAreYouImporting: 'beth ydych chi’n ei fewnforio',
+      arrivalDetails: 'manylion cyrraedd',
+      transportDetails: 'manylion cludo',
       consignmentAddresses: 'cyfeiriadau’r llwyth'
+    },
+    document: (n) => `dogfen ${n}`,
+    rows: {
+      transitCountries: 'gwledydd tramwy'
     },
     temperature: 'tymheredd',
     commodity: (title) => `nwydd ${title}`,
@@ -53,7 +84,10 @@ export const copy = {
       mainImportReason: 'Cwblhewch y prif reswm mewnforio',
       whatAreYouImporting: 'Cwblhewch beth ydych chi’n ei fewnforio',
       commodityDetails: 'Cwblhewch fanylion y nwyddau',
-      consignmentAddresses: 'Cwblhewch gyfeiriadau’r llwyth'
+      arrivalDetails: 'Cwblhewch y manylion cyrraedd',
+      transportDetails: 'Cwblhewch y manylion cludo',
+      consignmentAddresses: 'Cwblhewch gyfeiriadau’r llwyth',
+      documents: 'Cwblhewch y dogfennau'
     },
     species: {
       noQuantity: (species) => `Rhowch y nifer ar gyfer ${species}`,

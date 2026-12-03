@@ -50,7 +50,7 @@ The reusable code lives in these directories:
 - `flow/` — dispatch, gates, prerequisites, navigation, the entry guard, the task row status rule, the stored-answer row and card validity, the section caption lookup and injected journey policy
 - `services/` — IO adapters and reference-data services
 - `lib/` — small generic helpers, including validation
-- `shared/` — common controller and template support, the notification list rules in `shared/notification-list/` (sort, paging, search, row view model and actions), the consignment addresses page, party pickers, party edit pages and address-return page in `shared/consignment-addresses/`, the main import reason page in `shared/import-reason-page/` and the commodity search page in `shared/commodity-search-page/`, the Commodity details page in `shared/consignment-details-page/`, the review page's rows, template, cards and card errors in `shared/review-page/`, the overview page in `shared/overview-page/`, the total card macro in `shared/commodity-total.njk`, the declaration page in `shared/declaration-page/` and the confirmation page in `shared/confirmation-page/`, which each set binds with its own page, copy and offered lists
+- `shared/` — common controller and template support, the notification list rules in `shared/notification-list/` (sort, paging, search, row view model and actions), the consignment addresses page, party pickers, party edit pages and address-return page in `shared/consignment-addresses/`, the main import reason page in `shared/import-reason-page/` and the commodity search page in `shared/commodity-search-page/`, the Commodity details page in `shared/consignment-details-page/`, the review page's rows, template, cards (origin of import, main import reason, arrival details, transport details and documents) and card errors in `shared/review-page/`, the overview page in `shared/overview-page/`, the total card macro in `shared/commodity-total.njk`, the arrival details (`port-of-entry/`), transit countries, transporter list, transporter add, commercial transporter details and private transporter details pages in `shared/transport-pages/`, the Upload documents page and its client entry in `shared/documents-page/`, the declaration page in `shared/declaration-page/` and the confirmation page in `shared/confirmation-page/`, which each set binds with its own page, copy and offered lists
 - `analysis/` — journey simulation and reachability tooling
 
 `src/shared/` holds pure helpers that both the browser bundle (`src/client/`) and the server import, such as `escape-html.js`.
@@ -249,7 +249,7 @@ named reason or ids the branch decided on as further keys of the options.
 
 `fieldErrors` is an optional map of field key to the message the page shows; it
 fills `errorCodes` (the keys, never the messages). The
-[documents page](../sets/live-animals/journeys/linear/features/documents/controller.js)
+[documents page](../shared/documents-page/controller.js)
 passes it when scans are not cleared, because the user cannot correct that on
 the page. The
 [consignment-details removal](../shared/consignment-details-page/remove/post-remove.js)

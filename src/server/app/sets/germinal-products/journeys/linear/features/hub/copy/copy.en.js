@@ -19,6 +19,8 @@ export const copy = {
   groups: {
     'about-the-consignment': '1. About the consignment',
     'description-of-the-goods': '2. Description of the goods',
+    'transport-and-arrival': '3. Transport and arrival',
+    documents: '4. Documents',
     'consignment-parties': '5. Addresses'
   },
   rows: {
@@ -33,6 +35,18 @@ export const copy = {
     },
     consignmentDetails: {
       title: 'Commodity details'
+    },
+    arrivalDetails: {
+      title: 'Arrival details'
+    },
+    transitCountries: {
+      title: 'Transit countries'
+    },
+    transporter: {
+      title: 'Transport details'
+    },
+    documents: {
+      title: 'Upload documents'
     },
     identification: {
       title: 'Identification details'

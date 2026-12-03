@@ -9,8 +9,17 @@ import {
   consignmentDetailsPage,
   identificationPage
 } from '../../features/commodities/page.js'
+import { documentsPage } from '../../features/documents/page.js'
 import { importReasonPage } from '../../features/import-reason/page.js'
 import { originPage } from '../../features/origin/page.js'
+import {
+  commercialTransporterDetailsPage,
+  portOfEntryPage,
+  privateTransporterDetailsPage,
+  transitCountriesPage,
+  transporterAddPage,
+  transportersPage
+} from '../../features/transport/page.js'
 
 const copy = copyFor({ en, cy })
 
@@ -24,7 +33,18 @@ export const captionSections = [
     id: 'descriptionOfTheGoods',
     pages: [consignmentDetailsPage, identificationPage]
   },
-  { id: 'addresses', pages: [addressesPage] }
+  { id: 'addresses', pages: [addressesPage] },
+  { id: 'movement', pages: [transitCountriesPage] },
+  { id: 'transportAndArrival', pages: [portOfEntryPage, transportersPage] },
+  {
+    id: 'newTransporter',
+    pages: [
+      transporterAddPage,
+      commercialTransporterDetailsPage,
+      privateTransporterDetailsPage
+    ]
+  },
+  { id: 'documents', pages: [documentsPage] }
 ]
 
 export const sectionCaptionOf = buildSectionCaptionLookup(captionSections, copy)

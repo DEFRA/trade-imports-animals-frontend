@@ -30,6 +30,10 @@ import { commodityLabelOf } from '../src/server/app/shared/commodity-search-page
 import { commoditySearchBox, searchCommodities } from './commodity-search.js'
 import { commodityNameFor } from '../src/server/app/sets/live-animals/services/commodities/index.js'
 import { SET_BASE } from '../src/server/app/sets/live-animals/set.js'
+import {
+  addDocumentWithCopy,
+  chooseTransporterAndSave
+} from './documents-and-transport-steps.js'
 import { journeyIdFromPageUnder, urlUnderBaseOf } from './set-journey-urls.js'
 import { copy as additionalDetailsCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/additional-details/copy/copy.en.js'
 import { copy as addressesCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/addresses/copy/copy.en.js'
@@ -1007,20 +1011,8 @@ export const openDocuments = async (page) => {
   ).toBeVisible()
 }
 
-export const addDocument = async (page, entry) => {
-  await page
-    .getByLabel('Document reference')
-    .fill(entry.accompanyingDocumentReference)
-  await page
-    .getByLabel('Document type')
-    .selectOption(entry.accompanyingDocumentType)
-  const issued = entry.accompanyingDocumentDateOfIssue
-  await page
-    .getByLabel('Date of issue')
-    .fill(`${issued.day}/${issued.month}/${issued.year}`)
-  await setUploadFile(page, entry.filename)
-  await page.getByRole('button', { name: 'Save and add another' }).click()
-}
+export const addDocument = (page, entry) =>
+  addDocumentWithCopy(page, entry, documentsCopy)
 
 export const save = async (page) => {
   await saveAndContinue(page).click()
@@ -1631,10 +1623,8 @@ export const chooseTransporterType = async (page, transporterType) => {
 }
 
 export const answerTransporter = async (page) => {
-  await page
-    .getByRole('radio', { name: values.commercialTransporter.name })
-    .check()
-  await saveAndExpectLanding(page, LANDINGS.documents)
+  await chooseTransporterAndSave(page)
+  await expectLanding(page, LANDINGS.documents)
 }
 
 /**

@@ -33,7 +33,7 @@ test.describe('germinal overview', () => {
     await answerOrigin(page, france.name)
   })
 
-  test('is headed Overview over the 1. About the consignment, 2. Description of the goods and 5. Addresses sections', async ({
+  test('is headed Overview over the five numbered sections', async ({
     page
   }) => {
     await openOverview(page)
@@ -44,6 +44,8 @@ test.describe('germinal overview', () => {
     await expect(sectionHeadings).toHaveText([
       copy.groups['about-the-consignment'],
       copy.groups['description-of-the-goods'],
+      copy.groups['transport-and-arrival'],
+      copy.groups.documents,
       copy.groups['consignment-parties']
     ])
     await expect(taskRow(page, copy.rows.origin.title)).toContainText(
@@ -51,7 +53,7 @@ test.describe('germinal overview', () => {
     )
   })
 
-  test('lists the origin, commodities, import reason, Commodity details and addresses tasks in that order', async ({
+  test('lists the origin, commodities, import reason, Commodity details, arrival, transport, documents and addresses tasks in that order', async ({
     page
   }) => {
     await openOverview(page)
@@ -61,6 +63,9 @@ test.describe('germinal overview', () => {
       copy.rows.commodities.title,
       copy.rows.importReason.title,
       copy.rows.consignmentDetails.title,
+      copy.rows.arrivalDetails.title,
+      copy.rows.transporter.title,
+      copy.rows.documents.title,
       copy.rows.addresses.title
     ])
   })
@@ -79,9 +84,11 @@ test.describe('germinal overview', () => {
       copy.rows.importReason.title,
       copy.rows.consignmentDetails.title,
       copy.rows.identification.title,
+      copy.rows.arrivalDetails.title,
+      copy.rows.transporter.title,
+      copy.rows.documents.title,
       copy.rows.addresses.title
     ])
-
     await page
       .getByRole('link', { name: copy.rows.identification.title })
       .click()

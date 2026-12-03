@@ -5,6 +5,7 @@ import {
   expectNoSeriousOrCriticalViolations,
   signIn
 } from '../../../../../../../../../fit/germinal-products-journey.js'
+import { documentNamed } from '../../../../../../../../../fit/live-animals-journey.js'
 import { copy } from './copy/copy.en.js'
 
 test.describe('germinal confirmation', () => {
@@ -48,5 +49,45 @@ test.describe('germinal confirmation', () => {
 
   test('has no serious or critical axe violations', async ({ page }) => {
     await expectNoSeriousOrCriticalViolations(page, 'Germinal confirmation')
+  })
+})
+
+test.describe('germinal confirmation with an uploaded document', () => {
+  test.beforeEach(async ({ page }) => {
+    await signIn(page)
+  })
+
+  test('still reminds the trader to upload the ITAHC when only another veterinary certificate was uploaded', async ({
+    page
+  }) => {
+    test.slow()
+    await declareAndSubmit(page, {
+      documents: [
+        {
+          ...documentNamed('VET-001', 'veterinary-certificate.pdf'),
+          accompanyingDocumentType: 'VETERINARY_HEALTH_CERTIFICATE'
+        }
+      ]
+    })
+
+    await expect(
+      page.getByText(copy.outstanding.documents, { exact: true })
+    ).toBeVisible()
+  })
+
+  test('opens straight on Transporting the consignment once an ITAHC was uploaded and every species identified', async ({
+    page
+  }) => {
+    test.slow()
+    await declareAndSubmit(page, {
+      documents: [documentNamed('ITAHC-001', 'certificate.pdf')]
+    })
+
+    await expect(page.getByRole('heading', { level: 2 }).first()).toHaveText(
+      copy.transporting.heading
+    )
+    await expect(
+      page.getByText(copy.outstanding.documents, { exact: true })
+    ).toHaveCount(0)
   })
 })

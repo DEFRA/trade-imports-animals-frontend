@@ -16,6 +16,7 @@ import { reviewPageCopy } from '../../../../../../shared/review-page/review-copy
 import { recordReviewed } from '../../../../../../shared/review-page/reviewed.js'
 import { PARTIES } from '../addresses/parties.js'
 import { declarationPage } from '../declaration/page.js'
+import { documentScanCardErrors } from './document-scan-errors.js'
 import { notificationViewPage as page } from './page.js'
 import { copy as en } from './copy/copy.en.js'
 import { copy as cy } from './copy/copy.cy.js'
@@ -37,17 +38,21 @@ const reviewErrorSummary = (cardErrors, { disableAutoFocus, pageAnchors }) =>
     disableAutoFocus
   })
 
-const cardErrorsOf = async (
+const cardErrorsOf = async ({
   request,
   answers,
   storedAnswers,
   scope,
-  evaluation
-) => ({
+  evaluation,
+  refused
+}) => ({
   ...(await storedAndSpeciesErrorsOf(request, {
     answers,
     storedAnswers,
     evaluation
+  })),
+  ...(await documentScanCardErrors(request, answers, {
+    includePending: refused
   })),
   ...incompleteCardErrors(answers, scope, evaluation)
 })
@@ -61,7 +66,14 @@ const renderReview = async (
   const refused = request.query.refused === '1'
   const cardErrors = readOnly
     ? {}
-    : await cardErrorsOf(request, answers, storedAnswers, scope, evaluation)
+    : await cardErrorsOf({
+        request,
+        answers,
+        storedAnswers,
+        scope,
+        evaluation,
+        refused
+      })
   const sections = withCardErrors(
     await buildSections({
       answers,

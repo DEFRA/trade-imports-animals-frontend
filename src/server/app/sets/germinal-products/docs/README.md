@@ -54,8 +54,8 @@ What differs in this set:
 - its features folder is `sets/germinal-products/journeys/linear/features`
 - its unit script is `test:germinal-products`
 - its fit project is `germinal-products-features`
-- it has the dashboard, hub, origin, commodities, import reason, addresses, check-answers, declaration, confirmation and system features, with no
-  cph-number or permanent-address features, and its commodities feature holds the search page, the Commodity details page and the Identification details page, a line holding its commodity code, species names, quantity, number of packages, total gross weight, donor name or ID, collection date, production date and identification number or mark
+- it has the dashboard, hub, origin, commodities, import reason, transport, documents, addresses, check-answers, declaration, confirmation, start and system features, with no
+  additional-details, cph-number or permanent-address features; its transport and documents features bind the shared transport pages (`shared/transport-pages/`) and Upload documents page (`shared/documents-page/`) with the set's own pages, copy and document cap, its start feature holds the answers a new draft opens with (certified for Germinal products) and its commodities feature holds the search page, the Commodity details page and the Identification details page, a line holding its commodity code, species names, quantity, number of packages, total gross weight, donor name or ID, collection date, production date and identification number or mark
 
 ## Platform guides used by this set
 

@@ -1,5 +1,5 @@
 import { organisationIdOf } from '../../../common/helpers/organisation-id.js'
-import { DELETED } from '../../engine/index.js'
+import { commit, DELETED } from '../../engine/index.js'
 import { listKnownJourneys, startJourney } from '../../engine/journey.js'
 import { journeyEntryPage } from '../../flow/journey-flow.js'
 import { createPath, dashboardPath, pagePath } from '../paths.js'
@@ -97,18 +97,28 @@ export const notificationListContext = async (request, listCopy) => {
  *
  * @param {object} request - the request starting the notification.
  * @param {object} h - the response toolkit.
- * @param {{ startPlace: string }} options - where the trader started, carried
- * on the redirect as the first place of the trail.
+ * @param {{ startPlace: string, openingAnswers?: object }} options - where the
+ * trader started, carried on the redirect as the first place of the trail, and
+ * the answers the new notification is opened holding, if any.
  * @returns {Promise<object>} the redirect response.
  */
-export const openNewNotification = async (request, h, { startPlace }) => {
+export const openNewNotification = async (
+  request,
+  h,
+  { startPlace, openingAnswers = {} }
+) => {
   const journey = await startJourney(request, h)
+  const openingAnswerNames = Object.keys(openingAnswers)
+  if (openingAnswerNames.length > 0) {
+    await commit(request, h, openingAnswers)
+  }
   request.logger.info(
     {
       setId: currentSetId(),
       journeyId: journey.journeyId,
       startPlace,
-      organisationId: organisationIdOf(request)
+      organisationId: organisationIdOf(request),
+      openingAnswerNames
     },
     'New notification opened'
   )

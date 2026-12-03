@@ -15,7 +15,7 @@ import {
   expectOneLogged,
   registerSharedTestRequestLogger
 } from '../../engine/test-support.js'
-import { ALLOWED_MIME_TYPES } from '../../sets/live-animals/journeys/linear/features/documents/upload-config.js'
+import { ALLOWED_MIME_TYPES } from '../../shared/documents-page/upload-config.js'
 
 const HTTP_STATUS_FOUND = 302
 const HTTP_STATUS_NOT_FOUND = 404

@@ -8,15 +8,21 @@ import {
   PRIVATE
 } from '../../../server/app/services/transporters/index.js'
 import {
-  matchingTransporters,
-  shownCountMessages,
-  transporterRows,
-  transporterTableRows
-} from '../../../server/app/sets/live-animals/journeys/linear/features/transport/transporters/rows.js'
+  commercialAddress,
+  privateAddress
+} from '../../../server/app/services/transporters/test-support.js'
+import { transporterListRows } from '../../../server/app/shared/transport-pages/transporters/rows.js'
 import { nunjucksConfig } from '../../../config/nunjucks/nunjucks.js'
 import { copy as sharedCopy } from '../../../server/app/shared/copy.en.js'
 import { copy } from '../../../server/app/sets/live-animals/journeys/linear/features/transport/copy/copy.en.js'
 import TransporterFilter from './transporter-filter.js'
+
+const {
+  matchingTransporters,
+  shownCountMessages,
+  transporterRows,
+  transporterTableRows
+} = transporterListRows(copy.transporters)
 
 const BOLD_CLASS = 'govuk-\\!-font-weight-bold'
 
@@ -28,8 +34,8 @@ const records = [
     name: 'García Livestock Transport SL',
     approvalNumber: 'ES-T2-45001294',
     address: {
-      addressLine1: '43 East Hague Extension',
-      country: 'Switzerland'
+      addressLine1: commercialAddress.addressLine1,
+      country: commercialAddress.country
     }
   },
   {
@@ -37,12 +43,7 @@ const records = [
     type: PRIVATE,
     status: APPROVED,
     name: 'Aberdeen Livestock Ltd',
-    address: {
-      addressLine1: '12 Harbour Road',
-      townOrCity: 'Aberdeen',
-      postcode: 'AB11 5DQ',
-      country: 'United Kingdom'
-    }
+    address: { ...privateAddress, addressLine2: null, county: null }
   },
   {
     id: 'rhodes-and-sons',
@@ -58,7 +59,7 @@ const records = [
 ]
 
 const TRANSPORTERS_TEMPLATE =
-  'live-animals/journeys/linear/features/transport/transporters/transporters.njk'
+  'shared/transport-pages/transporters/transporters.njk'
 
 const RETURN_PATH = '/live-animals/notifications/abc/transporters'
 

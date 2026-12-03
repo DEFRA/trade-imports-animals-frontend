@@ -7,6 +7,8 @@ import { copy as addressesCopy } from '../src/server/app/sets/germinal-products/
 import { copy as originCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/origin/copy/copy.en.js'
 import { copy as commoditiesCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/commodities/copy/copy.en.js'
 import { copy as importReasonCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/import-reason/copy/copy.en.js'
+import { copy as transportCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/transport/copy/copy.en.js'
+import { copy as documentsCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/documents/copy/copy.en.js'
 import { copy as overviewCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/hub/copy/copy.en.js'
 import { copy as reviewCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/check-answers/copy/copy.en.js'
 import { copy as declarationCopy } from '../src/server/app/shared/declaration-page/copy/copy.en.js'
@@ -23,12 +25,15 @@ import {
 import { speciesLabel } from '../src/server/app/shared/commodity-search-page/species-label.js'
 import { searchCommodities } from './commodity-search.js'
 import {
+  addTransitCountry,
   addressesSection,
   fillAddressSectionFromSameAs,
   searchAddresses,
   backLink,
+  chooseMeansOfTransport,
   cancelAndReturnToHub,
   errorSummary,
+  fillArrivalDetails,
   expectThreeSaveControls,
   saveAndReturnToHub,
   chooseTypeAheadOption,
@@ -39,23 +44,31 @@ import {
   partyPickerName,
   pickEveryParty,
   pickParty,
+  setUploadFile,
   saveAndContinue,
   taskRow,
   values,
   withinFullWidthColumn,
   withoutJavaScript
 } from './live-animals-journey.js'
+import {
+  addDocumentWithCopy,
+  chooseTransporterAndSave
+} from './documents-and-transport-steps.js'
 import { journeyIdFromPageUnder, urlUnderBaseOf } from './set-journey-urls.js'
 import { signIn } from './sign-in.js'
 
 export {
+  addTransitCountry,
   addressesSection,
   chooseTypeAheadOption,
   fillAddressSectionFromSameAs,
   searchAddresses,
   backLink,
+  chooseMeansOfTransport,
   cancelAndReturnToHub,
   errorSummary,
+  fillArrivalDetails,
   expectThreeSaveControls,
   saveAndReturnToHub,
   expectNoSeriousOrCriticalViolations,
@@ -64,6 +77,7 @@ export {
   partyPickerName,
   pickEveryParty,
   pickParty,
+  setUploadFile,
   saveAndContinue,
   signIn,
   taskRow,
@@ -197,9 +211,8 @@ export const passIdentification = async (page) => {
 export const openAddresses = async (page) => {
   await openIdentification(page)
   await passIdentification(page)
-  await expect(
-    page.getByRole('heading', { level: 1, name: addressesCopy.page.title })
-  ).toBeVisible()
+  await expectArrivalDetailsOpen(page)
+  await answerTransportAndDocuments(page)
 }
 
 export const openOverview = async (page) => {
@@ -220,17 +233,16 @@ export const identifyEverySpecies = async (page) => {
   await saveAndContinue(page).click()
 }
 
-export const completeNotification = async (page) => {
+export const completeNotification = async (page, { documents = [] } = {}) => {
   await openIdentification(page)
   await identifyEverySpecies(page)
-  await expect(
-    page.getByRole('heading', { level: 1, name: addressesCopy.page.title })
-  ).toBeVisible()
+  await expectArrivalDetailsOpen(page)
+  await answerTransportAndDocuments(page, { documents })
   await pickEveryParty(page, PARTIES)
 }
 
-export const openReview = async (page) => {
-  await completeNotification(page)
+export const openReview = async (page, options) => {
+  await completeNotification(page, options)
   await openOverview(page)
   await page.getByRole('button', { name: overviewCopy.reviewAndSubmit }).click()
   await expect(
@@ -238,16 +250,16 @@ export const openReview = async (page) => {
   ).toBeVisible()
 }
 
-export const openDeclaration = async (page) => {
-  await openReview(page)
+export const openDeclaration = async (page, options) => {
+  await openReview(page, options)
   await page.getByRole('button', { name: reviewCopy.submit.button }).click()
   await expect(
     page.getByRole('heading', { level: 1, name: declarationCopy.title })
   ).toBeVisible()
 }
 
-export const declareAndSubmit = async (page) => {
-  await openDeclaration(page)
+export const declareAndSubmit = async (page, options) => {
+  await openDeclaration(page, options)
   await page
     .getByRole('checkbox', { name: declarationCopy.declarationLabel })
     .check()
@@ -257,4 +269,65 @@ export const declareAndSubmit = async (page) => {
   await expect(
     page.getByRole('heading', { level: 1, name: confirmationCopy.title })
   ).toBeVisible()
+}
+
+const expectHeading = (page, name) =>
+  expect(page.getByRole('heading', { level: 1, name })).toBeVisible()
+
+export const expectArrivalDetailsOpen = (page) =>
+  expectHeading(page, transportCopy.portOfEntry.title)
+
+export const expectTransitCountriesOpen = (page) =>
+  expectHeading(page, transportCopy.transitCountries.title)
+
+export const expectTransportersOpen = (page) =>
+  expectHeading(page, transportCopy.transporters.title)
+
+export const expectDocumentsOpen = (page) =>
+  expectHeading(page, documentsCopy.title)
+
+export const expectAddressesOpen = (page) =>
+  expectHeading(page, addressesCopy.page.title)
+
+export const AIR = 'AIRPLANE'
+
+export const answerArrivalDetailsBy = async (page, meansOfTransport) => {
+  await fillArrivalDetails(page)
+  await chooseMeansOfTransport(page, meansOfTransport)
+  await saveAndContinue(page).click()
+}
+
+export const answerTransporter = async (page) => {
+  await chooseTransporterAndSave(page)
+  await expectDocumentsOpen(page)
+}
+
+export const passDocuments = async (page) => {
+  await saveAndContinue(page).click()
+  await expectAddressesOpen(page)
+}
+
+export const addDocument = (page, entry) =>
+  addDocumentWithCopy(page, entry, documentsCopy)
+
+export const addCheckedDocument = async (page, entry) => {
+  await addDocument(page, entry)
+  await expect(
+    page
+      .getByRole('row')
+      .filter({ hasText: entry.accompanyingDocumentReference })
+  ).toContainText(documentsCopy.scanTags.complete, { timeout: 60_000 })
+}
+
+export const answerTransportAndDocuments = async (
+  page,
+  { documents = [] } = {}
+) => {
+  await answerArrivalDetailsBy(page, AIR)
+  await expectTransportersOpen(page)
+  await answerTransporter(page)
+  for (const entry of documents) {
+    await addCheckedDocument(page, entry)
+  }
+  await passDocuments(page)
 }

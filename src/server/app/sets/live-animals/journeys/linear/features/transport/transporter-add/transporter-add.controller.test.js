@@ -13,7 +13,7 @@ import { flowOnlyAnswersCookie } from '../../../../../../../engine/persistence/s
 import {
   TRANSPORTER_TYPE_CHOSEN,
   TRANSPORTER_TYPE_RESTART
-} from '../transporter-add-session.js'
+} from '../../../../../../../shared/transport-pages/transporter-add-session.js'
 import {
   COMMERCIAL,
   PRIVATE

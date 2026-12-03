@@ -117,7 +117,7 @@ nothing to ask yet the page says so itself — the consignment-details page
 ([`controller.js`](../../../shared/consignment-details-page/controller.js))
 redirects to the commodity question when the notification holds no line, and
 the transit countries page
-([`transit-countries.controller.js`](../journeys/linear/features/transport/transit-countries/transit-countries.controller.js))
+([`controller.js`](../../../shared/transport-pages/transit-countries/controller.js))
 sends a load or any submit to the overview, saving nothing, when the means of
 transport leaves transit countries out of scope.
 

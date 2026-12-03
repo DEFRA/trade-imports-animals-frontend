@@ -29,8 +29,8 @@ Transport is the current multi-page feature-group example:
 - [`journeys/linear/features/transport/copy/copy.en.js`](../journeys/linear/features/transport/copy/copy.en.js)
 - [`journeys/linear/features/transport/copy/copy.cy.js`](../journeys/linear/features/transport/copy/copy.cy.js)
 - [`journeys/linear/features/transport/copy/copy.test.js`](../journeys/linear/features/transport/copy/copy.test.js)
-- [`journeys/linear/features/transport/port-of-entry/port-of-entry.controller.js`](../journeys/linear/features/transport/port-of-entry/port-of-entry.controller.js)
-- [`journeys/linear/features/transport/port-of-entry/port-of-entry.njk`](../journeys/linear/features/transport/port-of-entry/port-of-entry.njk)
+- [`shared/transport-pages/port-of-entry/controller.js`](../../../shared/transport-pages/port-of-entry/controller.js), bound by [`journeys/linear/features/transport/port-of-entry/port-of-entry.controller.js`](../journeys/linear/features/transport/port-of-entry/port-of-entry.controller.js)
+- [`shared/transport-pages/port-of-entry/port-of-entry.njk`](../../../shared/transport-pages/port-of-entry/port-of-entry.njk)
 - [`journeys/linear/features/transport/fit/arrival-transit.fit.spec.js`](../journeys/linear/features/transport/fit/arrival-transit.fit.spec.js)
 - [`journeys/linear/features/transport/fit/transporters.fit.spec.js`](../journeys/linear/features/transport/fit/transporters.fit.spec.js)
 
@@ -303,7 +303,7 @@ order, and none on a row of a new notification"
 fails. A section with one card per collection entry has no `hidden.cards.<cardId>`
 leaf: each card's hidden suffix is built from its own title, as `copy.hidden.document(n)`
 does in
-[`check-answers/view-model/cards/documents.js`](../journeys/linear/features/check-answers/view-model/cards/documents.js).
+[`shared/review-page/cards/documents.js`](../../../shared/review-page/cards/documents.js).
 Use `scope` to omit out-of-scope rows. Extend
 [`journeys/linear/features/check-answers/check-answers.fit.spec.js`](../journeys/linear/features/check-answers/check-answers.fit.spec.js)
 for every value, and for the card's one Change target.
@@ -330,11 +330,11 @@ holds the steps for the component route.
 For the feature entry route:
 
 1. Add a client entry module, following
-   [`journeys/linear/features/documents/client/index.js`](../journeys/linear/features/documents/client/index.js).
+   [`shared/documents-page/client/index.js`](../../../shared/documents-page/client/index.js).
 2. Add a named `entry` in the repo-root `webpack.config.js`.
 3. Load it from the relevant template with `getAssetPath('<entry>.js')`,
    following
-   [`journeys/linear/features/documents/template.njk`](../journeys/linear/features/documents/template.njk).
+   [`shared/documents-page/template.njk`](../../../shared/documents-page/template.njk).
 
 Without the webpack entry, the HTML works but the bundle URL returns a silent 404.
 

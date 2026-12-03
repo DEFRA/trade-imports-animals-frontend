@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
 import { itHoldsCopyAtEveryLeaf } from '../../../../../../../engine/copy-test-support.js'
-import { copy as liveCopy } from '../../../../../../live-animals/journeys/linear/features/addresses/copy/copy.en.js'
-import { copy as liveCopyCy } from '../../../../../../live-animals/journeys/linear/features/addresses/copy/copy.cy.js'
 import { itNamesEachPartyInItsAddLinkAndFeedsItFromItsCopy } from '../../../../../../../shared/consignment-addresses/test-support.js'
 import { PARTIES } from '../parties.js'
 import { copy } from './copy.en.js'
@@ -29,18 +27,24 @@ describe('germinal addresses #copy', () => {
     )
   })
 
-  it('Should word the consignor, consignee and importer hints as the live animals page does', () => {
-    for (const partyId of ['consignor', 'consignee', 'importer']) {
-      expect(copy.parties[partyId].hint).toBe(liveCopy.parties[partyId].hint)
-    }
+  it('Should set the consignor, consignee and importer hints to the shared party hint text', () => {
+    expect(copy.parties.consignor.hint).toBe(
+      'This is the sender of the consignment.'
+    )
+    expect(copy.parties.consignee.hint).toBe(
+      'This is the receiver or buyer of the consignment being shipped or transported.'
+    )
+    expect(copy.parties.importer.hint).toBe(
+      'This is usually the same as the consignee. You can select a different person if needed.'
+    )
   })
 
-  it('Should word the Welsh place of origin and place of destination hints apart from the live animals ones', () => {
-    expect(copyCy.parties.placeOfOrigin.hint).not.toBe(
-      liveCopyCy.parties.placeOfOrigin.hint
+  it('Should word the Welsh place of origin and place of destination hints in their own words', () => {
+    expect(copyCy.parties.placeOfOrigin.hint).toBe(
+      'Y cyfeiriad lle mae’r llwyth yn dechrau ei daith i Brydain Fawr'
     )
-    expect(copyCy.parties.placeOfDestination.hint).not.toBe(
-      liveCopyCy.parties.placeOfDestination.hint
+    expect(copyCy.parties.placeOfDestination.hint).toBe(
+      'Dyma lle bydd y llwyth yn cael ei ddadlwytho. Os oes angen tystysgrif iechyd, bydd yn dangos y cyfeiriad hwn.'
     )
   })
 

@@ -11,6 +11,7 @@ import {
 import { configureObligationSet } from '../../model/obligations/manifest.js'
 import { configureCommodityReference } from '../../services/persistence/records/notification-mapper/commodity-reference.js'
 import { enterSetContext, registerSetMount } from '../../shared/set-context.js'
+import { transportSaved } from '../../shared/transport-pages/test-support.js'
 import { featureEvaluationBindings } from './journeys/linear/features/evaluation.js'
 import { originPage } from './journeys/linear/features/origin/page.js'
 import { LAYOUT } from './journeys/linear/config.js'
@@ -81,6 +82,8 @@ export const germinalBovineLine = {
 export const completeGerminalNotification = (commodityLines) => ({
   ...germinalOriginSaved,
   ...germinalPartiesSaved,
+  ...transportSaved,
+  animalsCertifiedFor: 'germinal-products',
   reasonForImport: 'internalMarket',
   purposeInInternalMarket: 'breeding',
   commodityLines

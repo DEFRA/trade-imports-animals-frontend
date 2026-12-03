@@ -99,7 +99,7 @@ See [Journey flow and gates](journey-flow-and-gates.md).
 
 Collections use hand-written controllers over generic engine operations.
 
-- [`documents/controller.js`](../journeys/linear/features/documents/controller.js)
+- [`shared/documents-page/controller.js`](../../../shared/documents-page/controller.js), bound by [`documents/controller.js`](../journeys/linear/features/documents/controller.js),
   keeps its entry form and read-back list on one page.
 - [`shared/commodity-search-page/controller.js`](../../../shared/commodity-search-page/controller.js), bound for this set by [`commodities/search/search.controller.js`](../journeys/linear/features/commodities/search/search.controller.js),
   reconciles selected lines before the details page edits them. Its results

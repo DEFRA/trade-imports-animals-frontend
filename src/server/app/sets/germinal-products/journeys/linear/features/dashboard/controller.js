@@ -17,6 +17,7 @@ import {
   notificationListContext,
   openNewNotification
 } from '../../../../../../shared/notification-list/list.js'
+import { germinalOpeningAnswers } from '../start/opening-answers.js'
 import { dashboardPage } from './page.js'
 import { copy as en } from './copy/copy.en.js'
 import { copy as cy } from './copy/copy.cy.js'
@@ -42,13 +43,15 @@ const listGet = async (request, h) => renderDashboard(request, h)
 
 const createPost = async (request, h) =>
   openNewNotification(request, h, {
-    startPlace: TRAIL_START.dashboard
+    startPlace: TRAIL_START.dashboard,
+    openingAnswers: germinalOpeningAnswers
   })
 
 const startGet = async (request, h) =>
   (
     await openNewNotification(request, h, {
-      startPlace: TRAIL_START.ins
+      startPlace: TRAIL_START.ins,
+      openingAnswers: germinalOpeningAnswers
     })
   ).header('Cache-Control', 'no-store')
 

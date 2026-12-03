@@ -35,7 +35,13 @@ const startSubmitted = async () => {
   return records.load({ journeyId: journey.journeyId })
 }
 
-const listHarness = ({ routes, setBase, setId, firstPageSlug }) => {
+const listHarness = ({
+  routes,
+  setBase,
+  setId,
+  firstPageSlug,
+  openingAnswerNames = []
+}) => {
   const hubUrl = (journeyId) => `${setBase}/notifications/${journeyId}`
   const pageUrl = (journeyId, slug) => `${hubUrl(journeyId)}/${slug}`
   const handlerOf = (method, path) =>
@@ -52,6 +58,7 @@ const listHarness = ({ routes, setBase, setId, firstPageSlug }) => {
     routes,
     setId,
     firstPageSlug,
+    openingAnswerNames,
     hubUrl,
     pageUrl,
     renderList,
@@ -65,7 +72,7 @@ const listHarness = ({ routes, setBase, setId, firstPageSlug }) => {
  * routes the set's dashboard controller exports. The set's context and its
  * stub records and session must already be configured.
  *
- * @param {{ routes: object[], setBase: string, setId: string, firstPageSlug: string }} set
+ * @param {{ routes: object[], setBase: string, setId: string, firstPageSlug: string, openingAnswerNames?: string[] }} set
  */
 export const describeNotificationList = (set) => {
   beforeAll(() => {
@@ -354,7 +361,8 @@ const describeStartingNotifications = ({
   startGet,
   setId,
   firstPageSlug,
-  pageUrl
+  pageUrl,
+  openingAnswerNames
 }) => {
   describe.each([
     ['create POST', () => createPost, TRAIL_START.dashboard],
@@ -402,7 +410,8 @@ const describeStartingNotifications = ({
           setId,
           journeyId: newJourneyId,
           startPlace,
-          organisationId: authenticatedActor.organisationId
+          organisationId: authenticatedActor.organisationId,
+          openingAnswerNames
         },
         message: 'New notification opened'
       })

@@ -25,7 +25,7 @@ import { addUtcDays, formatDateText } from './lib/validate/calendar.js'
 import {
   arrivalWindow,
   DAYS_BEFORE
-} from './sets/live-animals/journeys/linear/features/transport/port-of-entry/arrival-window.js'
+} from './shared/transport-pages/port-of-entry/arrival-window.js'
 import {
   seedFromFranceWithCommodityLineOfAnimals,
   withOriginSaved

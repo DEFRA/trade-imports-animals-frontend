@@ -1,4 +1,6 @@
 import {
+  completeGerminalNotification,
+  germinalBovineLine,
   useGerminalProductsSet,
   withGerminalOriginSaved
 } from '../../../../test-support.js'
@@ -28,6 +30,14 @@ const COMMODITY_DETAILS_ROW_TITLE = copy.rows.consignmentDetails.title
 
 const IDENTIFICATION_ROW_TITLE = copy.rows.identification.title
 
+const ARRIVAL_DETAILS_ROW_TITLE = copy.rows.arrivalDetails.title
+
+const TRANSIT_COUNTRIES_ROW_TITLE = copy.rows.transitCountries.title
+
+const TRANSPORT_DETAILS_ROW_TITLE = copy.rows.transporter.title
+
+const UPLOAD_DOCUMENTS_ROW_TITLE = copy.rows.documents.title
+
 const ADDRESSES_ROW_TITLE = copy.rows.addresses.title
 
 const rowsOf = (groups) => groups.flatMap((group) => group.items)
@@ -51,12 +61,14 @@ useGerminalProductsSet()
 useStubbedJourney(SET_ID, dispatchPages)
 
 describe('germinal overview', () => {
-  it('Should list the origin, commodities, import reason, Commodity details and consignment addresses tasks, in their three numbered sections', async () => {
+  it('Should list the origin, commodities, import reason, Commodity details, arrival, transport, documents and consignment addresses tasks, in their five numbered sections', async () => {
     const { view } = await driveHandler(getHandler)
 
     expect(view.context.groups.map((group) => group.caption)).toEqual([
       '1. About the consignment',
       '2. Description of the goods',
+      '3. Transport and arrival',
+      '4. Documents',
       '5. Addresses'
     ])
     expect(rowsOf(view.context.groups).map((item) => item.title.text)).toEqual([
@@ -64,6 +76,9 @@ describe('germinal overview', () => {
       COMMODITIES_ROW_TITLE,
       IMPORT_REASON_ROW_TITLE,
       COMMODITY_DETAILS_ROW_TITLE,
+      ARRIVAL_DETAILS_ROW_TITLE,
+      TRANSPORT_DETAILS_ROW_TITLE,
+      UPLOAD_DOCUMENTS_ROW_TITLE,
       ADDRESSES_ROW_TITLE
     ])
   })
@@ -173,6 +188,9 @@ describe('germinal overview', () => {
       IMPORT_REASON_ROW_TITLE,
       COMMODITY_DETAILS_ROW_TITLE,
       IDENTIFICATION_ROW_TITLE,
+      ARRIVAL_DETAILS_ROW_TITLE,
+      TRANSPORT_DETAILS_ROW_TITLE,
+      UPLOAD_DOCUMENTS_ROW_TITLE,
       ADDRESSES_ROW_TITLE
     ])
     expect(rows[4].href).toBe(
@@ -299,4 +317,62 @@ describe('germinal overview commodity totals', () => {
       ])
     ).toEqual({ quantity: '0', packages: '0' })
   })
+})
+
+describe('germinal overview Transit countries task', () => {
+  it.each([
+    ['Road', 'ROAD_VEHICLE'],
+    ['Rail', 'RAILWAY']
+  ])(
+    'Should list the Transit countries task between Arrival details and Transport details for %s, reading To do with no country added and Complete once one is',
+    async (_name, meansOfTransport) => {
+      const none = await driveHandler(getHandler, {
+        seed: {
+          ...completeGerminalNotification([germinalBovineLine]),
+          meansOfTransport
+        }
+      })
+      const one = await driveHandler(getHandler, {
+        seed: {
+          ...completeGerminalNotification([germinalBovineLine]),
+          meansOfTransport,
+          transitedCountries: ['FR']
+        }
+      })
+
+      const titles = rowsOf(none.view.context.groups).map(
+        (item) => item.title.text
+      )
+      expect(titles.slice(5, 8)).toEqual([
+        ARRIVAL_DETAILS_ROW_TITLE,
+        TRANSIT_COUNTRIES_ROW_TITLE,
+        TRANSPORT_DETAILS_ROW_TITLE
+      ])
+      const transitRowOf = ({ view }) =>
+        rowsOf(view.context.groups).find(
+          (item) => item.title.text === TRANSIT_COUNTRIES_ROW_TITLE
+        )
+      expect(transitRowOf(none).status.tag.text).toBe('To do')
+      expect(transitRowOf(one).status.tag.text).toBe('Complete')
+    }
+  )
+
+  it.each([
+    ['Air', 'AIRPLANE'],
+    ['Sea', 'VESSEL']
+  ])(
+    'Should leave the Transit countries task off the overview for %s',
+    async (_name, meansOfTransport) => {
+      const result = await driveHandler(getHandler, {
+        seed: {
+          ...completeGerminalNotification([germinalBovineLine]),
+          meansOfTransport
+        }
+      })
+
+      expect(
+        rowsOf(result.view.context.groups).map((item) => item.title.text)
+      ).not.toContain(TRANSIT_COUNTRIES_ROW_TITLE)
+    }
+  )
 })

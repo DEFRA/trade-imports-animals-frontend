@@ -29,6 +29,17 @@ export const REVIEW_CARDS = [
     rows: ['consignmentDetails', 'identification']
   },
   {
+    id: 'arrivalDetails',
+    anchor: 'arrival-details',
+    rows: ['arrivalDetails', 'transitCountries']
+  },
+  {
+    id: 'transportDetails',
+    anchor: 'transport-details',
+    rows: ['transporter']
+  },
+  { id: 'documents', anchor: 'documents', rows: ['documents'] },
+  {
     id: 'consignmentAddresses',
     anchor: 'addresses',
     rows: ['addresses']

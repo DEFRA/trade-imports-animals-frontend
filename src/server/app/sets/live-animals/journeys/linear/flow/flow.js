@@ -25,7 +25,7 @@ import {
   TRANSPORTER_ADD_IN_PROGRESS,
   TRANSPORTER_TYPE_CHOSEN,
   TRANSPORTER_TYPE_RESTART
-} from '../features/transport/transporter-add-session.js'
+} from '../../../../../shared/transport-pages/transporter-add-session.js'
 
 export const FLOW_ONLY_KEYS = [
   'declaration',

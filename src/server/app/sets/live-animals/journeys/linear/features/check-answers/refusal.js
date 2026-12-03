@@ -3,11 +3,7 @@ import { cardStoredErrors } from '../../../../../../flow/stored-answers.js'
 import { REVIEW_CARDS } from './view-model/incomplete-cards.js'
 import { invalidPartyErrors } from './view-model/invalid-parties.js'
 import { toArray } from '../../../../../../shared/review-page/rows/value-text.js'
-import {
-  hasRejectedDocuments,
-  withScanStatus
-} from '../documents/scan/status.js'
-import { SCAN_STATUS } from '../documents/scan-poll.js'
+import { documentScanCardErrorsOf } from '../../../../../../shared/documents-page/scan/card-errors.js'
 import { logRefusal } from '../../../../../../shared/kit.js'
 import { copyFor } from '../../../../../../shared/copy.js'
 import { copy as en } from '../documents/copy/copy.en.js'
@@ -17,6 +13,7 @@ import { copy as reviewCy } from './copy/copy.cy.js'
 import { linesWithUnlistedSpecies } from '../../../../services/commodities/species-check.js'
 
 const documentsCopy = copyFor({ en, cy })
+export const documentScanCardErrors = documentScanCardErrorsOf(documentsCopy)
 const reviewCopy = copyFor({ en: reviewEn, cy: reviewCy })
 
 const chosenSpecies = (answers) =>
@@ -62,45 +59,6 @@ export const unlistedSpeciesErrors = async (
   return {
     whatAreYouImporting: reviewCopy.errors.species.notListed(speciesWithCodes)
   }
-}
-
-const documentScanStatuses = async (request, answers) => {
-  const documents = toArray(answers.documents)
-  if (documents.length === 0) {
-    return []
-  }
-  return withScanStatus(
-    documents.map((entry) => ({ entry })),
-    { refresh: false, request }
-  )
-}
-
-/**
- * The card errors for the uploaded documents' scans.
- *
- * @param {object} request - the request being answered.
- * @param {object} answers - the journey's answers.
- * @param {object} [options]
- * @param {boolean} [options.includePending=true] - whether a pending scan counts as an error
- * @returns {Promise<object>} the `documents` error for a rejected scan, or for
- * a pending one when `includePending` is true, else none.
- */
-export const documentScanCardErrors = async (
-  request,
-  answers,
-  { includePending = true } = {}
-) => {
-  const withStatus = await documentScanStatuses(request, answers)
-  if (hasRejectedDocuments(withStatus)) {
-    return { documents: documentsCopy.errors.someRejected }
-  }
-  if (
-    includePending &&
-    withStatus.some((doc) => doc.scanStatus === SCAN_STATUS.PENDING)
-  ) {
-    return { documents: documentsCopy.errors.someStillScanning }
-  }
-  return {}
 }
 
 export const isReviewRefused = async (request, h) => {

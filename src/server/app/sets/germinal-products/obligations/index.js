@@ -18,7 +18,20 @@ import {
   purposeInInternalMarket,
   reasonForImport
 } from './sections/import-reason.js'
-import { internalReferenceNumber } from './sections/misc.js'
+import { arrivalDateAtPort, portOfEntry } from './sections/arrival.js'
+import {
+  accompanyingDocumentAttachmentType,
+  accompanyingDocumentDateOfIssue,
+  accompanyingDocumentReference,
+  accompanyingDocumentType,
+  documentFilename,
+  documents,
+  documentUploadId
+} from './sections/documents.js'
+import {
+  animalsCertifiedFor,
+  internalReferenceNumber
+} from './sections/misc.js'
 import {
   countryOfOrigin,
   countryOfOriginSubdivisionCode,
@@ -33,8 +46,34 @@ import {
   placeOfOrigin
 } from './sections/parties.js'
 import { poApprovedReferenceNumber } from './sections/system.js'
+import {
+  commercialTransporter,
+  meansOfTransport,
+  privateTransporter,
+  transitedCountries,
+  transportDocumentReference,
+  transportIdentification,
+  transporterType
+} from './sections/transport.js'
 
 export {
+  accompanyingDocumentAttachmentType,
+  accompanyingDocumentDateOfIssue,
+  accompanyingDocumentReference,
+  accompanyingDocumentType,
+  animalsCertifiedFor,
+  arrivalDateAtPort,
+  commercialTransporter,
+  documentFilename,
+  documents,
+  documentUploadId,
+  meansOfTransport,
+  portOfEntry,
+  privateTransporter,
+  transitedCountries,
+  transportDocumentReference,
+  transportIdentification,
+  transporterType,
   collectionDate,
   commodityCode,
   commodityLine,
@@ -91,7 +130,24 @@ export const obligations = [
   consignor,
   consignee,
   importer,
-  placeOfDestination
+  placeOfDestination,
+  transporterType,
+  commercialTransporter,
+  privateTransporter,
+  meansOfTransport,
+  transportIdentification,
+  transportDocumentReference,
+  transitedCountries,
+  arrivalDateAtPort,
+  portOfEntry,
+  animalsCertifiedFor,
+  documents,
+  accompanyingDocumentType,
+  accompanyingDocumentAttachmentType,
+  accompanyingDocumentReference,
+  accompanyingDocumentDateOfIssue,
+  documentUploadId,
+  documentFilename
 ]
 
 export const groups = obligations.filter((obligation) =>

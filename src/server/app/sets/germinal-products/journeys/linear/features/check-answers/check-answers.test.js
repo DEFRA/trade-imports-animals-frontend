@@ -245,3 +245,138 @@ describe('germinal review refusal', () => {
     ).toBe(false)
   })
 })
+
+describe('germinal review additional details card', () => {
+  const additionalDetailsOf = (result) => goodsOf(result).cards.at(-1)
+
+  it('Should end the goods section with an Additional details card holding one Certified for row reading Germinal products and no Change link', async () => {
+    const result = await reviewOf(
+      completeGerminalNotification([IDENTIFIED_LINE])
+    )
+
+    const card = additionalDetailsOf(result)
+    expect(card.title).toBe('Additional details')
+    expect(card.actions).toBeUndefined()
+    expect(card.rows.map(({ key }) => key.text)).toEqual(['Certified for'])
+    expect(rowText(card.rows[0])).toBe('Germinal products')
+    expect(changeLinkOf(card.rows[0])).toBeUndefined()
+  })
+
+  it('Should carry the same card with no Change link once the notification is submitted', async () => {
+    const { journeyId } = await store.create()
+    await store.seedAnswers(
+      journeyId,
+      completeGerminalNotification([IDENTIFIED_LINE])
+    )
+    await store.submit(journeyId)
+
+    const h = stubH()
+    await getHandler(journeyRequest(journeyId), h)
+
+    const card = goodsOf({ view: h.captured.view }).cards.at(-1)
+    expect(rowText(card.rows[0])).toBe('Germinal products')
+    expect(card.actions).toBeUndefined()
+    expect(changeLinkOf(card.rows[0])).toBeUndefined()
+  })
+})
+
+describe('germinal review transport and documents sections', () => {
+  it('Should list Arrival details and Transport details in section 3, with no Transit countries group for an air journey', async () => {
+    const result = await reviewOf(
+      completeGerminalNotification([IDENTIFIED_LINE])
+    )
+
+    const section = sectionNamed(result, copy.sections.transportAndArrival)
+    expect(section.cards.map(({ title }) => title)).toEqual([
+      'Arrival details',
+      'Transport details'
+    ])
+    expect(section.cards[0].groups).toEqual([])
+  })
+
+  it('Should add a Transit countries group to Arrival details for a road journey', async () => {
+    const result = await reviewOf({
+      ...completeGerminalNotification([IDENTIFIED_LINE]),
+      meansOfTransport: 'ROAD_VEHICLE',
+      transitedCountries: ['FR']
+    })
+
+    const section = sectionNamed(result, copy.sections.transportAndArrival)
+    expect(section.cards[0].groups.map(({ heading }) => heading)).toEqual([
+      'Transit countries'
+    ])
+  })
+
+  it('Should list one card per uploaded document in section 4', async () => {
+    const result = await reviewOf({
+      ...completeGerminalNotification([IDENTIFIED_LINE]),
+      documents: [
+        {
+          accompanyingDocumentReference: 'ITAHC-001',
+          accompanyingDocumentType: 'ITAHC',
+          accompanyingDocumentDateOfIssue: {
+            day: '1',
+            month: '12',
+            year: '2026'
+          },
+          filename: 'certificate.pdf'
+        }
+      ]
+    })
+
+    const section = sectionNamed(result, copy.sections.documents)
+    expect(section.cards.map(({ title }) => title)).toEqual(['Document 1'])
+  })
+})
+
+describe('germinal review unfinished transport card', () => {
+  it('Should name the Arrival details card in the error summary, linked to that card, when its answers are missing', async () => {
+    const { portOfEntry, meansOfTransport, ...unfinished } =
+      completeGerminalNotification([IDENTIFIED_LINE])
+
+    const result = await reviewOf(unfinished)
+
+    const section = sectionNamed(result, copy.sections.transportAndArrival)
+    const entry = result.view.context.errorSummary.errorList.find(
+      ({ text }) => text === copy.errors.cards.arrivalDetails
+    )
+    expect(entry.href).toBe(`#${section.cards[0].anchor}`)
+  })
+})
+
+describe('germinal review document card Change link', () => {
+  const uploadedDocument = {
+    accompanyingDocumentReference: 'ITAHC-001',
+    accompanyingDocumentType: 'ITAHC',
+    accompanyingDocumentDateOfIssue: { day: '1', month: '12', year: '2026' },
+    filename: 'certificate.pdf'
+  }
+
+  it('Should link the Document 1 card to the Upload documents page on a draft', async () => {
+    const result = await reviewOf({
+      ...completeGerminalNotification([IDENTIFIED_LINE]),
+      documents: [uploadedDocument]
+    })
+
+    const [card] = sectionNamed(result, copy.sections.documents).cards
+    expect(changeLinkOf(card).href).toContain('/accompanying-documents')
+  })
+
+  it('Should carry no Change link on the Document 1 card once the notification is submitted', async () => {
+    const { journeyId } = await store.create()
+    await store.seedAnswers(journeyId, {
+      ...completeGerminalNotification([IDENTIFIED_LINE]),
+      documents: [uploadedDocument]
+    })
+    await store.submit(journeyId)
+
+    const h = stubH()
+    await getHandler(journeyRequest(journeyId), h)
+
+    const [card] = sectionNamed(
+      { view: h.captured.view },
+      copy.sections.documents
+    ).cards
+    expect(card.actions).toBeUndefined()
+  })
+})

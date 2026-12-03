@@ -21,13 +21,15 @@ import { COMMERCIAL } from '../../../../../../../services/transporters/index.js'
 import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
 import { copy as sectionCaptionsCopy } from '../../../flow/section-captions/copy/copy.en.js'
 import { copy } from '../copy/copy.en.js'
-import { sentenceCasedTransporterName } from '../transporter-add-session.js'
+import { sentenceCasedTransporterName } from '../../../../../../../shared/transport-pages/transporter-add-session.js'
 import {
   addressOverLengthValidations,
-  contactOverLengthValidations,
+  contactOverLengthValidations
+} from './test-support.js'
+import {
   fillCommercialTransporter,
   validCommercialTransporter
-} from './test-support.js'
+} from '../../../../../../../../../../fit/transporter-forms.js'
 
 const form = copy.commercialTransporterDetails
 const COMMERCIAL_SLUG = 'transporters/add/commercial'

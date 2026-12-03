@@ -12,11 +12,15 @@ describe('#copy', () => {
     expect(Object.values(copy.groups)).toEqual([
       '1. About the consignment',
       '2. Description of the goods',
+      '3. Transport and arrival',
+      '4. Documents',
       '5. Addresses'
     ])
     expect(Object.values(copyCy.groups)).toEqual([
       '1. Am y llwyth',
       '2. Disgrifiad o’r nwyddau',
+      '3. Cludiant a chyrraedd',
+      '4. Dogfennau',
       '5. Cyfeiriadau'
     ])
   })

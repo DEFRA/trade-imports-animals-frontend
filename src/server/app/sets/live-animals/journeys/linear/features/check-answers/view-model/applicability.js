@@ -6,9 +6,6 @@ export const anyLineApplies = (answers, name) =>
     appliesForGateValue(name, line?.commodityCode)
   )
 
-export const transitedCountriesApplies = (_answers, scope) =>
-  scope.has('transitedCountries')
-
 export const unweanedApplies = (answers) =>
   anyLineApplies(answers, 'containsUnweanedAnimals')
 

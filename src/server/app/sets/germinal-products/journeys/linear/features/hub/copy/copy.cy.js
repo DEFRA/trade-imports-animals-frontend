@@ -19,6 +19,8 @@ export const copy = {
   groups: {
     'about-the-consignment': '1. Am y llwyth',
     'description-of-the-goods': '2. Disgrifiad o’r nwyddau',
+    'transport-and-arrival': '3. Cludiant a chyrraedd',
+    documents: '4. Dogfennau',
     'consignment-parties': '5. Cyfeiriadau'
   },
   rows: {
@@ -33,6 +35,18 @@ export const copy = {
     },
     consignmentDetails: {
       title: 'Manylion y nwyddau'
+    },
+    arrivalDetails: {
+      title: 'Manylion cyrraedd'
+    },
+    transitCountries: {
+      title: 'Gwledydd tramwy'
+    },
+    transporter: {
+      title: 'Manylion cludo'
+    },
+    documents: {
+      title: 'Uwchlwytho dogfennau'
     },
     identification: {
       title: 'Manylion adnabod'

@@ -9,9 +9,12 @@ import { documentUploadSessions } from '../../../../../../services/cdp-uploader/
 import { recordSubmittedUpload } from '../../../../../../services/cdp-uploader/stub.js'
 import { documentUploads } from '../../../../../../services/document-uploads/index.js'
 import * as documents from './controller.js'
-import { RETURNED_HANDLE_QUERY } from './contracts/upload-session.js'
+import { RETURNED_HANDLE_QUERY } from '../../../../../../shared/documents-page/contracts/upload-session.js'
 import { documentsPage as page } from './page.js'
-import { ALLOWED_MIME_TYPES, MAX_FILE_SIZE_BYTES } from './upload-config.js'
+import {
+  ALLOWED_MIME_TYPES,
+  MAX_FILE_SIZE_BYTES
+} from '../../../../../../shared/documents-page/upload-config.js'
 
 export const documentsPageHandler = getHandlerEndingWith(documents, page.slug)
 

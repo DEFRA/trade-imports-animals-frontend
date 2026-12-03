@@ -8,7 +8,7 @@ including a field that applies to only some instances.
 
 Three live collections show the shape:
 
-- [`journeys/linear/features/documents/controller.js`](../journeys/linear/features/documents/controller.js) — a top-level collection as a
+- [`shared/documents-page/controller.js`](../../../shared/documents-page/controller.js) — a top-level collection as a
   single-page add-another loop: the entry form and the read-back table sit on
   one page.
 - [`journeys/linear/features/commodities/evaluation.js`](../journeys/linear/features/commodities/evaluation.js) — a top-level collection
@@ -207,7 +207,7 @@ controller builds its own rows over those facts.
 
 ### The single-page loop (entry form + read-back on one page)
 
-[`journeys/linear/features/documents/controller.js`](../journeys/linear/features/documents/controller.js) is
+[`controller.js`](../../../shared/documents-page/controller.js), bound by [`journeys/linear/features/documents/controller.js`](../journeys/linear/features/documents/controller.js), is
 the page the flow knows about. It declares the group it collects and renders
 both the entry form and the read-back table on one page, with a per-row Remove
 button:
@@ -219,7 +219,7 @@ export const meta = { ...page, collects: ['documents'] }
 While the add form is open, none of this loop's save buttons post to this
 service. The entry carries a file, so every save button posts to a session on
 the upload service, resolved as the page is rendered by
-[`handlers/add-form-session.js`](../journeys/linear/features/documents/handlers/add-form-session.js):
+[`handlers/add-form-session.js`](../../../shared/documents-page/handlers/add-form-session.js):
 the session this page view already opened where the request carries its handle
 and no file has reached that session yet, and a newly opened one otherwise,
 registered against the notification. The
@@ -298,7 +298,7 @@ scan is still checking does not hold any of them; only one the scan rejected
 holds the trader on the page. An entry is started by any of its reference,
 type, date of issue or a chosen file:
 `startsADocument` in
-[`form/payload.js`](../journeys/linear/features/documents/form/payload.js) owns
+[`form/payload.js`](../../../shared/documents-page/form/payload.js) owns
 that rule. A started entry is refused on every save button rather than dropped:
 the refusal keeps every answer typed, says what is missing, and adds nothing. A
 form with no started entry is left unclaimed, and the browser goes on by its

@@ -5,7 +5,10 @@ import {
   signIn
 } from '../../../../../../../../../../fit/live-animals-journey.js'
 import { copy } from '../copy/copy.en.js'
-import { allowedFileTypesHint, MAX_FILE_SIZE_LABEL } from '../upload-config.js'
+import {
+  allowedFileTypesHint,
+  MAX_FILE_SIZE_LABEL
+} from '../../../../../../../shared/documents-page/upload-config.js'
 
 const guidance = copy.guidance
 const additional = guidance.additional

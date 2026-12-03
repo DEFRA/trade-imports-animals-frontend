@@ -1,4 +1,5 @@
 import * as state from '../../../../../../engine/index.js'
+import { documentScanCardErrors } from './document-scan-errors.js'
 import { storedAndSpeciesErrorsOf } from './view-model/stored-and-species-errors.js'
 
 export const isReviewRefused = async (request, h) => {
@@ -8,6 +9,9 @@ export const isReviewRefused = async (request, h) => {
     return false
   }
   if (!scope.readyForCheckYourAnswers) {
+    return true
+  }
+  if (Object.keys(await documentScanCardErrors(request, answers)).length > 0) {
     return true
   }
   const errors = await storedAndSpeciesErrorsOf(request, {

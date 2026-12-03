@@ -61,8 +61,10 @@ const panelsOf = ({ view }) =>
 const fieldIdsOf = (panel) =>
   panel.fields.map((field) => field.id ?? field.picker.id)
 
-const afterSavingOpensAddresses = (journeyId) =>
-  withTrail(pagePath(journeyId, 'addresses'), ['commodities/identification'])
+const afterSavingOpensArrivalDetails = (journeyId) =>
+  withTrail(pagePath(journeyId, 'port-of-entry'), [
+    'commodities/identification'
+  ])
 
 useGerminalProductsSet()
 useStubbedJourney(SET_ID, dispatchPages)
@@ -243,14 +245,14 @@ describe('GET Identification details', () => {
 })
 
 describe('POST Identification details', () => {
-  it('Should save each species answers, keeping the dates as day, month and year, and open the addresses page', async () => {
+  it('Should save each species answers, keeping the dates as day, month and year, and open the arrival details page', async () => {
     const result = await driveHandler(post, {
       seed: seedTwoSpeciesOfOneCommodity(),
       payload: typedAnswers
     })
 
     expect(result.response.redirect).toBe(
-      afterSavingOpensAddresses(result.journeyId)
+      afterSavingOpensArrivalDetails(result.journeyId)
     )
     expect(result.after.commodityLines[0]).toMatchObject({
       quantity: '3',

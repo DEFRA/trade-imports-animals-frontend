@@ -149,7 +149,7 @@ describe('section caption — the view model names the section', () => {
       const view = await renderOf(routes, answers)
 
       expect(view.context.caption).toBe(expected)
-      expect(templateSourceOf(view.view)).toContain('sectionCaption(caption')
+      expect(templateSourceOfView(view)).toContain('sectionCaption(caption')
     }
   )
 

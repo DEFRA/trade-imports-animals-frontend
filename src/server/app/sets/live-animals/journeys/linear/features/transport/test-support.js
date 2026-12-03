@@ -24,12 +24,12 @@ import {
 } from '../../../../../../services/transporters/stub/index.js'
 import { FELIS_CATUS_ROW } from '../commodities/search/test-support.js'
 import { transporterAddPage } from './page.js'
-import { OWN_TRANSPORTER_TYPE_REDIRECT_MESSAGE } from './own-transporter-type.js'
+import { OWN_TRANSPORTER_TYPE_REDIRECT_MESSAGE } from '../../../../../../shared/transport-pages/own-transporter-type.js'
 import {
   CANCEL_ACTION,
   CANCEL_LOG_MESSAGE
-} from './transporter-details-save.js'
-import { TRANSPORTER_ADD_IN_PROGRESS } from './transporter-add-session.js'
+} from '../../../../../../shared/transport-pages/transporter-details-save.js'
+import { TRANSPORTER_ADD_IN_PROGRESS } from '../../../../../../shared/transport-pages/transporter-add-session.js'
 
 export const transitAppliesSeed = Object.freeze({
   countryOfOrigin: 'FR',

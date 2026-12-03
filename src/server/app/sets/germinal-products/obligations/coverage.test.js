@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { carriedOnCopy, givenAgainOnCopy, obligations } from './index.js'
 
 describe('the obligations the germinal pages collect', () => {
-  it('names the origin answers, the internal reference, the commodity line with its quantity, packages, weight, donor, dates and identification mark, the temperature, the import reason answers, the system reference number and the five parties', () => {
+  it('names the origin answers, the internal reference, the commodity line with its answers, the import reason answers, the five parties, the transport and arrival answers, the documents and what the consignment is certified for', () => {
     expect(obligations.map((obligation) => obligation.name)).toEqual([
       'poApprovedReferenceNumber',
       'countryOfOrigin',
@@ -30,7 +30,24 @@ describe('the obligations the germinal pages collect', () => {
       'consignor',
       'consignee',
       'importer',
-      'placeOfDestination'
+      'placeOfDestination',
+      'transporterType',
+      'commercialTransporter',
+      'privateTransporter',
+      'meansOfTransport',
+      'transportIdentification',
+      'transportDocumentReference',
+      'transitedCountries',
+      'arrivalDateAtPort',
+      'portOfEntry',
+      'animalsCertifiedFor',
+      'documents',
+      'accompanyingDocumentType',
+      'accompanyingDocumentAttachmentType',
+      'accompanyingDocumentReference',
+      'accompanyingDocumentDateOfIssue',
+      'uploadId',
+      'filename'
     ])
   })
 
@@ -43,6 +60,12 @@ describe('the obligations the germinal pages collect', () => {
   it('declares the system reference number mandatory and system-populated', () => {
     expect(
       obligations.find(({ name }) => name === 'poApprovedReferenceNumber')
+    ).toMatchObject({ status: 'mandatory', system: true })
+  })
+
+  it('declares what the consignment is certified for mandatory and system-populated', () => {
+    expect(
+      obligations.find(({ name }) => name === 'animalsCertifiedFor')
     ).toMatchObject({ status: 'mandatory', system: true })
   })
 
