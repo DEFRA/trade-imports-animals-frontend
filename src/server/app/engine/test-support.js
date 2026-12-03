@@ -480,11 +480,7 @@ export const entriesWithMessageStarting = (logger, text) =>
   logger.entries.filter(({ message }) => message.startsWith(text))
 
 export const expectNoRefusalLogged = (logger) =>
-  expect(
-    logger.entries.filter(({ message }) =>
-      message.startsWith(REFUSAL_LOG_MESSAGE)
-    )
-  ).toEqual([])
+  expect(entriesWithMessageStarting(logger, REFUSAL_LOG_MESSAGE)).toEqual([])
 
 /** The refusal as logged: the journey id and reason as its event, at info unless
  * `level` says otherwise, with the other details and the error codes named in
