@@ -31,10 +31,6 @@ const view = 'shared/declaration-page/template'
 
 const copy = copyFor({ en, cy })
 
-const fields = compose(
-  requiredOneOf('declaration', ['confirmed'], copy.errors.declarationRequired)
-)
-
 const postedConcurrencyToken = (payload) =>
   payload.concurrencyToken == null || payload.concurrencyToken === ''
     ? undefined
@@ -137,6 +133,9 @@ const declare = async (
 ) => {
   const payload = request.payload
   const values = { declaration: payload.declaration ?? '' }
+  const fields = compose(
+    requiredOneOf('declaration', ['confirmed'], copy.errors.declarationRequired)
+  )
   const { errors } = validate(fields, payload)
   if (errors) {
     return render(h, journey, reviewedConcurrencyToken, values, {
