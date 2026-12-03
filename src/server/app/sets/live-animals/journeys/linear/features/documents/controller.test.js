@@ -141,6 +141,8 @@ const TAG_UPLOAD_FAILED = 'Upload failed'
 const TAG_DOWNLOAD_FAILED = 'Download failed'
 const FILE_REQUIRED_MESSAGE = 'Upload a document'
 const FILE_EMPTY_MESSAGE = 'The selected file is empty'
+const RETURNED_UPLOAD_AT_CAPACITY_LINE =
+  'Returned upload refused: the notification is at its document capacity'
 const CONTINUE_AT_CAPACITY_LINE =
   'Continue refused: the notification is at its document capacity'
 const UPLOAD_SESSION_OPENED_LINE = 'Upload session opened'
@@ -531,16 +533,10 @@ describe('documents — leaving the page by the save choice a returned upload ca
     )
 
     expect(result.after.documents).toHaveLength(MAX_DOCUMENTS)
-    expect(
-      linesLogged(
-        result,
-        'Returned upload refused: the notification is at its document capacity'
-      )
-    ).toEqual([
+    expect(linesLogged(result, RETURNED_UPLOAD_AT_CAPACITY_LINE)).toEqual([
       uploadLine({
         level: 'info',
-        message:
-          'Returned upload refused: the notification is at its document capacity',
+        message: RETURNED_UPLOAD_AT_CAPACITY_LINE,
         journeyId: result.session.journeyId,
         uploadId: result.session.uploadId,
         correlationId: result.session.correlationId,
