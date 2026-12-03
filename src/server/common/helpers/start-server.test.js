@@ -1,7 +1,15 @@
 import { getDefaultAutoSelectFamilyAttemptTimeout } from 'node:net'
 import Wreck from '@hapi/wreck'
 
-import { beforeAll, afterAll, describe, expect, test, vi } from 'vitest'
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  test,
+  vi
+} from 'vitest'
 import { statusCodes } from '../constants/status-codes.js'
 import { mockOidcConfig } from '../test-helpers/mock-oidc-config.js'
 import { restoreConfigAfterEach } from '../test-helpers/restore-config-after-each.js'
@@ -33,11 +41,17 @@ import { createServer } from '../../server.js'
 describe('#startServer', () => {
   describe('When server starts', () => {
     let server
+    let keepAliveWhenStarted
     restoreConfigAfterEach(['httpProxy'])
+
+    beforeEach(() => {
+      config.set('httpProxy', null)
+    })
 
     beforeAll(async () => {
       config.set('httpProxy', null)
       server = await startServer()
+      keepAliveWhenStarted = Wreck.agents.http.keepAlive
     })
 
     afterAll(async () => {
@@ -59,7 +73,7 @@ describe('#startServer', () => {
     })
 
     test('installs a keep-alive agent for Wreck calls made without an agent', () => {
-      expect(Wreck.agents.http.keepAlive).toBe(true)
+      expect(keepAliveWhenStarted).toBe(true)
     })
   })
 
