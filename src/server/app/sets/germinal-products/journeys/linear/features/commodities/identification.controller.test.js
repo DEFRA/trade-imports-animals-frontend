@@ -306,11 +306,17 @@ const BLANK_ANSWERS = Object.fromEntries(
   Object.keys(typedAnswers).map((field) => [field, ''])
 )
 
+const fieldOf = (panel, id) =>
+  panel.fields.find((candidate) => (candidate.id ?? candidate.picker.id) === id)
+
 const messageOf = (panel, id) => {
-  const field = panel.fields.find(
-    (candidate) => (candidate.id ?? candidate.picker.id) === id
-  )
+  const field = fieldOf(panel, id)
   return field.errorMessage?.text ?? field.picker?.errorMessage?.text
+}
+
+const valueOf = (panel, id) => {
+  const field = fieldOf(panel, id)
+  return field.value ?? field.picker.value
 }
 
 const summaryOf = ({ view }) =>
@@ -328,6 +334,9 @@ const UNREAL_DATE = '31/02/2026'
 const NO_SUCH_DAY_OR_MONTH_DATE = '99/99/2026'
 const LONG_TEXT = 'x'.repeat(59)
 const SAVING_TEXT = 'Ab 1-/.,é'.padEnd(58, 'z')
+const ONE_DIGIT_PARTS_DATE = '1/9/2026'
+const PAST_DATE = '1/1/1990'
+const FUTURE_DATE = '31/12/2099'
 
 describe('POST Identification details checks', () => {
   it.each([
@@ -346,6 +355,7 @@ describe('POST Identification details checks', () => {
       expect(result.response.statusCode).toBe(400)
       expect(summaryOf(result)).toEqual([[message, `#${field}`]])
       expect(messageOf(panelsOf(result)[0], field)).toBe(message)
+      expect(valueOf(panelsOf(result)[0], field)).toBe(typed)
       expect(result.after.commodityLines[0]).toEqual({
         ...BOS_TAURUS_ROW,
         quantity: '3'
@@ -380,9 +390,9 @@ describe('POST Identification details checks', () => {
   })
 
   it.each([
-    ['a one-digit day and month', '1/9/2026'],
-    ['a past date', '1/1/1990'],
-    ['a future date', '31/12/2099']
+    ['a one-digit day and month', ONE_DIGIT_PARTS_DATE],
+    ['a past date', PAST_DATE],
+    ['a future date', FUTURE_DATE]
   ])(
     'Should save %s as typed for the collection date',
     async (_title, typed) => {
@@ -400,7 +410,7 @@ describe('POST Identification details checks', () => {
 
   it('Should save a production date earlier than the collection date', async () => {
     const result = await postIdentificationAnswers({
-      [COLLECTION_FIELD]: '1/9/2026',
+      [COLLECTION_FIELD]: ONE_DIGIT_PARTS_DATE,
       [PRODUCTION_FIELD]: '1/1/2020'
     })
 
@@ -496,4 +506,61 @@ describe('POST Identification details checks', () => {
       [DONOR_FIELD]: errors.donorNameOrIdMaxLength
     })
   })
+})
+
+const reopen = (saved) =>
+  driveHandler(get, { journeyId: saved.journeyId, seed: saved.after })
+
+const shownValuesOf = (panel) =>
+  panel.fields.map((field) => field.value ?? field.picker.value)
+
+describe('GET Identification details after a save', () => {
+  it.each([
+    ['Save and continue', {}],
+    ['Save and return to overview', { [HUB_EXIT_FIELD]: HUB_EXIT_VALUE }]
+  ])(
+    'Should show the four answers saved with %s again when the page is reopened',
+    async (_button, pressed) => {
+      const saved = await driveHandler(post, {
+        seed: seedTwoSpeciesOfOneCommodity(),
+        payload: { ...typedAnswers, ...pressed }
+      })
+
+      const reopened = await reopen(saved)
+
+      expect(shownValuesOf(panelsOf(reopened)[0])).toEqual([
+        DONOR,
+        '27/3/2026',
+        '2/4/2026',
+        'MARK-5521'
+      ])
+    }
+  )
+
+  it.each([
+    ['a one-digit day and month', ONE_DIGIT_PARTS_DATE, ONE_DIGIT_PARTS_DATE],
+    ['a past date', PAST_DATE, PAST_DATE],
+    ['a future date', FUTURE_DATE, FUTURE_DATE],
+    [
+      'a production date earlier than the collection date',
+      ONE_DIGIT_PARTS_DATE,
+      '1/1/2020'
+    ]
+  ])(
+    'Should save %s with no error and show both dates again as typed when the page is reopened',
+    async (_title, collection, production) => {
+      const saved = await postIdentificationAnswers({
+        [COLLECTION_FIELD]: collection,
+        [PRODUCTION_FIELD]: production
+      })
+
+      const reopened = await reopen(saved)
+
+      expect(saved.view).toBeUndefined()
+      expect(shownValuesOf(panelsOf(reopened)[0]).slice(1, 3)).toEqual([
+        collection,
+        production
+      ])
+    }
+  )
 })
