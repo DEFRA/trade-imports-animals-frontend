@@ -49,16 +49,19 @@ journeys/linear/features/<name>/
 └── <name>.fit.spec.js
 ```
 
-A page whose behaviour another set shares keeps its template and controller
-body in its `shared/<page>/` folder, and the feature group holds the binding
-controller, `page.js`, `evaluation.js` and the copy, as transport does. Name
-the shared template after the page — `<page>/<page>.njk`, not `template.njk` —
-as in
-[`shared/transport-pages/port-of-entry/port-of-entry.njk`](../../../shared/transport-pages/port-of-entry/port-of-entry.njk).
+A page lives in its set's feature folder, complete: controller, template,
+copy, validation, view model and tests. That holds when another set shows the
+same page, even an identical one: each set keeps its own full copy, so one
+set's page can change without touching the other. Never put a page in
+`src/server/app/shared/` and bind it from each set. `shared/` and `lib/` hold
+set-neutral helpers only, such as the layout, the components and macros, the
+kit, validation rules, paging, paths, the trail and copy loading.
 
-A page that stays set-local joins an existing multi-page feature by adding its
-controller and template inside that group, named the same way. Keep the
-browser spec in that group's `fit/` folder.
+If the page joins an existing multi-page feature, add its controller and
+template inside that group, and name the template after the page —
+`<page>/<page>.njk`, not `template.njk` — as in
+[`journeys/linear/features/transport/port-of-entry/port-of-entry.njk`](../journeys/linear/features/transport/port-of-entry/port-of-entry.njk).
+Keep the browser spec in that group's `fit/` folder.
 
 `page.js` exports `{ id, slug, maturity }`, an authored `gate` where the derived gate
 cannot express the page, and `subPage: true` on a page reached only from the
@@ -255,7 +258,7 @@ and its Back comes from `kit.trailBackLink()`. See
 Add the page's rows to the matching check-answers card and their row labels to
 both check-answers copy bundles. A value label that the page itself already
 shows is read from that feature's label function (for example
-`meansOfTransportLabel` in `shared/transport-pages`), never copied into the check-answers copy. Value
+`meansOfTransportLabel`), never copied into the check-answers copy. Value
 labels only the review shows go in the check-answers copy bundles.
 
 The card heading carries the Change link for the answers inside the card.
@@ -273,7 +276,7 @@ the fit assertion "one Change link per card, named for its card, in card order, 
 fails. A card repeated once per collection entry has no `hidden.cards.<cardId>`
 leaf: each card's hidden suffix is built from its own title, as `copy.hidden.document(n)`
 does in
-[`shared/review-page/cards/documents.js`](../../../shared/review-page/cards/documents.js).
+[`check-answers/view-model/cards/documents.js`](../journeys/linear/features/check-answers/view-model/cards/documents.js).
 Extend
 [`journeys/linear/features/check-answers/check-answers.fit.spec.js`](../journeys/linear/features/check-answers/check-answers.fit.spec.js).
 
@@ -314,10 +317,10 @@ For the component route:
 For the feature entry route:
 
 1. Add a feature entry module, following
-   [`shared/documents-page/client/index.js`](../../../shared/documents-page/client/index.js).
+   [`journeys/linear/features/documents/client/index.js`](../journeys/linear/features/documents/client/index.js).
 2. Add a named `entry` to the repo-root `webpack.config.js`.
 3. Load it in the template with `getAssetPath('<entry>.js')`, following
-   [`shared/documents-page/template.njk`](../../../shared/documents-page/template.njk).
+   [`journeys/linear/features/documents/template.njk`](../journeys/linear/features/documents/template.njk).
 
 If the webpack entry is missing, the template renders and the bundle returns a
 silent 404.

@@ -20,13 +20,13 @@ function of the sentence-cased transporter name.
 
 The address pickers' Welsh results count is a machine draft as well. A
 translator must review it in
-`shared/consignment-addresses/party-picker/copy/copy.cy.js`, where it is a function of
+`journeys/linear/features/addresses/copy/copy.cy.js`, where it is a function of
 the number shown and the total.
 
 The declaration's Welsh responsibility bullets both complete the "nes iddo naill
 ai:" lead-in, so both take the soft-mutated form: glirio (clirio) and gyrraedd
 (cyrraedd). A translator must review them in
-`shared/declaration-page/copy/copy.cy.js`.
+`journeys/linear/features/declaration/copy/copy.cy.js`.
 
 The Welsh document-type labels are machine drafts. A translator must review all
 thirteen in `journeys/linear/features/documents/copy/copy.cy.js`, which the

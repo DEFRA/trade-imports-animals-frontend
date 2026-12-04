@@ -190,7 +190,10 @@ name the set without importing the whole composition root.
 ## 3. Build the set's own layers
 
 Create `sets/<set-id>/` with its obligations manifest, its journey config, its
-flow modules and its features, following the `live-animals` tree. Its cookie
+flow modules and its features, following the `live-animals` tree. Each page the
+set shows lives in the set's own feature folder, complete, even when another set
+already has the same page: copy that set's page in rather than moving it to
+`shared/`, which holds set-neutral helpers only. Its cookie
 names must be its own — all five of them. The prefix is the camelCase form of
 the kebab-case `<set-id>` from step 1, so `live-animals` gives
 `liveAnimalsKnownJourneys`. The shipped values are in

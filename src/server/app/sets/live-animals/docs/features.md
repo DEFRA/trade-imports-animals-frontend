@@ -52,9 +52,8 @@ User-facing text lives in English and Welsh copy modules beside the feature. A
 template extends `shared/layout.njk`. The layout resolves from the
 `src/server/app` Nunjucks root. A feature's own template is named under the
 journey prefix from [`journeys/linear/config.js`](../journeys/linear/config.js):
-`live-animals/journeys/linear`. A feature that binds a shared page (the
-declaration, the transport pages, the notification actions under
-`shared/notification-actions`) renders that shared page's view.
+`live-animals/journeys/linear`. Every page this set shows lives in its own
+feature folder, complete, even when another set shows the same page.
 
 [`src/server/app/copy-convention.test.js`](../../../copy-convention.test.js) requires
 a complete copy folder for a templated feature.
@@ -101,9 +100,9 @@ See [Journey flow and gates](journey-flow-and-gates.md).
 
 Collections use hand-written controllers over generic engine operations.
 
-- [`shared/documents-page/controller.js`](../../../shared/documents-page/controller.js), bound by [`documents/controller.js`](../journeys/linear/features/documents/controller.js),
+- [`documents/controller.js`](../journeys/linear/features/documents/controller.js)
   keeps its entry form and read-back list on one page.
-- [`shared/commodity-search-page/controller.js`](../../../shared/commodity-search-page/controller.js), bound for this set by [`commodities/search/search.controller.js`](../journeys/linear/features/commodities/search/search.controller.js),
+- [`commodities/search/search.controller.js`](../journeys/linear/features/commodities/search/search.controller.js)
   reconciles selected lines before the details page edits them. Its results
   route renders only the results, for the page's multi-select search to swap
   in. What it stores is set out in the

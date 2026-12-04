@@ -15,12 +15,12 @@ scope, service-backed options, validation, persistence and check-answers rows.
 - [`obligations/sections/origin.js`](../obligations/sections/origin.js)
 - [`journeys/linear/features/origin/evaluation.js`](../journeys/linear/features/origin/evaluation.js)
 - [`journeys/linear/features/origin/controller.js`](../journeys/linear/features/origin/controller.js)
-- [`shared/origin-page/template.njk`](../../../shared/origin-page/template.njk)
+- [`journeys/linear/features/origin/template.njk`](../journeys/linear/features/origin/template.njk)
 - [`journeys/linear/features/origin/copy/copy.en.js`](../journeys/linear/features/origin/copy/copy.en.js)
 - [`journeys/linear/features/origin/copy/copy.cy.js`](../journeys/linear/features/origin/copy/copy.cy.js)
 - [`journeys/linear/features/origin/controller.test.js`](../journeys/linear/features/origin/controller.test.js)
 - [`journeys/linear/features/origin/origin.fit.spec.js`](../journeys/linear/features/origin/origin.fit.spec.js)
-- [`shared/review-page/cards/origin-of-import.js`](../../../shared/review-page/cards/origin-of-import.js)
+- [`journeys/linear/features/check-answers/view-model/cards/consignment/origin-of-import.js`](../journeys/linear/features/check-answers/view-model/cards/consignment/origin-of-import.js)
 - [`src/server/app/services/persistence/records/notification-mapper/mapper-a/sections/origin.js`](../../../services/persistence/records/notification-mapper/mapper-a/sections/origin.js)
 
 Read [`journeys/linear/features/cph-number/controller.js`](../journeys/linear/features/cph-number/controller.js)
@@ -162,14 +162,11 @@ copy test.
 
 ## 5. Add the check-answers row
 
-Add the row to the matching card. Cards shared between sets (arrival details,
-transport details, documents, origin of import and main import reason) are in
-[`shared/review-page/cards/`](../../../shared/review-page/cards/). Set-local
-cards (addresses, consignment) are under
+Add the row to the matching card under
 [`journeys/linear/features/check-answers/view-model/cards/`](../journeys/linear/features/check-answers/view-model/index.js).
 Add its label to both check-answers copy bundles. A value label that the
 feature's own page already shows is read from that feature's label function
-(for example `meansOfTransportLabel` in `shared/transport-pages`, given the set's transport copy), never copied
+(for example `meansOfTransportLabel` in the transport feature), never copied
 into the check-answers copy. Value labels only the review shows go in the
 check-answers copy bundles.
 
@@ -211,10 +208,10 @@ holds the steps for the component route.
 For the feature entry route:
 
 1. Put its entry module under the feature, following
-   [`shared/documents-page/client/index.js`](../../../shared/documents-page/client/index.js).
+   [`journeys/linear/features/documents/client/index.js`](../journeys/linear/features/documents/client/index.js).
 2. Add a named `entry` in the repo-root `webpack.config.js`.
 3. Load that entry from the template with `getAssetPath('<entry>.js')`, following
-   [`shared/documents-page/template.njk`](../../../shared/documents-page/template.njk).
+   [`journeys/linear/features/documents/template.njk`](../journeys/linear/features/documents/template.njk).
 
 Without the webpack entry, the template still renders but the bundle returns a 404. The failure is easy to miss.
 

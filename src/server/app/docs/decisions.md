@@ -12,6 +12,18 @@ Controllers call small functions from `shared/`, `lib/`, `engine/` and `flow/`.
 Those modules do not discover features or import a set. L1 supplies set and journey
 policy through explicit configuration seams.
 
+## Pages belong to their set
+
+Each set keeps its own full copy of every page it shows: controller, template,
+copy, validation, view model and tests, in its journey's feature folder. The
+copy stays even when two sets' pages are identical, so one set's page can change
+without touching the other. A page is never moved into `shared/` and bound by
+each set, and shared code takes no per-set flag, hook, option or branch: that
+grows into one page with a conditional for every set. `shared/` and `lib/` hold
+set-neutral helpers only, such as the layout, components and macros, the kit,
+validation rules, paging, paths, the trail and copy loading. The duplication
+between sets is intended, so SonarCloud's duplication check skips `sets/`.
+
 ## The model owns applicability; the journey owns sequence
 
 The obligation evaluator decides what is in scope and whether it is mandatory or

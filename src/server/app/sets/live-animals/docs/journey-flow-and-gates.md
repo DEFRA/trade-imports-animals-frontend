@@ -105,7 +105,7 @@ token no longer matches and the trader goes back to the review with the
 "notification has been updated" banner (`?staleAction=1`).
 
 The review's GET also records the token in the session
-(`shared/review-page/reviewed.js`), and both declaration steps require the posted
+(`check-answers/reviewed.js`), and both declaration steps require the posted
 token to match it, so a token copied off another page cannot reach the
 declaration without the review. A refused Continue or Submit goes back with
 `?refused=1`, which moves focus to the review's error summary; the review names
@@ -114,10 +114,10 @@ every refusal itself, still-scanning documents included.
 That puts the cost on the pages, not the hub: a page behind a row has to render
 and save sensibly when nothing else has been answered. Where there is genuinely
 nothing to ask yet the page says so itself — the consignment-details page
-([`controller.js`](../../../shared/consignment-details-page/controller.js))
+([`consignment-details.controller.js`](../journeys/linear/features/commodities/consignment-details/consignment-details.controller.js))
 redirects to the commodity question when the notification holds no line, and
 the transit countries page
-([`controller.js`](../../../shared/transport-pages/transit-countries/controller.js))
+([`transit-countries.controller.js`](../journeys/linear/features/transport/transit-countries/transit-countries.controller.js))
 sends a load or any submit to the overview, saving nothing, when the means of
 transport leaves transit countries out of scope.
 

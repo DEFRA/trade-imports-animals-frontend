@@ -50,8 +50,14 @@ The reusable code lives in these directories:
 - `flow/` — dispatch, gates, prerequisites, navigation, the entry guard, the task row status rule, the stored-answer row and card validity, the section caption lookup and injected journey policy
 - `services/` — IO adapters and reference-data services
 - `lib/` — small generic helpers, including validation
-- `shared/` — common controller and template support, the notification list rules in `shared/notification-list/` (sort, paging, search, row view model and actions), the consignment addresses page, party pickers, party edit pages and address-return page in `shared/consignment-addresses/`, the main import reason page in `shared/import-reason-page/` and the commodity search page in `shared/commodity-search-page/`, the Commodity details page in `shared/consignment-details-page/`, the review page's rows, template, view header, cards (origin of import, main import reason, arrival details, transport details and documents) and card errors in `shared/review-page/`, the overview page in `shared/overview-page/`, the total card macro in `shared/commodity-total.njk`, the arrival details (`port-of-entry/`), transit countries, transporter list, transporter add, commercial transporter details and private transporter details pages in `shared/transport-pages/`, the Upload documents page and its client entry in `shared/documents-page/`, the declaration page in `shared/declaration-page/`, the confirmation page in `shared/confirmation-page/` and the amend, cancel-amend, delete and copy pages with their summary in `shared/notification-actions/`, which each set binds with its own page, copy and offered lists
+- `shared/` — set-neutral controller and template support: the layout, error summary, save actions and section caption templates, the kit, copy loading, paging, paths, the trail and set context
 - `analysis/` — journey simulation and reachability tooling
+
+Pages belong to their set. Each set keeps its own full copy of every page it
+shows — controller, template, copy, validation, view model and tests — in its
+journey's feature folder, even when another set shows an identical page.
+`shared/` and `lib/` never hold a page, and shared code takes no per-set flag,
+hook, option or branch.
 
 `src/shared/` holds pure helpers that both the browser bundle (`src/client/`) and the server import, such as `escape-html.js`.
 
@@ -249,10 +255,10 @@ named reason or ids the branch decided on as further keys of the options.
 
 `fieldErrors` is an optional map of field key to the message the page shows; it
 fills `errorCodes` (the keys, never the messages). The
-[documents page](../shared/documents-page/controller.js)
+[documents page](../sets/live-animals/journeys/linear/features/documents/controller.js)
 passes it when scans are not cleared, because the user cannot correct that on
 the page. The
-[consignment-details removal](../shared/consignment-details-page/remove/post-remove.js)
+[consignment-details removal](../sets/live-animals/journeys/linear/features/commodities/consignment-details/remove/post-remove.js)
 of a line that is not there is the example of a refusal that passes its reason.
 
 `kit.recoverableSave()` takes the request and logs every save fallback once at
@@ -270,7 +276,7 @@ A refusal answered by a redirect logs its own named line with the journey id
 and the reason.
 
 The canonical example is the declaration refusal in
-[`declaration-page/controller.js`](../shared/declaration-page/controller.js):
+[`declaration/controller.js`](../sets/live-animals/journeys/linear/features/declaration/controller.js):
 
 ```js
 request.logger.info(

@@ -8,7 +8,7 @@ including a field that applies to only some instances.
 
 Three live collections show the shape:
 
-- [`shared/documents-page/controller.js`](../../../shared/documents-page/controller.js) — a top-level collection as a
+- [`journeys/linear/features/documents/controller.js`](../journeys/linear/features/documents/controller.js) — a top-level collection as a
   single-page add-another loop: the entry form and the read-back table sit on
   one page.
 - [`journeys/linear/features/commodities/evaluation.js`](../journeys/linear/features/commodities/evaluation.js) — a top-level collection
@@ -127,16 +127,7 @@ helper from [`src/server/app/model/obligations/helpers/index.js`](../../../model
 no new syntax on the obligation itself:
 
 ```js
-export const numberOfPackages = numberOfPackagesFor(packageCountCommodityCodes)
-```
-
-`numberOfPackagesFor` is in
-[`shared/obligations/commodity-line.js`](../../../shared/obligations/commodity-line.js).
-A set builds its own obligation from its own package-count list, and the
-definition is:
-
-```js
-export const numberOfPackagesFor = (packageCountCommodityCodes) => ({
+export const numberOfPackages = {
   id: '252a3b4c-5d6e-4b82-8f01-5bc2d3e4f507',
   name: 'numberOfPackages',
   within: commodityLine,
@@ -144,8 +135,12 @@ export const numberOfPackagesFor = (packageCountCommodityCodes) => ({
   applyTo: allowListed(commodityCode, packageCountCommodityCodes, null, [
     numberOfPackagesReason
   ])
-})
+}
 ```
+
+Each set declares its own commodity line obligations in its own
+`obligations/sections/` folder, as this set does in
+[`obligations/sections/commodities/lines.js`](../obligations/sections/commodities/lines.js).
 
 `allowListed(gate, values, gatedParentGroup, reasons)` scopes the field to the
 instances whose gate value is on the allow list. The **gated parent group**
@@ -207,7 +202,7 @@ controller builds its own rows over those facts.
 
 ### The single-page loop (entry form + read-back on one page)
 
-[`controller.js`](../../../shared/documents-page/controller.js), bound by [`journeys/linear/features/documents/controller.js`](../journeys/linear/features/documents/controller.js), is
+[`journeys/linear/features/documents/controller.js`](../journeys/linear/features/documents/controller.js) is
 the page the flow knows about. It declares the group it collects and renders
 both the entry form and the read-back table on one page, with a per-row Remove
 button:
@@ -219,7 +214,7 @@ export const meta = { ...page, collects: ['documents'] }
 While the add form is open, none of this loop's save buttons post to this
 service. The entry carries a file, so every save button posts to a session on
 the upload service, resolved as the page is rendered by
-[`handlers/add-form-session.js`](../../../shared/documents-page/handlers/add-form-session.js):
+[`handlers/add-form-session.js`](../journeys/linear/features/documents/handlers/add-form-session.js):
 the session this page view already opened where the request carries its handle
 and no file has reached that session yet, and a newly opened one otherwise,
 registered against the notification. The
@@ -298,7 +293,7 @@ scan is still checking does not hold any of them; only one the scan rejected
 holds the trader on the page. An entry is started by any of its reference,
 type, date of issue or a chosen file:
 `startsADocument` in
-[`form/payload.js`](../../../shared/documents-page/form/payload.js) owns
+[`form/payload.js`](../journeys/linear/features/documents/form/payload.js) owns
 that rule. A started entry is refused on every save button rather than dropped:
 the refusal keeps every answer typed, says what is missing, and adds nothing. A
 form with no started entry is left unclaimed, and the browser goes on by its
@@ -341,9 +336,9 @@ forms; each delegates to the `…At` form with a single-segment path
 ### The batch split (search page + consolidated details page)
 
 The commodities collection uses two pages. The SEARCH page
-([`shared/commodity-search-page/controller.js`](../../../shared/commodity-search-page/controller.js), bound by the live set in [`journeys/linear/features/commodities/search/search.controller.js`](../journeys/linear/features/commodities/search/search.controller.js))
+([`journeys/linear/features/commodities/search/search.controller.js`](../journeys/linear/features/commodities/search/search.controller.js))
 declares the group in `collects` and, on save, hands the chosen search rows to
-[`actions/commit-selection.js`](../../../shared/commodity-search-page/actions/commit-selection.js),
+[`actions/commit-selection.js`](../journeys/linear/features/commodities/search/actions/commit-selection.js),
 which reconciles one line per chosen search row (a commodity code plus a Latin
 name) in a single write, then clears the stored search rows:
 
@@ -362,11 +357,9 @@ search results the page showed.
 
 `reconcileEntriesAt` keys existing instances by `keyOf`, keeps a still-selected
 line's data (including its nested identifier records), and drops a deselected
-line with wipe semantics. The CONSOLIDATED DETAILS page is the shared
-[`shared/consignment-details-page/controller.js`](../../../shared/consignment-details-page/controller.js),
-bound by the live set in
-[`journeys/linear/features/commodities/consignment-details/consignment-details.controller.js`](../journeys/linear/features/commodities/consignment-details/consignment-details.controller.js).
-It collects nothing (`collects: []`), renders the selected-commodities table with a
+line with wipe semantics. The CONSOLIDATED DETAILS page
+([`journeys/linear/features/commodities/consignment-details/consignment-details.controller.js`](../journeys/linear/features/commodities/consignment-details/consignment-details.controller.js))
+collects nothing (`collects: []`), renders the selected-commodities table with a
 per-commodity Remove and an Add-another link, and saves every line's questions
 in one `state.commit` inside `kit.recoverableSave`, writing the cleaned value of each question.
 
