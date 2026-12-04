@@ -138,7 +138,9 @@ test.describe('germinal origin', () => {
     await expect(
       page.getByRole('link', { name: copy.errors.countryRequired })
     ).toBeVisible()
-    await expect(page).toHaveTitle(/^Error: /)
+    await expect(page).toHaveTitle(
+      `${sharedCopy.layout.errorTitlePrefix}${copy.title} - ${sharedCopy.layout.serviceName} - GOV.UK`
+    )
   })
 
   test('keeps the saved answers when the page is opened again', async ({

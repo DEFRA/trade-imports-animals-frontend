@@ -33,7 +33,7 @@ test.describe('germinal amend feature', () => {
     page
   }) => {
     await expect(page).toHaveTitle(
-      new RegExp(`^${reference} - Import notification service`)
+      `${reference} - Import notification service - GOV.UK`
     )
     await expect(amendLink(page)).toHaveAttribute(
       'href',
@@ -90,6 +90,17 @@ test.describe('germinal amend feature', () => {
       sharedCopy.journeyStrip.cancelAmend,
       sharedCopy.notificationActions.delete.text
     ])
+  })
+
+  test('titles the review of an amendment Review your notification', async ({
+    page
+  }) => {
+    await amendLink(page).click()
+    await page.getByRole('button', { name: copy.confirmButton }).click()
+
+    await expect(page).toHaveTitle(
+      `${reviewCopy.title} - Import notification service - GOV.UK`
+    )
   })
 
   test('No, cancel and Back return to the view with the notification still submitted', async ({
