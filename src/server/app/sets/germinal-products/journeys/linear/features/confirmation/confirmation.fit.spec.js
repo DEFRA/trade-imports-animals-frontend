@@ -27,6 +27,9 @@ test.describe('germinal confirmation', () => {
       page.getByRole('heading', { name: copy.outstanding.heading })
     ).toBeVisible()
     await expect(
+      page.getByText(copy.outstanding.intro, { exact: true })
+    ).toBeVisible()
+    await expect(
       page.getByText(copy.outstanding.documents, { exact: true })
     ).toBeVisible()
   })
