@@ -28,13 +28,13 @@ import {
 import { dispatchPages } from '../index.js'
 
 import * as declaration from './controller.js'
-import { DECLARATION_REFUSAL } from '../../../../../../shared/declaration-page/controller.js'
+import { DECLARATION_REFUSAL } from './controller.js'
 import {
   continueRequest,
   declarationRoutesFromReview,
   reviewedState
 } from './test-support.js'
-import { copy as declarationCopy } from '../../../../../../shared/declaration-page/copy/copy.en.js'
+import { copy as declarationCopy } from './copy/copy.en.js'
 import { flowOnlyAnswersCookie } from '../../../../../../engine/persistence/session.js'
 
 const post = postHandlerOf(declaration)
@@ -147,7 +147,9 @@ describe('#declaration', () => {
     it('Should render the declaration carrying the token the review was rendered with', async () => {
       const result = await drivePost({ step: 'review' })
 
-      expect(result.view.view).toBe('shared/declaration-page/template')
+      expect(result.view.view).toBe(
+        'live-animals/journeys/linear/features/declaration/template'
+      )
       expect(result.view.context.concurrencyToken).toBe(
         result.reviewedConcurrencyToken
       )
@@ -469,7 +471,9 @@ describe('#declaration submit against the real records adapter', () => {
       expect(result.view.context.values).toEqual({
         declaration: 'confirmed'
       })
-      expect(result.view.view).toBe('shared/declaration-page/template')
+      expect(result.view.view).toBe(
+        'live-animals/journeys/linear/features/declaration/template'
+      )
       expectOneSaveFallbackLogged(result.logger, {
         journeyId: result.journeyId
       })

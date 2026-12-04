@@ -12,7 +12,7 @@ import { copy as documentsCopy } from '../src/server/app/sets/germinal-products/
 import { copy as overviewCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/hub/copy/copy.en.js'
 import { copy as reviewCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/check-answers/copy/copy.en.js'
 import { copy as amendCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/amend/copy/copy.en.js'
-import { copy as declarationCopy } from '../src/server/app/shared/declaration-page/copy/copy.en.js'
+import { copy as declarationCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/declaration/copy/copy.en.js'
 import { copy as sharedAppCopy } from '../src/server/app/shared/copy.en.js'
 import { copy as confirmationCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/confirmation/copy/copy.en.js'
 import { PARTIES } from '../src/server/app/sets/germinal-products/journeys/linear/features/addresses/parties.js'

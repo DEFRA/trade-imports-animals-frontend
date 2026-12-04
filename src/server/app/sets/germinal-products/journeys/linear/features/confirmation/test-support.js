@@ -1,15 +1,16 @@
-import { nunjucksConfig } from '../../../../config/nunjucks/nunjucks.js'
+import { nunjucksConfig } from '../../../../../../../../config/nunjucks/nunjucks.js'
 import {
   documentOf,
   trimmedTextOf
-} from '../../../common/test-helpers/document-of.js'
-import { copy as sharedCopy } from '../copy.en.js'
+} from '../../../../../../../common/test-helpers/document-of.js'
+import { copy as sharedCopy } from '../../../../../../shared/copy.en.js'
+import { TEMPLATES } from '../../config.js'
 
 const environment = nunjucksConfig.options.compileOptions.environment
 
 export const renderConfirmation = (context) =>
   documentOf(
-    environment.render('shared/confirmation-page/template.njk', {
+    environment.render(`${TEMPLATES}/features/confirmation/template.njk`, {
       pageTitle: context.copy.title,
       sharedCopy,
       userSession: { isAuthenticated: true, displayName: 'Sam Example' },

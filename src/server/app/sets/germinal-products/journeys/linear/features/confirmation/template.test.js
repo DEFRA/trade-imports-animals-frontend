@@ -1,51 +1,19 @@
 import { describe, expect, it } from 'vitest'
 
-import { trimmedTextOf } from '../../../common/test-helpers/document-of.js'
+import { trimmedTextOf } from '../../../../../../../common/test-helpers/document-of.js'
 import {
   elementsUnderHeading,
   headingsOf,
   renderConfirmation
 } from './test-support.js'
+import { copy } from './copy/copy.en.js'
 
 const CUSTOMS_ENQUIRIES_HREF =
   'https://www.gov.uk/government/organisations/hm-revenue-customs/contact/customs-international-trade-and-excise-enquiries'
 const CALL_CHARGES_HREF = 'https://www.gov.uk/call-charges'
 
-const copy = {
-  title: 'Submitted',
-  panel: { title: 'Submitted', referencePrefix: 'Your reference number' },
-  outstanding: {
-    heading: 'Before the consignment is imported',
-    intro: 'You still need to:'
-  },
-  transporting: {
-    heading: 'Transporting the consignment',
-    paragraphs: ['First transport paragraph.', 'Second transport paragraph.'],
-    bullets: ['First transport bullet', 'Second transport bullet']
-  },
-  viewOrAmend: {
-    heading: 'How to view or amend this notification',
-    body: 'View or change it from your dashboard.',
-    dashboardLink: 'Return to your dashboard',
-    createButton: 'Create a new notification'
-  },
-  help: {
-    heading: 'Getting help',
-    importsEmailPrefix: 'For help, email',
-    importsEmail: 'help@example.test',
-    technicalHelp: 'For technical help:',
-    telephone: 'Telephone: 0000',
-    emailPrefix: 'Email:',
-    openingHours: 'Monday to Friday',
-    customsPrefix: 'For customs help,',
-    customsLink: 'contact HMRC',
-    callCharges: 'Find out about call charges',
-    opensInNewTab: '(opens in a new tab)'
-  }
-}
-
-const render = (outstandingItems, copyOverride = copy) =>
-  renderConfirmation({ copy: copyOverride, outstandingItems })
+const render = (outstandingItems) =>
+  renderConfirmation({ copy, outstandingItems })
 
 const firstContaining = (document, selector, text) =>
   [...document.querySelectorAll(selector)].find(({ textContent }) =>
@@ -58,16 +26,18 @@ const ownTextOf = (element) =>
     .map(({ textContent }) => textContent)
     .join('')
 
+const PANEL = '.govuk-panel'
+
 const SECTIONS_WITH_NOTHING_OUTSTANDING = [
   copy.transporting.heading,
   copy.viewOrAmend.heading,
   copy.help.heading
 ]
 
-describe('confirmation template panel', () => {
+describe('germinal confirmation template panel', () => {
   it('Should follow the panel with what the trader still has to do', () => {
-    const afterPanel = render(['an item']).querySelector(
-      '.govuk-panel'
+    const afterPanel = render([copy.outstanding.documents]).querySelector(
+      PANEL
     ).nextElementSibling
 
     expect(afterPanel.matches('h2')).toBe(true)
@@ -75,9 +45,7 @@ describe('confirmation template panel', () => {
   })
 
   it('Should follow the panel with the transport guidance when nothing is outstanding', () => {
-    const afterPanel = render([]).querySelector(
-      '.govuk-panel'
-    ).nextElementSibling
+    const afterPanel = render([]).querySelector(PANEL).nextElementSibling
 
     expect(afterPanel.matches('h2')).toBe(true)
     expect(trimmedTextOf(afterPanel)).toBe(copy.transporting.heading)
@@ -90,7 +58,7 @@ describe('confirmation template panel', () => {
   })
 })
 
-describe('confirmation template outstanding-work section', () => {
+describe('germinal confirmation template outstanding-work section', () => {
   it('Should list what the trader still owes when something is outstanding', () => {
     const document = render(['first thing', 'second thing'])
     const intro = document.querySelector('main h2').nextElementSibling
@@ -113,29 +81,15 @@ describe('confirmation template outstanding-work section', () => {
   })
 })
 
-describe('confirmation template transporting section', () => {
-  it('Should render each paragraph then the bullets of the copy it is given', () => {
+describe('germinal confirmation template transporting section', () => {
+  it('Should render each transport paragraph and no list', () => {
     expect(elementsUnderHeading(render([]), copy.transporting.heading)).toEqual(
-      [
-        ...copy.transporting.paragraphs.map((text) => ['P', text]),
-        ['UL', copy.transporting.bullets]
-      ]
+      copy.transporting.paragraphs.map((text) => ['P', text])
     )
-  })
-
-  it('Should render no list when the copy gives no bullets', () => {
-    const { bullets: _dropped, ...transporting } = copy.transporting
-
-    expect(
-      elementsUnderHeading(
-        render([], { ...copy, transporting }),
-        copy.transporting.heading
-      )
-    ).toEqual(copy.transporting.paragraphs.map((text) => ['P', text]))
   })
 })
 
-describe('confirmation template view-or-amend section', () => {
+describe('germinal confirmation template view-or-amend section', () => {
   it('Should link back to the dashboard', () => {
     const link = firstContaining(
       render([]),
@@ -173,7 +127,7 @@ describe('confirmation template view-or-amend section', () => {
   })
 })
 
-describe('confirmation template help section', () => {
+describe('germinal confirmation template help section', () => {
   it.each([
     ['contact HMRC', copy.help.customsLink, CUSTOMS_ENQUIRIES_HREF],
     ['call charges', copy.help.callCharges, CALL_CHARGES_HREF]

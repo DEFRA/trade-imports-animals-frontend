@@ -30,7 +30,7 @@ import { copy as checkAnswersCopy } from '../check-answers/copy/copy.en.js'
 import { copy as documentsCopy } from '../documents/copy/copy.en.js'
 import { copy as hubCopy } from '../hub/copy/copy.en.js'
 import { copy as reviewPageCopy } from '../../../../../../shared/review-page/copy/copy.en.js'
-import { copy } from '../../../../../../shared/declaration-page/copy/copy.en.js'
+import { copy } from './copy/copy.en.js'
 
 const SUBMIT_BUTTON = 'form button[type="submit"]'
 const REVIEW_URL = urlUnderBase('/notifications/[^/]+/notification-view')

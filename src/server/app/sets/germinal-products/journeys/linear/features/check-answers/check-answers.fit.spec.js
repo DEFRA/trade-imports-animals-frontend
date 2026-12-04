@@ -15,7 +15,7 @@ import { formSubmittedBy } from '../../../../../../../../../fit/notification-act
 import { copy as sharedCopy } from '../../../../../../shared/copy.en.js'
 import { CHED_TYPE_CODE } from '../../../../../../shared/review-page/view-header.js'
 import { copy as commoditiesCopy } from '../commodities/copy/copy.en.js'
-import { copy as declarationCopy } from '../../../../../../shared/declaration-page/copy/copy.en.js'
+import { copy as declarationCopy } from '../declaration/copy/copy.en.js'
 import { copy } from './copy/copy.en.js'
 
 test.describe('germinal review', () => {

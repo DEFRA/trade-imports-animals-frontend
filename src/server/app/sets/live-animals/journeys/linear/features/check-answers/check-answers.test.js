@@ -2157,7 +2157,9 @@ describe(`${SUITE} — Continue to the declaration`, () => {
   it('Should show the declaration once the notification is complete', async () => {
     const { view } = await continueFromReview(fullSeed)
 
-    expect(view.view).toBe('shared/declaration-page/template')
+    expect(view.view).toBe(
+      'live-animals/journeys/linear/features/declaration/template'
+    )
   })
 
   it('Should refuse Continue while a referenced role is outstanding', async () => {
@@ -2202,7 +2204,9 @@ describe(`${SUITE} — Continue to the declaration`, () => {
       }
     )
 
-    expect(view.view).toBe('shared/declaration-page/template')
+    expect(view.view).toBe(
+      'live-animals/journeys/linear/features/declaration/template'
+    )
   })
 
   it('Should not name a species not listed under its code until Continue is refused', async () => {

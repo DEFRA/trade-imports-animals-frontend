@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { itHoldsCopyAtEveryLeaf } from '../../../engine/copy-test-support.js'
+import { itHoldsCopyAtEveryLeaf } from '../../../../../../../engine/copy-test-support.js'
 import { copy } from './copy.en.js'
 import { copy as copyCy } from './copy.cy.js'
 

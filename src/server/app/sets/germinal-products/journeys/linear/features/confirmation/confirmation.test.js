@@ -13,7 +13,7 @@ import {
   headingsOf,
   outstandingItemsOf,
   renderConfirmation
-} from '../../../../../../shared/confirmation-page/test-support.js'
+} from './test-support.js'
 import { useGerminalProductsSet } from '../../../../test-support.js'
 import { dispatchPages } from '../index.js'
 import { routes } from './controller.js'
