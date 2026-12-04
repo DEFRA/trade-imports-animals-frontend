@@ -1,5 +1,6 @@
 import { escapeAndBoldMatches } from '../../common/helpers/bold-matches.js'
 
+const FIRST_PAGE = 1
 const TYPING_PAUSE_MS = 200
 const RESULTS_SELECTOR = '[data-transporter-results]'
 
@@ -76,7 +77,7 @@ class TransporterFilter {
 
   urlForSearch() {
     const url = new URL(window.location.href)
-    url.searchParams.delete('page')
+    url.searchParams.set('page', String(FIRST_PAGE))
     if (this.searchBox.value) {
       url.searchParams.set('search', this.searchBox.value)
     } else {
@@ -127,10 +128,16 @@ class TransporterFilter {
         })
       }
     } catch (error) {
-      if (error.name !== 'AbortError') {
-        window.location.assign(url)
+      const supersededOrAborted =
+        error.name === 'AbortError' || thisRequest !== this.latestRequest
+      if (!supersededOrAborted) {
+        this.leaveForServer(url)
       }
     }
+  }
+
+  leaveForServer(url) {
+    window.location.assign(url)
   }
 
   listenToTyping() {

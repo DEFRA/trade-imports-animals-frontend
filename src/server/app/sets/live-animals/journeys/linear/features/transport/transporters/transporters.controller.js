@@ -47,6 +47,9 @@ const availableTransporters = async (request) =>
 
 const isSearchAction = (payload) => payload.action === 'search'
 
+const firstValueOf = (queryValue) =>
+  Array.isArray(queryValue) ? queryValue[0] : queryValue
+
 const askedPageOf = (request, requestedPage) => {
   const asked = pageAskedFor(requestedPage)
   if (asked === undefined && requestedPage !== undefined) {
@@ -217,7 +220,8 @@ const get = async (request, h) => {
       narrowBy: search,
       page: askedPageOf(request, request.query.page),
       selectedId:
-        request.query.selected ?? (await selectedIdFor(request, answers))
+        firstValueOf(request.query.selected) ??
+        (await selectedIdFor(request, answers))
     },
     { errors, successBanner }
   )
