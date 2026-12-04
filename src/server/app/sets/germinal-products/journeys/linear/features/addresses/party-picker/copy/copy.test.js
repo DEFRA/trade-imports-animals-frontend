@@ -1,13 +1,45 @@
 import { describe, expect, it } from 'vitest'
 
-import { itHoldsCopyAtEveryLeaf } from '../../../../../../../../engine/copy-test-support.js'
+import {
+  itHoldsCopyAtEveryLeaf,
+  sampleText
+} from '../../../../../../../../engine/copy-test-support.js'
+import { leaves } from '../../../../../../../../shared/copy-leaves.js'
 import { copy as sectionCaptionsEn } from '../../../../flow/section-captions/copy/copy.en.js'
 import { copy as sectionCaptionsCy } from '../../../../flow/section-captions/copy/copy.cy.js'
+import { copy as addressesEn } from '../../copy/copy.en.js'
+import { copy as addressesCy } from '../../copy/copy.cy.js'
 import { copy } from './copy.en.js'
 import { copy as copyCy } from './copy.cy.js'
 
+const SAMPLE_ARGUMENTS = ['sample', 'sample']
+
+const textAtEveryLeaf = (bundle) =>
+  new Map(
+    leaves(bundle).map(({ path, value }) => [
+      path,
+      sampleText(value, SAMPLE_ARGUMENTS)
+    ])
+  )
+
 describe('#copy', () => {
-  itHoldsCopyAtEveryLeaf(copy, copyCy, ['sample', 'sample'])
+  itHoldsCopyAtEveryLeaf(copy, copyCy, SAMPLE_ARGUMENTS)
+
+  it.each([
+    ['picker', copy, copyCy],
+    ['party', addressesEn.parties, addressesCy.parties]
+  ])(
+    'Should word every %s string in Welsh differently from its English',
+    (_bundle, english, welsh) => {
+      const englishText = textAtEveryLeaf(english)
+      const welshText = textAtEveryLeaf(welsh)
+
+      expect([...welshText.keys()]).toEqual([...englishText.keys()])
+      for (const [leafPath, text] of englishText) {
+        expect(welshText.get(leafPath), leafPath).not.toBe(text)
+      }
+    }
+  )
 
   it('Should word the results heading and interpolate the results count', () => {
     expect(copy.resultsHeading).toBe('Select an address')

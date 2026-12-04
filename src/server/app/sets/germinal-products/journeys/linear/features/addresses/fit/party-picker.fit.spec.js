@@ -102,6 +102,18 @@ for (const party of PARTIES) {
         `Germinal ${party.title} picker`
       )
     })
+
+    test('has no serious or critical axe violations when a search matches nothing', async ({
+      page
+    }) => {
+      await searchAddresses(page, NO_MATCH_QUERY)
+
+      await expect(resultsSummary(page)).toHaveText(pickerCopy.noMatches)
+      await expectNoSeriousOrCriticalViolations(
+        page,
+        `Germinal ${party.title} picker with no matches`
+      )
+    })
   })
 }
 
