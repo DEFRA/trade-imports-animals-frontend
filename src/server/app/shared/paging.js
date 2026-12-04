@@ -1,7 +1,8 @@
 import { journeyEventFields } from '../../common/helpers/logging/log-fields.js'
 import { messageNaming } from '../../common/helpers/logging/message-naming.js'
+import { FIRST_PAGE } from '../../../client/common/helpers/first-page.js'
 
-export const FIRST_PAGE = 1
+export { FIRST_PAGE }
 
 const A_WHOLE_NUMBER = /^\d+$/
 

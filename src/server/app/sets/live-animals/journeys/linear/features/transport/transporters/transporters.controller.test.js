@@ -53,6 +53,7 @@ import {
 import { copy } from '../copy/copy.en.js'
 import { WIRE_PRIVATE } from '../../../../../../../services/transporters/wire-types.js'
 
+import { TRANSPORTERS_A_PAGE } from './page-size.js'
 import * as transporters from './transporters.controller.js'
 
 const GARCIA_ID = 'garcia-livestock-transport'
@@ -426,11 +427,14 @@ describe('/transporters — searching the list', () => {
     )
   })
 
-  it('Should show the whole list before anything is searched for', async () => {
+  it('Should show every transporter, with an empty search box, when eight or fewer can be chosen', async () => {
     const result = await driveHandler(getHandler)
 
     expect(result.view.context.query).toBe('')
-    expect(result.view.context.transporterRows.length).toBeGreaterThan(1)
+    expect(idsOf(result.view.context)).toEqual(
+      parties().map((party) => party.id)
+    )
+    expect(result.view.context.pagination).toBeNull()
   })
 })
 
@@ -546,7 +550,6 @@ describe('/transporters with a transporter the organisation added', () => {
 })
 
 const ADDED_COUNT = 12
-const TRANSPORTERS_A_PAGE = 8
 const SEARCH_MATCHING_ADDED = 'hill haulage'
 
 const seedAddedTransporters = async (count) => {
@@ -560,17 +563,15 @@ const seedAddedTransporters = async (count) => {
 
 const idsOf = (context) => context.transporterRows.map((row) => row.id)
 
-const idsOfEveryPage = async () => {
+const idsOfPages = async (pageCount) => {
   const pages = []
-  for (let page = 1; ; page += 1) {
+  for (let page = 1; page <= pageCount; page += 1) {
     const { view } = await driveHandler(getHandler, {
       query: { page: String(page) }
     })
     pages.push(idsOf(view.context))
-    if (!view.context.pagination?.next) {
-      return pages
-    }
   }
+  return pages
 }
 
 const pagingLogsOf = (logger) =>
@@ -599,11 +600,23 @@ describe('/transporters — paging the list', () => {
   it('Should show every transporter across the pages, eight a page and none of them twice', async () => {
     await seedAddedTransporters(ADDED_COUNT)
 
-    const pages = await idsOfEveryPage()
+    const total = parties().length + ADDED_COUNT
+    const pageCount = Math.ceil(total / TRANSPORTERS_A_PAGE)
 
-    expect(pages.slice(0, -1).every((ids) => ids.length === 8)).toBe(true)
-    expect(pages.at(-1).length).toBeLessThanOrEqual(TRANSPORTERS_A_PAGE)
-    expect(new Set(pages.flat()).size).toBe(parties().length + ADDED_COUNT)
+    const pages = await idsOfPages(pageCount)
+    const pastTheLast = await driveHandler(getHandler, {
+      query: { page: String(pageCount) }
+    })
+
+    expect(pages.slice(0, -1).map((ids) => ids.length)).toEqual(
+      Array(pageCount - 1).fill(TRANSPORTERS_A_PAGE)
+    )
+    expect(pages.at(-1)).toHaveLength(
+      total - (pageCount - 1) * TRANSPORTERS_A_PAGE
+    )
+    expect(pages.flat()).toHaveLength(total)
+    expect(new Set(pages.flat()).size).toBe(total)
+    expect(pastTheLast.view.context.pagination.next).toBeUndefined()
   })
 
   it('Should show every transporter matching a search and no paging when eight or fewer match', async () => {
@@ -811,7 +824,7 @@ describe('/transporters — paging and the chosen transporter', () => {
     expect(checkedRowIdsOf(result.view.context)).toEqual([])
   })
 
-  it('Should check the transporter the page link carried, and hold it in the form when its row is on another page', async () => {
+  it('Should hold the transporter the page link carried as chosen, with no row checked, when the search leaves it off the list', async () => {
     await seedAddedTransporters(ADDED_COUNT)
 
     const result = await driveHandler(getHandler, {
@@ -835,7 +848,7 @@ describe('/transporters — paging and the chosen transporter', () => {
     await seedAddedTransporters(ADDED_COUNT)
 
     const result = await driveHandler(postHandler, {
-      payload: { action: 'save', selected: GARCIA_ID, page: '2' }
+      payload: { action: 'save', selected: GARCIA_ID, page: '1' }
     })
 
     expect(result.after.commercialTransporter.name).toBe(GARCIA_NAME)

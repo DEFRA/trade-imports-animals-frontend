@@ -1,7 +1,6 @@
 import { escapeAndBoldMatches } from '../../common/helpers/bold-matches.js'
+import { FIRST_PAGE } from '../../common/helpers/first-page.js'
 
-const FIRST_PAGE = 1
-const TYPING_PAUSE_MS = 200
 const RESULTS_SELECTOR = '[data-transporter-results]'
 
 const wordsTargetOf = (cell) => cell.querySelector('.govuk-tag') ?? cell
@@ -23,7 +22,7 @@ const isPlainLeftClick = (event) =>
 class TransporterFilter {
   static moduleName = 'app-transporter-filter'
 
-  constructor($module) {
+  constructor($module, config = {}) {
     const searchBox = $module.querySelector('input[name="search"]')
     const searchButton = $module.querySelector(
       'button[name="action"][value="search"]'
@@ -41,9 +40,10 @@ class TransporterFilter {
     this.$module = $module
     this.searchBox = searchBox
     this.liveRegion = liveRegion
-    this.latestRequest = 0
-    this.inFlight = null
+    this.requestCount = 0
+    this.abortInFlightRequest = null
     this.typingPause = null
+    this.navigate = config.navigate ?? ((url) => window.location.assign(url))
 
     if (searchBox.value) {
       boldMatchesIn(this.results(), searchBox.value)
@@ -57,7 +57,7 @@ class TransporterFilter {
     return this.$module.querySelector(RESULTS_SELECTOR)
   }
 
-  choiceOnScreen() {
+  chosenTransporterId() {
     const results = this.results()
     return (
       results.querySelector('input[type="radio"]:checked')?.value ??
@@ -66,7 +66,7 @@ class TransporterFilter {
   }
 
   carryChoice(url) {
-    const choice = this.choiceOnScreen()
+    const choice = this.chosenTransporterId()
     if (choice) {
       url.searchParams.set('selected', choice)
     } else {
@@ -96,12 +96,12 @@ class TransporterFilter {
   }
 
   async fetchResults(url) {
-    this.inFlight?.abort()
-    this.inFlight = new AbortController()
+    this.abortInFlightRequest?.abort()
+    this.abortInFlightRequest = new AbortController()
     const response = await fetch(url, {
       headers: { Accept: 'text/html' },
       credentials: 'same-origin',
-      signal: this.inFlight.signal
+      signal: this.abortInFlightRequest.signal
     })
     if (!response.ok) {
       throw new Error(`The transporter list answered ${response.status}`)
@@ -118,34 +118,31 @@ class TransporterFilter {
   }
 
   async showResultsAt(url, { focusResults = false } = {}) {
-    this.latestRequest += 1
-    const thisRequest = this.latestRequest
+    this.requestCount += 1
+    const thisRequest = this.requestCount
     try {
       const next = await this.fetchResults(url)
-      if (thisRequest === this.latestRequest) {
+      if (thisRequest === this.requestCount) {
         this.swapInResults(next, url.searchParams.get('search') ?? '', {
           focusResults
         })
       }
     } catch (error) {
       const supersededOrAborted =
-        error.name === 'AbortError' || thisRequest !== this.latestRequest
+        error.name === 'AbortError' || thisRequest !== this.requestCount
       if (!supersededOrAborted) {
-        this.leaveForServer(url)
+        this.navigate(url)
       }
     }
   }
 
-  leaveForServer(url) {
-    window.location.assign(url)
-  }
-
   listenToTyping() {
+    const typingPauseMs = 200
     this.searchBox.addEventListener('input', () => {
       clearTimeout(this.typingPause)
       this.typingPause = setTimeout(async () => {
         await this.showResultsAt(this.urlForSearch())
-      }, TYPING_PAUSE_MS)
+      }, typingPauseMs)
     })
   }
 
