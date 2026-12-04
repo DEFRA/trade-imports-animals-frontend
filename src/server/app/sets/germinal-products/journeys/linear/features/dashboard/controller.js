@@ -1,3 +1,4 @@
+import { journeyLogArguments } from '../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import {
   createPath,
   createRoutePath,
@@ -125,14 +126,16 @@ const openNewNotification = async (request, h, { startPlace }) => {
   const journey = await startJourney(request, h)
   await commit(request, h, germinalOpeningAnswers)
   request.logger.info(
-    {
-      setId: currentSetId(),
-      journeyId: journey.journeyId,
-      startPlace,
-      organisationId: organisationIdOf(request),
-      openingAnswerNames: Object.keys(germinalOpeningAnswers)
-    },
-    'New notification opened'
+    ...journeyLogArguments(
+      {
+        journeyId: journey.journeyId,
+        setId: currentSetId(),
+        startPlace,
+        organisationId: organisationIdOf(request),
+        openingAnswerNames: Object.keys(germinalOpeningAnswers)
+      },
+      'New notification opened'
+    )
   )
   return h.redirect(
     withTrail(pagePath(journey.journeyId, originPage.slug), [startPlace])

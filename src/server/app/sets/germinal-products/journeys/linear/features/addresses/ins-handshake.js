@@ -1,6 +1,7 @@
 import crypto from 'node:crypto'
 
 import { insAddAddressUrl } from '../../../../../../../common/helpers/ins-address-book-urls.js'
+import { journeyLogArguments } from '../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import {
   addedAddressBannerCookie,
   addressHandshakeTokensCookie
@@ -82,12 +83,14 @@ export const issueInsAddAddressUrl = (
   const fulfilmentId = fulfilmentIdForParty(party)
   if (!fulfilmentId) {
     request.logger.warn(
-      {
-        journeyId: notificationId,
-        journeyType: JOURNEY_TYPE,
-        partyId: party.id
-      },
-      'No address book fulfilment id for party, add-address hand-off not offered'
+      ...journeyLogArguments(
+        {
+          journeyId: notificationId,
+          journeyType: JOURNEY_TYPE,
+          partyId: party.id
+        },
+        'No address book fulfilment id for party, add-address hand-off not offered'
+      )
     )
     return undefined
   }

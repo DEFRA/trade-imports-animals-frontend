@@ -1,3 +1,4 @@
+import { journeyLogArguments } from '../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import {
   dashboardPath,
   hubPath,
@@ -48,14 +49,16 @@ const copyPost = async (request, h) => {
   } catch (error) {
     if (isStaleConcurrencyRefusal(error)) {
       request.logger.info(
-        {
-          setId: currentSetId(),
-          journeyId: request.params.journeyId,
-          refusal: 'stale-concurrency-token',
-          copyOrigin: request.payload?.copyOrigin,
-          postedConcurrencyToken: request.payload?.concurrencyToken
-        },
-        'Copy refused as stale'
+        ...journeyLogArguments(
+          {
+            journeyId: request.params.journeyId,
+            reason: 'stale-concurrency-token',
+            setId: currentSetId(),
+            copyOrigin: request.payload?.copyOrigin,
+            postedConcurrencyToken: request.payload?.concurrencyToken
+          },
+          'Copy refused as stale'
+        )
       )
       return h.redirect(staleCopyRedirectTarget(request))
     }

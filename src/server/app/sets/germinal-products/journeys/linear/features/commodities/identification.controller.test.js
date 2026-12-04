@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { ecsLine } from '../../../../../../../common/test-helpers/ecs-log-lines.js'
 
 import {
   expectBackLinkIsPath,
@@ -215,11 +216,13 @@ describe('GET Identification details', () => {
       expect(result.response.redirect).toBe(
         pagePath(result.journeyId, 'commodities')
       )
-      expect(result.logger.entries[0]).toEqual({
-        level: 'info',
-        fields: { journeyId: result.journeyId },
-        message: NO_LINE_LOG_MESSAGE
-      })
+      expect(result.logger.entries[0]).toEqual(
+        ecsLine({
+          level: 'info',
+          fields: { event: { reference: result.journeyId } },
+          message: NO_LINE_LOG_MESSAGE
+        })
+      )
     }
   )
 

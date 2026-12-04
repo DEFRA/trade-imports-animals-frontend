@@ -1,3 +1,4 @@
+import { journeyLogArguments } from '../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import {
   dashboardPath,
   pagePath,
@@ -40,16 +41,13 @@ const redirectCancelAmendRefused = (
   request,
   h,
   { journeyId, status },
-  refusal
+  reason
 ) => {
   request.logger.info(
-    {
-      setId: currentSetId(),
-      journeyId,
-      ...(status != null && { status }),
-      refusal
-    },
-    'Cancel amend refused'
+    ...journeyLogArguments(
+      { journeyId, reason, status, setId: currentSetId() },
+      'Cancel amend refused'
+    )
   )
   return h.redirect(dashboardPath())
 }

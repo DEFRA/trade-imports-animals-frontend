@@ -307,13 +307,8 @@ describe('GET germinal address return', () => {
     expect(result.cookies).toEqual(addedAddressBannerState('New Farm'))
     expectOneLogged(result.logger, {
       level: 'info',
-      fields: {
-        journeyId: result.journeyId,
-        partyId: 'consignor',
-        landing: 'select',
-        addressId: newAddressId
-      },
-      message: 'Returned from the address book'
+      fields: { event: { reference: result.journeyId } },
+      message: `Returned from the address book for partyId consignor, landing select, addressId ${newAddressId}`
     })
   })
 

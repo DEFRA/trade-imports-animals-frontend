@@ -1,3 +1,5 @@
+import { journeyEventFields } from '../../../../../../../../../common/helpers/logging/log-fields.js'
+import { messageNaming } from '../../../../../../../../../common/helpers/logging/message-naming.js'
 import * as state from '../../../../../../../../engine/index.js'
 import * as kit from '../../../../../../../../shared/kit.js'
 import { commodityQuestionReturn } from '../../commodity-question-detour.js'
@@ -15,8 +17,11 @@ const resolveAndLogHonouredReturn = (request) => {
   const { honouredReturn } = commodityQuestionReturn(request)
   if (honouredReturn) {
     request.logger.info(
-      { journeyId: request.params.journeyId, honouredReturn },
-      'Commodity question saved: returning to the page that opened it'
+      journeyEventFields({ journeyId: request.params.journeyId }),
+      messageNaming(
+        'Commodity question saved: returning to the page that opened it',
+        { honouredReturn }
+      )
     )
   }
   return honouredReturn

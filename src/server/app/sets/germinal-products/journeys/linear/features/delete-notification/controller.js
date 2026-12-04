@@ -1,3 +1,4 @@
+import { journeyLogArguments } from '../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import {
   dashboardPath,
   pagePath,
@@ -30,15 +31,12 @@ const deletable = (journey) =>
   journey.status === state.SUBMITTED ||
   journey.status === state.AMEND
 
-const redirectDeleteRefused = (request, h, { journeyId, status }, refusal) => {
+const redirectDeleteRefused = (request, h, { journeyId, status }, reason) => {
   request.logger.info(
-    {
-      setId: currentSetId(),
-      journeyId,
-      ...(status != null && { status }),
-      refusal
-    },
-    'Delete refused'
+    ...journeyLogArguments(
+      { journeyId, reason, status, setId: currentSetId() },
+      'Delete refused'
+    )
   )
   return h.redirect(dashboardPath())
 }

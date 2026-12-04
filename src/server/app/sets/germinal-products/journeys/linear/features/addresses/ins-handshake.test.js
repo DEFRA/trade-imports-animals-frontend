@@ -93,13 +93,9 @@ describe('ins-handshake', () => {
     ).toBeUndefined()
     expectOneLogged(request.logger, {
       level: 'warn',
-      fields: {
-        journeyId: notificationId,
-        journeyType: 'gbn-ag-germinal-products',
-        partyId: 'unknown-party'
-      },
+      fields: { event: { reference: notificationId } },
       message:
-        'No address book fulfilment id for party, add-address hand-off not offered'
+        'No address book fulfilment id for party, add-address hand-off not offered for journeyType gbn-ag-germinal-products, partyId unknown-party'
     })
   })
 })
