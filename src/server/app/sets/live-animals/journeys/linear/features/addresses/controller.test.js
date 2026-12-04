@@ -18,10 +18,8 @@ import {
 import { addressBookRefusingAddresses } from '../../../../../../engine/address-book-test-support.js'
 import { requiredEarlierAnswers } from '../../../../test-support.js'
 import { dispatchPages } from '../index.js'
-import {
-  itSendsBackToWhereTheTraderCameFrom,
-  petConsignmentSeed
-} from '../../test-support.js'
+import { itSendsBackToWhereTheTraderCameFrom } from '../../../../../../engine/back-link-test-support.js'
+import { petConsignmentSeed } from '../../test-support.js'
 import {
   CYA_SLUG,
   TRAIL_START,

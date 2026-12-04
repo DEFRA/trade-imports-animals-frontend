@@ -27,7 +27,7 @@ import {
 import { HTTP_STATUS_BAD_REQUEST } from '../../../../../../../lib/http-status.js'
 import { messageNaming } from '../../../../../../../../common/helpers/logging/message-naming.js'
 import { dispatchPages } from '../../index.js'
-import { itSendsBackToWhereTheTraderCameFrom } from '../../../test-support.js'
+import { itSendsBackToWhereTheTraderCameFrom } from '../../../../../../../engine/back-link-test-support.js'
 import { importReasonPage } from '../../import-reason/page.js'
 import { commoditiesPage, consignmentDetailsPage } from '../page.js'
 import { lineKey } from '../search/selection/line-key.js'

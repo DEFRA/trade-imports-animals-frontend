@@ -19,7 +19,7 @@ import {
   stubH,
   useStubbedJourney
 } from '../../../../../../../engine/test-support.js'
-import { itSendsBackToWhereTheTraderCameFrom } from '../../../test-support.js'
+import { itSendsBackToWhereTheTraderCameFrom } from '../../../../../../../engine/back-link-test-support.js'
 import { originSaved } from '../../../../../test-support.js'
 import { originPage } from '../../origin/page.js'
 import { importReasonPage } from '../../import-reason/page.js'

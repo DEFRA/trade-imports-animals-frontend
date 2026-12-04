@@ -384,7 +384,7 @@ set-up in the test file:
     link (`reviewChangeLinkQuery`) and an amendment (`amendmentOpened`,
     `amendmentOpenedFromChangeLink`)
   - `itSendsBackToWhereTheTraderCameFrom`, from
-    [`journeys/linear/test-support.js`](../journeys/linear/test-support.js),
+    [`engine/back-link-test-support.js`](../../../engine/back-link-test-support.js),
     registers the Back cases of a page: the page Save and continue was pressed on,
     Overview, the review from a Change link on a draft and while amending, a trail
     naming a place the journey does not have, and no trail; it takes the GET handler

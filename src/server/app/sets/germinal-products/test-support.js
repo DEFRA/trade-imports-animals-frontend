@@ -79,6 +79,13 @@ export const germinalBovineLine = {
   speciesCommonName: 'Domestic Cattle'
 }
 
+/**
+ * The answers a page after the commodity questions needs before it opens:
+ * the origin and one germinal commodity line.
+ */
+export const germinalEarlierAnswers = () =>
+  withGerminalOriginSaved({ commodityLines: [germinalBovineLine] })
+
 const germinalTransportSaved = {
   portOfEntry: 'GB ABD',
   arrivalDateAtPort: { day: '12', month: '12', year: '2026' },

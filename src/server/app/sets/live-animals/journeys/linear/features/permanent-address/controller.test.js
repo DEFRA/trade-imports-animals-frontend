@@ -17,9 +17,9 @@ import { pagePath } from '../../../../../../shared/paths.js'
 import { withTrail } from '../../../../../../shared/kit.js'
 import {
   itSendsBackToWhereTheTraderCameFrom,
-  itSendsBackToWhereTheTraderCameFromOnRefusal,
-  petConsignmentSeed
-} from '../../test-support.js'
+  itSendsBackToWhereTheTraderCameFromOnRefusal
+} from '../../../../../../engine/back-link-test-support.js'
+import { petConsignmentSeed } from '../../test-support.js'
 import {
   BOS_TAURUS_ROW,
   FELIS_CATUS_ROW,
