@@ -1,7 +1,16 @@
-import { hubPath, pagePath } from '../paths.js'
-import { AMEND, DRAFT, SUBMITTED } from '../../engine/index.js'
-import { CYA_SLUG, sharedCopy, TRAIL_START, withTrail } from '../kit.js'
-import { notificationActionSlugs } from '../notification-action-slugs.js'
+import { hubPath, pagePath } from '../../../../../../../../shared/paths.js'
+import {
+  AMEND,
+  DRAFT,
+  SUBMITTED
+} from '../../../../../../../../engine/index.js'
+import {
+  CYA_SLUG,
+  sharedCopy,
+  TRAIL_START,
+  withTrail
+} from '../../../../../../../../shared/kit.js'
+import { notificationActionSlugs } from '../../../../../../../../shared/notification-action-slugs.js'
 
 export const rowActions = (journey) => {
   const labels = sharedCopy.notificationActions

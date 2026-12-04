@@ -79,7 +79,9 @@ describe('cancel amendment routes', () => {
 
     const response = await get(journeyRequest(journeyId), h)
 
-    expect(response.view).toBe('shared/notification-actions/cancel-amend')
+    expect(response.view).toBe(
+      'live-animals/journeys/linear/features/cancel-amend/template'
+    )
     expect(response.context).toMatchObject({
       pageTitle: 'Are you sure you want to cancel this amendment?',
       heading: 'Are you sure you want to cancel this amendment?',
@@ -217,6 +219,8 @@ describe('cancel amendment routes', () => {
 
     expect(response.statusCode).toBe(500)
     expect(response.context.recoverableError).toBe(true)
-    expect(response.view).toBe('shared/notification-actions/cancel-amend')
+    expect(response.view).toBe(
+      'live-animals/journeys/linear/features/cancel-amend/template'
+    )
   })
 })

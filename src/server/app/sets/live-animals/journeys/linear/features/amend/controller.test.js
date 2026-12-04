@@ -19,9 +19,9 @@ import {
 } from '../../../../../../engine/test-support.js'
 import { records as recordsStub } from '../../../../../../services/persistence/records/stub/index.js'
 import { records as realRecords } from '../../../../../../services/persistence/records/real/index.js'
-import { AMEND_REFUSAL } from '../../../../../../shared/notification-actions/amend.js'
+
 import { dispatchPages } from '../index.js'
-import { routes } from './controller.js'
+import { AMEND_REFUSAL, routes } from './controller.js'
 
 const get = routes.find((route) => route.method === 'GET').handler
 const post = routes.find((route) => route.method === 'POST').handler
@@ -45,7 +45,9 @@ describe('amend routes', () => {
 
     const response = await get(journeyRequest(journeyId), stubH())
 
-    expect(response.view).toBe('shared/notification-actions/amend')
+    expect(response.view).toBe(
+      'live-animals/journeys/linear/features/amend/template'
+    )
     expect(response.context).toMatchObject({
       pageTitle: 'Amend notification',
       heading: 'Amend notification',
@@ -193,6 +195,8 @@ describe('amend routes', () => {
 
     expect(response.statusCode).toBe(500)
     expect(response.context.recoverableError).toBe(true)
-    expect(response.view).toBe('shared/notification-actions/amend')
+    expect(response.view).toBe(
+      'live-animals/journeys/linear/features/amend/template'
+    )
   })
 })

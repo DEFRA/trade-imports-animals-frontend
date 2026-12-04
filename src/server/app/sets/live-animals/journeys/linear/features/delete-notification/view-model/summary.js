@@ -1,13 +1,31 @@
+import * as countries from '../../../../../../../services/countries/index.js'
+import { isBlank } from '../../../../../../../lib/answered.js'
 import { copyFor } from '../../../../../../../shared/copy.js'
-import { summaryRowsBuilder } from '../../../../../../../shared/notification-actions/summary.js'
+import { sharedCopy } from '../../../../../../../shared/kit.js'
+import { linesOf } from '../../../../../../../shared/consignment-details-page/lines.js'
 import { groupedTotalOfLines } from '../../commodities/lines.js'
 import { commoditySummaryLabel } from '../../commodities/view-model/selected-commodity-rows.js'
 import { copy as en } from '../copy/copy.en.js'
 import { copy as cy } from '../copy/copy.cy.js'
 
-export const deleteSummaryRows = summaryRowsBuilder({
-  copy: copyFor({ en, cy }),
-  commodityLabelOf: commoditySummaryLabel,
-  numberTotalOf: (lines) =>
-    groupedTotalOfLines(lines, 'numberOfAnimalsQuantity')
+const copy = copyFor({ en, cy })
+
+const row = (key, value) => ({
+  key: { text: key },
+  value: { text: isBlank(value) ? sharedCopy.notApplicable : String(value) }
 })
+
+export const deleteSummaryRows = async (journey, answers, evaluation) => {
+  const lines = linesOf(answers, evaluation)
+  const origin = await countries.countryDisplayLabel(answers.countryOfOrigin)
+
+  return [
+    row(copy.referenceNumberLabel, journey.journeyId),
+    row(copy.commodityLabel, commoditySummaryLabel(lines)),
+    row(
+      copy.numberLabel,
+      groupedTotalOfLines(lines, 'numberOfAnimalsQuantity')
+    ),
+    row(copy.originLabel, origin)
+  ]
+}

@@ -2,8 +2,8 @@ import { isValid, parseISO } from 'date-fns'
 import {
   formatCalendarDate,
   formatMomentAsDay
-} from '../../lib/validate/index.js'
-import { previousAndNextLinks } from '../paging.js'
+} from '../../../../../../lib/validate/index.js'
+import { previousAndNextLinks } from '../../../../../../shared/paging.js'
 
 export const DEFAULT_NOTIFICATION_SORT = 'arrivalDate,desc'
 

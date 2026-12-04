@@ -7,7 +7,6 @@ import {
   pagePath
 } from '../../../../../../shared/paths.js'
 import { CYA_SLUG } from '../../../../../../shared/kit.js'
-import { NOTIFICATION_LIST_VIEW } from '../../../../../../shared/notification-list/list.js'
 import { records } from '../../../../../../engine/persistence/records.js'
 import { knownJourneysCookie } from '../../../../../../engine/persistence/session.js'
 import {
@@ -28,6 +27,9 @@ import { dispatchPages } from '../index.js'
 import { routes } from './controller.js'
 
 const copyPost = routes[0].handler
+
+const DASHBOARD_TEMPLATE =
+  'live-animals/journeys/linear/features/dashboard/template'
 
 const copyPayload = { concurrencyToken: '0', copyOrigin: 'dashboard' }
 
@@ -166,7 +168,7 @@ describe('copy notification action', () => {
       const response = await copyWithOrganisation(request, stubH())
 
       expect(response.statusCode).toBe(500)
-      expect(response.view).toBe(NOTIFICATION_LIST_VIEW)
+      expect(response.view).toBe(DASHBOARD_TEMPLATE)
       expect(response.context.recoverableError).toBe(true)
     })
 

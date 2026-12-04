@@ -33,7 +33,8 @@ import { reviewHref } from '../../../../../../shared/review-page/review-href.js'
 import { dispatchPages } from '../index.js'
 import { DELETE_REFUSAL, routes } from './controller.js'
 
-const DELETE_TEMPLATE = 'shared/notification-actions/delete-notification'
+const DELETE_TEMPLATE =
+  'live-animals/journeys/linear/features/delete-notification/template'
 
 const NOT_APPLICABLE = 'Not applicable'
 const DELETE_REFUSED_MESSAGE = 'Delete refused'

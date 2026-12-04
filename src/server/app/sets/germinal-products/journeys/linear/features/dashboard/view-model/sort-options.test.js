@@ -1,4 +1,4 @@
-import { sharedCopy } from '../kit.js'
+import { sharedCopy } from '../../../../../../../shared/kit.js'
 import { sortOptions } from './sort-options.js'
 
 describe('sortOptions', () => {

@@ -199,11 +199,12 @@ export const backendNotification = ({
   status = 'DRAFT',
   fulfilments = [],
   concurrencyToken = 0,
-  submittedAt = null
+  submittedAt = null,
+  category = 'live-animals'
 } = {}) =>
   JSON.stringify({
     referenceNumber: backendJourneyId,
-    category: 'live-animals',
+    category,
     fulfilments,
     status,
     created: '2026-07-23T09:00:00Z',

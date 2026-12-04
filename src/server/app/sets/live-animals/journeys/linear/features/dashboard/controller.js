@@ -1,45 +1,142 @@
 import {
+  createPath,
   createRoutePath,
+  dashboardPath,
   dashboardRoutePath,
+  pagePath,
   startRoutePath
 } from '../../../../../../shared/paths.js'
+import { organisationIdOf } from '../../../../../../../common/helpers/organisation-id.js'
+import { TEMPLATES } from '../../config.js'
+import { DELETED } from '../../../../../../engine/index.js'
+import {
+  listKnownJourneys,
+  startJourney
+} from '../../../../../../engine/journey.js'
 import {
   pageRouteOptions,
   routeOptions,
   sharedCopy,
   surfaceClass,
-  TRAIL_START
+  TRAIL_START,
+  withTrail
 } from '../../../../../../shared/kit.js'
 import { journeySectionCaption } from '../../../../../../flow/journey-flow.js'
 import { copyFor } from '../../../../../../shared/copy.js'
-import {
-  NOTIFICATION_LIST_VIEW,
-  notificationListContext,
-  openNewNotification
-} from '../../../../../../shared/notification-list/list.js'
+import { FIRST_PAGE, pageAskedFor } from '../../../../../../shared/paging.js'
+import { currentSetId } from '../../../../../../shared/set-context.js'
 import { dashboardPage } from './page.js'
+import { originPage } from '../origin/page.js'
 import { notificationActionsPage } from '../notification-actions/page.js'
 import { copy as en } from './copy/copy.en.js'
 import { copy as cy } from './copy/copy.cy.js'
+import {
+  buildHomeListQueryString,
+  buildPageResultsRangeLabel,
+  buildPaginationLinks,
+  normalizePageNumber,
+  parseNotificationSort
+} from './notification-helper.js'
+import { toRow } from './view-model/row/index.js'
+import { sortOptions } from './view-model/sort-options.js'
+
+const view = `${TEMPLATES}/features/dashboard/template`
 
 const copy = copyFor({ en, cy })
+
+const parseReferenceNumber = (value) => {
+  if (typeof value !== 'string') {
+    return undefined
+  }
+  const trimmed = value.trim()
+  return trimmed.length > 0 ? trimmed : undefined
+}
+
+const deletionBannerFor = (query) => {
+  if (query?.deleted !== '1') {
+    return null
+  }
+  const { successTitle, successBody } = sharedCopy.notificationActions.delete
+  return { titleText: successTitle, text: successBody }
+}
 
 export const renderDashboard = async (
   request,
   h,
   { recoverableError = false } = {}
-) =>
-  h.view(NOTIFICATION_LIST_VIEW, {
+) => {
+  const requestedPage = pageAskedFor(request.query?.page) ?? FIRST_PAGE
+  const sort = parseNotificationSort(request.query?.sort)
+  const referenceNumber = parseReferenceNumber(request.query?.referenceNumber)
+  const listed = await listKnownJourneys(request, {
+    page: requestedPage,
+    sort,
+    referenceNumber
+  })
+  const currentPage = normalizePageNumber(listed.page, listed.totalPages)
+  const rows = listed.rows.filter((journey) => journey.status !== DELETED)
+  const pagination = {
+    page: currentPage,
+    size: listed.size,
+    totalElements: listed.totalElements,
+    totalPages: listed.totalPages
+  }
+
+  return h.view(view, {
     pageTitle: copy.title,
     caption: journeySectionCaption(dashboardPage.id),
     contentColumnClass: surfaceClass('display'),
     copy,
     sharedCopy,
-    ...(await notificationListContext(request, copy)),
+    startAction: createPath(),
+    listAction: dashboardPath(),
+    notificationRows: await Promise.all(rows.map(toRow)),
+    resultsLabel: buildPageResultsRangeLabel(
+      pagination,
+      rows.length,
+      referenceNumber
+        ? { ...copy.pagination.results, none: copy.search.noResults }
+        : copy.pagination.results
+    ),
+    pagination: buildPaginationLinks(
+      pagination,
+      dashboardPath(),
+      sort,
+      copy.pagination,
+      referenceNumber
+    ),
+    currentPage,
+    sort,
+    referenceNumber: referenceNumber ?? '',
+    sortOptions: sortOptions(),
+    listQuerySuffix: buildHomeListQueryString({
+      page: currentPage,
+      sort,
+      referenceNumber
+    }),
+    successBanner: deletionBannerFor(request.query),
     recoverableError
   })
+}
 
 const listGet = async (request, h) => renderDashboard(request, h)
+
+const openNewNotification = async (request, h, { startPlace }) => {
+  const journey = await startJourney(request, h)
+  request.logger.info(
+    {
+      setId: currentSetId(),
+      journeyId: journey.journeyId,
+      startPlace,
+      organisationId: organisationIdOf(request),
+      openingAnswerNames: []
+    },
+    'New notification opened'
+  )
+  return h.redirect(
+    withTrail(pagePath(journey.journeyId, originPage.slug), [startPlace])
+  )
+}
 
 const createPost = async (request, h) =>
   openNewNotification(request, h, {
