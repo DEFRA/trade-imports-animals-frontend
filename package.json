@@ -80,7 +80,7 @@
     "blankie": "5.0.0",
     "convict": "^6.2.5",
     "convict-format-with-validator": "6.2.0",
-    "cssnano": "9.9.0",
+    "cssnano": "10.0.0",
     "cssnano-preset-default": "9.8.0",
     "date-fns": "4.4.0",
     "global-agent": "4.1.8",
