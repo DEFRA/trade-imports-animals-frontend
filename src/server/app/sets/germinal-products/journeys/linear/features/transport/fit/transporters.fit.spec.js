@@ -5,6 +5,7 @@ import {
   expectDocumentsOpen,
   expectTransportersOpen,
   openTransporters,
+  openTransporterType,
   saveAndContinue,
   signIn,
   values
@@ -17,14 +18,6 @@ import {
 } from '../../../../../../../../../../fit/transporter-forms.js'
 import { copy as captionCopy } from '../../../flow/section-captions/copy/copy.en.js'
 import { copy } from '../copy/copy.en.js'
-
-const openTransporterType = async (page) => {
-  await openTransporters(page)
-  await page.getByRole('button', { name: copy.transporters.add }).click()
-  await expect(
-    page.getByRole('heading', { name: copy.transporterAdd.title })
-  ).toBeVisible()
-}
 
 const addTransporterOfType = async (page, optionText, details, fill) => {
   await openTransporterType(page)

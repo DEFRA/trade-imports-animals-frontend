@@ -298,3 +298,27 @@ export const expectThreeSaveControls = async (
     saveAndReturnToHubLabel
   )
 }
+
+export const cancelAndReturnToDashboard = (page, cancelName) =>
+  page.getByRole('button', { name: cancelName, exact: true })
+
+export const expectPageEndsWithPrimaryAndCancel = async (
+  page,
+  cancelName,
+  primaryName = sharedAppCopy.saveActions.saveAndContinue
+) => {
+  const form = journeyFormOf(page)
+  const buttons = form.getByRole('button')
+
+  await expect(buttons).toHaveText([primaryName, cancelName])
+  await expect(saveAndReturnToHub(page)).toHaveCount(0)
+  await expect(cancelAndReturnToHub(page)).toHaveCount(0)
+
+  const lastVisibleChild = form.locator('> *:visible').last()
+  await expect(
+    lastVisibleChild.getByRole('button', { name: primaryName, exact: true })
+  ).toBeVisible()
+  await expect(
+    lastVisibleChild.getByRole('button', { name: cancelName, exact: true })
+  ).toBeVisible()
+}

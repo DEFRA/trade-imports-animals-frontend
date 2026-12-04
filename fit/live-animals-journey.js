@@ -1,5 +1,4 @@
 import { readFileSync } from 'node:fs'
-import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
 
 import {
@@ -28,7 +27,6 @@ import { commodityLabel } from '../src/server/app/sets/live-animals/journeys/lin
 import { commoditySearchBox, searchCommodities } from './commodity-search.js'
 import { SET_BASE } from '../src/server/app/sets/live-animals/set.js'
 import {
-  cancelAndReturnToHub,
   chooseMeansOfTransport,
   chooseTypeAheadOption,
   errorSummary,
@@ -62,9 +60,9 @@ import {
 import { documentNamed } from './document-entries.js'
 export { documentNamed }
 import { amendFromList, cancelAmendLink } from './notification-actions.js'
-import { signIn } from './sign-in.js'
+import { signIn, signInWithOwnTransporterStore } from './sign-in.js'
 
-export { signIn }
+export { signIn, signInWithOwnTransporterStore }
 export * from './accessibility.js'
 export * from './page-steps.js'
 
@@ -1565,39 +1563,6 @@ export const expectPageEndsWithPrimaryAlone = async (
     lastVisibleChild.getByRole('button', { name: primaryName, exact: true })
   ).toBeVisible()
 }
-
-export const cancelAndReturnToDashboard = (page, cancelName) =>
-  page.getByRole('button', { name: cancelName, exact: true })
-
-export const expectPageEndsWithPrimaryAndCancel = async (
-  page,
-  cancelName,
-  primaryName = sharedAppCopy.saveActions.saveAndContinue
-) => {
-  const form = journeyFormOf(page)
-  const buttons = form.getByRole('button')
-
-  await expect(buttons).toHaveText([primaryName, cancelName])
-  await expect(saveAndReturnToHub(page)).toHaveCount(0)
-  await expect(cancelAndReturnToHub(page)).toHaveCount(0)
-
-  const lastVisibleChild = form.locator('> *:visible').last()
-  await expect(
-    lastVisibleChild.getByRole('button', { name: primaryName, exact: true })
-  ).toBeVisible()
-  await expect(
-    lastVisibleChild.getByRole('button', { name: cancelName, exact: true })
-  ).toBeVisible()
-}
-
-/**
- * Signs a test in as an organisation no other test shares, so a transporter
- * it adds is the only one newest in its own store.
- *
- * @param {import('@playwright/test').Page} page
- */
-export const signInWithOwnTransporterStore = (page) =>
-  signIn(page, { organisationId: `fit-${randomUUID()}` })
 
 /**
  * Fails unless the transporter list is showing, under the success banner

@@ -40,9 +40,9 @@ import {
   setUploadFile
 } from './page-steps.js'
 import { journeyIdFromPageUnder, urlUnderBaseOf } from './set-journey-urls.js'
-import { signIn } from './sign-in.js'
+import { signIn, signInWithOwnTransporterStore } from './sign-in.js'
 
-export { signIn }
+export { signIn, signInWithOwnTransporterStore }
 export * from './accessibility.js'
 export * from './page-steps.js'
 
@@ -490,3 +490,46 @@ export const continueTransporterType = (page) =>
     name: transportCopy.transporterAdd.continueButton,
     exact: true
   })
+
+const addTransporterFromList = async (page) => {
+  await page
+    .getByRole('button', { name: transportCopy.transporters.add })
+    .click()
+  await expect(
+    page.getByRole('heading', { name: transportCopy.transporterAdd.title })
+  ).toBeVisible()
+}
+
+export const openTransporterType = async (page) => {
+  await openTransporters(page)
+  await addTransporterFromList(page)
+}
+
+/**
+ * From the transporter list, presses Add a transporter, chooses a transporter
+ * type and continues to that type's own add form.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string} transporterType - `Commercial` or `Private`.
+ */
+export const addTransporterOfTypeFromList = async (page, transporterType) => {
+  await addTransporterFromList(page)
+  await page
+    .getByRole('radio', {
+      name: transportCopy.transporterAdd.options[transporterType].text
+    })
+    .check()
+  await continueTransporterType(page).click()
+}
+
+/**
+ * Chooses a transporter type on the type question of a fresh notification
+ * and continues to that type's own add form.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string} transporterType - `Commercial` or `Private`.
+ */
+export const answerTransporterType = async (page, transporterType) => {
+  await openTransporters(page)
+  await addTransporterOfTypeFromList(page, transporterType)
+}
