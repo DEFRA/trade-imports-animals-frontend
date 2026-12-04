@@ -83,7 +83,7 @@ describe('#pageAskedForLoggingInvalid', () => {
     expect(logger.entries).toEqual([])
   })
 
-  it('Should give no page and log the value asked for, at info and once, when it is not a page number', () => {
+  it('Should give the first page and log the value asked for, at info and once, when it is not a page number', () => {
     const logger = recordingLogger()
 
     const asked = pageAskedForLoggingInvalid(
@@ -91,7 +91,7 @@ describe('#pageAskedForLoggingInvalid', () => {
       loggingFor(logger, NOT_A_PAGE_MESSAGE)
     )
 
-    expect(asked).toBeUndefined()
+    expect(asked).toBe(1)
     expect(logger.entries).toEqual([
       expect.objectContaining({
         'log.level': 'info',

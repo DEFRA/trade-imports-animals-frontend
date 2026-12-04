@@ -743,8 +743,9 @@ code comments. Commodity rules are in [Set-owned services](services.md).
   carry.
 - A list opened with no page asked for opens on the page holding the chosen
   transporter. A search opens on its first page. A page asked for that is not a
-  whole number of one or more is served as the first page, and one past the
-  last is served as the last, each logged once.
+  whole number of one or more is served as the first page, whatever
+  transporter is chosen, and a page past the last is served as the last, each
+  logged once.
 - With JavaScript the list narrows as the trader types, after a short pause:
   the page asks the server for the term and swaps in the results region it
   sends back, so the matches come from every page, start at the first and are

@@ -755,6 +755,22 @@ describe('/transporters — paging and the chosen transporter', () => {
     expect(checkedRowIdsOf(result.view.context)).toEqual([rowOnSecondPage.id])
   })
 
+  it.each(['two', '0', '-1', '3abc'])(
+    'Should open on the first page, not the one holding the saved transporter, when the page asked for is %s',
+    async (asked) => {
+      await seedAddedTransporters(ADDED_COUNT)
+      const rowOnSecondPage = await firstRowOfPageTwo()
+
+      const result = await driveHandler(getHandler, {
+        query: { page: asked },
+        seed: notificationHolding(rowOnSecondPage)
+      })
+
+      expect(result.view.context.page).toBe(1)
+      expect(checkedRowIdsOf(result.view.context)).toEqual([])
+    }
+  )
+
   it('Should open on the page asked for, not the one holding the saved transporter', async () => {
     await seedAddedTransporters(ADDED_COUNT)
     const rowOnSecondPage = await firstRowOfPageTwo()
