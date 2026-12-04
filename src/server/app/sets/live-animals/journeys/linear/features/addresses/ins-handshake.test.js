@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest'
 
 import { addressHandshakeTokensCookie } from '../../../../../../engine/persistence/session.js'
 import {
+  expectOneLogged,
   recordingH,
   journeyRequest
 } from '../../../../../../engine/test-support.js'
 import { useInsFrontendBaseUrl } from '../../../../../../../common/test-helpers/use-ins-frontend-base-url.js'
-import { consignor } from '../../../../obligations/index.js'
-import { PARTIES } from './parties.js'
+import { consignor as consignorObligation } from '../../../../obligations/index.js'
+import { partyOf } from './parties.js'
 import {
   issueInsAddAddressUrl,
   setAddedAddressBanner,
@@ -20,25 +21,27 @@ const notificationId = 'notification-123'
 describe('ins-handshake', () => {
   const setInsFrontendBaseUrl = useInsFrontendBaseUrl()
 
-  it('issues a handshake token, stores it in the tokens cookie and returns the INS add URL carrying it', () => {
+  it('issues a handshake token, stores it in the tokens cookie and returns the INS add URL carrying it and the gbn-ag journey type', () => {
     setInsFrontendBaseUrl('http://localhost:3002/')
-    const party = PARTIES.find((each) => each.id === 'consignor')
     const h = recordingH()
     const request = journeyRequest(notificationId)
 
-    const url = issueInsAddAddressUrl(request, h, notificationId, party)
+    const url = issueInsAddAddressUrl(request, h, {
+      notificationId,
+      party: partyOf('consignor')
+    })
 
     expect(url).toMatch(
       new RegExp(
         `^http://localhost:3002/address-book/add\\?journey-type=gbn-ag&notification-id=${notificationId}&fulfilment-id=`
       )
     )
-    expect(url).toContain(`fulfilment-id=${consignor.id}`)
+    expect(url).toContain(`fulfilment-id=${consignorObligation.id}`)
     expect(url).toContain('handshake-token=')
     expect(h.cookies[addressHandshakeTokensCookie()]).toBeDefined()
-    expect(h.cookies[addressHandshakeTokensCookie()][consignor.id]).toMatch(
-      /^[0-9a-f]{32}$/
-    )
+    expect(
+      h.cookies[addressHandshakeTokensCookie()][consignorObligation.id]
+    ).toMatch(/^[0-9a-f]{32}$/)
   })
 
   it('stores the added address name in the banner cookie', () => {
@@ -78,14 +81,21 @@ describe('ins-handshake', () => {
     expect(takeAddedAddressBanner(request, recordingH())).toBeNull()
   })
 
-  it('returns undefined when the party has no fulfilment mapping', () => {
+  it('returns undefined and warns with the party id and gbn-ag journey type when the party has no fulfilment mapping', () => {
     const h = recordingH()
     const request = journeyRequest(notificationId)
 
     expect(
-      issueInsAddAddressUrl(request, h, notificationId, {
-        id: 'unknown-party'
+      issueInsAddAddressUrl(request, h, {
+        notificationId,
+        party: { id: 'unknown-party' }
       })
     ).toBeUndefined()
+    expectOneLogged(request.logger, {
+      level: 'warn',
+      fields: { event: { reference: notificationId } },
+      message:
+        'No address book fulfilment id for party, add-address hand-off not offered for journeyType gbn-ag, partyId unknown-party'
+    })
   })
 })

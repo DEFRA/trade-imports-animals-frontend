@@ -27,11 +27,15 @@ export const configureJourneyFlow = (setId, journeyFlow) => {
 
 export const journeySections = () => configured().sections
 export const journeyTaskRows = () => configured().taskRows
+export const taskRowOfId = (rowId) =>
+  journeyTaskRows().find((row) => row.id === rowId)
 export const journeyRowStatus = (...args) => configured().rowStatus(...args)
 export const journeyInsTypeQuestionUrl = (...args) =>
   configured().insTypeQuestionUrl(...args)
 export const journeyEntryGuardTarget = async (...args) =>
   configured().entryGuardTarget(...args)
 export const journeyLayout = () => configured().layout
+export const journeyEntryPage = () => configured().entryPage ?? unconfigured()
+export const journeyStripLabel = () => configured().stripLabel?.()
 export const journeySectionCaption = (pageId) =>
   configured().sectionCaption?.(pageId)

@@ -85,38 +85,29 @@ const SETS_ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   '../../../../'
 )
+const APP_ROOT = path.resolve(SETS_ROOT, '..')
 const templateSourceOf = (view) =>
   readFileSync(path.join(SETS_ROOT, `${view}.njk`), 'utf8')
+const sharedTemplateSourceOf = (view) =>
+  readFileSync(path.join(APP_ROOT, `${view}.njk`), 'utf8')
+const templateSourceOfView = (view) =>
+  view.view.startsWith('shared/')
+    ? sharedTemplateSourceOf(view.view)
+    : templateSourceOf(view.view)
 
 const CAPTIONED_PAGES = [
-  ['dashboard', 'Dashboard', dashboardRoutes, {}],
-  ['origin', ABOUT_THE_CONSIGNMENT, originRoutes, parityFixture],
-  [
-    'commodity search',
-    ABOUT_THE_CONSIGNMENT,
-    commoditiesSearchRoutes,
-    parityFixture
-  ],
-  [
-    'consignment details',
-    DESCRIPTION_OF_THE_GOODS,
-    consignmentDetailsRoutes,
-    parityFixture
-  ],
   [
     'animal identification',
     ABOUT_THE_CONSIGNMENT,
     animalIdentificationRoutes,
     parityFixture
   ],
-  ['import reason', ABOUT_THE_CONSIGNMENT, importReasonRoutes, parityFixture],
   [
     'additional details',
     'Commodity details',
     additionalDetailsRoutes,
     parityFixture
   ],
-  ['addresses', ADDRESSES, addressesRoutes, parityFixture],
   ['CPH number', ADDRESSES, cphNumberRoutes, parityFixture],
   ['transit countries', 'Movement', transitCountriesRoutes, parityFixture],
   ['port of entry', TRANSPORT_AND_ARRIVAL, portOfEntryRoutes, parityFixture],
@@ -158,7 +149,34 @@ describe('section caption — the view model names the section', () => {
       const view = await renderOf(routes, answers)
 
       expect(view.context.caption).toBe(expected)
-      expect(templateSourceOf(view.view)).toContain('sectionCaption(caption')
+      expect(templateSourceOfView(view)).toContain('sectionCaption(caption')
+    }
+  )
+
+  it.each([
+    ['origin', ABOUT_THE_CONSIGNMENT, originRoutes, parityFixture],
+    [
+      'commodity search',
+      ABOUT_THE_CONSIGNMENT,
+      commoditiesSearchRoutes,
+      parityFixture
+    ],
+    ['import reason', ABOUT_THE_CONSIGNMENT, importReasonRoutes, parityFixture],
+    [
+      'consignment details',
+      DESCRIPTION_OF_THE_GOODS,
+      consignmentDetailsRoutes,
+      parityFixture
+    ],
+    ['addresses', ADDRESSES, addressesRoutes, parityFixture],
+    ['dashboard', 'Dashboard', dashboardRoutes, undefined]
+  ])(
+    'Should caption the %s page "%s" and render it in its shared template',
+    async (_name, expected, routes, answers) => {
+      const view = await renderOf(routes, answers)
+
+      expect(view.context.caption).toBe(expected)
+      expect(templateSourceOfView(view)).toContain('sectionCaption(caption')
     }
   )
 
@@ -168,7 +186,7 @@ describe('section caption — the view model names the section', () => {
       const view = await renderOf(routes, answers)
 
       expect(view.context.caption).toBeUndefined()
-      expect(templateSourceOf(view.view)).not.toContain('sectionCaption(')
+      expect(templateSourceOfView(view)).not.toContain('sectionCaption(')
     }
   )
 })

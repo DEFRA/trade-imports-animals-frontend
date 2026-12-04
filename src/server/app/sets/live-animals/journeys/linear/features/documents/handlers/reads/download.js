@@ -2,7 +2,7 @@ import { Readable } from 'node:stream'
 import {
   resolveContentDisposition,
   resolveDownloadContentType
-} from '../../download-content-type.js'
+} from '../../../../../../../../shared/document-upload/download-content-type.js'
 
 export const fileResponse = (h, streamed) =>
   h

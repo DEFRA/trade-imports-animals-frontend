@@ -28,7 +28,7 @@ import { pagePath } from '../../../../../../../shared/paths.js'
 import * as partyPicker from './party-picker.controller.js'
 import * as addresses from '../controller.js'
 import { PARTIES } from '../parties.js'
-import { sameAsActionFor } from '../same-as-action.js'
+import { sameAsActionFor } from '../page-actions.js'
 import { expectAddedAddressBannerShownOnce } from '../test-support.js'
 import { recordsHoldingRole } from '../../../../../../../services/address-book/stub/test-support.js'
 

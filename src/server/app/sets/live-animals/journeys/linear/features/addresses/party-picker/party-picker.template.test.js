@@ -6,10 +6,9 @@ import {
   trimmedTextOf
 } from '../../../../../../../../common/test-helpers/document-of.js'
 import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
-import { copy as addressesCopy } from '../copy/copy.en.js'
+import { copy as pickerCopy } from './copy/copy.en.js'
 
 const environment = nunjucksConfig.options.compileOptions.environment
-const pickerCopy = addressesCopy.picker
 
 const render = ({ addAddressHref } = {}) =>
   documentOf(

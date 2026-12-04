@@ -28,6 +28,9 @@ import { routes } from './controller.js'
 
 const copyPost = routes[0].handler
 
+const DASHBOARD_TEMPLATE =
+  'live-animals/journeys/linear/features/dashboard/template'
+
 const copyPayload = { concurrencyToken: '0', copyOrigin: 'dashboard' }
 
 const copyPayloadFromNotificationView = {
@@ -68,7 +71,7 @@ const expectCopyRefusedAsStaleLogged = (request, copyOrigin) =>
         reason: 'stale-concurrency-token'
       }
     },
-    message: `Copy refused as stale for copyOrigin ${copyOrigin}, postedConcurrencyToken 0`
+    message: `Copy refused as stale for setId ${SET_ID}, copyOrigin ${copyOrigin}, postedConcurrencyToken 0`
   })
 
 describe('copy notification action', () => {
@@ -177,9 +180,7 @@ describe('copy notification action', () => {
       const response = await copyWithOrganisation(request, stubH())
 
       expect(response.statusCode).toBe(500)
-      expect(response.view).toBe(
-        'live-animals/journeys/linear/features/dashboard/template'
-      )
+      expect(response.view).toBe(DASHBOARD_TEMPLATE)
       expect(response.context.recoverableError).toBe(true)
     })
 

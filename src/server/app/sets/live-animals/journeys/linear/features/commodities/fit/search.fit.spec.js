@@ -6,7 +6,6 @@ import {
   FELIS_CATUS_ROW,
   GALLUS_GALLUS_ROW,
   answerOriginEntry,
-  commoditySearchBox,
   saveAndContinue,
   saveAndReturnToHub,
   errorSummaryLinks,
@@ -20,7 +19,6 @@ import {
   pressClearAll,
   pressSpeciesRemove,
   saveAndExpectLanding,
-  searchCommodities,
   selectSpecies,
   selectedSummary,
   signIn,
@@ -29,6 +27,10 @@ import {
   tickSpecies,
   typeAndTickSpecies
 } from '../../../../../../../../../../fit/live-animals-journey.js'
+import {
+  commoditySearchBox,
+  searchCommodities
+} from '../../../../../../../../../../fit/commodity-search.js'
 import { copy } from '../copy/copy.en.js'
 import { CATTLE_HEADING, labelFor } from '../search/test-support.js'
 import {
@@ -78,7 +80,7 @@ const saveGallusGallusUnderItsFirstCodeThenSearchGallus = async (page) => {
   await selectSpecies(page, [GALLUS_GALLUS_ROW])
   await saveAndExpectLanding(page, LANDINGS.importReason)
   await reopenSelection(page)
-  await searchCommodities(page, 'gallus')
+  await searchCommodities(page, copy.search.searchLabel, 'gallus')
 }
 
 test.describe('commodity search', () => {
@@ -88,7 +90,9 @@ test.describe('commodity search', () => {
     page
   }) => {
     await expect(page.getByText(copy.search.inset)).toBeVisible()
-    await expect(commoditySearchBox(page)).toBeVisible()
+    await expect(
+      commoditySearchBox(page, copy.search.searchLabel)
+    ).toBeVisible()
     await expect(page.getByText(copy.search.searchHint)).toBeVisible()
     await expect(page.getByRole('checkbox')).toHaveCount(0)
     await expect(selectedSummary(page)).toHaveCount(0)
@@ -121,7 +125,7 @@ test.describe('commodity search', () => {
   test('lists nothing for a query shorter than three characters', async ({
     page
   }) => {
-    await searchCommodities(page, 'Bo')
+    await searchCommodities(page, copy.search.searchLabel, 'Bo')
     await expect(page.getByRole('checkbox')).toHaveCount(0)
     await expect(page.getByText(copy.search.noResults)).toHaveCount(0)
   })
@@ -129,7 +133,7 @@ test.describe('commodity search', () => {
   test('groups the matching species under their commodity code', async ({
     page
   }) => {
-    await searchCommodities(page, 'buffalo')
+    await searchCommodities(page, copy.search.searchLabel, 'buffalo')
     const group = page.getByRole('group', { name: CATTLE_CODE })
     await expect(group).toBeVisible()
     await expect(group.getByRole('checkbox')).toHaveCount(3)
@@ -143,7 +147,7 @@ test.describe('commodity search', () => {
   })
 
   test('offers each species by its label', async ({ page }) => {
-    await searchCommodities(page, 'buffalo')
+    await searchCommodities(page, copy.search.searchLabel, 'buffalo')
     const labels = [
       'Bubalus (Water Buffaloes)',
       labelFor(BUBALUS_BUBALIS_ROW.speciesLatinName),
@@ -157,7 +161,7 @@ test.describe('commodity search', () => {
   })
 
   test('finds a species by its common name', async ({ page }) => {
-    await searchCommodities(page, 'ferret')
+    await searchCommodities(page, copy.search.searchLabel, 'ferret')
     const group = page.getByRole('group', { name: OTHER_LIVE_MAMMALS_CODE })
     await expect(
       group.getByRole('checkbox', {
@@ -175,7 +179,7 @@ test.describe('commodity search', () => {
   })
 
   test('finds cattle by their common name', async ({ page }) => {
-    await searchCommodities(page, 'cattle')
+    await searchCommodities(page, copy.search.searchLabel, 'cattle')
     const cattle = page.getByRole('group', { name: CATTLE_CODE })
     for (const name of [
       'Bos sp. (Cattle)',
@@ -191,7 +195,7 @@ test.describe('commodity search', () => {
   test('renders a separate group per matching commodity code', async ({
     page
   }) => {
-    await searchCommodities(page, 'gallus')
+    await searchCommodities(page, copy.search.searchLabel, 'gallus')
     const firstCode = page.getByRole('group', {
       name: GALLUS_GALLUS_ROW.commodityCode
     })
@@ -214,7 +218,7 @@ test.describe('commodity search', () => {
   })
 
   test('says so when nothing matches', async ({ page }) => {
-    await searchCommodities(page, 'zzz')
+    await searchCommodities(page, copy.search.searchLabel, 'zzz')
     await expect(
       resultsDropdown(page).getByText(copy.search.noResults, { exact: true })
     ).toBeVisible()
@@ -229,7 +233,7 @@ test.describe('commodity search — choosing and saving species', () => {
     page
   }) => {
     await selectSpecies(page, [BOS_TAURUS_ROW, FELIS_CATUS_ROW])
-    await searchCommodities(page, 'Struthio')
+    await searchCommodities(page, copy.search.searchLabel, 'Struthio')
 
     await expectSelectedHeading(page, 2)
     await expectSpeciesSelected(page, BOS_TAURUS_ROW)
@@ -251,28 +255,32 @@ test.describe('commodity search — choosing and saving species', () => {
 
     const link = errorSummaryLinks(page, copy.search.errors.selectCommodity)
     await expect(link).toBeVisible()
-    await expect(commoditySearchBox(page)).toHaveAccessibleDescription(
-      SEARCH_BOX_DESCRIPTION_WITH_ERROR
-    )
+    await expect(
+      commoditySearchBox(page, copy.search.searchLabel)
+    ).toHaveAccessibleDescription(SEARCH_BOX_DESCRIPTION_WITH_ERROR)
     await link.click()
-    await expect(commoditySearchBox(page)).toBeFocused()
+    await expect(
+      commoditySearchBox(page, copy.search.searchLabel)
+    ).toBeFocused()
     await expect(selectedSummary(page)).toHaveCount(0)
   })
 
   test('validation: with results listed, the error stays on the search box', async ({
     page
   }) => {
-    await searchCommodities(page, 'Bos')
+    await searchCommodities(page, copy.search.searchLabel, 'Bos')
     await saveAndContinue(page).click()
 
     await expect(errorSummaryLinks(page)).toHaveText([
       copy.search.errors.selectCommodity
     ])
-    await expect(commoditySearchBox(page)).toHaveAccessibleDescription(
-      SEARCH_BOX_DESCRIPTION_WITH_ERROR
-    )
+    await expect(
+      commoditySearchBox(page, copy.search.searchLabel)
+    ).toHaveAccessibleDescription(SEARCH_BOX_DESCRIPTION_WITH_ERROR)
     await errorSummaryLinks(page, copy.search.errors.selectCommodity).click()
-    await expect(commoditySearchBox(page)).toBeFocused()
+    await expect(
+      commoditySearchBox(page, copy.search.searchLabel)
+    ).toBeFocused()
   })
 
   test('saves pairs found under different queries, in canonical order', async ({
@@ -339,7 +347,7 @@ test.describe('commodity search — choosing and saving species', () => {
     page
   }) => {
     await selectSpecies(page, [BOS_TAURUS_ROW, FELIS_CATUS_ROW])
-    await searchCommodities(page, 'Struthio')
+    await searchCommodities(page, copy.search.searchLabel, 'Struthio')
     await expectSpeciesSelected(page, BOS_TAURUS_ROW)
     await expectSpeciesSelected(page, FELIS_CATUS_ROW)
     await expect(
@@ -385,7 +393,7 @@ test.describe('commodity search — choosing and saving species', () => {
     page
   }) => {
     await selectSpecies(page, [BOS_TAURUS_ROW, FELIS_CATUS_ROW])
-    await searchCommodities(page, 'felis')
+    await searchCommodities(page, copy.search.searchLabel, 'felis')
     await pressSpeciesRemove(page, BOS_TAURUS_ROW)
 
     await expectSelectedHeading(page, 1)
@@ -402,7 +410,7 @@ test.describe('commodity search — choosing and saving species', () => {
     await expectNoSeriousOrCriticalViolations(page, 'Commodity search')
 
     await selectSpecies(page, [BOS_TAURUS_ROW, FELIS_CATUS_ROW])
-    await searchCommodities(page, '0106')
+    await searchCommodities(page, copy.search.searchLabel, '0106')
     await page.getByText(copy.search.help.summary, { exact: true }).click()
     await expectNoSeriousOrCriticalViolations(
       page,
@@ -427,7 +435,7 @@ test.describe('commodity search by code', () => {
   test('shows Bison bison among 7 species under a searched 0102 code', async ({
     page
   }) => {
-    await searchCommodities(page, CATTLE_CODE)
+    await searchCommodities(page, copy.search.searchLabel, CATTLE_CODE)
     const cattle = page.getByRole('group', { name: CATTLE_CODE })
     await expect(
       cattle.getByRole('checkbox', {
@@ -441,12 +449,12 @@ test.describe('commodity search by code', () => {
   test('lists no more than a hundred species for one search', async ({
     page
   }) => {
-    await searchCommodities(page, '0106')
+    await searchCommodities(page, copy.search.searchLabel, '0106')
     await expect(page.getByRole('checkbox')).toHaveCount(100)
   })
 
   test('lists 0102 species in species-label order', async ({ page }) => {
-    await searchCommodities(page, CATTLE_CODE)
+    await searchCommodities(page, copy.search.searchLabel, CATTLE_CODE)
     const expectedOrder = [
       'Bison (Bison)',
       labelFor(BISON_BISON_ROW.speciesLatinName),
@@ -472,12 +480,12 @@ test.describe('commodity search — emphasis', () => {
   test('bolds the matched text in the commodity heading and in a species label', async ({
     page
   }) => {
-    await searchCommodities(page, CATTLE_CODE)
+    await searchCommodities(page, copy.search.searchLabel, CATTLE_CODE)
     await expect(
       page.getByRole('group', { name: CATTLE_CODE }).locator('legend strong')
     ).toHaveText(CATTLE_CODE)
 
-    await searchCommodities(page, 'taurus')
+    await searchCommodities(page, copy.search.searchLabel, 'taurus')
     await expect(
       page.getByRole('group', { name: CATTLE_CODE }).locator('label strong')
     ).toHaveText('taurus')
@@ -486,7 +494,7 @@ test.describe('commodity search — emphasis', () => {
   test('bolds the matched text inside the common name when a search matches it', async ({
     page
   }) => {
-    await searchCommodities(page, 'dog')
+    await searchCommodities(page, copy.search.searchLabel, 'dog')
     await expect(
       page
         .getByRole('group', { name: OTHER_LIVE_MAMMALS_CODE })
@@ -532,7 +540,7 @@ test.describe('commodity search as the trader types', () => {
     await page.evaluate(() => {
       window.stillOnThePage = true
     })
-    await commoditySearchBox(page).fill('buffalo')
+    await commoditySearchBox(page, copy.search.searchLabel).fill('buffalo')
 
     const group = page.getByRole('group', { name: CATTLE_CODE })
     await expect(
@@ -550,12 +558,12 @@ test.describe('commodity search as the trader types', () => {
   test('announces how many species a typed search lists, and when it lists none', async ({
     page
   }) => {
-    await commoditySearchBox(page).fill('buffalo')
+    await commoditySearchBox(page, copy.search.searchLabel).fill('buffalo')
     await expect(resultsStatus(page)).toHaveText(
       copy.search.resultsAvailable(3)
     )
 
-    await commoditySearchBox(page).fill('zzzzzz')
+    await commoditySearchBox(page, copy.search.searchLabel).fill('zzzzzz')
     await expect(resultsStatus(page)).toHaveText(copy.search.noResults)
   })
 
@@ -578,15 +586,17 @@ test.describe('commodity search as the trader types', () => {
   test('hides the results on Escape, keeping the term, and shows them again when the search box is clicked', async ({
     page
   }) => {
-    await commoditySearchBox(page).fill('buffalo')
+    await commoditySearchBox(page, copy.search.searchLabel).fill('buffalo')
     const group = page.getByRole('group', { name: CATTLE_CODE })
     await expect(group).toBeVisible()
 
-    await commoditySearchBox(page).press('Escape')
+    await commoditySearchBox(page, copy.search.searchLabel).press('Escape')
     await expect(group).toBeHidden()
-    await expect(commoditySearchBox(page)).toHaveValue('buffalo')
+    await expect(commoditySearchBox(page, copy.search.searchLabel)).toHaveValue(
+      'buffalo'
+    )
 
-    await commoditySearchBox(page).click()
+    await commoditySearchBox(page, copy.search.searchLabel).click()
     await expect(group).toBeVisible()
   })
 
@@ -629,14 +639,18 @@ test.describe('commodity search as the trader types', () => {
     await pressSpeciesRemove(page, BOS_TAURUS_ROW)
     await expectSelectedHeading(page, 1)
     await expectSpeciesSelected(page, FELIS_CATUS_ROW)
-    await expect(commoditySearchBox(page)).toBeFocused()
-    await expect(commoditySearchBox(page)).toHaveValue(
+    await expect(
+      commoditySearchBox(page, copy.search.searchLabel)
+    ).toBeFocused()
+    await expect(commoditySearchBox(page, copy.search.searchLabel)).toHaveValue(
       BOS_TAURUS_ROW.speciesLatinName
     )
 
     await pressClearAll(page)
     await expect(selectedSummary(page)).toHaveCount(0)
-    await expect(commoditySearchBox(page)).toBeFocused()
+    await expect(
+      commoditySearchBox(page, copy.search.searchLabel)
+    ).toBeFocused()
   })
 
   test('a save pressed straight after Clear all saves nothing chosen and refuses', async ({
@@ -659,7 +673,11 @@ test.describe('commodity search as the trader types', () => {
     await chooseCatThenSlowTheResults(page)
 
     await pressClearAll(page)
-    await searchCommodities(page, BOS_TAURUS_ROW.speciesLatinName)
+    await searchCommodities(
+      page,
+      copy.search.searchLabel,
+      BOS_TAURUS_ROW.speciesLatinName
+    )
     await tickSpecies(page, BOS_TAURUS_ROW)
     await saveAndExpectLanding(page, LANDINGS.importReason)
 
@@ -677,7 +695,7 @@ test.describe('commodity search as the trader types', () => {
       return route.abort()
     })
 
-    await searchCommodities(page, 'buffalo')
+    await searchCommodities(page, copy.search.searchLabel, 'buffalo')
 
     expect(refusedResultsRequests.length).toBeGreaterThan(0)
     await expect(
@@ -690,7 +708,7 @@ test.describe('commodity search as the trader types', () => {
 test.describe('commodity search results list', () => {
   test.beforeEach(async ({ page }) => {
     await signInAndOpenSelection({ page })
-    await commoditySearchBox(page).fill(CATTLE_CODE)
+    await commoditySearchBox(page, copy.search.searchLabel).fill(CATTLE_CODE)
     const { species } = COMMODITY_GROUPS.find(
       (group) => group.code === CATTLE_CODE
     )
@@ -712,7 +730,10 @@ test.describe('commodity search results list', () => {
       'overflow-y': 'auto',
       'border-top-width': '0px'
     })
-    const box = await commoditySearchBox(page).boundingBox()
+    const box = await commoditySearchBox(
+      page,
+      copy.search.searchLabel
+    ).boundingBox()
     const list = await dropdown.boundingBox()
     expect(list.y).toBe(box.y + box.height)
   })
@@ -756,7 +777,7 @@ test.describe('commodity search results list', () => {
       [true, false, true]
     )
 
-    await commoditySearchBox(page).fill('gallus')
+    await commoditySearchBox(page, copy.search.searchLabel).fill('gallus')
     const headings = resultsDropdown(page).getByRole('group')
     await expect(headings).toHaveCount(2)
     for (const heading of await headings.all()) {
@@ -793,7 +814,7 @@ test.describe('commodity search without JavaScript', () => {
   test('Search, one species Remove and Clear all all work', async ({
     page
   }) => {
-    await searchCommodities(page, 'buffalo')
+    await searchCommodities(page, copy.search.searchLabel, 'buffalo')
     const group = page.getByRole('group', { name: CATTLE_CODE })
     await expect(group.getByRole('checkbox')).toHaveCount(3)
 
@@ -809,7 +830,7 @@ test.describe('commodity search without JavaScript', () => {
   test('updates what is chosen when Add selection is pressed, keeping the search and its results', async ({
     page
   }) => {
-    await searchCommodities(page, 'buffalo')
+    await searchCommodities(page, copy.search.searchLabel, 'buffalo')
     await tickSpecies(page, BUBALUS_BUBALIS_ROW)
     await expect(selectedSummary(page)).toHaveCount(0)
 
@@ -817,7 +838,9 @@ test.describe('commodity search without JavaScript', () => {
 
     await expectSelectedHeading(page, 1)
     await expectSpeciesSelected(page, BUBALUS_BUBALIS_ROW)
-    await expect(commoditySearchBox(page)).toHaveValue('buffalo')
+    await expect(commoditySearchBox(page, copy.search.searchLabel)).toHaveValue(
+      'buffalo'
+    )
     await expect(
       page.getByRole('group', { name: CATTLE_CODE }).getByRole('checkbox')
     ).toHaveCount(3)
@@ -827,7 +850,11 @@ test.describe('commodity search without JavaScript', () => {
     page
   }) => {
     await selectSpecies(page, [BOS_TAURUS_ROW, FELIS_CATUS_ROW])
-    await searchCommodities(page, BOS_TAURUS_ROW.speciesLatinName)
+    await searchCommodities(
+      page,
+      copy.search.searchLabel,
+      BOS_TAURUS_ROW.speciesLatinName
+    )
     await page
       .getByRole('group', { name: CATTLE_CODE })
       .getByRole('checkbox', {

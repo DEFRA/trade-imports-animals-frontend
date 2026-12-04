@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { copy as sharedEn } from '../../../../../../../../shared/copy.en.js'
-import { dateText, toArray, valueText } from './value-text.js'
+import { dateText, valueText } from './value-text.js'
 
 describe('#valueText', () => {
   it.each([undefined, null, '', '   '])(
@@ -32,16 +32,5 @@ describe('#dateText', () => {
 
   it('Should join a date as day/month/year', () => {
     expect(dateText({ day: '27', month: '3', year: '2026' })).toBe('27/3/2026')
-  })
-})
-
-describe('#toArray', () => {
-  it('Should read a blank value as an empty array', () => {
-    expect(toArray(undefined)).toEqual([])
-  })
-
-  it('Should wrap a single value and flatten one that is already a list', () => {
-    expect(toArray('GB')).toEqual(['GB'])
-    expect(toArray(['GB', 'FR'])).toEqual(['GB', 'FR'])
   })
 })

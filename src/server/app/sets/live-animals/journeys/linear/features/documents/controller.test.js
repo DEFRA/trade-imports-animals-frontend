@@ -65,7 +65,7 @@ import { dispatchPages } from '../index.js'
 
 import * as documents from './controller.js'
 import { ADD_DOCUMENT_ANCHOR } from './contracts/add-document-anchor.js'
-import { itSendsBackToWhereTheTraderCameFrom } from '../../test-support.js'
+import { itSendsBackToWhereTheTraderCameFrom } from '../../../../../../engine/back-link-test-support.js'
 import { transportersPage } from '../transport/page.js'
 import {
   addDocumentSubmission,
@@ -85,7 +85,7 @@ import {
   fileTypeMessage,
   MAX_FILE_SIZE_BYTES,
   oversizeMessage
-} from './upload-config.js'
+} from '../../../../../../shared/document-upload/upload-config.js'
 
 const serverWithDocumentRoutes = async ({
   cookies = false,

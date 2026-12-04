@@ -11,8 +11,6 @@ const sharedCopy = copyFor({ en: sharedEn, cy: sharedCy })
 
 const NOT_APPLICABLE = sharedCopy.notApplicable
 
-export const toArray = (value) => [value ?? []].flat()
-
 export const valueText = (value) => {
   if (isBlank(value)) {
     return NOT_APPLICABLE

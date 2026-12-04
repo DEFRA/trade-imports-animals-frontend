@@ -3,11 +3,7 @@ import {
   PRIVATE
 } from '../../../../../../../services/transporters/index.js'
 
-/** What picking a transporter commits.
- *
- * The record's own type settles `transporterType`, and the answer it fills is
- * the one that type puts in scope — the other is purged by the obligation
- * model, not by this. */
+/** The answers that picking a transporter commits: its type, and the private or commercial transporter that type fills. */
 export const transporterAnswer = (chosen) =>
   chosen.type === PRIVATE
     ? {

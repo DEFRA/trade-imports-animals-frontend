@@ -1,19 +1,21 @@
 import * as countries from '../../../../../../../../../services/countries/index.js'
 import * as ports from '../../../../../../../../../services/ports/index.js'
 import { copyFor } from '../../../../../../../../../shared/copy.js'
-import { copy as en } from '../../../copy/copy.en.js'
-import { copy as cy } from '../../../copy/copy.cy.js'
 import {
   portOfEntryPage,
   transitCountriesPage
 } from '../../../../transport/page.js'
 import { meansOfTransportLabel } from '../../../../transport/means-of-transport-label.js'
-import { transitedCountriesApplies } from '../../applicability.js'
+import { copy as en } from '../../../copy/copy.en.js'
+import { copy as cy } from '../../../copy/copy.cy.js'
 import { changeAction, editableActions } from '../../rows/change-link.js'
 import { row } from '../../rows/summary-row.js'
-import { dateText, toArray } from '../../rows/value-text.js'
+import { dateText } from '../../rows/value-text.js'
+import { toArray } from '../../../../../../../../../lib/to-array.js'
 
 const copy = copyFor({ en, cy })
+
+const transitCountriesApply = (scope) => scope.has('transitedCountries')
 
 const transitCountriesGroups = async ({
   journeyId,
@@ -22,7 +24,7 @@ const transitCountriesGroups = async ({
   scope,
   readOnly
 }) => {
-  if (!transitedCountriesApplies(answers, scope)) {
+  if (!transitCountriesApply(scope)) {
     return []
   }
   const labels = await Promise.all(
@@ -49,8 +51,11 @@ const transitCountriesGroups = async ({
 }
 
 /**
- * Where and when the consignment lands, what it arrives on and, when transit
- * countries apply, the countries it travels through.
+ * The arrival details card of the review.
+ *
+ * @returns {Promise<object>} the card: where and when the consignment lands,
+ * what it arrives on and, when transit countries apply, the countries it
+ * travels through.
  */
 export const arrivalDetailsCard = async ({
   journeyId,

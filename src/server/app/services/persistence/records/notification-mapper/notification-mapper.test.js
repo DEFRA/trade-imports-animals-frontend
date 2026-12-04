@@ -166,8 +166,8 @@ describe('Mapper A — backend notification', () => {
         name: 'Cattle',
         commodityCode: '0102',
         description: LIVE_BOVINE_DESCRIPTION,
-        totalNoOfAnimals: 25,
-        totalNoOfPackages: 5,
+        totalNoOfAnimals: '25',
+        totalNoOfPackages: '5',
         species: [
           {
             value: BOS_TAURUS,
@@ -311,6 +311,42 @@ describe('Mapper A — backend notification', () => {
   })
 })
 
+describe('Mapper A — the largest number of animals', () => {
+  test('Should send a species line of 9223372036854775807 animals, and its commodity total, as exactly those digits', () => {
+    const { commodities } = currentNotificationFrom({
+      commodityLines: [
+        {
+          commodityCode: CATTLE_CODE,
+          speciesLatinName: BOS_TAURUS,
+          numberOfAnimalsQuantity: '9223372036854775807'
+        }
+      ]
+    })
+
+    expect(commodities[0].totalNoOfAnimals).toBe('9223372036854775807')
+    expect(commodities[0].species[0].noOfAnimals).toBe('9223372036854775807')
+  })
+
+  test('Should sum two counts above the largest safe integer exactly', () => {
+    const { commodities } = currentNotificationFrom({
+      commodityLines: [
+        {
+          commodityCode: CATTLE_CODE,
+          speciesLatinName: BOS_TAURUS,
+          numberOfAnimalsQuantity: '9007199254740993'
+        },
+        {
+          commodityCode: CATTLE_CODE,
+          speciesLatinName: BISON_BISON,
+          numberOfAnimalsQuantity: '9007199254740993'
+        }
+      ]
+    })
+
+    expect(commodities[0].totalNoOfAnimals).toBe('18014398509481986')
+  })
+})
+
 describe('Mapper A — commodities array from lines', () => {
   test('Should group lines by commodity, keep per-species counts and sum the complement totals', () => {
     const { commodities } = currentNotificationFrom({
@@ -323,8 +359,8 @@ describe('Mapper A — commodities array from lines', () => {
     expect(cattle.commodityCode).toBe('0102')
     expect(cat.name).toBe(DOMESTIC_CAT)
     expect(cat.commodityCode).toBe('01061900')
-    expect(cattle.totalNoOfAnimals).toBe(35)
-    expect(cattle.totalNoOfPackages).toBe(7)
+    expect(cattle.totalNoOfAnimals).toBe('35')
+    expect(cattle.totalNoOfPackages).toBe('7')
     expect(cattle.species.map((entry) => entry.value)).toEqual([
       BOS_TAURUS,
       BISON_BISON
@@ -333,7 +369,7 @@ describe('Mapper A — commodities array from lines', () => {
       '25',
       '10'
     ])
-    expect(cat.totalNoOfAnimals).toBe(2)
+    expect(cat.totalNoOfAnimals).toBe('2')
     expect(cat.species).toEqual([
       {
         value: FELIS_CATUS,
@@ -367,8 +403,8 @@ describe('Mapper A — commodities array from lines', () => {
         name: 'Cattle',
         commodityCode: '0102',
         description: LIVE_BOVINE_DESCRIPTION,
-        totalNoOfAnimals: 1,
-        totalNoOfPackages: 1,
+        totalNoOfAnimals: '1',
+        totalNoOfPackages: '1',
         species: [
           {
             value: BOS_TAURUS,

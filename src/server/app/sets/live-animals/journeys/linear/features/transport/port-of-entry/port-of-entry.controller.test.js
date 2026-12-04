@@ -12,7 +12,7 @@ import { dispatchPages } from '../../index.js'
 import {
   itSendsBackToWhereTheTraderCameFrom,
   itSendsBackToWhereTheTraderCameFromOnRefusal
-} from '../../../test-support.js'
+} from '../../../../../../../engine/back-link-test-support.js'
 import * as ports from '../../../../../../../services/ports/index.js'
 import {
   addUtcDays,
@@ -21,7 +21,7 @@ import {
 
 import { readDateAnswer } from '../../../../../../../shared/kit.js'
 import { copy } from '../copy/copy.en.js'
-import { arrivalWindow } from './arrival-window.js'
+import { arrivalWindow } from '../../../../../../../shared/arrival-window.js'
 import * as portOfEntry from './port-of-entry.controller.js'
 
 const post = postHandlerOf(portOfEntry)

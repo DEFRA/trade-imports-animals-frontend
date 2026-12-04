@@ -8,22 +8,26 @@ journey presentation. Dependency Cruiser enforces the boundaries in
 
 The files directly under `src/server/app/` compose the application.
 [`src/server/app/routes.js`](../routes.js) is only the export barrel; the per-set
-gateways it re-exports — today
-[`routes-live-animals.js`](../routes-live-animals.js) — are the only production
-modules outside a set that import `sets/**`.
+gateways it re-exports — [`routes-live-animals.js`](../routes-live-animals.js)
+and [`routes-germinal-products.js`](../routes-germinal-products.js) — and
+[`src/server/router.js`](../../router.js), which reads each set's `SET_BASE`
+from its `set.js`, are the only production modules outside a set that import
+`sets/**`. Each gateway builds its plugin with
+[`buildSetPlugin()`](../set-plugin.js).
 [`src/server/router.js`](../../router.js) mounts each gateway under its own
 prefix and redirects `/` to the default set.
 
-At boot, `routes-live-animals.js` registers its mount and, inside its own set
+At boot, each gateway registers its mount and, inside its own set
 context:
 
-- gives the live-animals manifest to
+- gives its set's obligations manifest to
   [`configureObligationSet()`](../model/obligations/manifest.js)
 - gives feature bindings to
   [`configureFulfilmentRegistry()`](../bridge/fulfilment-registry.js)
-- gives journey sections, task rows, row status, flow-only keys, the entry guard
-  target, the Import Notification Service type question address, layout and
-  section captions to [`configureJourneyFlow()`](../flow/journey-flow.js)
+- gives journey sections, task rows, the row status rule, flow-only keys, the entry guard
+  target, the Import Notification Service type question address, the set's entry
+  page, layout, an optional status strip label and section captions to
+  [`configureJourneyFlow()`](../flow/journey-flow.js)
 - builds the obligation-to-page dispatch index with
   [`buildDispatch()`](../flow/dispatch.js)
 - injects records and session adapters through
@@ -43,11 +47,17 @@ The reusable code lives in these directories:
 - `model/` — pure obligation evaluation, state queries and helper metadata
 - `bridge/` — the translation between obligations and page-shaped fulfilments
 - `engine/` — stateful reads, writes and abstract persistence ports
-- `flow/` — dispatch, gates, prerequisites, navigation and injected journey policy
+- `flow/` — dispatch, gates, prerequisites, navigation, the entry guard, the task row status rule, the stored-answer row and card validity, the section caption lookup and injected journey policy
 - `services/` — IO adapters and reference-data services
 - `lib/` — small generic helpers, including validation
-- `shared/` — common controller and template support
+- `shared/` — set-neutral controller and template support: the layout, error summary, save actions and section caption templates, the kit, copy loading, paging, paths, the trail, set context, the one-line address summary, the arrival-date window, and in `shared/document-upload/` the documents browser script, the accepted file types and size limit, the download content type and the scan polling schedule
 - `analysis/` — journey simulation and reachability tooling
+
+Pages belong to their set. Each set keeps its own full copy of every page it
+shows — controller, template, copy, validation, view model and tests — in its
+journey's feature folder, even when another set shows an identical page.
+`shared/` and `lib/` never hold a page, and shared code takes no per-set flag,
+hook, option or branch.
 
 `src/shared/` holds pure helpers that both the browser bundle (`src/client/`) and the server import, such as `escape-html.js`.
 
@@ -64,16 +74,18 @@ Each set owns its manifest and section declarations under
 `sets/<set>/obligations/`. An obligation set may use L2 model helpers,
 but it does not import a journey.
 
-The live-animals manifest is
-[`src/server/app/sets/live-animals/obligations/index.js`](../sets/live-animals/obligations/index.js).
+A set's manifest is
+`src/server/app/sets/<set-id>/obligations/index.js`, such as
+[`live-animals`](../sets/live-animals/obligations/index.js) and
+[`germinal-products`](../sets/germinal-products/obligations/index.js).
 The generic manifest accessors remain in
 [`src/server/app/model/obligations/manifest.js`](../model/obligations/manifest.js).
 
 ## L4: journeys
 
 A journey owns page identity, controllers, templates, copy, bindings, its one page
-order, task rows and entry guard. The session holds no record of how a notification
-was started. The entry guard lets a notification that holds a committed user answer through
+order, task rows and entry page. The session holds no record of how a notification
+was started. The entry guard, which lives in `flow/entry-guard.js` and reads the set and its entry page at request time, lets a notification that holds a committed user answer through
 and sends any other notification on a guarded path to the journey's entry page.
 On a guarded path, the guard itself answers a notification that cannot be found
 with the service's standard page not found (404), on every page, the review
@@ -84,17 +96,18 @@ page and the copy post open the set's own notification list.
 Journeys may use their own set and L2 APIs. They do not import another journey or
 another set.
 
-The live-animals linear journey uses two Nunjucks roots configured in
+Each set's linear journey uses two Nunjucks roots configured in
 [`src/config/nunjucks/nunjucks.js`](../../../config/nunjucks/nunjucks.js):
 
 - `src/server/app` resolves shared views such as `shared/layout.njk`
 - `src/server/app/sets` resolves journey views
 
 Its configuration is
-[`src/server/app/sets/live-animals/journeys/linear/config.js`](../sets/live-animals/journeys/linear/config.js):
+`src/server/app/sets/<set-id>/journeys/linear/config.js`, such as
+[`live-animals`](../sets/live-animals/journeys/linear/config.js):
 
 ```js
-export const TEMPLATES = 'live-animals/journeys/linear'
+export const TEMPLATES = '<set-id>/journeys/linear'
 export const LAYOUT = 'shared/layout.njk'
 ```
 
@@ -115,7 +128,7 @@ The bridge reaches nothing in `flow`: the journey's flow-only keys are held in
 [`bridge/flow-only-keys.js`](../bridge/flow-only-keys.js) and forwarded there by
 `configureJourneyFlow`, and the check-your-answers readiness roll-up reaches
 [`bridge/readiness-config.js`](../bridge/readiness-config.js) by injection from
-the set's gateway, `routes-live-animals.js`. Unconfigured, that seam is
+the set's gateway. Unconfigured, that seam is
 fail-closed.
 
 Tests may compose real layers, but production code cannot use test exemptions.

@@ -1,0 +1,540 @@
+import { expect } from '@playwright/test'
+
+import { SET_BASE } from '../src/server/app/sets/germinal-products/set.js'
+import { copy as dashboardCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/dashboard/copy/copy.en.js'
+import { countriesOrigin } from '../src/server/app/services/_capture/fixtures.js'
+import { copy as addressesCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/addresses/copy/copy.en.js'
+import { copy as originCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/origin/copy/copy.en.js'
+import { copy as commoditiesCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/commodities/copy/copy.en.js'
+import { copy as importReasonCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/import-reason/copy/copy.en.js'
+import { copy as transportCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/transport/copy/copy.en.js'
+import { copy as documentsCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/documents/copy/copy.en.js'
+import { copy as overviewCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/hub/copy/copy.en.js'
+import { copy as reviewCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/check-answers/copy/copy.en.js'
+import { copy as amendCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/amend/copy/copy.en.js'
+import { copy as declarationCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/declaration/copy/copy.en.js'
+import { copy as sharedAppCopy } from '../src/server/app/shared/copy.en.js'
+import { copy as confirmationCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/confirmation/copy/copy.en.js'
+import { PARTIES } from '../src/server/app/sets/germinal-products/journeys/linear/features/addresses/parties.js'
+import {
+  BOS_TAURUS_ROW,
+  GERMINAL_CATTLE_CODE
+} from '../src/server/app/sets/germinal-products/journeys/linear/features/commodities/test-support.js'
+import {
+  PURPOSE_IN_INTERNAL_MARKET_LABEL,
+  REASON_FOR_IMPORT_LABEL
+} from '../src/server/app/services/import-reason-purpose/stub.js'
+import { speciesLabel } from '../src/server/app/sets/germinal-products/journeys/linear/features/commodities/species-label.js'
+import { copy as pickerCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/addresses/party-picker/copy/copy.en.js'
+import {
+  addUtcMonths,
+  formatDateText
+} from '../src/server/app/lib/validate/calendar.js'
+import { PORTS } from '../src/server/app/services/ports/stub.js'
+import { searchCommodities } from './commodity-search.js'
+import {
+  chooseMeansOfTransport,
+  chooseTypeAheadOption,
+  partyPickerName,
+  saveAndContinue,
+  setUploadFile
+} from './page-steps.js'
+import { journeyIdFromPageUnder, urlUnderBaseOf } from './set-journey-urls.js'
+import { signIn, signInWithOwnTransporterStore } from './sign-in.js'
+
+export { signIn, signInWithOwnTransporterStore }
+export * from './accessibility.js'
+export * from './page-steps.js'
+
+export const values = {
+  placeOfOrigin: { name: 'Origin Farm' },
+  consignor: { name: 'Astra Rosales' },
+  consignee: { name: 'British Livestock Ltd' },
+  importer: { name: 'Import Co UK' },
+  placeOfDestination: { name: 'Tech Imports Ltd' },
+  portOfEntry: 'GB ABD',
+  meansOfTransport: 'ROAD_VEHICLE',
+  transportIdentification: 'FR-892-LK',
+  transportDocumentReference: 'CMR-2026-884721',
+  commercialTransporter: { name: 'García Livestock Transport SL' }
+}
+
+export const france = countriesOrigin.find(({ code }) => code === 'FR')
+
+export const BASE = SET_BASE
+
+export const urlUnderBase = urlUnderBaseOf(BASE)
+
+export const journeyIdFromPage = journeyIdFromPageUnder(BASE)
+
+const expectOriginOpen = async (page) => {
+  await expect(page).toHaveURL(urlUnderBase('/notifications/[^/]+/origin'))
+  await expect(
+    page.getByRole('heading', { name: originCopy.title })
+  ).toBeVisible()
+}
+
+export const startNotificationFromList = async (page) => {
+  await page.goto(BASE)
+  await page.getByRole('button', { name: dashboardCopy.startButton }).click()
+  await expectOriginOpen(page)
+}
+
+export const startNotificationFromStart = async (page) => {
+  await page.goto(`${BASE}/start`)
+  await expectOriginOpen(page)
+}
+
+export const chooseCountryOfOrigin = (page, name) =>
+  chooseTypeAheadOption(page, {
+    label: originCopy.country.label,
+    query: name,
+    optionName: name
+  })
+
+export const answerOrigin = async (page, countryName) => {
+  await chooseCountryOfOrigin(page, countryName)
+  await page
+    .getByRole('radio', { name: originCopy.regionRequirement.no })
+    .check()
+  await saveAndContinue(page).click()
+  await expectCommoditiesOpen(page)
+}
+
+const expectCommoditiesOpen = (page) =>
+  expect(
+    page.getByRole('heading', { level: 1, name: commoditiesCopy.search.title })
+  ).toBeVisible()
+
+export const germinalCattleOption = (page) =>
+  page
+    .getByRole('group', { name: GERMINAL_CATTLE_CODE })
+    .getByRole('checkbox', { name: speciesLabel(BOS_TAURUS_ROW), exact: true })
+
+export const answerCommodities = async (page) => {
+  await searchCommodities(page, commoditiesCopy.search.searchLabel, 'cattle')
+  await germinalCattleOption(page).check()
+  await saveAndContinue(page).click()
+  await expect(
+    page.getByRole('heading', { level: 1, name: importReasonCopy.title })
+  ).toBeVisible()
+}
+
+export const expectCommodityDetailsOpen = (page) =>
+  expect(
+    page.getByRole('heading', {
+      level: 1,
+      name: commoditiesCopy.consignmentDetails.title
+    })
+  ).toBeVisible()
+
+export const answerImportReason = async (page) => {
+  await page
+    .getByRole('radio', {
+      name: REASON_FOR_IMPORT_LABEL.internalMarket,
+      exact: true
+    })
+    .check()
+  await page
+    .getByRole('radio', {
+      name: PURPOSE_IN_INTERNAL_MARKET_LABEL.breeding,
+      exact: true
+    })
+    .check()
+  await saveAndContinue(page).click()
+  await expectCommodityDetailsOpen(page)
+}
+
+export const openCommodityDetails = async (page) => {
+  await startNotificationFromList(page)
+  await answerOrigin(page, france.name)
+  await answerCommodities(page)
+  await answerImportReason(page)
+}
+
+export const quantityField = (page) =>
+  page.getByLabel(commoditiesCopy.consignmentDetails.quantity.label)
+
+export const SEEDED_QUANTITY = '40'
+
+export const answerCommodityDetails = async (page, { temperature } = {}) => {
+  await quantityField(page).first().fill(SEEDED_QUANTITY)
+  if (temperature) {
+    await page.getByRole('radio', { name: temperature }).check()
+  }
+  await saveAndContinue(page).click()
+}
+
+export const expectIdentificationOpen = (page) =>
+  expect(
+    page.getByRole('heading', {
+      level: 1,
+      name: commoditiesCopy.identification.title
+    })
+  ).toBeVisible()
+
+export const openIdentification = async (page, options) => {
+  await openCommodityDetails(page)
+  await answerCommodityDetails(page, options)
+  await expectIdentificationOpen(page)
+}
+
+export const passIdentification = async (page) => {
+  await saveAndContinue(page).click()
+}
+
+export const openAddresses = async (page) => {
+  await openArrivalDetails(page)
+  await answerTransportAndDocuments(page)
+}
+
+export const openOverview = async (page) => {
+  const reference = journeyIdFromPage(page)
+  await page.goto(`${BASE}/notifications/${reference}`)
+  await expect(
+    page.getByRole('heading', { name: overviewCopy.title })
+  ).toBeVisible()
+}
+
+export const DONOR_NAME_OR_ID = 'Donor-7731'
+
+export const identifyEverySpecies = async (page) => {
+  await page
+    .getByLabel(commoditiesCopy.identification.donorNameOrId.label)
+    .first()
+    .fill(DONOR_NAME_OR_ID)
+  await saveAndContinue(page).click()
+}
+
+export const completeNotification = async (
+  page,
+  { documents = [], temperature } = {}
+) => {
+  await openIdentification(page, { temperature })
+  await identifyEverySpecies(page)
+  await expectArrivalDetailsOpen(page)
+  await answerTransportAndDocuments(page, { documents })
+  await pickEveryParty(page, PARTIES)
+}
+
+export const openReview = async (page, options) => {
+  await completeNotification(page, options)
+  await openOverview(page)
+  await page.getByRole('button', { name: overviewCopy.reviewAndSubmit }).click()
+  await expect(
+    page.getByRole('heading', { level: 1, name: reviewCopy.title })
+  ).toBeVisible()
+}
+
+export const openDeclaration = async (page, options) => {
+  await openReview(page, options)
+  await page.getByRole('button', { name: reviewCopy.submit.button }).click()
+  await expect(
+    page.getByRole('heading', { level: 1, name: declarationCopy.title })
+  ).toBeVisible()
+}
+
+export const declareAndSubmit = async (page, options) => {
+  await openDeclaration(page, options)
+  await page
+    .getByRole('checkbox', { name: declarationCopy.declarationLabel })
+    .check()
+  await page
+    .getByRole('button', { name: declarationCopy.continueButton })
+    .click()
+  await expect(
+    page.getByRole('heading', { level: 1, name: confirmationCopy.title })
+  ).toBeVisible()
+}
+
+const expectHeading = (page, name) =>
+  expect(page.getByRole('heading', { level: 1, name })).toBeVisible()
+
+export const expectArrivalDetailsOpen = (page) =>
+  expectHeading(page, transportCopy.portOfEntry.title)
+
+export const expectTransitCountriesOpen = (page) =>
+  expectHeading(page, transportCopy.transitCountries.title)
+
+export const expectTransportersOpen = (page) =>
+  expectHeading(page, transportCopy.transporters.title)
+
+export const expectDocumentsOpen = (page) =>
+  expectHeading(page, documentsCopy.title)
+
+export const expectAddressesOpen = (page) =>
+  expectHeading(page, addressesCopy.page.title)
+
+export const AIR = 'AIRPLANE'
+
+export const ARRIVAL_DATE_IN_WINDOW = formatDateText(
+  addUtcMonths(new Date(), 1)
+)
+
+const choosePortOfEntry = (page) => {
+  const port = PORTS.find(({ code }) => code === values.portOfEntry)
+  const optionName = `${port.name} - ${port.code}`
+  return chooseTypeAheadOption(page, {
+    label: transportCopy.portOfEntry.port.label,
+    query: optionName,
+    optionName
+  })
+}
+
+export const fillArrivalDetails = async (page) => {
+  await page
+    .getByLabel(transportCopy.portOfEntry.arrivalDate.label)
+    .fill(ARRIVAL_DATE_IN_WINDOW)
+  await choosePortOfEntry(page)
+  await chooseMeansOfTransport(page, values.meansOfTransport)
+  await page
+    .getByLabel(transportCopy.portOfEntry.identification.label)
+    .fill(values.transportIdentification)
+  await page
+    .getByLabel(transportCopy.portOfEntry.documentReference.label)
+    .fill(values.transportDocumentReference)
+}
+
+export const answerArrivalDetailsBy = async (page, meansOfTransport) => {
+  await fillArrivalDetails(page)
+  await chooseMeansOfTransport(page, meansOfTransport)
+  await saveAndContinue(page).click()
+}
+
+export const addTransitCountry = async (page, name) => {
+  await chooseTypeAheadOption(page, {
+    label: transportCopy.transitCountries.country.label,
+    query: name,
+    optionName: name
+  })
+  await page
+    .getByRole('button', {
+      name: transportCopy.transitCountries.add,
+      exact: true
+    })
+    .click()
+  await expect(page.getByRole('cell', { name, exact: true })).toBeVisible()
+}
+
+export const answerTransporter = async (page) => {
+  await page
+    .getByRole('radio', { name: values.commercialTransporter.name })
+    .check()
+  await saveAndContinue(page).click()
+  await expectDocumentsOpen(page)
+}
+
+export const openArrivalDetails = async (page) => {
+  await openIdentification(page)
+  await passIdentification(page)
+  await expectArrivalDetailsOpen(page)
+}
+
+export const openTransporters = async (page) => {
+  await openArrivalDetails(page)
+  await answerArrivalDetailsBy(page, AIR)
+  await expectTransportersOpen(page)
+}
+
+export const openDocuments = async (page) => {
+  await openTransporters(page)
+  await answerTransporter(page)
+}
+
+export const searchAddresses = async (page, query) => {
+  await page.getByLabel(pickerCopy.search.label).fill(query)
+  await page
+    .getByRole('button', { name: pickerCopy.search.button, exact: true })
+    .click()
+}
+
+export const openPartyPicker = async (page, party) => {
+  await page.getByRole('link', { name: party.add, exact: true }).click()
+  await expect(page.getByRole('heading', { name: party.title })).toBeVisible()
+}
+
+export const pickParty = async (page, party) => {
+  await openPartyPicker(page, party)
+  await page
+    .getByRole('radio', { name: partyPickerName(values[party.id]) })
+    .check()
+  await saveAndContinue(page).click()
+}
+
+export const pickEveryParty = async (page, parties) => {
+  for (const party of parties) {
+    await pickParty(page, party)
+  }
+}
+
+export const passDocuments = async (page) => {
+  await saveAndContinue(page).click()
+  await expectAddressesOpen(page)
+}
+
+export const documentRowFor = (scope, reference) =>
+  scope.getByRole('row').filter({ hasText: reference })
+
+export const fillDocument = async (page, entry) => {
+  await page
+    .getByLabel(documentsCopy.reference.label)
+    .fill(entry.accompanyingDocumentReference)
+  await page
+    .getByLabel(documentsCopy.documentType.label)
+    .selectOption(entry.accompanyingDocumentType)
+  const issued = entry.accompanyingDocumentDateOfIssue
+  await page
+    .getByLabel(documentsCopy.dateOfIssue.label)
+    .fill(`${issued.day}/${issued.month}/${issued.year}`)
+  await setUploadFile(page, entry.filename)
+}
+
+export const addDocument = async (page, entry) => {
+  await fillDocument(page, entry)
+  await page.getByRole('button', { name: documentsCopy.addAnother }).click()
+}
+
+export const addCheckedDocument = async (page, entry) => {
+  await addDocument(page, entry)
+  await expect(
+    documentRowFor(page, entry.accompanyingDocumentReference)
+  ).toContainText(documentsCopy.scanTags.complete, { timeout: 60_000 })
+}
+
+export const answerTransportAndDocuments = async (
+  page,
+  { documents = [] } = {}
+) => {
+  await answerArrivalDetailsBy(page, AIR)
+  await expectTransportersOpen(page)
+  await answerTransporter(page)
+  for (const entry of documents) {
+    await addCheckedDocument(page, entry)
+  }
+  await passDocuments(page)
+}
+
+export const submitCompleteNotification = async (page, options) => {
+  await declareAndSubmit(page, options)
+  return journeyIdFromPage(page)
+}
+
+export const notificationUrl = (reference, slug) =>
+  slug
+    ? `${BASE}/notifications/${reference}/${slug}`
+    : `${BASE}/notifications/${reference}`
+
+export const openNotificationView = async (page, reference) => {
+  await page.goto(notificationUrl(reference, 'notification-view'))
+  await expect(
+    page.getByRole('heading', { level: 1, name: reference, exact: true })
+  ).toBeVisible()
+}
+
+export const expectNotificationListOpen = async (page) => {
+  await expect(page).toHaveURL(new RegExp(`${BASE}(\\?.*)?$`))
+  await expect(
+    page.getByRole('heading', { name: dashboardCopy.notificationsHeading })
+  ).toBeVisible()
+}
+
+export const copyFromList = (page, sourceReference) =>
+  page
+    .getByRole('button', {
+      name: `${sharedAppCopy.notificationActions.copy.text} ${dashboardCopy.actionHidden(sourceReference)}`
+    })
+    .click()
+
+export const GERMINAL_COMMODITY_SUMMARY = `${GERMINAL_CATTLE_CODE} (${BOS_TAURUS_ROW.speciesLatinName})`
+
+export const expectActionSummary = async (page, labels, reference) => {
+  await expect(page.locator('.govuk-summary-list__key')).toHaveText([
+    labels.referenceNumberLabel,
+    labels.commodityLabel,
+    labels.numberLabel,
+    labels.originLabel
+  ])
+  await expect(page.locator('.govuk-summary-list__value')).toHaveText([
+    reference,
+    GERMINAL_COMMODITY_SUMMARY,
+    SEEDED_QUANTITY,
+    france.name
+  ])
+}
+
+export const startAmendment = async (page, reference) => {
+  await openNotificationView(page, reference)
+  await page
+    .getByRole('button', { name: reviewCopy.viewHeader.amend, exact: true })
+    .click()
+  await page.getByRole('button', { name: amendCopy.confirmButton }).click()
+}
+
+export const AMENDED_ORIGIN = countriesOrigin.find(
+  ({ code }) => code === 'AT'
+).name
+
+export const changeOriginOnAmendment = async (page, countryName) => {
+  await page
+    .getByRole('link', {
+      name: new RegExp(`^Change ${reviewCopy.hidden.cards.originOfImport}`)
+    })
+    .click()
+  await chooseCountryOfOrigin(page, countryName)
+  await saveAndContinue(page).click()
+  await expectCommoditiesOpen(page)
+}
+
+export const summaryRowOf = (page, key) =>
+  page
+    .locator('.govuk-summary-list__row')
+    .filter({ has: page.locator('dt', { hasText: key }) })
+
+export const continueTransporterType = (page) =>
+  page.getByRole('button', {
+    name: transportCopy.transporterAdd.continueButton,
+    exact: true
+  })
+
+const addTransporterFromList = async (page) => {
+  await page
+    .getByRole('button', { name: transportCopy.transporters.add })
+    .click()
+  await expect(
+    page.getByRole('heading', { name: transportCopy.transporterAdd.title })
+  ).toBeVisible()
+}
+
+export const openTransporterType = async (page) => {
+  await openTransporters(page)
+  await addTransporterFromList(page)
+}
+
+/**
+ * From the transporter list, presses Add a transporter, chooses a transporter
+ * type and continues to that type's own add form.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string} transporterType - `Commercial` or `Private`.
+ */
+export const addTransporterOfTypeFromList = async (page, transporterType) => {
+  await addTransporterFromList(page)
+  await page
+    .getByRole('radio', {
+      name: transportCopy.transporterAdd.options[transporterType].text
+    })
+    .check()
+  await continueTransporterType(page).click()
+}
+
+/**
+ * Chooses a transporter type on the type question of a fresh notification
+ * and continues to that type's own add form.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string} transporterType - `Commercial` or `Private`.
+ */
+export const answerTransporterType = async (page, transporterType) => {
+  await openTransporters(page)
+  await addTransporterOfTypeFromList(page, transporterType)
+}

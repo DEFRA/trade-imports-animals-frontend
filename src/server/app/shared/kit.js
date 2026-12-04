@@ -7,7 +7,12 @@ import {
   SUBMITTED
 } from '../engine/index.js'
 import { nextStepLanding } from '../flow/navigation.js'
-import { journeyLayout, journeySectionCaption } from '../flow/journey-flow.js'
+import {
+  journeyLayout,
+  journeySectionCaption,
+  journeyStripLabel
+} from '../flow/journey-flow.js'
+import { notificationActionSlugs } from './notification-action-slugs.js'
 import { copyFor } from './copy.js'
 import { copy as sharedEn } from './copy.en.js'
 import { copy as sharedCy } from './copy.cy.js'
@@ -75,7 +80,7 @@ const STRIP_STATUS = {
 
 export const CYA_SLUG = 'notification-view'
 
-export const CANCEL_AMEND_SLUG = 'cancel-amend'
+export const CANCEL_AMEND_SLUG = notificationActionSlugs.cancelAmend
 
 export const cancelAmendControl = (journey) =>
   journey.status === AMEND
@@ -86,7 +91,9 @@ export const cancelAmendControl = (journey) =>
     : undefined
 
 /**
- * The status strip shown above a journey page's caption and heading.
+ * The status strip shown above a journey page's caption and heading. Its
+ * reference reads "<label> - <journey id>" when the set supplies a strip label,
+ * and the bare journey id otherwise.
  *
  * @param {object} [journey] - the journey, or none.
  * @param {object} [options]
@@ -94,14 +101,17 @@ export const cancelAmendControl = (journey) =>
  * journey is being amended. Defaults to true.
  * @returns {object|null} the strip view model, or null without a journey.
  */
-export const journeyStrip = (journey, { offerCancelAmend = true } = {}) =>
-  journey
-    ? {
-        reference: journey.journeyId,
-        status: STRIP_STATUS[journey.status],
-        cancelAmend: offerCancelAmend ? cancelAmendControl(journey) : undefined
-      }
-    : null
+export const journeyStrip = (journey, { offerCancelAmend = true } = {}) => {
+  if (!journey) {
+    return null
+  }
+  const label = journeyStripLabel()
+  return {
+    reference: label ? `${label} - ${journey.journeyId}` : journey.journeyId,
+    status: STRIP_STATUS[journey.status],
+    cancelAmend: offerCancelAmend ? cancelAmendControl(journey) : undefined
+  }
+}
 
 const anchorHref = (field) => `#${field}`
 
@@ -175,8 +185,8 @@ export const logRefusal = (
     )
   )
 
-const HUB_EXIT_FIELD = 'exit'
-const HUB_EXIT_VALUE = 'hub'
+export const HUB_EXIT_FIELD = 'exit'
+export const HUB_EXIT_VALUE = 'hub'
 
 /**
  * The save choice a request carries: whether Save and return to overview was

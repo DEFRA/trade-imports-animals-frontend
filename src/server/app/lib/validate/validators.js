@@ -1,12 +1,10 @@
 import Joi from 'joi'
 
-import { isRealDate, parseDateText } from './calendar.js'
+import { isDateTextShape, isRealDate, parseDateText } from './calendar.js'
 import { copyFor } from '../../shared/copy.js'
 import { validatorDefaults as en } from '../../shared/copy.en.js'
 import { validatorDefaults as cy } from '../../shared/copy.cy.js'
 
-// Default messages when a call site passes no feature message — sourced
-// from the shared copy module so they swap with the locale.
 const defaults = copyFor({ en, cy })
 
 const POSTCODE = /^[A-Za-z]{1,2}\d[A-Za-z\d]?\s*\d[A-Za-z]{2}$/
@@ -18,9 +16,12 @@ const UK_PHONE_MAX_DIGITS = 15
 const INVALID_ERROR_CODE = 'any.invalid'
 const ONLY_ERROR_CODE = 'any.only'
 const RANGE_ERROR_CODE = 'date.range'
+const FORMAT_ERROR_CODE = 'date.format'
 const NUMBER_ERROR_CODE = 'number.base'
 const NUMBER_MIN_ERROR_CODE = 'number.min'
 const NUMBER_MAX_ERROR_CODE = 'number.max'
+const DECIMAL_PLACES_ERROR_CODE = 'number.precision'
+const DECIMAL_TEXT = /^\d+(\.\d+)?$/
 
 const single = (name, rule) => Joi.object({ [name]: rule }).unknown(true)
 
@@ -64,10 +65,7 @@ export const maxText = (name, max, message) =>
   )
 
 /**
- * Save-blocking text with a length cap. One primitive rather than
- * `compose(requiredText, maxText)` because `maxText` allows the empty string,
- * and composing schemas merges that allowance onto the required rule — blank
- * would then pass. `requiredExactDigits` exists for the same reason.
+ * Save-blocking text with a length cap.
  * @param {string} name
  * @param {number} max
  * @param {object} messages
@@ -145,8 +143,7 @@ export const ukPhone = (name, message = defaults.ukPhone) =>
 
 /**
  * Save-blocking membership of an allow-list. An empty allow-list rejects every
- * value: `Joi.valid()` with no arguments leaves the `only` flag unset, so the
- * rule would otherwise degrade to any non-empty string.
+ * value.
  * @param {string} name
  * @param {readonly string[]} values - the values the field accepts.
  * @param {string | { required: string, only?: string }} messageOrMessages -
@@ -195,18 +192,32 @@ export const oneOf = (name, values, message = defaults.oneOf) =>
       .messages({ 'any.only': message })
   )
 
+/**
+ * A value that is one of the given options, or blank. A value that is not
+ * one of the options is read as blank and gives no error.
+ * @param {string} name
+ * @param {string[]} values
+ */
+export const oneOfOrBlank = (name, values) =>
+  single(
+    name,
+    Joi.any()
+      .empty(Joi.any().invalid('', ...values))
+      .default('')
+  )
+
 const wholeNumberInRange = (min, max) => (raw, helpers) => {
   if (!/^-?\d+$/.test(raw)) {
     return helpers.error(NUMBER_ERROR_CODE)
   }
-  const parsed = Number(raw)
-  if (min != null && parsed < min) {
+  const parsed = BigInt(raw)
+  if (min != null && parsed < BigInt(min)) {
     return helpers.error(NUMBER_MIN_ERROR_CODE)
   }
-  if (max != null && parsed > max) {
+  if (max != null && parsed > BigInt(max)) {
     return helpers.error(NUMBER_MAX_ERROR_CODE)
   }
-  if (!Number.isFinite(parsed)) {
+  if (max == null && !Number.isFinite(Number(raw))) {
     return helpers.error(NUMBER_ERROR_CODE)
   }
   return raw
@@ -216,8 +227,10 @@ const wholeNumberInRange = (min, max) => (raw, helpers) => {
  * Save-blocking whole number in a range; blank passes.
  * @param {string} name
  * @param {object} [options]
- * @param {number} [options.min] - Inclusive lower bound.
- * @param {number} [options.max] - Inclusive upper bound.
+ * @param {number | bigint} [options.min] - Inclusive lower bound, compared
+ * exactly at any size.
+ * @param {number | bigint} [options.max] - Inclusive upper bound, compared
+ * exactly at any size.
  * @param {object} [options.messages] - Shown for every out-of-range or
  * non-numeric value, when the field has one message for every case.
  * @param {string} [options.messages.invalid] - Shown when the value is not a
@@ -241,15 +254,62 @@ export const integerInRange = (name, { min, max, messages } = {}) =>
       })
   )
 
+const decimalWithinLimits =
+  ({ max, maxDecimalPlaces }) =>
+  (raw, helpers) => {
+    if (!DECIMAL_TEXT.test(raw) || Number(raw) <= 0) {
+      return helpers.error(NUMBER_ERROR_CODE)
+    }
+    if (Number(raw) > max) {
+      return helpers.error(NUMBER_MAX_ERROR_CODE)
+    }
+    const decimalPlaces = raw.split('.')[1]?.length ?? 0
+    return decimalPlaces > maxDecimalPlaces
+      ? helpers.error(DECIMAL_PLACES_ERROR_CODE)
+      : raw
+  }
+
 /**
- * Save-blocking whole number in a range. A separate primitive rather than
- * `compose(requiredText, integerInRange)` because `integerInRange` allows the
- * empty string, and composing schemas merges that allowance onto the required
- * rule — blank would then pass. `requiredMaxText` exists for the same reason.
+ * A decimal number greater than 0 within the given range and decimal
+ * places; a blank value is accepted. The value is
+ * digits with an optional decimal part, with no sign, commas or units, and
+ * surrounding spaces are ignored. The checks run in order and the first to
+ * fail gives its message.
  * @param {string} name
  * @param {object} options
- * @param {number} [options.min] - Inclusive lower bound.
- * @param {number} [options.max] - Inclusive upper bound.
+ * @param {number} options.max - Inclusive upper bound.
+ * @param {number} options.maxDecimalPlaces - Most digits allowed after the
+ * decimal point.
+ * @param {object} options.messages
+ * @param {string} options.messages.invalid - Shown when the value is not a
+ * number greater than 0.
+ * @param {string} options.messages.max - Shown when the value is above the
+ * upper bound.
+ * @param {string} options.messages.decimalPlaces - Shown when the value has
+ * more decimal places than allowed.
+ */
+export const decimalInRange = (name, { max, maxDecimalPlaces, messages }) =>
+  single(
+    name,
+    Joi.string()
+      .trim()
+      .allow('')
+      .custom(decimalWithinLimits({ max, maxDecimalPlaces }))
+      .messages({
+        [NUMBER_ERROR_CODE]: messages.invalid,
+        [NUMBER_MAX_ERROR_CODE]: messages.max,
+        [DECIMAL_PLACES_ERROR_CODE]: messages.decimalPlaces
+      })
+  )
+
+/**
+ * Save-blocking whole number in a range.
+ * @param {string} name
+ * @param {object} options
+ * @param {number | bigint} [options.min] - Inclusive lower bound, compared
+ * exactly at any size.
+ * @param {number | bigint} [options.max] - Inclusive upper bound, compared
+ * exactly at any size.
  * @param {object} options.messages
  * @param {string} options.messages.required - Shown when the value is blank or
  * absent.
@@ -276,9 +336,7 @@ export const requiredIntegerInRange = (name, { min, max, messages }) =>
       })
   )
 
-// A date field's fill state: none of the three parts entered, some but not
-// all, or all three.
-const classifyDateFill = (filledCount, totalCount) => {
+const dateFillState = (filledCount, totalCount) => {
   if (filledCount === 0) {
     return 'empty'
   }
@@ -305,7 +363,7 @@ export const dateParts = (name, message = defaults.date) => {
           String(part ?? '').trim()
         )
         const filled = parts.filter((part) => part !== '')
-        const fill = classifyDateFill(filled.length, parts.length)
+        const fill = dateFillState(filled.length, parts.length)
         if (fill === 'empty') {
           return day
         }
@@ -327,6 +385,9 @@ const isOutsideBounds = (date, min, max) =>
   (max != null && date.getTime() > max.getTime())
 
 const dateWithinBounds = (min, max) => (raw, helpers) => {
+  if (!isDateTextShape(String(raw).trim())) {
+    return helpers.error(FORMAT_ERROR_CODE)
+  }
   const parsed = parseDateText(raw)
   if (!parsed) {
     return helpers.error(INVALID_ERROR_CODE)
@@ -337,22 +398,24 @@ const dateWithinBounds = (min, max) => (raw, helpers) => {
 }
 
 /**
- * Blank passes, so the range rule never makes an optional field required.
+ * Blank passes.
  * @param {string} name
  * @param {object} [options]
- * @param {Date} [options.min] - Inclusive, and midnight UTC: the comparison is
- * on raw timestamps, so a `new Date()` carrying a time silently loses that day.
- * Build bounds with the `calendar.js` helpers.
+ * @param {Date} [options.min] - Inclusive, midnight UTC. Build bounds with the
+ * `calendar.js` helpers.
  * @param {Date} [options.max] - Inclusive, midnight UTC, same contract.
- * @param {string} [options.invalidMessage] - Shown when the value is not a real
- * calendar date, and when the value is out of range but no `rangeMessage` is
- * given.
+ * @param {string} [options.invalidMessage] - Shown when the value is in the
+ * day/month/four-digit-year shape but is not a real calendar date, when the
+ * value is out of range but no `rangeMessage` is given, and when the value is
+ * not in that shape but no `formatMessage` is given.
+ * @param {string} [options.formatMessage] - Shown when the value is not in the
+ * day/month/four-digit-year shape.
  * @param {string} [options.rangeMessage] - Shown when a real date falls outside
  * the bounds.
  */
 export const dateTextInRange = (
   name,
-  { min, max, invalidMessage = defaults.date, rangeMessage } = {}
+  { min, max, invalidMessage = defaults.date, formatMessage, rangeMessage } = {}
 ) =>
   single(
     name,
@@ -361,6 +424,7 @@ export const dateTextInRange = (
       .allow('')
       .custom(dateWithinBounds(min, max))
       .messages({
+        [FORMAT_ERROR_CODE]: formatMessage ?? invalidMessage,
         [INVALID_ERROR_CODE]: invalidMessage,
         [RANGE_ERROR_CODE]: rangeMessage ?? invalidMessage
       })
@@ -379,6 +443,7 @@ export const requiredDateTextInRange = (name, { min, max, messages }) =>
       .messages({
         'string.empty': messages.required,
         'any.required': messages.required,
+        [FORMAT_ERROR_CODE]: messages.invalid ?? defaults.date,
         [INVALID_ERROR_CODE]: messages.invalid ?? defaults.date,
         [RANGE_ERROR_CODE]: messages.range ?? messages.invalid ?? defaults.date
       })

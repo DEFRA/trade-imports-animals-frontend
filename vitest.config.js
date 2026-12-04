@@ -19,7 +19,8 @@ export default defineConfig({
       ...configDefaults.exclude,
       'dev-tools/**',
       'fit/**',
-      'src/server/app/sets/live-animals/journeys/linear/features/**/*.fit.spec.js'
+      'src/server/app/sets/live-animals/journeys/linear/features/**/*.fit.spec.js',
+      'src/server/app/sets/germinal-products/journeys/linear/features/**/*.fit.spec.js'
     ],
     coverage: {
       provider: 'v8',

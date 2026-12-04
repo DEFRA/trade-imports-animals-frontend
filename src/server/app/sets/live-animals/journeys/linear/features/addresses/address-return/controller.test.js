@@ -17,7 +17,7 @@ import { dispatchPages } from '../../index.js'
 import { consignor } from '../../../../../obligations/index.js'
 import { hubPath, pagePath } from '../../../../../../../shared/paths.js'
 import { TRAIL_START } from '../../../../../../../shared/kit.js'
-import { partyForFulfilmentId } from '../party-for-fulfilment-id.js'
+import { partyForFulfilmentId } from '../parties.js'
 import { ADDRESS_LANDING } from '../ins-handshake.js'
 import { addedAddressBannerState } from '../test-support.js'
 

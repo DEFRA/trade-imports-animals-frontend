@@ -1,0 +1,120 @@
+import { beforeAll, beforeEach } from 'vitest'
+
+import { configureFulfilmentRegistry } from '../../bridge/fulfilment-registry.js'
+import { configureReadyForCheckYourAnswers } from '../../bridge/readiness-config.js'
+import { entryGuardTarget, insTypeQuestionUrl } from '../../flow/entry-guard.js'
+import { configureJourneyFlow } from '../../flow/journey-flow.js'
+import {
+  readyForCheckYourAnswers,
+  rowStatus
+} from '../../flow/section-status.js'
+import { configureObligationSet } from '../../model/obligations/manifest.js'
+import { configureCommodityReference } from '../../services/persistence/records/notification-mapper/commodity-reference.js'
+import { enterSetContext, registerSetMount } from '../../shared/set-context.js'
+import { commercialAddress } from '../../services/transporters/test-support.js'
+import { featureEvaluationBindings } from './journeys/linear/features/evaluation.js'
+import { originPage } from './journeys/linear/features/origin/page.js'
+import { LAYOUT } from './journeys/linear/config.js'
+import { FLOW_ONLY_KEYS, sections } from './journeys/linear/flow/flow.js'
+import { sectionCaptionOf } from './journeys/linear/flow/section-captions/index.js'
+import { stripLabel } from './journeys/linear/flow/strip-label/index.js'
+import { taskRows } from './journeys/linear/flow/task-rows.js'
+import * as germinalProductsObligationSet from './obligations/index.js'
+import * as commodities from './services/commodities/index.js'
+import { SET_BASE, SET_ID } from './set.js'
+
+/**
+ * Mounts the germinal products set next to the set the unit suite always
+ * mounts, configures the seams a germinal test reads, and enters the set's
+ * context before each test.
+ */
+export const useGerminalProductsSet = () => {
+  beforeAll(() => {
+    registerSetMount(SET_ID, SET_BASE)
+    configureObligationSet(SET_ID, germinalProductsObligationSet)
+    configureCommodityReference(SET_ID, commodities)
+    configureFulfilmentRegistry(SET_ID, featureEvaluationBindings)
+    configureReadyForCheckYourAnswers(SET_ID, readyForCheckYourAnswers)
+    configureJourneyFlow(SET_ID, {
+      sections,
+      taskRows,
+      rowStatus,
+      insTypeQuestionUrl,
+      flowOnlyKeys: FLOW_ONLY_KEYS,
+      entryGuardTarget,
+      entryPage: originPage,
+      layout: LAYOUT,
+      stripLabel,
+      sectionCaption: sectionCaptionOf
+    })
+  })
+  beforeEach(() => {
+    enterSetContext(SET_ID)
+  })
+}
+
+export const germinalOriginSaved = {
+  countryOfOrigin: 'FR',
+  regionOfOriginCodeRequirement: 'no'
+}
+
+export const withGerminalOriginSaved = (seed) => ({
+  ...germinalOriginSaved,
+  ...seed
+})
+
+const partyAnswer = (name) => ({ name, address: { countryCode: 'FR' } })
+
+export const germinalPartiesSaved = {
+  placeOfOrigin: partyAnswer('Origin Farm'),
+  consignor: partyAnswer('Sender Ltd'),
+  consignee: partyAnswer('Buyer Ltd'),
+  importer: partyAnswer('Importer Ltd'),
+  placeOfDestination: partyAnswer('Destination Yard')
+}
+
+export const germinalBovineLine = {
+  commodityCode: '05111000',
+  speciesLatinName: 'Bos taurus',
+  speciesCommonName: 'Domestic Cattle'
+}
+
+/**
+ * The answers a page after the commodity questions needs before it opens:
+ * the origin and one germinal commodity line.
+ */
+export const germinalEarlierAnswers = () =>
+  withGerminalOriginSaved({ commodityLines: [germinalBovineLine] })
+
+const germinalTransportSaved = {
+  portOfEntry: 'GB ABD',
+  arrivalDateAtPort: { day: '12', month: '12', year: '2026' },
+  meansOfTransport: 'AIRPLANE',
+  transportIdentification: 'FR-892-LK',
+  transportDocumentReference: 'CMR-2026-884721',
+  transporterType: 'Commercial',
+  commercialTransporter: {
+    name: 'García Livestock Transport SL',
+    address: commercialAddress,
+    approvalNumber: 'ES-T2-45001294'
+  }
+}
+
+export const completeGerminalNotification = (commodityLines) => ({
+  ...germinalOriginSaved,
+  ...germinalPartiesSaved,
+  ...germinalTransportSaved,
+  animalsCertifiedFor: 'germinal-products',
+  reasonForImport: 'internalMarket',
+  purposeInInternalMarket: 'breeding',
+  commodityLines
+})
+
+export const identifiedGerminalBovineLine = {
+  ...germinalBovineLine,
+  quantity: '12',
+  totalGrossWeight: '12.5',
+  numberOfPackages: '3',
+  donorNameOrId: 'Donor 7',
+  collectionDate: { day: '27', month: '3', year: '2026' }
+}

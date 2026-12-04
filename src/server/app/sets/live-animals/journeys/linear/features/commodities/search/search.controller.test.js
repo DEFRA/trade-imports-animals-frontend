@@ -19,7 +19,7 @@ import {
   stubH,
   useStubbedJourney
 } from '../../../../../../../engine/test-support.js'
-import { itSendsBackToWhereTheTraderCameFrom } from '../../../test-support.js'
+import { itSendsBackToWhereTheTraderCameFrom } from '../../../../../../../engine/back-link-test-support.js'
 import { originSaved } from '../../../../../test-support.js'
 import { originPage } from '../../origin/page.js'
 import { importReasonPage } from '../../import-reason/page.js'
@@ -699,7 +699,7 @@ describe('commodity search — saving the selection', () => {
       startingFrom: [afterSearchShowed(MUSTELA_PUTORIUS_FURO_ROW)]
     })
     expect(result.after.commodityLines).toEqual([
-      { ...kept, numberOfAnimalsQuantity: 25 },
+      { ...kept, numberOfAnimalsQuantity: '25' },
       {
         ...MUSTELA_PUTORIUS_FURO_ROW,
         numberOfPackages: '',

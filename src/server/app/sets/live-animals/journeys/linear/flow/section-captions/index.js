@@ -1,3 +1,4 @@
+import { buildSectionCaptionLookup } from '../../../../../../flow/section-captions.js'
 import { copyFor } from '../../../../../../shared/copy.js'
 import { copy as en } from './copy/copy.en.js'
 import { copy as cy } from './copy/copy.cy.js'
@@ -55,20 +56,4 @@ export const captionSections = [
   { id: 'documents', pages: [documentsPage] }
 ]
 
-const sectionIdByPageId = new Map(
-  captionSections.flatMap((section) =>
-    section.pages.map((page) => [page.id, section.id])
-  )
-)
-
-/**
- * The caption a page renders above its heading.
- *
- * @param {string} [pageId] - the page identity's `id`.
- * @returns {string|undefined} the section name, or undefined for a page that
- * carries no caption.
- */
-export const sectionCaptionOf = (pageId) => {
-  const sectionId = sectionIdByPageId.get(pageId)
-  return sectionId ? copy.sections[sectionId] : undefined
-}
+export const sectionCaptionOf = buildSectionCaptionLookup(captionSections, copy)

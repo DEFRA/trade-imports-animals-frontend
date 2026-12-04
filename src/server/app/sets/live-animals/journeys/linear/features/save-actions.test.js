@@ -181,7 +181,7 @@ describe('save actions — hub exit semantics', () => {
       }
     )
     expect(response).toEqual({ redirect: hubPath(journeyId) })
-    expect(after.commodityLines[0].numberOfAnimalsQuantity).toBe(2)
+    expect(after.commodityLines[0].numberOfAnimalsQuantity).toBe('2')
   })
 
   it('Should commit a depth-2 identifier unit and redirect to the hub on the exit submit for a one-animal line', async () => {

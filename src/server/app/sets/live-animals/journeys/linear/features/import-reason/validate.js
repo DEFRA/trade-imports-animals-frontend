@@ -16,13 +16,16 @@ import { copy as cy } from './copy/copy.cy.js'
 const copy = copyFor({ en, cy })
 
 export const PURPOSE_FIELD = 'purposeInInternalMarket'
-export const TRANSHIPMENT_COUNTRY_FIELD = 'transhipmentDestinationCountry'
-export const TRANSIT_COUNTRY_FIELD = 'transitDestinationCountry'
-export const TRANSIT_PORT_FIELD = 'transitPortOfExit'
-export const TEMPORARY_ADMISSION_PORT_FIELD = 'temporaryAdmissionPortOfExit'
+const TRANSHIPMENT_COUNTRY_FIELD = 'transhipmentDestinationCountry'
+const TRANSIT_COUNTRY_FIELD = 'transitDestinationCountry'
+const TRANSIT_PORT_FIELD = 'transitPortOfExit'
+const TEMPORARY_ADMISSION_PORT_FIELD = 'temporaryAdmissionPortOfExit'
 export const TEMPORARY_ADMISSION_DATE_FIELD = 'temporaryAdmissionExitDate'
+const REASON_FIELD = 'reasonForImport'
 
-export const REVEALS = Object.freeze({
+const CHOICE_NOT_OFFERED_REFUSAL = 'choice-not-offered'
+
+const REVEALS = Object.freeze({
   internalMarket: [{ field: PURPOSE_FIELD, answer: 'purposeInInternalMarket' }],
   transhipmentOrOnwardTravel: [
     { field: TRANSHIPMENT_COUNTRY_FIELD, answer: 'destinationCountry' }
@@ -38,7 +41,7 @@ export const REVEALS = Object.freeze({
   reEntry: []
 })
 
-export const revealsFor = (reasonForImport) =>
+const revealsFor = (reasonForImport) =>
   Object.hasOwn(REVEALS, reasonForImport) ? REVEALS[reasonForImport] : []
 
 const REVEALED_FIELDS = Object.values(REVEALS).flat()
@@ -55,29 +58,36 @@ const FIELDS_BY_ANSWER = REVEALED_FIELDS.reduce((map, { field, answer }) => {
 const fieldsToBlankWhenStale = (field) =>
   FIELDS_BY_ANSWER[ANSWER_OF_FIELD[field]] ?? [field]
 
-const countryRule = async (field, stored) => {
-  const codes = (
-    await countries.countryAndSubdivisionOptionsNamedWithCountry()
-  ).map(({ value }) => value)
-  return stored
-    ? oneOf(field, codes, copy.errors.countryNoLongerAvailable)
-    : requiredOneOf(field, codes, copy.errors.countryRequired)
-}
+const reasonCodes = () =>
+  importReasonPurpose.reasons().map((option) => option.value)
 
-const portRule = async (field, stored) => {
-  const codes = (await ports.list()).map((port) => port.code)
-  return stored
-    ? oneOf(field, codes, copy.errors.portNoLongerAvailable)
-    : requiredOneOf(field, codes, copy.errors.portRequired)
-}
+const purposeCodes = () =>
+  importReasonPurpose.purposes().map((option) => option.value)
+
+const countryCodes = async () =>
+  (await countries.countryAndSubdivisionOptionsNamedWithCountry()).map(
+    ({ value }) => value
+  )
+
+const portCodes = async () => (await ports.list()).map((port) => port.code)
+
+const countryRule = async (field, stored) =>
+  stored
+    ? oneOf(field, await countryCodes(), copy.errors.countryNoLongerAvailable)
+    : requiredOneOf(field, await countryCodes(), copy.errors.countryRequired)
+
+const portRule = async (field, stored) =>
+  stored
+    ? oneOf(field, await portCodes(), copy.errors.portNoLongerAvailable)
+    : requiredOneOf(field, await portCodes(), copy.errors.portRequired)
 
 const RULES = Object.freeze({
-  [PURPOSE_FIELD]: (stored) =>
+  [PURPOSE_FIELD]: async (stored) =>
     stored
       ? compose()
       : requiredOneOf(
           PURPOSE_FIELD,
-          importReasonPurpose.purposes().map((option) => option.value),
+          purposeCodes(),
           copy.errors.purposeRequired
         ),
   [TRANSHIPMENT_COUNTRY_FIELD]: (stored) =>
@@ -87,7 +97,7 @@ const RULES = Object.freeze({
   [TRANSIT_PORT_FIELD]: (stored) => portRule(TRANSIT_PORT_FIELD, stored),
   [TEMPORARY_ADMISSION_PORT_FIELD]: (stored) =>
     portRule(TEMPORARY_ADMISSION_PORT_FIELD, stored),
-  [TEMPORARY_ADMISSION_DATE_FIELD]: (stored) =>
+  [TEMPORARY_ADMISSION_DATE_FIELD]: async (stored) =>
     stored
       ? compose()
       : requiredDateText(TEMPORARY_ADMISSION_DATE_FIELD, {
@@ -96,21 +106,60 @@ const RULES = Object.freeze({
         })
 })
 
+const OFFERED_CODES = Object.freeze({
+  [REASON_FIELD]: async () => reasonCodes(),
+  [PURPOSE_FIELD]: async () => purposeCodes(),
+  [TRANSHIPMENT_COUNTRY_FIELD]: countryCodes,
+  [TRANSIT_COUNTRY_FIELD]: countryCodes,
+  [TRANSIT_PORT_FIELD]: portCodes,
+  [TEMPORARY_ADMISSION_PORT_FIELD]: portCodes
+})
+
+const revealsOf = (reason) =>
+  reasonCodes().includes(reason) ? revealsFor(reason) : []
+
 const fields = async (values, { stored } = {}) =>
   compose(
-    oneOf(
-      'reasonForImport',
-      importReasonPurpose.reasons().map((option) => option.value)
-    ),
+    oneOf(REASON_FIELD, reasonCodes()),
     ...(await Promise.all(
-      revealsFor(values.reasonForImport).map((reveal) =>
+      revealsOf(values.reasonForImport).map((reveal) =>
         RULES[reveal.field](stored)
       )
     ))
   )
 
+const choicesPostedButNotOffered = async (values) => {
+  const refused = {}
+  const postedChoices = [
+    REASON_FIELD,
+    ...revealsOf(values.reasonForImport)
+      .map(({ field }) => field)
+      .filter((field) => field in OFFERED_CODES)
+  ]
+  for (const field of postedChoices) {
+    const offered = await OFFERED_CODES[field]()
+    if (values[field] !== '' && !offered.includes(values[field])) {
+      refused[field] = values[field]
+    }
+  }
+  return refused
+}
+
+const checks = async (values, { stored }) => {
+  if (stored) {
+    return {}
+  }
+  const refusedChoices = await choicesPostedButNotOffered(values)
+  return Object.keys(refusedChoices).length > 0
+    ? {
+        errors: {},
+        refusal: { reason: CHOICE_NOT_OFFERED_REFUSAL, refusedChoices }
+      }
+    : {}
+}
+
 const fromPayload = (payload) => ({
-  reasonForImport: payload.reasonForImport ?? '',
+  [REASON_FIELD]: payload[REASON_FIELD] ?? '',
   [PURPOSE_FIELD]: payload[PURPOSE_FIELD] ?? '',
   [TRANSHIPMENT_COUNTRY_FIELD]: payload[TRANSHIPMENT_COUNTRY_FIELD] ?? '',
   [TRANSIT_COUNTRY_FIELD]: payload[TRANSIT_COUNTRY_FIELD] ?? '',
@@ -123,7 +172,7 @@ const fromPayload = (payload) => ({
 })
 
 const fromAnswers = (answers) => ({
-  reasonForImport: answers.reasonForImport ?? '',
+  [REASON_FIELD]: answers.reasonForImport ?? '',
   [PURPOSE_FIELD]: answers.purposeInInternalMarket ?? '',
   [TRANSHIPMENT_COUNTRY_FIELD]: answers.destinationCountry ?? '',
   [TRANSIT_COUNTRY_FIELD]: answers.destinationCountry ?? '',
@@ -146,6 +195,7 @@ const toAnswers = (values) => ({
 
 export const validation = pageValidation({
   fields,
+  checks,
   fromPayload,
   fromAnswers,
   toAnswers,

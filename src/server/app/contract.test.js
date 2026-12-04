@@ -22,10 +22,7 @@ import {
 } from './sets/live-animals/journeys/linear/features/transport/test-support.js'
 import { isAnswered } from './lib/answered.js'
 import { addUtcDays, formatDateText } from './lib/validate/calendar.js'
-import {
-  arrivalWindow,
-  DAYS_BEFORE
-} from './sets/live-animals/journeys/linear/features/transport/port-of-entry/arrival-window.js'
+import { arrivalWindow, DAYS_BEFORE } from './shared/arrival-window.js'
 import {
   seedFromFranceWithCommodityLineOfAnimals,
   withOriginSaved
@@ -262,7 +259,7 @@ describe('controller <-> model commit contract', () => {
     expect(result.after.commodityLines[0]).toEqual({
       commodityCode: BOS_TAURUS_ROW.commodityCode,
       speciesLatinName: BOS_TAURUS,
-      numberOfAnimalsQuantity: 25,
+      numberOfAnimalsQuantity: '25',
       numberOfPackages: '5'
     })
   })
@@ -358,11 +355,11 @@ describe('controller <-> model commit contract', () => {
 
   it('Should commit each party via its select (copy) spoke, covering the landing collects', async () => {
     expect(addresses.meta.collects).toEqual([
-      'consignor',
-      'placeOfDestination',
       'placeOfOrigin',
+      'consignor',
       'consignee',
-      'importer'
+      'importer',
+      'placeOfDestination'
     ])
 
     const spokes = [

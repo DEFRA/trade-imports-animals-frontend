@@ -26,7 +26,6 @@ const listErrors = (documents) => {
 }
 
 export const validation = pageValidation({
-  // Add-time rules live in form/errors.js.
   fields: () => compose(),
   checks: (values, { stored } = {}) =>
     stored ? listErrors(values.documents) : {},

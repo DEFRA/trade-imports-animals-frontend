@@ -58,8 +58,6 @@ export const scanCopyJson = JSON.stringify({
   UNKNOWN: UNKNOWN_TAG
 })
 
-// The hidden label sits outside the tag the client rewrites in place, so it
-// survives a polled status change and names the document for every state.
 export const statusTagHtml = (tagKey, reference) => {
   const tag = SCAN_STATUS_TAGS[tagKey] ?? UNKNOWN_TAG
   return (

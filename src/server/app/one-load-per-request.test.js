@@ -37,6 +37,7 @@ const fulfilmentUrl = `${notificationsUrl}/${ref}/fulfilments`
 
 const fulfilmentBody = JSON.stringify({
   referenceNumber: ref,
+  category: 'live-animals',
   status: 'DRAFT',
   created: '2026-07-23T09:00:00',
   submittedAt: null,

@@ -1,4 +1,3 @@
-// Labels and errors match the INS address book's (features/address-book/copy).
 export const copy = {
   title: 'Edit address details',
   hint: 'Changes apply to this notification only. Your address book is not changed.',

@@ -1,5 +1,4 @@
 import { pagePath } from '../../../../../../../shared/paths.js'
-import { TEMPLATES } from '../../../config.js'
 import * as state from '../../../../../../../engine/index.js'
 import {
   HTTP_STATUS_BAD_REQUEST,
@@ -9,8 +8,9 @@ import { validate } from '../../../../../../../lib/validate/index.js'
 import * as kit from '../../../../../../../shared/kit.js'
 import { copyFor } from '../../../../../../../shared/copy.js'
 import { addressBookCountries } from '../../../../../../../services/countries/index.js'
-import { PARTIES } from '../parties.js'
+import { TEMPLATES } from '../../../config.js'
 import { addressesPage } from '../page.js'
+import { PARTIES } from '../parties.js'
 import {
   addressRules,
   FIELDS,
@@ -24,6 +24,14 @@ const view = `${TEMPLATES}/features/addresses/party-edit/party-edit`
 
 const copy = copyFor({ en, cy })
 
+const countryItemsOf = (countries) => [
+  { value: '', text: copy.countrySelectText },
+  ...countries.map(({ code, name }) => ({ value: code, text: name }))
+]
+
+const valuesFrom = (payload = {}) =>
+  Object.fromEntries(FIELDS.map((field) => [field, payload[field] ?? '']))
+
 const returnHref = (request) => {
   const { honouredSlug } = kit.readReturnMarker(request, [
     addressesPage.slug,
@@ -34,11 +42,6 @@ const returnHref = (request) => {
     pagePath(request.params.journeyId, honouredSlug ?? addressesPage.slug)
   )
 }
-
-const countryItemsOf = (countries) => [
-  { value: '', text: copy.countrySelectText },
-  ...countries.map(({ code, name }) => ({ value: code, text: name }))
-]
 
 const render = async (
   request,
@@ -60,9 +63,6 @@ const render = async (
     errorSummary: kit.errorSummary(errors),
     countryItems: countryItemsOf(await addressBookCountries())
   })
-
-const valuesFrom = (payload = {}) =>
-  Object.fromEntries(FIELDS.map((field) => [field, payload[field] ?? '']))
 
 const get = (party) => async (request, h) => {
   const { journey, answers } = await state.get(request, h)

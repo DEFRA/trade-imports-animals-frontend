@@ -41,10 +41,10 @@ const expectTransportingCopy = async (page) => {
   await expect(
     page.getByRole('heading', { name: copy.transporting.heading })
   ).toBeVisible()
-  await expect(page.getByText(copy.transporting.direct)).toBeVisible()
-  await expect(page.getByText(copy.transporting.inspection)).toBeVisible()
-  await expect(page.getByText(copy.transporting.stay)).toBeVisible()
-  for (const item of copy.transporting.stayItems) {
+  for (const paragraph of copy.transporting.paragraphs) {
+    await expect(page.getByText(paragraph)).toBeVisible()
+  }
+  for (const item of copy.transporting.bullets) {
     await expect(page.getByText(item, { exact: true })).toBeVisible()
   }
 }

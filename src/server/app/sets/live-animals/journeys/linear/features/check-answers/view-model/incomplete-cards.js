@@ -1,6 +1,9 @@
-import { rowReady } from '../../../../../../../flow/section-status.js'
+import {
+  rowReady,
+  rowStatus
+} from '../../../../../../../flow/section-status.js'
+import { taskRowOfId } from '../../../../../../../flow/journey-flow.js'
 import { copyFor } from '../../../../../../../shared/copy.js'
-import { rowStatus, taskRowById } from '../../../flow/task-rows.js'
 import { copy as en } from '../copy/copy.en.js'
 import { copy as cy } from '../copy/copy.cy.js'
 import { missingCell } from './rows/value-text.js'
@@ -59,7 +62,7 @@ const cardUnfinished = (card, answers, scope, evaluation) =>
   card.rows.some(
     (rowId) =>
       !rowReady(
-        rowStatus(taskRowById(rowId), answers, scope.inScope, evaluation)
+        rowStatus(taskRowOfId(rowId), answers, scope.inScope, evaluation)
       )
   )
 

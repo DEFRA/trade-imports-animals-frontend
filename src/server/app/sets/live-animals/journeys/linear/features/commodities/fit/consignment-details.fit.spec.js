@@ -6,7 +6,6 @@ import {
   FELIS_CATUS_ROW,
   MUSTELA_PUTORIUS_FURO_ROW,
   STRUTHIO_ROW,
-  commoditySearchBox,
   saveAndContinue,
   saveAndReturnToHub,
   numberOfAnimalsFor,
@@ -24,6 +23,7 @@ import {
   followErrorLinkToField,
   backLink
 } from '../../../../../../../../../../fit/live-animals-journey.js'
+import { commoditySearchBox } from '../../../../../../../../../../fit/commodity-search.js'
 import { copy } from '../copy/copy.en.js'
 import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
 import { copy as sectionCaptionsCopy } from '../../../flow/section-captions/copy/copy.en.js'
@@ -322,11 +322,25 @@ test.describe('commodity consignment details — the number-of-animals cap', () 
     await openDetails(page)
   })
 
+  test('saves the largest number of animals the service stores and shows it again exactly as entered when reopened', async ({
+    page
+  }) => {
+    const atMax = '9223372036854775807'
+    await page.locator(FIRST_ANIMALS_QUANTITY_INPUT).fill(atMax)
+    await page.locator(SECOND_ANIMALS_QUANTITY_INPUT).fill('2')
+    await saveAndReturnToHub(page).click()
+    await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible()
+
+    await page.goto(journeyUrl(page, CONSIGNMENT_DETAILS_PATH))
+
+    await expect(page.locator(FIRST_ANIMALS_QUANTITY_INPUT)).toHaveValue(atMax)
+  })
+
   test('validation: a number of animals above the largest the service stores holds the page with one error against that species, keeping both fields exactly as typed', async ({
     page
   }) => {
-    const atMax = '2147483647'
-    const aboveMax = '2147483648'
+    const atMax = '9223372036854775807'
+    const aboveMax = '9223372036854775808'
     await page.locator(FIRST_ANIMALS_QUANTITY_INPUT).fill(atMax)
     await page.locator(SECOND_ANIMALS_QUANTITY_INPUT).fill(aboveMax)
     await saveAndContinue(page).click()
@@ -334,7 +348,7 @@ test.describe('commodity consignment details — the number-of-animals cap', () 
     const links = errorSummaryLinks(page)
     await expect(links).toHaveCount(1)
     await expect(links).toHaveText(
-      copy.consignmentDetails.errors.animalsAboveMax(2147483647)
+      copy.consignmentDetails.errors.animalsAboveMax(9223372036854775807n)
     )
     await links.click()
     await expect(page.locator(SECOND_ANIMALS_QUANTITY_INPUT)).toBeFocused()
@@ -459,7 +473,9 @@ test.describe('commodity consignment details — persistence and accessibility',
     await expect(
       page.getByRole('heading', { name: copy.search.title })
     ).toBeVisible()
-    await expect(commoditySearchBox(page)).toBeVisible()
+    await expect(
+      commoditySearchBox(page, copy.search.searchLabel)
+    ).toBeVisible()
 
     await page.goto(journeyUrl(page, CONSIGNMENT_DETAILS_PATH))
     await expect(

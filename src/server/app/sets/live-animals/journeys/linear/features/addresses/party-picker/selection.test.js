@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import * as addressBook from '../../../../../../../services/address-book/index.js'
-import { PARTIES } from '../parties.js'
+import { partyOf } from '../parties.js'
 import { answerFor, chosenPartyFor } from './selection.js'
 
 const ORIGIN_FARM_ID = 'origin-farm'
 const ORIGIN_FARM_NAME = 'Origin Farm'
-const ORIGIN = PARTIES.find((party) => party.id === 'placeOfOrigin')
+const ORIGIN = partyOf('placeOfOrigin')
 
 const liveRecord = (overrides = {}) => ({
   id: ORIGIN_FARM_ID,

@@ -13,7 +13,7 @@ import { portOfEntryPage as page } from '../page.js'
 import { meansOfTransportLabel } from '../means-of-transport-label.js'
 import { copy as en } from '../copy/copy.en.js'
 import { copy as cy } from '../copy/copy.cy.js'
-import { arrivalWindow } from './arrival-window.js'
+import { arrivalWindow } from '../../../../../../../shared/arrival-window.js'
 import { validation } from './validate.js'
 
 export const meta = {

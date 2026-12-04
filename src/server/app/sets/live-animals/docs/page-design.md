@@ -15,7 +15,7 @@ code comments. Commodity rules are in [Set-owned services](services.md).
   task also reads "To do" while an answer its page asks for is still missing
   and no part key can carry that answer — a permanent address sits inside a
   collection, so no scope key names it: the bridge's `statusOf` stays the only
-  roll-up over a row's parts, and the set's own `rowStatus` may hold such a row
+  roll-up over a row's parts, and the platform's `rowStatus` (`flow/section-status.js`), fed by the set's row data, may hold such a row
   short of Completed until the answer is given. A section the page shows but
   asks nothing of yet, such as the permanent address section on a line with no
   animal identified, does not hold the row back. `rowStatus` stays synchronous
@@ -585,7 +585,7 @@ code comments. Commodity rules are in [Set-owned services](services.md).
   typed, says what is missing, and adds nothing, or adds the document when it
   is complete, rather than dropping the part-filled form.
 - The file size limit is whatever `MAX_FILE_SIZE_MB` in
-  `journeys/linear/features/documents/upload-config.js` holds; nothing else
+  `shared/document-upload/upload-config.js` holds; nothing else
   states a figure. While the add form is open, every save button posts the form
   and its file to the upload service's `/upload-and-scan` session rather than
   to this service, and that session is opened with that limit to enforce, so

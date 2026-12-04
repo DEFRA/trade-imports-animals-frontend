@@ -4,23 +4,11 @@ import {
   COMMERCIAL,
   PRIVATE
 } from '../../../../../../../services/transporters/index.js'
+import {
+  commercialAddress,
+  privateAddress
+} from '../../../../../../../services/transporters/test-support.js'
 import { transporterAnswer } from './transporter-record.js'
-
-const privateAddress = {
-  addressLine1: '12 Harbour Road',
-  addressLine2: '',
-  townOrCity: 'Aberdeen',
-  county: 'Aberdeenshire',
-  postcode: 'AB11 5DQ',
-  country: 'United Kingdom'
-}
-
-const commercialAddress = {
-  addressLine1: '43 East Hague Extension',
-  addressLine2: 'Delectus sitodio p. Laborum Odio tempor',
-  addressLine3: 'Quasoccaecat ut ear, 30055',
-  country: 'Switzerland'
-}
 
 describe('#transporterAnswer', () => {
   it('Should answer a private pick with the private transporter alone', () => {

@@ -2,14 +2,14 @@ import {
   referenceDataUrl,
   requestReferenceData
 } from '../../../../services/reference-data/request.js'
+import { fetchCommoditySearch } from '../../../../services/commodity-search/client.js'
 
-export const fetchCommodities = (term, { page, size }) => {
-  const url = referenceDataUrl('/commodities')
-  url.searchParams.set('q', term)
-  url.searchParams.set('page', String(page))
-  url.searchParams.set('size', String(size))
-  return requestReferenceData('search-commodities', url, { method: 'GET' })
-}
+export const fetchCommodities = (term, paging) =>
+  fetchCommoditySearch(
+    { path: '/commodities', operation: 'search-commodities' },
+    term,
+    paging
+  )
 
 export const checkSpecies = (lines) =>
   requestReferenceData(

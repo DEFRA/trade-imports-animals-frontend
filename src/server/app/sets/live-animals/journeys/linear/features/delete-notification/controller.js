@@ -10,9 +10,10 @@ import { softDeleteJourney } from '../../../../../../engine/journey.js'
 import { HTTP_STATUS_INTERNAL_SERVER_ERROR } from '../../../../../../lib/http-status.js'
 import * as kit from '../../../../../../shared/kit.js'
 import { copyFor } from '../../../../../../shared/copy.js'
+import { reviewHref } from '../check-answers/review-href.js'
+import { currentSetId } from '../../../../../../shared/set-context.js'
 import { copy as en } from './copy/copy.en.js'
 import { copy as cy } from './copy/copy.cy.js'
-import { reviewHref } from '../check-answers/review-href.js'
 import { deleteSummaryRows } from './view-model/summary.js'
 import { deleteNotificationPage as page } from './page.js'
 
@@ -20,10 +21,10 @@ const view = `${TEMPLATES}/features/delete-notification/template`
 const copy = copyFor({ en, cy })
 
 export const DELETE_REFUSAL = Object.freeze({
-  notDeletable: 'not-deletable'
+  notDeletable: 'not-deletable',
+  journeyNotFound: 'journey-not-found'
 })
 
-const deletePath = (journeyId) => pagePath(journeyId, page.slug)
 const deletable = (journey) =>
   journey.status === state.DRAFT ||
   journey.status === state.SUBMITTED ||
@@ -31,7 +32,10 @@ const deletable = (journey) =>
 
 const redirectDeleteRefused = (request, h, { journeyId, status }, reason) => {
   request.logger.info(
-    ...journeyLogArguments({ journeyId, reason, status }, 'Delete refused')
+    ...journeyLogArguments(
+      { journeyId, reason, status, setId: currentSetId() },
+      'Delete refused'
+    )
   )
   return h.redirect(dashboardPath())
 }
@@ -54,7 +58,7 @@ const render = async (
     heading: copy.title,
     copy,
     summaryRows: await deleteSummaryRows(journey, answers, evaluation),
-    deleteAction: deletePath(journey.journeyId),
+    deleteAction: pagePath(journey.journeyId, page.slug),
     viewHref
   })
 }
@@ -93,7 +97,12 @@ const post = async (request, h) => {
 
   return deleted
     ? h.redirect(`${dashboardPath()}?deleted=1`)
-    : h.redirect(dashboardPath())
+    : redirectDeleteRefused(
+        request,
+        h,
+        { journeyId: request.params.journeyId },
+        DELETE_REFUSAL.journeyNotFound
+      )
 }
 
 export const routes = [

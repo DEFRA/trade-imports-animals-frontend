@@ -24,8 +24,7 @@ export default {
       import: ['./javascripts/application.js', './stylesheets/application.scss']
     },
     documents: {
-      import:
-        '../server/app/sets/live-animals/journeys/linear/features/documents/client/index.js'
+      import: '../server/app/shared/document-upload/client/index.js'
     }
   },
   experiments: {

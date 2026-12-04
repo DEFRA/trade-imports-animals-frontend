@@ -1,0 +1,115 @@
+// MACHINE-DRAFT Welsh — not reviewed by a translator. Do not ship user-facing without Welsh Language Standards sign-off.
+export const copy = {
+  title: 'Adolygu eich hysbysiad',
+  missing: 'Ar goll',
+  change: 'Newid',
+  sections: {
+    aboutTheConsignment: '1. Am y llwyth',
+    descriptionOfTheGoods: '2. Disgrifiad o’r nwyddau',
+    transportAndArrival: '3. Cludiant a chyrraedd',
+    documents: '4. Dogfennau wedi’u huwchlwytho',
+    addresses: '5. Cyfeiriadau'
+  },
+  cards: {
+    originOfImport: 'Tarddiad y mewnforio',
+    mainImportReason: 'Prif reswm mewnforio',
+    whatAreYouImporting: 'Beth ydych chi’n ei fewnforio?',
+    commodityDetails: 'Manylion y nwyddau',
+    additionalDetails: 'Manylion ychwanegol',
+    arrivalDetails: 'Manylion cyrraedd',
+    transportDetails: 'Manylion cludo',
+    consignmentAddresses: 'Cyfeiriadau’r llwyth'
+  },
+  groups: {
+    transitCountries: 'Gwledydd tramwy'
+  },
+  rows: {
+    certifiedFor: 'Wedi’i ardystio ar gyfer',
+    portOfEntry: 'Porthladd mynediad',
+    arrivalDate: 'Dyddiad cyrraedd y porthladd mynediad',
+    meansOfTransport: 'Cyfrwng cludo i’r porthladd mynediad',
+    transitedCountries: 'Gwledydd y bydd y llwyth yn teithio drwyddynt',
+    transportIdentification: 'Adnabod y cludiant',
+    transportDocumentReference: 'Cyfeirnod dogfen cludo',
+    name: 'Enw',
+    address: 'Cyfeiriad',
+    country: 'Gwlad',
+    approvalNumber: 'Rhif cymeradwyo',
+    type: 'Math',
+    documentReference: 'Cyfeirnod y ddogfen',
+    documentType: 'Math o ddogfen',
+    dateOfIssue: 'Dyddiad cyhoeddi',
+    attachment: 'Atodiad',
+    countryOfOrigin: 'Gwlad tarddiad',
+    regionCode: 'Cod rhanbarth tarddiad',
+    internalReference: 'Cyfeirnod mewnol',
+    mainImportReason: 'Prif reswm mewnforio',
+    purpose: 'Diben yn y farchnad',
+    destinationCountry: 'Gwlad gyrchfan',
+    exitDate: 'Dyddiad ymadael',
+    portOfExit: 'Porthladd ymadael',
+    commodityCode: 'Cod nwyddau',
+    speciesCommonName: 'Enw cyffredin',
+    species: 'Rhywogaeth'
+  },
+  identificationDetails: {
+    heading: 'Manylion adnabod'
+  },
+  editDetails: 'Golygu manylion',
+  documentN: (n) => `Dogfen ${n}`,
+  weightInKilograms: (weight, unit) => `${weight} ${unit}`,
+  hidden: {
+    cards: {
+      originOfImport: 'tarddiad y mewnforio',
+      mainImportReason: 'prif reswm mewnforio',
+      whatAreYouImporting: 'beth ydych chi’n ei fewnforio',
+      arrivalDetails: 'manylion cyrraedd',
+      transportDetails: 'manylion cludo',
+      consignmentAddresses: 'cyfeiriadau’r llwyth'
+    },
+    document: (n) => `dogfen ${n}`,
+    rows: {
+      transitCountries: 'gwledydd tramwy'
+    },
+    temperature: 'tymheredd',
+    commodity: (title) => `nwydd ${title}`,
+    totalGrossWeight: (species) => `cyfanswm pwysau gros ar gyfer ${species}`,
+    quantity: (species) => `nifer ar gyfer ${species}`,
+    numberOfPackages: (species) => `nifer y pecynnau ar gyfer ${species}`,
+    identificationDetails: (species) => `manylion adnabod ar gyfer ${species}`
+  },
+  submit: {
+    button: 'Parhau'
+  },
+  warningIcon: 'Rhybudd',
+  viewHeader: {
+    amend: 'Diwygio’r hysbysiad hwn',
+    dateCreated: (date) => `Dyddiad creu: ${date}`,
+    dateSubmitted: (date) => `Dyddiad cyflwyno: ${date}`
+  },
+  importReferences: {
+    heading: 'Cyfeirnodau mewnforio',
+    warning:
+      'Rhaid i chi ddefnyddio’r cyfeirnod a’r cod cywir ar y datganiad tollau neu bydd oedi i’ch llwyth.',
+    notificationReference: 'Cyfeirnod yr hysbysiad',
+    customsDocumentCode: 'Cod dogfen tollau'
+  },
+  errors: {
+    prefix: 'Gwall:',
+    cards: {
+      originOfImport: 'Cwblhewch darddiad y mewnforio',
+      mainImportReason: 'Cwblhewch y prif reswm mewnforio',
+      whatAreYouImporting: 'Cwblhewch beth ydych chi’n ei fewnforio',
+      commodityDetails: 'Cwblhewch fanylion y nwyddau',
+      arrivalDetails: 'Cwblhewch y manylion cyrraedd',
+      transportDetails: 'Cwblhewch y manylion cludo',
+      consignmentAddresses: 'Cwblhewch gyfeiriadau’r llwyth',
+      documents: 'Cwblhewch y dogfennau'
+    },
+    species: {
+      noQuantity: (species) => `Rhowch y nifer ar gyfer ${species}`,
+      noIdentifier: (species) =>
+        `Rhowch o leiaf 1 dynodwr anifail ar gyfer ${species}`
+    }
+  }
+}

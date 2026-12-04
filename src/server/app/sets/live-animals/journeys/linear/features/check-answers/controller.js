@@ -31,10 +31,10 @@ import {
   REVIEW_CARDS,
   withCardErrors
 } from './view-model/incomplete-cards.js'
-import { cardStoredErrors } from '../../flow/stored-answers.js'
+import { cardStoredErrors } from '../../../../../../flow/stored-answers.js'
 import { partiesFromStoredAnswers } from '../addresses/frozen-parties.js'
 import { permanentAddressesFromStoredAnswers } from '../permanent-address/saved-addresses.js'
-import { partyOf } from '../addresses/parties.js'
+import { PARTIES, partyOf } from '../addresses/parties.js'
 import { partyEditHref } from '../addresses/party-edit/edit-href.js'
 import { documentScanCardErrors, unlistedSpeciesErrors } from './refusal.js'
 import { recordReviewed } from './reviewed.js'
@@ -198,7 +198,7 @@ export const renderNotificationView = async (
   const hidesAnswerErrors =
     readOnly || (journey.status === state.AMEND && !refused)
   const [parties, permanentAddresses] = await Promise.all([
-    partiesFromStoredAnswers(answers),
+    partiesFromStoredAnswers(PARTIES, answers),
     permanentAddressesFromStoredAnswers(answers, evaluation)
   ])
   const invalidCardErrors = hidesAnswerErrors

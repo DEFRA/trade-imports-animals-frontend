@@ -52,12 +52,9 @@ describe('#addressRules — the INS address book rules', () => {
     ['phone', 20, 'Telephone number must be 20 characters or fewer'],
     ['email', 254, 'Email address must be 254 characters or fewer']
   ])('Should cap %s at %i characters', (field, max, message) => {
-    // A string of `a`s is no email address, so email is measured with a
-    // well-formed one; its at-the-limit case is the format rule's business.
     const isEmail = field === 'email'
-    const tooLong = isEmail
-      ? `${'a'.repeat(max - 'b@example.com'.length + 1)}b@example.com`
-      : 'a'.repeat(max + 1)
+    const wellFormedEmailOneOverLimit = `${'a'.repeat(max - 'b@example.com'.length + 1)}b@example.com`
+    const tooLong = isEmail ? wellFormedEmailOneOverLimit : 'a'.repeat(max + 1)
     if (!isEmail) {
       expect(errorsFor({ [field]: 'a'.repeat(max) })?.[field]).toBeUndefined()
     }

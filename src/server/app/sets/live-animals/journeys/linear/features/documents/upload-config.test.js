@@ -10,7 +10,7 @@ import {
   exceedsMaxFileSize,
   MAX_FILE_SIZE_BYTES,
   oversizeMessage
-} from './upload-config.js'
+} from '../../../../../../shared/document-upload/upload-config.js'
 import { copy as copyEn } from './copy/copy.en.js'
 import { copy as copyCy } from './copy/copy.cy.js'
 

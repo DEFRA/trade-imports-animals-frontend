@@ -58,12 +58,14 @@ import { copy } from '../copy/copy.en.js'
 import { config } from '../../../../../../../../../config/config.js'
 import {
   addressOverLengthValidations,
-  contactOverLengthValidations,
+  contactOverLengthValidations
+} from './test-support.js'
+import {
   fillCommercialTransporter,
   fillPrivateTransporter,
   validPrivateTransporter
-} from './test-support.js'
-import { addressSummary } from '../../addresses/address-summary.js'
+} from '../../../../../../../../../../fit/transporter-forms.js'
+import { addressSummary } from '../../../../../../../shared/address-summary.js'
 
 const addressLine1Input = '#addressLine1'
 const invalidCountry = 'Invalid country'

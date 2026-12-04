@@ -1,9 +1,12 @@
 import { expect, test } from '@playwright/test'
 import {
-  amendChangeOriginAndOpenCancel,
   amendFromList,
+  cancelAmendLink
+} from '../../../../../../../../../fit/notification-actions.js'
+import {
+  amendChangeOriginAndOpenCancel,
+  amendTarget,
   BASE,
-  cancelAmendLink,
   expectNoSeriousOrCriticalViolations,
   journeyIdFromPage,
   journeyStrip,
@@ -175,7 +178,7 @@ test.describe('amend review', () => {
     const reference = await submitCompleteNotification(page, {
       withItahc: true
     })
-    await amendFromList(page, reference)
+    await amendFromList(page, reference, amendTarget)
     await page.goto(`${BASE}/notifications/${reference}/port-of-entry`)
     await page.getByLabel('Arrival date at port of entry').fill('')
     await saveAndReturnToHub(page).click()
@@ -210,7 +213,7 @@ test.describe('cancel-amend feature without JavaScript', () => {
     const reference = await submitCompleteNotification(page, {
       withItahc: true
     })
-    await amendFromList(page, reference)
+    await amendFromList(page, reference, amendTarget)
     await withoutJavaScript(page, browser, async (noJs) => {
       await noJs.goto(`${BASE}/notifications/${reference}/origin`)
       await cancelAmendLink(noJs).click()

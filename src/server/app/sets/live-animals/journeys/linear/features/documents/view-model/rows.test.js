@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { copyFor } from '../../../../../../../shared/copy.js'
 import { copy as en } from '../copy/copy.en.js'
 import { copy as cy } from '../copy/copy.cy.js'
-import { SCAN_STATUS } from '../scan-poll.js'
+import { SCAN_STATUS } from '../../../../../../../shared/document-upload/scan-poll.js'
 import { actionsCell, filePath } from './rows.js'
 
 const copy = copyFor({ en, cy })

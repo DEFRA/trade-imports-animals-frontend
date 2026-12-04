@@ -1,5 +1,4 @@
-import { journeyEventFields } from '../../../../../../../common/helpers/logging/log-fields.js'
-import { messageNaming } from '../../../../../../../common/helpers/logging/message-naming.js'
+import { journeyLogArguments } from '../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import {
   dashboardPath,
   pagePath,
@@ -11,21 +10,19 @@ import { cancelAmendJourney } from '../../../../../../engine/journey.js'
 import { HTTP_STATUS_INTERNAL_SERVER_ERROR } from '../../../../../../lib/http-status.js'
 import * as kit from '../../../../../../shared/kit.js'
 import { copyFor } from '../../../../../../shared/copy.js'
+import { reviewHref } from '../check-answers/review-href.js'
+import { currentSetId } from '../../../../../../shared/set-context.js'
 import { copy as en } from './copy/copy.en.js'
 import { copy as cy } from './copy/copy.cy.js'
-import { reviewHref } from '../check-answers/review-href.js'
-import { cancelAmendPage } from './page.js'
-
-const { CANCEL_AMEND_SLUG } = kit
+import { cancelAmendPage as page } from './page.js'
 
 const view = `${TEMPLATES}/features/cancel-amend/template`
 const copy = copyFor({ en, cy })
 
 export const CANCEL_AMEND_REFUSAL = Object.freeze({
-  notInAmend: 'not-in-amend'
+  notInAmend: 'not-in-amend',
+  journeyNotFound: 'journey-not-found'
 })
-
-const cancelPath = (journeyId) => pagePath(journeyId, CANCEL_AMEND_SLUG)
 
 const render = (h, journey, { recoverableError = false } = {}) =>
   h.view(view, {
@@ -36,17 +33,21 @@ const render = (h, journey, { recoverableError = false } = {}) =>
     }),
     heading: copy.title,
     copy,
-    cancelAction: cancelPath(journey.journeyId),
+    cancelAction: pagePath(journey.journeyId, page.slug),
     goBackHref: reviewHref(journey.journeyId)
   })
 
-const redirectNotInAmend = (request, h, journey) => {
+const redirectCancelAmendRefused = (
+  request,
+  h,
+  { journeyId, status },
+  reason
+) => {
   request.logger.info(
-    journeyEventFields({
-      journeyId: journey.journeyId,
-      reason: CANCEL_AMEND_REFUSAL.notInAmend
-    }),
-    messageNaming('Cancel amend refused', { status: journey.status })
+    ...journeyLogArguments(
+      { journeyId, reason, status, setId: currentSetId() },
+      'Cancel amend refused'
+    )
   )
   return h.redirect(dashboardPath())
 }
@@ -55,13 +56,23 @@ const get = async (request, h) => {
   const { journey } = await state.get(request, h)
   return journey.status === state.AMEND
     ? render(h, journey)
-    : redirectNotInAmend(request, h, journey)
+    : redirectCancelAmendRefused(
+        request,
+        h,
+        journey,
+        CANCEL_AMEND_REFUSAL.notInAmend
+      )
 }
 
 const post = async (request, h) => {
   const { journey } = await state.get(request, h)
   if (journey.status !== state.AMEND) {
-    return redirectNotInAmend(request, h, journey)
+    return redirectCancelAmendRefused(
+      request,
+      h,
+      journey,
+      CANCEL_AMEND_REFUSAL.notInAmend
+    )
   }
 
   const { failure, value: restored } = await kit.recoverableSave(
@@ -78,20 +89,25 @@ const post = async (request, h) => {
 
   return restored
     ? h.redirect(`${reviewHref(restored.journeyId)}?cancelled=1`)
-    : h.redirect(dashboardPath())
+    : redirectCancelAmendRefused(
+        request,
+        h,
+        { journeyId: request.params.journeyId },
+        CANCEL_AMEND_REFUSAL.journeyNotFound
+      )
 }
 
 export const routes = [
   {
     method: 'GET',
-    path: pageRoutePath(CANCEL_AMEND_SLUG),
-    options: kit.pageRouteOptions(cancelAmendPage),
+    path: pageRoutePath(page.slug),
+    options: kit.pageRouteOptions(page),
     handler: get
   },
   {
     method: 'POST',
-    path: pageRoutePath(CANCEL_AMEND_SLUG),
-    options: kit.pageRouteOptions(cancelAmendPage),
+    path: pageRoutePath(page.slug),
+    options: kit.pageRouteOptions(page),
     handler: post
   }
 ]

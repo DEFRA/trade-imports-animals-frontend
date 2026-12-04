@@ -10,7 +10,10 @@ import {
   FILE_VIRUS
 } from '../../../../../../../services/cdp-uploader/file-error-codes.js'
 import { copy as en } from '../copy/copy.en.js'
-import { fileTypeMessage, oversizeMessage } from '../upload-config.js'
+import {
+  fileTypeMessage,
+  oversizeMessage
+} from '../../../../../../../shared/document-upload/upload-config.js'
 import { MESSAGE_BY_FILE_ERROR_CODE, submittedFileError } from './errors.js'
 
 const refusedFile = (errorCode) => ({

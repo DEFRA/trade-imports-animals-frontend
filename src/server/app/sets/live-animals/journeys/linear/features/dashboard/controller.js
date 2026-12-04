@@ -24,6 +24,8 @@ import {
 } from '../../../../../../shared/kit.js'
 import { journeySectionCaption } from '../../../../../../flow/journey-flow.js'
 import { copyFor } from '../../../../../../shared/copy.js'
+import { FIRST_PAGE, pageAskedFor } from '../../../../../../shared/paging.js'
+import { currentSetId } from '../../../../../../shared/set-context.js'
 import { dashboardPage } from './page.js'
 import { originPage } from '../origin/page.js'
 import { notificationActionsPage } from '../notification-actions/page.js'
@@ -36,7 +38,6 @@ import {
   normalizePageNumber,
   parseNotificationSort
 } from './notification-helper.js'
-import { FIRST_PAGE, pageAskedFor } from '../../../../../../shared/paging.js'
 import { toRow } from './view-model/row/index.js'
 import { sortOptions } from './view-model/sort-options.js'
 
@@ -52,7 +53,7 @@ const parseReferenceNumber = (value) => {
   return trimmed.length > 0 ? trimmed : undefined
 }
 
-const successBannerFor = (query) => {
+const deletionBannerFor = (query) => {
   if (query?.deleted !== '1') {
     return null
   }
@@ -108,14 +109,14 @@ export const renderDashboard = async (
     currentPage,
     sort,
     referenceNumber: referenceNumber ?? '',
-    sortOptions,
+    sortOptions: sortOptions(),
     listQuerySuffix: buildHomeListQueryString({
       page: currentPage,
       sort,
       referenceNumber
     }),
-    recoverableError,
-    successBanner: successBannerFor(request.query)
+    successBanner: deletionBannerFor(request.query),
+    recoverableError
   })
 }
 
@@ -127,6 +128,7 @@ const openNewNotification = async (request, h, { startPlace }) => {
     ...journeyLogArguments(
       {
         journeyId: journey.journeyId,
+        setId: currentSetId(),
         startPlace,
         organisationId: organisationIdOf(request)
       },

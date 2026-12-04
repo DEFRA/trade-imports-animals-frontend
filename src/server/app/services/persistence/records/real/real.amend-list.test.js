@@ -35,6 +35,7 @@ const listedNotification = (referenceNumber, status) => ({
 
 const notificationDocument = (referenceNumber, status) => ({
   referenceNumber,
+  category: 'live-animals',
   status,
   created: RECORD_CREATED_AT,
   submittedAt: status === 'SUBMITTED' ? '2026-07-14T10:00:00' : null,
@@ -99,7 +100,9 @@ describe('real records adapter — paged list', () => {
     )
 
     const [request] = fetchMocker.requests()
-    expect(request.url).toBe(`${notificationsUrl}?page=2&sort=createdAt,asc`)
+    expect(request.url).toBe(
+      `${notificationsUrl}?page=2&sort=createdAt,asc&category=live-animals`
+    )
     expect(request.method).toBe('GET')
     expect(listed).toEqual({
       page: 1,

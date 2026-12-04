@@ -9,9 +9,6 @@ const YEAR_DIGITS = 4
 const MONTH_DIGITS = 2
 const DAY_DIGITS = 2
 
-// Re-exported so callers keep importing the service zone from here; it lives
-// in `service-time-zone.js` only so that a test can substitute it. Calendar
-// dates do not go through it — see `formatCalendarDate` below.
 export { SERVICE_TIME_ZONE }
 
 /**
@@ -101,19 +98,22 @@ export const addUtcMonths = (date, months) => {
 }
 
 /**
+ * @param {string} text
+ * @returns {boolean} True when the text is a day, month and four-digit year
+ * separated by slashes, whether or not they name a real date.
+ */
+export const isDateTextShape = (text) => DATE_TEXT_SHAPE.test(text)
+
+/**
  * @param {string} raw - A `d/m/yyyy` or `dd/mm/yyyy` value, four-digit year.
  * @returns {Date|null} Midnight UTC, or null when the value is not a real date.
  */
 export const parseDateText = (raw) => {
   const text = String(raw ?? '').trim()
-  // date-fns reads `yyyy` as one to four digits, so without this guard
-  // `27/3/26` parses as a year in the 1900s and slips under a `max` bound.
-  if (!DATE_TEXT_SHAPE.test(text)) {
+  if (!isDateTextShape(text)) {
     return null
   }
   const parsed = parse(text, DATE_TEXT_FORMAT, new Date())
-  // `parse` returns a local-time Date; the calendar day it names is what
-  // matters, so it is re-anchored at midnight UTC.
   return isValid(parsed)
     ? new Date(
         Date.UTC(parsed.getFullYear(), parsed.getMonth(), parsed.getDate())
@@ -122,7 +122,6 @@ export const parseDateText = (raw) => {
 }
 
 /**
- * The shape the MoJ date picker itself writes back when `leadingZeros` is unset.
  * @param {Date} date
  * @returns {string} `d/m/yyyy`, no leading zeros.
  */
@@ -130,27 +129,12 @@ export const formatDateText = (date) =>
   `${date.getUTCDate()}/${date.getUTCMonth() + 1}/${date.getUTCFullYear()}`
 
 /**
- * The single place a user-entered calendar date becomes the date the API
- * takes. A calendar day has no time and no zone, so the wire form has neither:
- * the parts are written straight out as `YYYY-MM-DD`.
- *
- * Build it from the parts, never through a `Date`. The natural thing to write
- * is the broken thing: `new Date(year, month - 1, day).toISOString()` reads
- * the container's zone, so a 21 July arrival comes out as
- * `2026-07-20T23:00:00.000Z` in a `Europe/London` container during BST — the
- * day before. It is correct on a UTC laptop and in this suite (`TZ=UTC`) and
- * wrong only in production. Same hazard `parseDateText` documents above.
  * @param {{day?: number|string, month?: number|string, year?: number|string}} [parts]
- * @returns {string|undefined} `YYYY-MM-DD`, or undefined when the date is
- * incomplete.
+ * @returns {string|undefined} The `YYYY-MM-DD` text built from the parts, or
+ * undefined when any part is blank.
  */
 export const isoDateFromDateParts = (parts) => {
   const { day, month, year } = parts ?? {}
-  // The blank test the `dateParts` validator applies, applied again here: a
-  // part that trims to empty is an unfilled part. An all-blank optional date
-  // field passes validation as `{day: '', month: '', year: ''}`, and padding
-  // that gives `0000-00-00` — a date the API rejects. Incomplete means no
-  // date, not a malformed one.
   const [dd, mm, yyyy] = [day, month, year].map((part) =>
     String(part ?? '').trim()
   )
@@ -173,39 +157,17 @@ const formatUtcComponents = (date, pattern = DISPLAY_DATE_FORMAT) =>
   )
 
 /**
- * Renders a **calendar date** — a day the user chose, carried on the wire as
- * `YYYY-MM-DD` by {@link isoDateFromDateParts} and held in process as a `Date`
- * whose UTC components are that day.
- *
- * Read straight off the UTC components, because the value already *is* the
- * day: there is nothing to convert, and converting would only be safe while
- * the target zone is at or east of UTC. Rendering it in {@link
- * SERVICE_TIME_ZONE} happens to give the same answer today — the UK is never
- * behind UTC, so BST moves midnight to 01:00 on the same day — but that is an
- * accident of geography, not a property of the value. Depending on it would
- * mean every calendar date in the service silently shifting a day back if the
- * service zone ever moved west.
  * @param {Date} date
- * @returns {string} e.g. `21 Jul 2026` for the calendar date `2026-07-21`.
+ * @returns {string} The calendar day the date's UTC components name, as
+ * `d MMM yyyy`, e.g. `21 Jul 2026` for the calendar date `2026-07-21`.
  */
 export const formatCalendarDate = (date) => formatUtcComponents(date)
 
 /**
- * Takes a **moment** — something that happened at an instant, such as when a
- * notification was created or submitted — and renders the *day* it fell on in
- * {@link SERVICE_TIME_ZONE}. The time is discarded, hence the name.
- *
- * Here the conversion is the point, and it does real work: a notification
- * submitted at `2026-09-10T23:35:39.455Z` happened on 11 September in the UK,
- * and showing the user 10 September would be wrong.
- *
- * Discarding the time is the dashboard's existing `d MMM yyyy` column format,
- * kept as-is. It does leave a moment near midnight looking like an off-by-one
- * to the user — 11 Sep for something they submitted at 23:35 on the 10th —
- * which showing the time, or captioning the table "UK time", would resolve.
- * That is a content decision, raised in the ticket's open questions.
  * @param {Date} date
- * @returns {string} e.g. `11 Sep 2026` for `2026-09-10T23:35:39.455Z`.
+ * @returns {string} The day the instant falls on in the service time zone, as
+ * `d MMM yyyy`, discarding the time: `11 Sep 2026` for
+ * `2026-09-10T23:35:39.455Z`.
  */
 export const formatMomentAsDay = (date) =>
   formatUtcComponents(startOfDayInZone(date, SERVICE_TIME_ZONE))

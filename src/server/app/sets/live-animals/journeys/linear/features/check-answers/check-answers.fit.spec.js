@@ -1,11 +1,15 @@
 import { expect, test } from '@playwright/test'
 import {
+  amendFromList,
+  deleteFromReview,
+  formSubmittedBy
+} from '../../../../../../../../../fit/notification-actions.js'
+import {
   addDocument,
   amendChangeOriginAndOpenCancel,
-  amendFromList,
+  amendTarget,
   backLink,
   changeOriginOnAmendment,
-  deleteFromReview,
   openDocuments,
   submitCompleteNotification,
   BASE,
@@ -36,7 +40,6 @@ import {
   reviewCardFor,
   viewHeaderTag,
   formControls,
-  formSubmittedBy,
   reviewFootControls,
   INFECTED_DOCUMENT_FILE_NAME,
   STILL_SCANNING_DOCUMENT_FILE_NAME,
@@ -763,7 +766,9 @@ test.describe('check-answers feature change links', () => {
     await openNotificationView(page)
 
     await expect(
-      page.getByRole('link', { name: new RegExp(`^${copy.change}\\b`) })
+      page.getByRole('link', {
+        name: new RegExp(`^${copy.change}\\b`)
+      })
     ).toHaveText(
       [
         copy.hidden.cards.originOfImport,
@@ -795,7 +800,7 @@ test.describe('check-answers feature change links', () => {
     await changeLink.click()
 
     await expect(
-      page.getByRole('heading', { level: 1, name: addressesCopy.hub.title })
+      page.getByRole('heading', { level: 1, name: addressesCopy.page.title })
     ).toBeVisible()
   })
 })
@@ -1486,7 +1491,8 @@ test.describe('check-answers feature submitted notification', () => {
   })
 
   test('offers no Change links', async ({ page }) => {
-    await expect(page.getByRole('link', { name: copy.change })).toHaveCount(0)
+    const changeLinks = page.getByRole('link', { name: copy.change })
+    await expect(changeLinks).toHaveCount(0)
   })
 })
 
@@ -1516,7 +1522,7 @@ test.describe('check-answers feature amendment review', () => {
   test.beforeEach(async ({ page }) => {
     await signIn(page)
     reference = await submitCompleteNotification(page)
-    await amendFromList(page, reference)
+    await amendFromList(page, reference, amendTarget)
     await openNotificationView(page)
   })
 
@@ -1627,7 +1633,7 @@ test.describe('check-answers feature amendment review after a cancelled amendmen
       .getByRole('button', { name: cancelAmendCopy.confirmButton })
       .click()
 
-    await amendFromList(page, reference)
+    await amendFromList(page, reference, amendTarget)
     await openNotificationView(page)
 
     await expect(

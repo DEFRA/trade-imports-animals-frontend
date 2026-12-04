@@ -108,8 +108,8 @@
         "line1": "American Bison"
       },
       "24192a3b-4c5d-4a71-8ef0-4ab1c2d3e4f6": {
-        "line0": 2,
-        "line1": 1
+        "line0": "2",
+        "line1": "1"
       },
       "252a3b4c-5d6e-4b82-8f01-5bc2d3e4f507": {
         "line0": "1",
@@ -264,8 +264,8 @@
           "line1": "American Bison"
         },
         "24192a3b-4c5d-4a71-8ef0-4ab1c2d3e4f6": {
-          "line0": 2,
-          "line1": 1
+          "line0": "2",
+          "line1": "1"
         },
         "252a3b4c-5d6e-4b82-8f01-5bc2d3e4f507": {
           "line0": "1",
@@ -686,7 +686,7 @@
           "commodityCode": "0102",
           "speciesLatinName": "Bos taurus",
           "speciesCommonName": "Domestic Cattle",
-          "numberOfAnimalsQuantity": 2,
+          "numberOfAnimalsQuantity": "2",
           "numberOfPackages": "1",
           "animalIdentifiers": [
             {
@@ -712,7 +712,7 @@
           "commodityCode": "0102",
           "speciesLatinName": "Bison bison",
           "speciesCommonName": "American Bison",
-          "numberOfAnimalsQuantity": 1,
+          "numberOfAnimalsQuantity": "1",
           "numberOfPackages": "1",
           "animalIdentifiers": [
             {
@@ -835,8 +835,8 @@
           "name": "Cattle",
           "commodityCode": "0102",
           "description": "Live bovine animals",
-          "totalNoOfAnimals": 3,
-          "totalNoOfPackages": 2,
+          "totalNoOfAnimals": "3",
+          "totalNoOfPackages": "2",
           "species": [
             {
               "value": "Bos taurus",
@@ -1383,7 +1383,7 @@
         "line0": "Domestic Cattle"
       },
       "24192a3b-4c5d-4a71-8ef0-4ab1c2d3e4f6": {
-        "line0": 1
+        "line0": "1"
       },
       "252a3b4c-5d6e-4b82-8f01-5bc2d3e4f507": {
         "line0": "1"
@@ -1406,7 +1406,7 @@
           "line0": "Domestic Cattle"
         },
         "24192a3b-4c5d-4a71-8ef0-4ab1c2d3e4f6": {
-          "line0": 1
+          "line0": "1"
         },
         "252a3b4c-5d6e-4b82-8f01-5bc2d3e4f507": {
           "line0": "1"
@@ -1674,7 +1674,7 @@
           "commodityCode": "0102",
           "speciesLatinName": "Bos taurus",
           "speciesCommonName": "Domestic Cattle",
-          "numberOfAnimalsQuantity": 1,
+          "numberOfAnimalsQuantity": "1",
           "numberOfPackages": "1",
           "animalIdentifiers": [
             {
@@ -1692,8 +1692,8 @@
           "name": "Cattle",
           "commodityCode": "0102",
           "description": "Live bovine animals",
-          "totalNoOfAnimals": 1,
-          "totalNoOfPackages": 1,
+          "totalNoOfAnimals": "1",
+          "totalNoOfPackages": "1",
           "species": [
             {
               "value": "Bos taurus",
@@ -1727,7 +1727,7 @@
         "line0": "Ostriches"
       },
       "24192a3b-4c5d-4a71-8ef0-4ab1c2d3e4f6": {
-        "line0": 1
+        "line0": "1"
       },
       "252a3b4c-5d6e-4b82-8f01-5bc2d3e4f507": {
         "line0": "1"
@@ -1749,7 +1749,7 @@
           "line0": "Ostriches"
         },
         "24192a3b-4c5d-4a71-8ef0-4ab1c2d3e4f6": {
-          "line0": 1
+          "line0": "1"
         }
       },
       "obligations": {
@@ -1972,7 +1972,7 @@
           "commodityCode": "01063300",
           "speciesLatinName": "Struthio spp.",
           "speciesCommonName": "Ostriches",
-          "numberOfAnimalsQuantity": 1,
+          "numberOfAnimalsQuantity": "1",
           "numberOfPackages": "1",
           "animalIdentifiers": [
             {
@@ -1989,8 +1989,8 @@
         {
           "name": "Ostriches",
           "commodityCode": "01063300",
-          "totalNoOfAnimals": 1,
-          "totalNoOfPackages": 1,
+          "totalNoOfAnimals": "1",
+          "totalNoOfPackages": "1",
           "species": [
             {
               "value": "Struthio spp.",

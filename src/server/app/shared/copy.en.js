@@ -49,6 +49,18 @@ export const copy = {
     body: 'This notification was updated since you opened it. Review the details and try again.'
   },
   notificationActions: {
+    view: {
+      text: 'View'
+    },
+    amend: {
+      text: 'Amend'
+    },
+    resume: {
+      text: 'Resume'
+    },
+    cancelAmend: {
+      text: 'Cancel amendment'
+    },
     copy: {
       text: 'Copy as new'
     },
@@ -57,6 +69,12 @@ export const copy = {
       successTitle: 'Notification deleted',
       successBody: 'The notification has been deleted.'
     }
+  },
+  notificationSort: {
+    arrivalNewest: 'Arrival (newest to oldest)',
+    arrivalOldest: 'Arrival (oldest to newest)',
+    createdNewest: 'Date created (newest to oldest)',
+    createdOldest: 'Date created (oldest to newest)'
   },
   saveActions: {
     saveAndContinue: 'Save and continue',

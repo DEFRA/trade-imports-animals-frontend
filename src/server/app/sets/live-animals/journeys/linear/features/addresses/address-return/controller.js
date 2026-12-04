@@ -8,12 +8,10 @@ import {
 import * as state from '../../../../../../../engine/index.js'
 import * as kit from '../../../../../../../shared/kit.js'
 import { pageRouteOptions } from '../../../../../../../shared/kit.js'
-import { addressesPage } from '../page.js'
 import { isRecoverableBackendError } from '../../../../../../../services/persistence/records/errors.js'
 import { organisationIdOf } from '../../../../../../../../common/helpers/organisation-id.js'
 import { journeyEventFields } from '../../../../../../../../common/helpers/logging/log-fields.js'
 import { messageNaming } from '../../../../../../../../common/helpers/logging/message-naming.js'
-import { partyForFulfilmentId } from '../party-for-fulfilment-id.js'
 import {
   ADDRESS_LANDING,
   ADDRESS_LANDING_PARAM,
@@ -22,6 +20,8 @@ import {
   verifyHandshakeToken
 } from '../ins-handshake.js'
 import { answerFor, chosenPartyFor } from '../party-picker/selection.js'
+import { addressesPage } from '../page.js'
+import { partyForFulfilmentId } from '../parties.js'
 
 const BACK_WITHOUT_LANDING = 'back'
 

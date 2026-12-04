@@ -17,7 +17,7 @@ import {
 } from '../../../../../../../../../../fit/live-animals-journey.js'
 import { copy } from '../copy/copy.en.js'
 import { copy as hubCopy } from '../../hub/copy/copy.en.js'
-import { SCAN_STATUS } from '../scan-poll.js'
+import { SCAN_STATUS } from '../../../../../../../shared/document-upload/scan-poll.js'
 
 test.describe('document scan-status rendering', () => {
   test.beforeEach(async ({ page }) => {

@@ -16,6 +16,7 @@ import {
   NEW,
   PRIVATE
 } from '../../../../../../../services/transporters/index.js'
+import { privateAddress } from '../../../../../../../services/transporters/test-support.js'
 import { TRANSPORTER_ADD_IN_PROGRESS } from '../transporter-add-session.js'
 import {
   addedTransportersOf,
@@ -39,12 +40,7 @@ const SAVE_TRANSPORTER_OPERATION = 'save the transporter'
 
 const RECORD = {
   nameOrOrganisationName: 'Aberdeen Livestock Ltd',
-  addressLine1: '12 Harbour Road',
-  addressLine2: '',
-  townOrCity: 'Aberdeen',
-  county: 'Aberdeenshire',
-  postcode: 'AB11 5DQ',
-  country: 'United Kingdom',
+  ...privateAddress,
   phone: '+44 1224 000 111',
   email: 'movements@aberdeen-livestock.example.com'
 }

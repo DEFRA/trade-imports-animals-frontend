@@ -46,7 +46,10 @@ import {
 import { copy as commoditiesCopy } from '../../commodities/copy/copy.en.js'
 import { copy as hubCopy } from '../../hub/copy/copy.en.js'
 import { copy } from '../copy/copy.en.js'
-import { arrivalWindow, DAYS_BEFORE } from '../port-of-entry/arrival-window.js'
+import {
+  arrivalWindow,
+  DAYS_BEFORE
+} from '../../../../../../../shared/arrival-window.js'
 import { MAX_TRANSITED_COUNTRIES } from '../transit-countries/transit-countries.controller.js'
 
 const portInput = 'input#portOfEntry'

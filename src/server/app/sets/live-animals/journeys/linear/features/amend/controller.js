@@ -1,5 +1,4 @@
-import { journeyEventFields } from '../../../../../../../common/helpers/logging/log-fields.js'
-import { messageNaming } from '../../../../../../../common/helpers/logging/message-naming.js'
+import { journeyLogArguments } from '../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import {
   dashboardPath,
   pagePath,
@@ -14,15 +13,18 @@ import { organisationIdOf } from '../../../../../../../common/helpers/organisati
 import { HTTP_STATUS_INTERNAL_SERVER_ERROR } from '../../../../../../lib/http-status.js'
 import * as kit from '../../../../../../shared/kit.js'
 import { copyFor } from '../../../../../../shared/copy.js'
+import { reviewHref } from '../check-answers/review-href.js'
+import { currentSetId } from '../../../../../../shared/set-context.js'
 import { copy as en } from './copy/copy.en.js'
 import { copy as cy } from './copy/copy.cy.js'
-import { reviewHref } from '../check-answers/review-href.js'
 import { amendPage as page } from './page.js'
 
 const view = `${TEMPLATES}/features/amend/template`
 const copy = copyFor({ en, cy })
 
-const amendPath = (journeyId) => pagePath(journeyId, page.slug)
+export const AMEND_REFUSAL = Object.freeze({
+  notStarted: 'amendment-not-started'
+})
 
 const render = (h, journey, { recoverableError = false } = {}) =>
   h.view(view, {
@@ -33,9 +35,41 @@ const render = (h, journey, { recoverableError = false } = {}) =>
     }),
     heading: copy.title,
     copy,
-    confirmAction: amendPath(journey.journeyId),
+    confirmAction: pagePath(journey.journeyId, page.slug),
     goBackHref: reviewHref(journey.journeyId)
   })
+
+const redirectNotStarted = (request, h, journeyId) => {
+  request.logger.info(
+    ...journeyLogArguments(
+      {
+        journeyId,
+        reason: AMEND_REFUSAL.notStarted,
+        setId: currentSetId()
+      },
+      'Amend refused'
+    )
+  )
+  return h.redirect(dashboardPath())
+}
+
+const redirectStarted = (request, h, started) => {
+  request.logger.info(
+    ...journeyLogArguments(
+      {
+        journeyId: started.journeyId,
+        setId: currentSetId(),
+        organisationId: organisationIdOf(request)
+      },
+      'Amendment started'
+    )
+  )
+  return h.redirect(
+    kit.withTrail(pagePath(started.journeyId, kit.CYA_SLUG), [
+      kit.TRAIL_START.dashboard
+    ])
+  )
+}
 
 const get = async (request, h) => {
   const journey = await amendableJourney(request, h, request.params.journeyId)
@@ -61,21 +95,9 @@ const post = async (request, h) => {
     return failure
   }
 
-  if (!started) {
-    return h.redirect(dashboardPath())
-  }
-
-  request.logger.info(
-    journeyEventFields({ journeyId: started.journeyId }),
-    messageNaming('Amendment started', {
-      organisationId: organisationIdOf(request)
-    })
-  )
-  return h.redirect(
-    kit.withTrail(pagePath(started.journeyId, kit.CYA_SLUG), [
-      kit.TRAIL_START.dashboard
-    ])
-  )
+  return started
+    ? redirectStarted(request, h, started)
+    : redirectNotStarted(request, h, journeyId)
 }
 
 export const routes = [

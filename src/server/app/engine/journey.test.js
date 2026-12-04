@@ -603,7 +603,7 @@ describe('#listKnownJourneys against the backend', () => {
 
     const [backendRequest] = fetchMocker.requests()
     expect(backendRequest.url).toBe(
-      `${notificationsUrl}?page=2&sort=arrivalDate,desc`
+      `${notificationsUrl}?page=2&sort=arrivalDate,desc&category=live-animals`
     )
     expect(backendRequest.headers.get('Trade-Imports-Organisation-Id')).toBe(
       sessionOrg
@@ -626,7 +626,7 @@ describe('backend requests carry the authenticated actor', () => {
     )
 
     expect(await jsonOf(fetchMocker.requests()[0])).toEqual({
-      notification: { fulfilments: [] },
+      notification: { category: 'live-animals', fulfilments: [] },
       actor: authenticatedActor
     })
   })

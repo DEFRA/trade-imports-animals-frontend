@@ -80,7 +80,12 @@ export default [
   },
   {
     files: PLATFORM_LAYER,
-    ignores: ['**/*.test.js', '**/test-support.js', '**/fixtures/**'],
+    ignores: [
+      '**/*.test.js',
+      '**/test-support.js',
+      '**/fixtures/**',
+      'src/server/app/services/certification-purposes/**'
+    ],
     rules: {
       'code-quality/no-set-vocabulary': [
         'error',
@@ -95,7 +100,7 @@ export default [
       'no-magic-numbers': [
         'error',
         {
-          ignore: [-1, 0, 1],
+          ignore: [-1, 0, 1, '0n'],
           ignoreDefaultValues: true,
           ignoreArrayIndexes: true
         }

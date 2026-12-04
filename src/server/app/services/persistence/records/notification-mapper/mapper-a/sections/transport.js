@@ -1,7 +1,7 @@
 import { parentCountryCode } from '../../../../../countries/index.js'
 import { obligationSet } from '../../../../../../model/obligations/manifest.js'
 import { isoDateFromDateParts } from '../../../../../../lib/validate/index.js'
-import { compact, orUndefined } from '../../shared/compact.js'
+import { compact, orUndefined, unlessBlank } from '../../shared/compact.js'
 
 export const transporterFromFulfilment = (reader) => {
   const { commercialTransporter, privateTransporter, transporterType } =
@@ -17,10 +17,6 @@ export const transporterFromFulfilment = (reader) => {
     })
   )
 }
-
-// The arrival-details page saves an unanswered field as '', which the backend
-// cannot read as a means-of-transport enum.
-const unlessBlank = (value) => (value === '' ? undefined : value)
 
 const asCountryCodes = (codes) =>
   Array.isArray(codes) ? [...new Set(codes.map(parentCountryCode))] : codes

@@ -156,7 +156,30 @@ describe('cancel amendment routes', () => {
           reason: CANCEL_AMEND_REFUSAL.notInAmend
         }
       },
-      message: `Cancel amend refused for status ${SUBMITTED}`
+      message: `Cancel amend refused for status ${SUBMITTED}, setId ${SET_ID}`
+    })
+  })
+
+  it('Should open the notification list and log the refusal once when no journey is found to restore', async () => {
+    const journeyId = await startAmend()
+    configureRecords(SET_ID, {
+      ...recordsStub,
+      cancelAmend: async () => undefined
+    })
+    const request = journeyRequest(journeyId)
+
+    const response = await post(request, stubH())
+
+    expect(response).toEqual({ redirect: dashboardPath() })
+    expectOneLogged(request.logger, {
+      level: 'info',
+      fields: {
+        event: {
+          reference: journeyId,
+          reason: CANCEL_AMEND_REFUSAL.journeyNotFound
+        }
+      },
+      message: `Cancel amend refused for setId ${SET_ID}`
     })
   })
 

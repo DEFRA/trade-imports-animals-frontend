@@ -9,21 +9,20 @@ are relative to
 
 ## Read these files first
 
-Use import reason as the complete page example — it shows every file a page
-needs. Its conditional-reveal machinery (the `REVEALS` map, the per-branch
-`RULES` table and the branch-keyed `fields()`) is specific to that page: read
-past it, do not copy it into a plain new page.
+Use additional details as the complete page example — it shows every file a page
+needs. Its validation, in `validate.js` and `validate.test.js`, is where a page
+with its own rules keeps them.
 
-- [`journeys/linear/features/import-reason/page.js`](../journeys/linear/features/import-reason/page.js)
-- [`journeys/linear/features/import-reason/controller.js`](../journeys/linear/features/import-reason/controller.js)
-- [`journeys/linear/features/import-reason/template.njk`](../journeys/linear/features/import-reason/template.njk)
-- [`journeys/linear/features/import-reason/evaluation.js`](../journeys/linear/features/import-reason/evaluation.js)
-- [`journeys/linear/features/import-reason/copy/copy.en.js`](../journeys/linear/features/import-reason/copy/copy.en.js)
-- [`journeys/linear/features/import-reason/copy/copy.cy.js`](../journeys/linear/features/import-reason/copy/copy.cy.js)
-- [`journeys/linear/features/import-reason/copy/copy.test.js`](../journeys/linear/features/import-reason/copy/copy.test.js)
-- [`journeys/linear/features/import-reason/controller.test.js`](../journeys/linear/features/import-reason/controller.test.js)
-- [`journeys/linear/features/import-reason/import-reason.fit.spec.js`](../journeys/linear/features/import-reason/import-reason.fit.spec.js)
-- [`obligations/sections/import-reason.js`](../obligations/sections/import-reason.js)
+- [`journeys/linear/features/additional-details/page.js`](../journeys/linear/features/additional-details/page.js)
+- [`journeys/linear/features/additional-details/controller.js`](../journeys/linear/features/additional-details/controller.js)
+- [`journeys/linear/features/additional-details/template.njk`](../journeys/linear/features/additional-details/template.njk)
+- [`journeys/linear/features/additional-details/evaluation.js`](../journeys/linear/features/additional-details/evaluation.js)
+- [`journeys/linear/features/additional-details/copy/copy.en.js`](../journeys/linear/features/additional-details/copy/copy.en.js)
+- [`journeys/linear/features/additional-details/copy/copy.cy.js`](../journeys/linear/features/additional-details/copy/copy.cy.js)
+- [`journeys/linear/features/additional-details/copy/copy.test.js`](../journeys/linear/features/additional-details/copy/copy.test.js)
+- [`journeys/linear/features/additional-details/controller.test.js`](../journeys/linear/features/additional-details/controller.test.js)
+- [`journeys/linear/features/additional-details/additional-details.fit.spec.js`](../journeys/linear/features/additional-details/additional-details.fit.spec.js)
+- [`obligations/sections/misc.js`](../obligations/sections/misc.js)
 
 Use
 [`journeys/linear/features/origin/origin.fit.spec.js`](../journeys/linear/features/origin/origin.fit.spec.js)
@@ -49,6 +48,14 @@ journeys/linear/features/<name>/
 ├── template.njk
 └── <name>.fit.spec.js
 ```
+
+A page lives in its set's feature folder, complete: controller, template,
+copy, validation, view model and tests. That holds when another set shows the
+same page, even an identical one: each set keeps its own full copy, so one
+set's page can change without touching the other. Never put a page in
+`src/server/app/shared/` and bind it from each set. `shared/` and `lib/` hold
+set-neutral helpers only, such as the layout, the components and macros, the
+kit, validation rules, paging, paths, the trail and copy loading.
 
 If the page joins an existing multi-page feature, add its controller and
 template inside that group, and name the template after the page —
@@ -310,7 +317,7 @@ For the component route:
 For the feature entry route:
 
 1. Add a feature entry module, following
-   [`journeys/linear/features/documents/client/index.js`](../journeys/linear/features/documents/client/index.js).
+   [`shared/document-upload/client/index.js`](../../../shared/document-upload/client/index.js).
 2. Add a named `entry` to the repo-root `webpack.config.js`.
 3. Load it in the template with `getAssetPath('<entry>.js')`, following
    [`journeys/linear/features/documents/template.njk`](../journeys/linear/features/documents/template.njk).
@@ -377,7 +384,7 @@ set-up in the test file:
     link (`reviewChangeLinkQuery`) and an amendment (`amendmentOpened`,
     `amendmentOpenedFromChangeLink`)
   - `itSendsBackToWhereTheTraderCameFrom`, from
-    [`journeys/linear/test-support.js`](../journeys/linear/test-support.js),
+    [`engine/back-link-test-support.js`](../../../engine/back-link-test-support.js),
     registers the Back cases of a page: the page Save and continue was pressed on,
     Overview, the review from a Change link on a draft and while amending, a trail
     naming a place the journey does not have, and no trail; it takes the GET handler
@@ -458,7 +465,7 @@ What to log, and where, is under "Logging" in [`architecture.md`](../../../docs/
 
 Keep the spec with the feature. A small feature uses
 `journeys/linear/features/<name>/<name>.fit.spec.js`, as in
-[`journeys/linear/features/import-reason/import-reason.fit.spec.js`](../journeys/linear/features/import-reason/import-reason.fit.spec.js).
+[`journeys/linear/features/additional-details/additional-details.fit.spec.js`](../journeys/linear/features/additional-details/additional-details.fit.spec.js).
 A multi-page feature uses `journeys/linear/features/<group>/fit/<page>.fit.spec.js`, as in
 [`journeys/linear/features/transport/fit/arrival-transit.fit.spec.js`](../journeys/linear/features/transport/fit/arrival-transit.fit.spec.js).
 

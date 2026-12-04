@@ -1,0 +1,94 @@
+{% from "submitted-search/macro.njk" import appSubmittedSearch %}
+{% from "govuk/components/table/macro.njk" import govukTable %}
+{% from "govuk/components/fieldset/macro.njk" import govukFieldset %}
+{% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
+{% from "govuk/components/pagination/macro.njk" import govukPagination %}
+{% from "shared/save-actions.njk" import saveActions %}
+
+{% macro pickerError(picker, copy) %}
+  <p id="party-error" class="govuk-error-message">
+    <span class="govuk-visually-hidden">{{ copy.errorPrefix }}</span> {{ picker.error }}
+  </p>
+{% endmacro %}
+
+{% macro addressPickerResults(picker, copy) %}
+  <h2 class="govuk-heading-m">{{ copy.resultsHeading }}</h2>
+
+  {% if picker.rows.length %}
+    <p class="govuk-body">{{ picker.resultsCount }}</p>
+
+    {% set fieldsetContent %}
+      {% if picker.error %}
+        {{ pickerError(picker, copy) }}
+      {% endif %}
+      {% set head = [
+        { html: '<span class="govuk-visually-hidden">' + copy.table.selectHidden + '</span>' },
+        { text: copy.table.name },
+        { text: copy.table.address },
+        { text: copy.table.country }
+      ] %}
+      {% if picker.withViewLinks %}
+        {% set head = head.concat([
+          { html: '<span class="govuk-visually-hidden">' + copy.table.actionsHidden + '</span>' }
+        ]) %}
+      {% endif %}
+      {{ govukTable({
+        head: head,
+        rows: picker.tableRows
+      }) }}
+    {% endset %}
+
+    <div class="govuk-form-group{{ ' govuk-form-group--error' if picker.error }}">
+      {{ govukFieldset({
+        legend: { text: copy.resultsHeading, classes: "govuk-visually-hidden" },
+        describedBy: "party-error" if picker.error,
+        html: fieldsetContent
+      }) }}
+    </div>
+
+    {% if picker.pagination %}
+      {{ govukPagination(picker.pagination) }}
+    {% endif %}
+  {% else %}
+    <p class="govuk-body">{{ copy.noMatches }}</p>
+    {% if picker.error %}
+      <div class="govuk-form-group govuk-form-group--error">
+        {{ pickerError(picker, copy) }}
+      </div>
+    {% endif %}
+  {% endif %}
+{% endmacro %}
+
+{% macro addressPicker(picker, crumb, copy, saveActionsCopy, hubHref) %}
+  <form method="post" novalidate>
+    <input type="hidden" name="crumb" value="{{ crumb }}" />
+    <input type="hidden" name="concurrencyToken" value="{{ concurrencyToken }}" />
+    <input type="hidden" name="page" value="{{ picker.page }}" />
+    {% if picker.selected %}
+      <input type="hidden" name="selected" value="{{ picker.selected.id }}" />
+    {% endif %}
+
+    {{ appSubmittedSearch({
+      id: "q",
+      name: "q",
+      value: picker.query,
+      label: { text: copy.search.label },
+      hint: { text: copy.search.hint },
+      button: { text: copy.search.button },
+      wrapperClasses: "govuk-!-width-one-half"
+    }) }}
+
+    {% if picker.selected %}
+      {{ govukInsetText({ text: copy.selectedAddress(picker.selected.name) }) }}
+    {% endif %}
+
+    {{ addressPickerResults(picker, copy) }}
+
+    {{ saveActions({
+      hubHref: hubHref,
+      primary: { text: saveActionsCopy.saveAndContinue, name: "action", value: "save" },
+      copy: saveActionsCopy,
+      showReturnControls: false
+    }) }}
+  </form>
+{% endmacro %}

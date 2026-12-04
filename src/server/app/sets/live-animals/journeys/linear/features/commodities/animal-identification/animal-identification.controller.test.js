@@ -23,7 +23,7 @@ import {
 import { HTTP_STATUS_BAD_REQUEST } from '../../../../../../../lib/http-status.js'
 import { dispatchPages } from '../../index.js'
 import { copy } from '../copy/copy.en.js'
-import { itSendsBackToWhereTheTraderCameFrom } from '../../../test-support.js'
+import { itSendsBackToWhereTheTraderCameFrom } from '../../../../../../../engine/back-link-test-support.js'
 import {
   seedFromFranceWithOneEarTaggedCattle,
   withOriginSaved
@@ -190,7 +190,7 @@ describe(`${SUITE} — the cards view`, () => {
       {
         code: '01061900',
         labels: [labelFor(FELIS_CATUS)],
-        animals: ''
+        count: ''
       }
     ])
   })
@@ -367,12 +367,12 @@ describe(`${SUITE} — the Selected commodities summary`, () => {
       {
         code: '0102',
         labels: [labelFor(BOS_TAURUS), labelFor(BISON_BISON)],
-        animals: '7'
+        count: '7'
       },
       {
         code: '0101',
         labels: [labelFor(EQUUS_CABALUS)],
-        animals: '3'
+        count: '3'
       }
     ])
   })
@@ -752,7 +752,7 @@ describe(`${SUITE} — Save and continue`, () => {
     })
     expect(result.after).toEqual(
       withOriginSaved({
-        commodityLines: [bosTaurusLine({ numberOfAnimalsQuantity: 1 })]
+        commodityLines: [bosTaurusLine({ numberOfAnimalsQuantity: '1' })]
       })
     )
   })
@@ -1107,12 +1107,12 @@ describe(`${SUITE} — a commodity that carries no identifier of its own`, () =>
       {
         code: '0102',
         labels: [labelFor(BOS_TAURUS)],
-        animals: '2'
+        count: '2'
       },
       {
         code: '01063300',
         labels: [labelFor(STRUTHIO)],
-        animals: '3'
+        count: '3'
       }
     ])
   })

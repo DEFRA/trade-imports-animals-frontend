@@ -44,7 +44,7 @@ test('the added address banner on the Consignment addresses page is still shown 
 }) => {
   const added = STUB_BOOK.find((record) => record.roles.includes('CONSIGNOR'))
   const { title, text } = sharedCopy.addressHandshake.addedBanner
-  const addressesHeading = page.getByRole('heading', { name: copy.hub.title })
+  const addressesHeading = page.getByRole('heading', { name: copy.page.title })
   const addedBanner = page.getByRole('alert', { name: title })
   await page.clock.install()
   await signIn(page)

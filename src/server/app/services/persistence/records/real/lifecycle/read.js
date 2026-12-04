@@ -3,6 +3,7 @@ import { getFulfilment } from '../http/get-fulfilment.js'
 import { send } from '../http/send.js'
 import { marshal } from '../marshal/document.js'
 import { marshalListItem } from '../marshal/list-item.js'
+import { currentSetId } from '../../../../../shared/set-context.js'
 
 export const load = async ({ journeyId } = {}) => {
   if (journeyId != null) {
@@ -22,7 +23,7 @@ export const list = async ({
     : ''
   const response = await send(
     'list-notifications',
-    `${notificationsUrl}?page=${page}&sort=${sort}${referenceQuery}`,
+    `${notificationsUrl}?page=${page}&sort=${sort}&category=${currentSetId()}${referenceQuery}`,
     { method: 'GET' },
     { journeyId: referenceNumber }
   )

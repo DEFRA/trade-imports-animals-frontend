@@ -8,6 +8,10 @@ import {
   PRIVATE
 } from '../../../server/app/services/transporters/index.js'
 import {
+  commercialAddress,
+  privateAddress
+} from '../../../server/app/services/transporters/test-support.js'
+import {
   matchingTransporters,
   shownCountMessages,
   transporterRows,
@@ -28,8 +32,8 @@ const records = [
     name: 'García Livestock Transport SL',
     approvalNumber: 'ES-T2-45001294',
     address: {
-      addressLine1: '43 East Hague Extension',
-      country: 'Switzerland'
+      addressLine1: commercialAddress.addressLine1,
+      country: commercialAddress.country
     }
   },
   {
@@ -37,12 +41,7 @@ const records = [
     type: PRIVATE,
     status: APPROVED,
     name: 'Aberdeen Livestock Ltd',
-    address: {
-      addressLine1: '12 Harbour Road',
-      townOrCity: 'Aberdeen',
-      postcode: 'AB11 5DQ',
-      country: 'United Kingdom'
-    }
+    address: { ...privateAddress, addressLine2: null, county: null }
   },
   {
     id: 'rhodes-and-sons',

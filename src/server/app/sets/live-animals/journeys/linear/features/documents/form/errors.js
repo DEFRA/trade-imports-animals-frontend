@@ -14,7 +14,10 @@ import { copy as cy } from '../copy/copy.cy.js'
 import { ADD_DOCUMENT_ANCHOR } from '../contracts/add-document-anchor.js'
 import { DOCUMENTS_ADDED_ANCHOR } from '../contracts/documents-added-anchor.js'
 import { MAX_DOCUMENTS } from '../contracts/max-documents.js'
-import { fileTypeMessage, oversizeMessage } from '../upload-config.js'
+import {
+  fileTypeMessage,
+  oversizeMessage
+} from '../../../../../../../shared/document-upload/upload-config.js'
 import { fields } from './payload.js'
 
 const copy = copyFor({ en, cy })
@@ -81,9 +84,13 @@ const inFieldOrder = (errors) =>
     ])
   )
 
-export const documentAddErrors = (payload, bare, fileError) => {
+export const documentAddErrors = (payload, parsedValues, fileError) => {
   const { errors } = validate(fields(), payload)
-  return inFieldOrder({ ...errors, ...presenceErrors(bare), ...fileError })
+  return inFieldOrder({
+    ...errors,
+    ...presenceErrors(parsedValues),
+    ...fileError
+  })
 }
 
 export const capacityExceededError = () => [

@@ -5,7 +5,7 @@ import { copy as en } from '../copy/copy.en.js'
 import { copy as cy } from '../copy/copy.cy.js'
 import { removeButton } from '../contracts/remove-action.js'
 import { documentsPage as page } from '../page.js'
-import { SCAN_STATUS } from '../scan-poll.js'
+import { SCAN_STATUS } from '../../../../../../../shared/document-upload/scan-poll.js'
 import { statusTagHtml, tagKeyFor } from './fragments/status.js'
 import { cellText, dateText } from './fragments/text.js'
 
@@ -32,9 +32,6 @@ export const actionsCell = ({ entry, index, scanStatus, journeyId }) => ({
   }
 })
 
-// The scan-status cell carries the polling contract: the client rewrites the
-// tag it holds in place, keyed by upload id. The status drives what the row
-// offers; the tag key drives the words, so a refusal can name its reason.
 export const statusCell = (entry, scanStatus, tagKey) => ({
   html: statusTagHtml(tagKey, cellText(entry.accompanyingDocumentReference)),
   attributes: entry.uploadId

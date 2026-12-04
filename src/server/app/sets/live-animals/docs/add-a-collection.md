@@ -138,6 +138,10 @@ export const numberOfPackages = {
 }
 ```
 
+Each set declares its own commodity line obligations in its own
+`obligations/sections/` folder, as this set does in
+[`obligations/sections/commodities/lines.js`](../obligations/sections/commodities/lines.js).
+
 `allowListed(gate, values, gatedParentGroup, reasons)` scopes the field to the
 instances whose gate value is on the allow list. The **gated parent group**
 argument is what makes it work at depth:
@@ -356,8 +360,8 @@ line's data (including its nested identifier records), and drops a deselected
 line with wipe semantics. The CONSOLIDATED DETAILS page
 ([`journeys/linear/features/commodities/consignment-details/consignment-details.controller.js`](../journeys/linear/features/commodities/consignment-details/consignment-details.controller.js))
 collects nothing (`collects: []`), renders the selected-commodities table with a
-per-commodity Remove and an Add-another link, and edits every line's quantities
-in place with `state.updateEntryAt(request, h, ['commodityLines'], index, …)`.
+per-commodity Remove and an Add-another link, and saves every line's questions
+in one `state.commit` inside `kit.recoverableSave`, writing the cleaned value of each question.
 
 ### The nested loop
 

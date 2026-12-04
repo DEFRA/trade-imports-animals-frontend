@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { validation } from './validate.js'
 import { copy } from '../copy/copy.en.js'
+import { validation } from './validate.js'
 
 const CAMPBELL_ID = 'j-and-g-campbell'
 const CAMPBELL_NAME = 'J & G Campbell LTD'

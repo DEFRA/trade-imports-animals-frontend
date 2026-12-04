@@ -21,8 +21,9 @@ import {
 } from '../../../../../../engine/test-support.js'
 import { records as recordsStub } from '../../../../../../services/persistence/records/stub/index.js'
 import { records as realRecords } from '../../../../../../services/persistence/records/real/index.js'
+
 import { dispatchPages } from '../index.js'
-import { routes } from './controller.js'
+import { AMEND_REFUSAL, routes } from './controller.js'
 
 const get = routes.find((route) => route.method === 'GET').handler
 const post = routes.find((route) => route.method === 'POST').handler
@@ -73,7 +74,7 @@ describe('amend routes', () => {
     expect((await records.load({ journeyId })).status).toBe(AMEND)
   })
 
-  it('Should log the amendment started exactly once, with the journey id and the organisation id', async () => {
+  it('Should log the amendment started exactly once, with the journey id as event.reference and the set and organisation ids in the message', async () => {
     const journeyId = await submittedJourney()
     const request = journeyRequest(journeyId)
 
@@ -82,7 +83,7 @@ describe('amend routes', () => {
     expectOneLogged(request.logger, {
       level: 'info',
       fields: { event: { reference: journeyId } },
-      message: `Amendment started for organisationId ${authenticatedCredentials.organisationId}`
+      message: `Amendment started for setId ${SET_ID}, organisationId ${authenticatedCredentials.organisationId}`
     })
   })
 
@@ -137,6 +138,23 @@ describe('amend routes', () => {
       redirect: dashboardPath()
     })
     expect((await records.load({ journeyId })).status).toBe(AMEND)
+  })
+
+  it('Should open the notification list and log the refusal once with the journey id and reason as the event and the set in the message when the write starts no amendment', async () => {
+    const journeyId = await submittedJourney()
+    configureRecords(SET_ID, { ...recordsStub, amend: async () => undefined })
+    const request = journeyRequest(journeyId)
+
+    const response = await post(request, stubH())
+
+    expect(response).toEqual({ redirect: dashboardPath() })
+    expectOneLogged(request.logger, {
+      level: 'info',
+      fields: {
+        event: { reference: journeyId, reason: AMEND_REFUSAL.notStarted }
+      },
+      message: `Amend refused for setId ${SET_ID}`
+    })
   })
 
   const postAmendWithBackendFailure = async (status, statusText) => {
