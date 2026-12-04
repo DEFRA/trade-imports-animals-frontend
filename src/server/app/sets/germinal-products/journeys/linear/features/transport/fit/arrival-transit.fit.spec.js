@@ -25,6 +25,9 @@ const RAIL = 'RAILWAY'
 const openPage = (page, slug) =>
   page.goto(notificationUrl(journeyIdFromPage(page), slug))
 
+const openTransitCountriesByAddress = (page) =>
+  openPage(page, 'transit-countries')
+
 const arriveBy = async (page, meansOfTransport) => {
   await openArrivalDetails(page)
   await answerArrivalDetailsBy(page, meansOfTransport)
@@ -176,7 +179,7 @@ test.describe('germinal transit countries', () => {
     await expect(removeControl(page, 'Belgium')).toBeVisible()
     await saveAndContinue(page).click()
     await expectTransportersOpen(page)
-    await openPage(page, 'transit-countries')
+    await openTransitCountriesByAddress(page)
 
     const cells = page.getByRole('cell', { name: /^(France|Belgium)$/ })
     await expect(cells).toHaveText(['France', 'Belgium'])
@@ -206,6 +209,22 @@ test.describe('germinal transit countries', () => {
     page
   }) => {
     await openTransitCountries(page)
+
+    await saveAndContinue(page).click()
+
+    await expectTransportersOpen(page)
+  })
+
+  test('opens the transporter list on Save and continue with a country added, and again once it is removed', async ({
+    page
+  }) => {
+    await openTransitCountries(page)
+    await addTransitCountry(page, 'France')
+    await saveAndContinue(page).click()
+    await expectTransportersOpen(page)
+    await openTransitCountriesByAddress(page)
+    await removeControl(page, 'France').click()
+    await expect(removeControl(page, 'France')).toHaveCount(0)
 
     await saveAndContinue(page).click()
 

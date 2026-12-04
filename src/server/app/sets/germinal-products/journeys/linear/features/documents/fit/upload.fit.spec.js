@@ -1,8 +1,10 @@
 import { expect, test } from '@playwright/test'
 import {
+  BASE,
   addDocument,
   cancelAndReturnToHub,
   expectCaptionAboveHeading,
+  journeyIdFromPage,
   openDocuments,
   saveAndContinue,
   signIn
@@ -139,5 +141,19 @@ test.describe('germinal upload documents', () => {
     await saveAndContinue(page).click()
 
     await expect(page).toHaveURL(/\/addresses$|\/addresses\?/)
+  })
+
+  test('opens at its own address under this notification in the germinal products set', async ({
+    page
+  }) => {
+    await openDocuments(page)
+    const documentsPath = `${BASE}/notifications/${journeyIdFromPage(page)}/accompanying-documents`
+
+    await page.goto(documentsPath)
+
+    expect(new URL(page.url()).pathname).toBe(documentsPath)
+    await expect(
+      page.getByRole('heading', { level: 1, name: copy.title })
+    ).toBeVisible()
   })
 })

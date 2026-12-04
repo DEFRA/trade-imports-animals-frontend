@@ -14,6 +14,7 @@ import { countriesOrigin } from '../../../../../../services/_capture/fixtures.js
 import { copy as sharedCopy } from '../../../../../../shared/copy.en.js'
 import { copy as stripLabelCopy } from '../../flow/strip-label/copy/copy.en.js'
 import { copy as captionCopy } from '../../flow/section-captions/copy/copy.en.js'
+import { copy as dashboardCopy } from '../dashboard/copy/copy.en.js'
 import { copy } from './copy/copy.en.js'
 
 const france = countriesOrigin.find(({ code }) => code === 'FR')
@@ -105,6 +106,22 @@ test.describe('germinal origin', () => {
     page
   }) => {
     await expectNoSeriousOrCriticalViolations(page, 'Germinal origin')
+  })
+})
+
+test.describe('germinal origin as the first page', () => {
+  test('opens first, under the new notification in the germinal products set, when a notification is started from the list', async ({
+    page
+  }) => {
+    await signIn(page)
+    await page.goto(BASE)
+
+    await page.getByRole('button', { name: dashboardCopy.startButton }).click()
+
+    await expect(page).toHaveURL(
+      new RegExp(`${BASE}/notifications/[^/?]+/origin(\\?|$)`)
+    )
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(copy.title)
   })
 })
 

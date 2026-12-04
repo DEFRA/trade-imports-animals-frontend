@@ -137,6 +137,18 @@ test.describe('germinal consignment addresses page', () => {
     await expectSectionHoldsAddressOf(page, CONSIGNOR)
   })
 
+  test('opens the consignor picker under this notification in the germinal products set from Add a consignor', async ({
+    page
+  }) => {
+    const reference = journeyIdFromPage(page)
+
+    await openPartyPicker(page, CONSIGNOR)
+
+    expect(new URL(page.url()).pathname).toBe(
+      `${BASE}/notifications/${reference}/${CONSIGNOR.slug}`
+    )
+  })
+
   test('saves an address on its own notification only', async ({ page }) => {
     await pickParty(page, CONSIGNOR)
 
