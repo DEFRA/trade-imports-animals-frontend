@@ -3,12 +3,10 @@ import { describe, expect, it } from 'vitest'
 import { copyFor } from '../../../../../../../shared/copy.js'
 import { copy as en } from '../copy/copy.en.js'
 import { copy as cy } from '../copy/copy.cy.js'
-import { SCAN_STATUS } from '../../../../../../../shared/documents-page/scan-poll.js'
-import { documentRowsOf } from '../../../../../../../shared/documents-page/view-model/rows.js'
-import { documentsPage } from '../page.js'
+import { SCAN_STATUS } from '../../../../../../../shared/document-upload/scan-poll.js'
+import { actionsCell, filePath } from './rows.js'
 
 const copy = copyFor({ en, cy })
-const { actionsCell, filePath } = documentRowsOf({ copy, page: documentsPage })
 
 const JOURNEY_ID = '7f3c1f4e-9a2b-4d61-8c55-0b1d2e3f4a5b'
 const UPLOAD_ID = 'c4d9e8f1-2a3b-4c5d-9e8f-1a2b3c4d5e6f'

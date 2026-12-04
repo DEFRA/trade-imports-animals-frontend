@@ -24,7 +24,7 @@ export default {
       import: ['./javascripts/application.js', './stylesheets/application.scss']
     },
     documents: {
-      import: '../server/app/shared/documents-page/client/index.js'
+      import: '../server/app/shared/document-upload/client/index.js'
     }
   },
   experiments: {

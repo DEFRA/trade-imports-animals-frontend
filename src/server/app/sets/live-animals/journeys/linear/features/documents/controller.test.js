@@ -66,12 +66,12 @@ import { UPLOAD_SCANNING } from '../../../../../../services/cdp-uploader/upload-
 import { dispatchPages } from '../index.js'
 
 import * as documents from './controller.js'
-import { ADD_DOCUMENT_ANCHOR } from '../../../../../../shared/documents-page/contracts/add-document-anchor.js'
+import { ADD_DOCUMENT_ANCHOR } from './contracts/add-document-anchor.js'
 import { itSendsBackToWhereTheTraderCameFrom } from '../../test-support.js'
 import { transportersPage } from '../transport/page.js'
 import { addDocumentSubmission, driveReturnFromUpload } from './test-support.js'
 import { copy } from './copy/copy.en.js'
-import { MAX_DOCUMENTS } from './controller.js'
+import { MAX_DOCUMENTS } from './contracts/max-documents.js'
 import { REFERENCE_MAX_LENGTH } from '../../../../../../services/document-uploads/claim-contract.js'
 import { documents as manifestDocuments } from '../../../../obligations/index.js'
 import {
@@ -79,7 +79,7 @@ import {
   fileTypeMessage,
   MAX_FILE_SIZE_BYTES,
   oversizeMessage
-} from '../../../../../../shared/documents-page/upload-config.js'
+} from '../../../../../../shared/document-upload/upload-config.js'
 
 const serverWithDocumentRoutes = async ({
   cookies = false,

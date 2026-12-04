@@ -25,7 +25,7 @@ import {
 import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
 import { CYA_SLUG, withTrail } from '../../../../../../../shared/kit.js'
 import { copy } from '../copy/copy.en.js'
-import { MAX_DOCUMENTS } from '../controller.js'
+import { MAX_DOCUMENTS } from '../contracts/max-documents.js'
 import { REFERENCE_MAX_LENGTH } from '../../../../../../../services/document-uploads/claim-contract.js'
 import {
   ACCEPT_ATTRIBUTE,
@@ -34,7 +34,7 @@ import {
   MAX_FILE_SIZE_LABEL,
   oversizeMessage,
   allowedFileTypesHint
-} from '../../../../../../../shared/documents-page/upload-config.js'
+} from '../../../../../../../shared/document-upload/upload-config.js'
 
 const HTTP_OK = 200
 const DATE_OF_ISSUE_TEXT = '03/01/2026'

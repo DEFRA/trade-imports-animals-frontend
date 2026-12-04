@@ -15,7 +15,7 @@ import {
   signIn
 } from '../../../../../../../../../../fit/germinal-products-journey.js'
 import { documentNamed } from '../../../../../../../../../../fit/document-entries.js'
-import { MAX_FILE_SIZE_LABEL } from '../../../../../../../shared/documents-page/upload-config.js'
+import { MAX_FILE_SIZE_LABEL } from '../../../../../../../shared/document-upload/upload-config.js'
 import { copy as captionCopy } from '../../../flow/section-captions/copy/copy.en.js'
 import { copy } from '../copy/copy.en.js'
 

@@ -585,7 +585,7 @@ code comments. Commodity rules are in [Set-owned services](services.md).
   typed, says what is missing, and adds nothing, or adds the document when it
   is complete, rather than dropping the part-filled form.
 - The file size limit is whatever `MAX_FILE_SIZE_MB` in
-  `journeys/linear/features/documents/upload-config.js` holds; nothing else
+  `shared/document-upload/upload-config.js` holds; nothing else
   states a figure. While the add form is open, every save button posts the form
   and its file to the upload service's `/upload-and-scan` session rather than
   to this service, and that session is opened with that limit to enforce, so
