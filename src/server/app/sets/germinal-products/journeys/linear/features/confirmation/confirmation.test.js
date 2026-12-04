@@ -40,7 +40,10 @@ describe('germinal confirmation', () => {
     expect(elementsUnderHeading(document, copy.transporting.heading)).toEqual(
       copy.transporting.paragraphs.map((paragraph) => ['P', paragraph])
     )
-    expect(headingsOf(document)).toContain(copy.viewOrAmend.heading)
+    const headings = headingsOf(document)
+    expect(headings[headings.indexOf(copy.transporting.heading) + 1]).toBe(
+      copy.viewOrAmend.heading
+    )
   })
 
   it('Should open with the outstanding heading and the ITAHC reminder when no document of that type is uploaded', async () => {
@@ -48,6 +51,10 @@ describe('germinal confirmation', () => {
 
     expect(headingsOf(document)[0]).toBe(copy.outstanding.heading)
     expect(outstandingItemsOf(document)).toEqual([copy.outstanding.documents])
+    expect(elementsUnderHeading(document, copy.outstanding.heading)).toEqual([
+      ['P', copy.outstanding.intro],
+      ['UL', [copy.outstanding.documents]]
+    ])
   })
 
   it('Should still remind the trader to upload the ITAHC when only a veterinary health certificate is stored', async () => {
@@ -56,6 +63,15 @@ describe('germinal confirmation', () => {
     })
 
     expect(outstandingItemsOf(document)).toEqual([copy.outstanding.documents])
+  })
+
+  it('Should open on Transporting the consignment with nothing outstanding once an ITAHC is uploaded', async () => {
+    const document = await submittedConfirmation({
+      documents: [{ accompanyingDocumentType: 'ITAHC' }]
+    })
+
+    expect(headingsOf(document)[0]).toBe(copy.transporting.heading)
+    expect(outstandingItemsOf(document)).toEqual([])
   })
 
   it('Should link Return to your dashboard to the germinal products notification list', async () => {
