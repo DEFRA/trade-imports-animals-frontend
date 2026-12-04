@@ -5,7 +5,7 @@ import { copy as en } from '../copy/copy.en.js'
 import { copy as cy } from '../copy/copy.cy.js'
 import { SCAN_STATUS } from '../../../../../../../shared/document-upload/scan-poll.js'
 import { useGerminalProductsSet } from '../../../../../test-support.js'
-import { actionsCell, filePath } from './rows.js'
+import { actionsCell, documentRows, filePath } from './rows.js'
 
 const copy = copyFor({ en, cy })
 
@@ -28,6 +28,42 @@ describe('#actionsCell', () => {
       `<a class="govuk-link" href="${filePath(JOURNEY_ID, UPLOAD_ID)}">` +
         `${copy.viewFile}<span class="govuk-visually-hidden"> ${copy.viewFileHidden(1)}</span></a>` +
         '<button type="submit" class="govuk-link app-link-button govuk-!-margin-left-3" name="action" value="remove:0">' +
+        `${copy.remove}<span class="govuk-visually-hidden"> ${copy.removeHidden(1)}</span></button>`
+    )
+  })
+})
+
+describe('#documentRows', () => {
+  it('Should tag a document the scan refused for a reason the page has no wording for as Rejected, with Remove and no View file', () => {
+    const [row] = documentRows(
+      [
+        {
+          index: 0,
+          entry: {
+            uploadId: UPLOAD_ID,
+            accompanyingDocumentReference: 'ITAHC-001',
+            accompanyingDocumentType: 'ITAHC',
+            accompanyingDocumentDateOfIssue: {
+              day: '3',
+              month: '1',
+              year: '2026'
+            },
+            filename: 'certificate.pdf'
+          },
+          scanStatus: SCAN_STATUS.REJECTED,
+          rejectionReason: 'FILE_QUARANTINED'
+        }
+      ],
+      JOURNEY_ID
+    )
+
+    const statusCell = row[3]
+    const actions = row[4]
+    expect(statusCell.html).toContain(
+      `<strong class="govuk-tag govuk-tag--red">${copy.scanTags.rejected}</strong>`
+    )
+    expect(actions.html).toBe(
+      '<button type="submit" class="govuk-link app-link-button govuk-!-margin-left-3" name="action" value="remove:0">' +
         `${copy.remove}<span class="govuk-visually-hidden"> ${copy.removeHidden(1)}</span></button>`
     )
   })

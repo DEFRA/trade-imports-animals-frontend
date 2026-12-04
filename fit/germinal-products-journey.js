@@ -372,7 +372,10 @@ export const passDocuments = async (page) => {
   await expectAddressesOpen(page)
 }
 
-export const addDocument = async (page, entry) => {
+export const documentRowFor = (scope, reference) =>
+  scope.getByRole('row').filter({ hasText: reference })
+
+export const fillDocument = async (page, entry) => {
   await page
     .getByLabel(documentsCopy.reference.label)
     .fill(entry.accompanyingDocumentReference)
@@ -384,15 +387,17 @@ export const addDocument = async (page, entry) => {
     .getByLabel(documentsCopy.dateOfIssue.label)
     .fill(`${issued.day}/${issued.month}/${issued.year}`)
   await setUploadFile(page, entry.filename)
+}
+
+export const addDocument = async (page, entry) => {
+  await fillDocument(page, entry)
   await page.getByRole('button', { name: documentsCopy.addAnother }).click()
 }
 
 export const addCheckedDocument = async (page, entry) => {
   await addDocument(page, entry)
   await expect(
-    page
-      .getByRole('row')
-      .filter({ hasText: entry.accompanyingDocumentReference })
+    documentRowFor(page, entry.accompanyingDocumentReference)
   ).toContainText(documentsCopy.scanTags.complete, { timeout: 60_000 })
 }
 
