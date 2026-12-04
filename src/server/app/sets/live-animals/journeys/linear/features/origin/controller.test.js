@@ -28,7 +28,7 @@ import * as countries from '../../../../../../services/countries/index.js'
 
 import * as origin from './controller.js'
 import { copy } from './copy/copy.en.js'
-import { REGION_CODE_SUFFIX_MAX_LENGTH } from '../../../../../../shared/origin-page/validate.js'
+import { REGION_CODE_SUFFIX_MAX_LENGTH } from './validate.js'
 
 const post = postHandlerOf(origin)
 const get = getHandlerOf(origin)

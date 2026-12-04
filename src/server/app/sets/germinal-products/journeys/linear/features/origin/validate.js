@@ -5,17 +5,22 @@ import {
   pageValidation,
   requiredMaxText,
   requiredOneOf
-} from '../../lib/validate/index.js'
+} from '../../../../../../lib/validate/index.js'
+import { copyFor } from '../../../../../../shared/copy.js'
 import {
   countryAndSubdivisionOptionsNamedWithCountry,
   isSubdivisionCode,
   parentCountryCode
-} from '../../services/countries/index.js'
+} from '../../../../../../services/countries/index.js'
+import { copy as en } from './copy/copy.en.js'
+import { copy as cy } from './copy/copy.cy.js'
+
+const copy = copyFor({ en, cy })
 
 export const REGION_CODE_SUFFIX_MAX_LENGTH = 5
 const INTERNAL_REFERENCE_MAX_LENGTH = 58
 
-export const REGION_CODE_SUFFIX_FIELD = 'regionOfOriginCodeSuffix'
+const REGION_CODE_SUFFIX_FIELD = 'regionOfOriginCodeSuffix'
 const REGION_CODE_SEPARATOR = '-'
 const REGION_CODE_REQUIRED_ANSWER = 'yes'
 const REGION_CODE_NOT_REQUIRED_ANSWER = 'no'
@@ -73,7 +78,7 @@ const regionCodeFrom = ({
   return `${prefix}${REGION_CODE_SEPARATOR}${rest}`
 }
 
-const countryRule = async (copy, { stored } = {}) => {
+const countryRule = async ({ stored } = {}) => {
   const countryValues = (
     await countryAndSubdivisionOptionsNamedWithCountry()
   ).map(({ value }) => value)
@@ -90,7 +95,7 @@ const countryRule = async (copy, { stored } = {}) => {
   })
 }
 
-const regionCodeSuffixRule = (copy, requirement) =>
+const regionCodeSuffixRule = (requirement) =>
   requirement === REGION_CODE_REQUIRED_ANSWER
     ? requiredMaxText(REGION_CODE_SUFFIX_FIELD, REGION_CODE_SUFFIX_MAX_LENGTH, {
         required: copy.errors.regionCodeRequired,
@@ -101,6 +106,18 @@ const regionCodeSuffixRule = (copy, requirement) =>
         REGION_CODE_SUFFIX_MAX_LENGTH,
         copy.errors.regionCodeMaxLength
       )
+
+const fields = async (values, { stored } = {}) =>
+  compose(
+    await countryRule({ stored }),
+    oneOf('regionOfOriginCodeRequirement', REGION_CODE_REQUIREMENT_ANSWERS),
+    regionCodeSuffixRule(values.regionOfOriginCodeRequirement),
+    maxText(
+      'internalReferenceNumber',
+      INTERNAL_REFERENCE_MAX_LENGTH,
+      copy.errors.internalReferenceMaxLength
+    )
+  )
 
 const normalise = (values) => ({
   ...values,
@@ -119,40 +136,28 @@ const fieldsToBlankWhenChanged = (field) =>
       ]
     : [field]
 
-export const originValidation = (copy) =>
-  pageValidation({
-    fields: async (values, { stored } = {}) =>
-      compose(
-        await countryRule(copy, { stored }),
-        oneOf('regionOfOriginCodeRequirement', REGION_CODE_REQUIREMENT_ANSWERS),
-        regionCodeSuffixRule(copy, values.regionOfOriginCodeRequirement),
-        maxText(
-          'internalReferenceNumber',
-          INTERNAL_REFERENCE_MAX_LENGTH,
-          copy.errors.internalReferenceMaxLength
-        )
-      ),
-    normalise,
-    fromPayload: formValuesFrom,
-    fromAnswers: (answers) => ({
-      countryOfOrigin:
-        answers.countryOfOriginSubdivisionCode || answers.countryOfOrigin || '',
-      regionOfOriginCodeRequirement:
-        answers.regionOfOriginCodeRequirement ?? '',
-      [REGION_CODE_SUFFIX_FIELD]: normalisedSuffixOf(
-        prefixFor(answers.countryOfOrigin),
-        answers.regionOfOriginCode
-      ),
-      internalReferenceNumber: answers.internalReferenceNumber ?? ''
-    }),
-    blanks: fieldsToBlankWhenChanged,
-    toAnswers: (values) => ({
-      countryOfOrigin: values.countryOfOrigin,
-      countryOfOriginSubdivisionCode: isSubdivisionCode(values.countryOfOrigin)
-        ? values.countryOfOrigin
-        : '',
-      regionOfOriginCodeRequirement: values.regionOfOriginCodeRequirement,
-      regionOfOriginCode: regionCodeFrom(values),
-      internalReferenceNumber: values.internalReferenceNumber
-    })
+export const validation = pageValidation({
+  fields,
+  normalise,
+  fromPayload: formValuesFrom,
+  fromAnswers: (answers) => ({
+    countryOfOrigin:
+      answers.countryOfOriginSubdivisionCode || answers.countryOfOrigin || '',
+    regionOfOriginCodeRequirement: answers.regionOfOriginCodeRequirement ?? '',
+    [REGION_CODE_SUFFIX_FIELD]: normalisedSuffixOf(
+      prefixFor(answers.countryOfOrigin),
+      answers.regionOfOriginCode
+    ),
+    internalReferenceNumber: answers.internalReferenceNumber ?? ''
+  }),
+  blanks: fieldsToBlankWhenChanged,
+  toAnswers: (values) => ({
+    countryOfOrigin: values.countryOfOrigin,
+    countryOfOriginSubdivisionCode: isSubdivisionCode(values.countryOfOrigin)
+      ? values.countryOfOrigin
+      : '',
+    regionOfOriginCodeRequirement: values.regionOfOriginCodeRequirement,
+    regionOfOriginCode: regionCodeFrom(values),
+    internalReferenceNumber: values.internalReferenceNumber
   })
+})

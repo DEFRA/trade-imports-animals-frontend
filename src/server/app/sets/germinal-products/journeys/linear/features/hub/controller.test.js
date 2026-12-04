@@ -5,7 +5,7 @@ import {
   useGerminalProductsSet,
   withGerminalOriginSaved
 } from '../../../../test-support.js'
-import { SET_ID } from '../../../../set.js'
+import { SET_BASE, SET_ID } from '../../../../set.js'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -15,6 +15,11 @@ import {
 import { dashboardPath } from '../../../../../../shared/paths.js'
 import { dispatchPages } from '../index.js'
 import { pagePathFrom } from '../../../../../../engine/test-support.js'
+import { TEMPLATES } from '../../config.js'
+import { notificationViewPage } from '../check-answers/page.js'
+import { arrivalWindow } from '../../../../../../shared/transport-pages/port-of-entry/arrival-window.js'
+import { formatDateText } from '../../../../../../lib/validate/calendar.js'
+import { readDateAnswer } from '../../../../../../shared/kit.js'
 import { routes } from './controller.js'
 import { copy } from './copy/copy.en.js'
 import { BOS_TAURUS_ROW } from '../commodities/test-support.js'
@@ -427,5 +432,79 @@ describe('germinal overview Identification details completeness', () => {
         { ...SECOND_SPECIES, quantity: '4', identificationMark: 'M1' }
       ])
     ).toBe('Complete')
+  })
+})
+
+const STALE_PORT = 'GB ZZZ'
+const KNOWN_PORT = 'GB ABD'
+const arrivalDetailsAnswers = {
+  portOfEntry: STALE_PORT,
+  arrivalDateAtPort: readDateAnswer(
+    { arrivalDateAtPort: formatDateText(arrivalWindow().max) },
+    'arrivalDateAtPort'
+  ),
+  meansOfTransport: 'ROAD_VEHICLE',
+  transportIdentification: 'FR-892-LK',
+  transportDocumentReference: 'CMR-2026-884721'
+}
+
+const arrivalDetailsRowOf = ({ view }) =>
+  rowsOf(view.context.groups).find(
+    (item) => item.title.text === ARRIVAL_DETAILS_ROW_TITLE
+  )
+
+describe('germinal overview row status, links and view', () => {
+  it('Should read To do for a row whose stored answer no longer passes its own page rules, even though every field is present', async () => {
+    const result = await driveHandler(getHandler, {
+      seed: arrivalDetailsAnswers
+    })
+
+    expect(arrivalDetailsRowOf(result).status.tag.text).toBe(copy.statuses.toDo)
+  })
+
+  it('Should read Complete for the same row once its stored port is one the reader still offers', async () => {
+    const result = await driveHandler(getHandler, {
+      seed: { ...arrivalDetailsAnswers, portOfEntry: KNOWN_PORT }
+    })
+
+    expect(arrivalDetailsRowOf(result).status.tag.text).toBe(
+      copy.statuses.complete
+    )
+  })
+
+  it('Should link every task row to its page with exactly the Overview mark added', async () => {
+    const result = await driveHandler(getHandler, {
+      seed: completeGerminalNotification([germinalBovineLine])
+    })
+    const items = rowsOf(result.view.context.groups)
+
+    expect(items.length).toBeGreaterThan(0)
+    for (const item of items) {
+      const [pagePathOfRow] = item.href.split('?')
+      expect(item.href).toBe(`${pagePathOfRow}?from=overview`)
+    }
+  })
+
+  it('Should link the review with the Overview mark and the dashboard to the set root', async () => {
+    const result = await driveHandler(getHandler, {
+      seed: completeGerminalNotification([germinalBovineLine])
+    })
+    const { reviewHref, dashboardHref } = result.view.context
+
+    expect(reviewHref).toMatch(
+      new RegExp(`/${notificationViewPage.slug}\\?from=overview$`)
+    )
+    expect(dashboardHref).toBe(SET_BASE)
+  })
+
+  it('Should render the overview template with the overview copy and commodity totals', async () => {
+    const result = await driveHandler(getHandler, {})
+
+    expect(result.view.view).toBe(`${TEMPLATES}/features/hub/template`)
+    expect(result.view.context.heading).toBe(copy.title)
+    expect(result.view.context.commodityTotals).toEqual({
+      quantity: '0',
+      packages: '0'
+    })
   })
 })

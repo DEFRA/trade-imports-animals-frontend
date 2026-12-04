@@ -1,4 +1,4 @@
-import { SET_ID } from '../../../../set.js'
+import { SET_BASE, SET_ID } from '../../../../set.js'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -13,6 +13,11 @@ import {
   withOriginSaved
 } from '../../../../test-support.js'
 import { BOS_TAURUS_ROW, lineOf } from '../commodities/search/test-support.js'
+import { TEMPLATES } from '../../config.js'
+import { notificationViewPage } from '../check-answers/page.js'
+import { arrivalWindow } from '../../../../../../shared/transport-pages/port-of-entry/arrival-window.js'
+import { formatDateText } from '../../../../../../lib/validate/calendar.js'
+import { readDateAnswer } from '../../../../../../shared/kit.js'
 import { routes } from './controller.js'
 import { copy } from './copy/copy.en.js'
 
@@ -191,5 +196,80 @@ describe('#handler — Commodity details demotes a stored count or number of pac
         numberOfPackages: '0'
       })
     ).toBe(TO_DO)
+  })
+})
+
+const STALE_PORT = 'GB ZZZ'
+const KNOWN_PORT = 'GB ABD'
+const arrivalDetailsAnswers = {
+  portOfEntry: STALE_PORT,
+  arrivalDateAtPort: readDateAnswer(
+    { arrivalDateAtPort: formatDateText(arrivalWindow().max) },
+    'arrivalDateAtPort'
+  ),
+  meansOfTransport: 'ROAD_VEHICLE',
+  transportIdentification: 'FR-892-LK',
+  transportDocumentReference: 'CMR-2026-884721'
+}
+
+describe('#handler — row status, links and view', () => {
+  useStubbedJourney(SET_ID, dispatchPages)
+
+  it('Should read To do for a row whose stored answer no longer passes its own page rules, even though every field is present', async () => {
+    const result = await driveHandler(getHandler, {
+      seed: arrivalDetailsAnswers
+    })
+
+    expect(
+      rowByTitle(result.view.context.groups, copy.rows.arrivalDetails.title)
+        .status.tag.text
+    ).toBe(TO_DO)
+  })
+
+  it('Should read Complete for the same row once its stored port is one the reader still offers', async () => {
+    const result = await driveHandler(getHandler, {
+      seed: { ...arrivalDetailsAnswers, portOfEntry: KNOWN_PORT }
+    })
+
+    expect(
+      rowByTitle(result.view.context.groups, copy.rows.arrivalDetails.title)
+        .status.tag.text
+    ).toBe(COMPLETE)
+  })
+
+  it('Should link every task row to its page with exactly the Overview mark added', async () => {
+    const result = await driveHandler(getHandler, {
+      seed: completeNotification()
+    })
+    const items = rowsOf(result.view.context.groups)
+
+    expect(items.length).toBeGreaterThan(0)
+    for (const item of items) {
+      const [pagePathOfRow] = item.href.split('?')
+      expect(item.href).toBe(`${pagePathOfRow}?from=overview`)
+    }
+  })
+
+  it('Should link the review with the Overview mark and the dashboard to the set root', async () => {
+    const result = await driveHandler(getHandler, {
+      seed: completeNotification()
+    })
+    const { reviewHref, dashboardHref } = result.view.context
+
+    expect(reviewHref).toMatch(
+      new RegExp(`/${notificationViewPage.slug}\\?from=overview$`)
+    )
+    expect(dashboardHref).toBe(SET_BASE)
+  })
+
+  it('Should render the overview template with the overview copy and commodity totals', async () => {
+    const result = await driveHandler(getHandler, {})
+
+    expect(result.view.view).toBe(`${TEMPLATES}/features/hub/template`)
+    expect(result.view.context.heading).toBe(copy.title)
+    expect(result.view.context.commodityTotals).toEqual({
+      animals: 0,
+      packages: 0
+    })
   })
 })

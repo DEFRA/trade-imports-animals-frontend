@@ -1,4 +1,25 @@
-import { overviewPageController } from '../../../../../../shared/overview-page/controller.js'
+import {
+  dashboardPath,
+  hubRoutePath,
+  pagePath
+} from '../../../../../../shared/paths.js'
+import {
+  rowEntry,
+  taskRowsOfSection
+} from '../../../../../../flow/navigation.js'
+import { journeySections } from '../../../../../../flow/journey-flow.js'
+import { pageGatePasses } from '../../../../../../flow/gates.js'
+import * as state from '../../../../../../engine/index.js'
+import { FULFILLED, NA } from '../../../../../../bridge/status/index.js'
+import { rowStatus } from '../../../../../../flow/section-status.js'
+import { invalidRowIds } from '../../../../../../flow/stored-answers.js'
+import {
+  journeyStrip,
+  pageRouteOptions,
+  sharedCopy,
+  TRAIL_START,
+  withTrail
+} from '../../../../../../shared/kit.js'
 import { copyFor } from '../../../../../../shared/copy.js'
 import { linesOf } from '../../../../../../shared/consignment-details-page/lines.js'
 import { TEMPLATES } from '../../config.js'
@@ -7,6 +28,50 @@ import { groupedTotalOfLines } from '../commodities/lines.js'
 import { hubPage } from './page.js'
 import { copy as en } from './copy/copy.en.js'
 import { copy as cy } from './copy/copy.cy.js'
+
+const view = `${TEMPLATES}/features/hub/template`
+
+const copy = copyFor({ en, cy })
+
+const statusTag = (status, invalid) =>
+  status === FULFILLED && !invalid
+    ? { tag: { text: copy.statuses.complete, classes: 'govuk-tag--green' } }
+    : { tag: { text: copy.statuses.toDo, classes: 'govuk-tag--blue' } }
+
+const fromOverview = (href) => withTrail(href, [TRAIL_START.overview])
+
+const somePageOpens = (row, scope) =>
+  row.pages.some((page) => pageGatePasses(page, scope))
+
+const isHiddenRow = (row, status, scope) =>
+  row.conditional && (status === NA || !somePageOpens(row, scope))
+
+const buildRowItem = (
+  row,
+  { answers, scope, evaluation, journeyId, invalidRows }
+) => {
+  const { title, hint } = copy.rows[row.id]
+  const status = rowStatus(row, answers, scope.inScope, evaluation)
+  if (isHiddenRow(row, status, scope)) {
+    return null
+  }
+  return {
+    title: { text: title },
+    ...(hint ? { hint: { text: hint } } : {}),
+    href: fromOverview(rowEntry(row, scope, journeyId)),
+    status: statusTag(status, invalidRows.has(row.id))
+  }
+}
+
+const buildGroups = (task) =>
+  journeySections()
+    .map((section) => ({ section, rows: taskRowsOfSection(section) }))
+    .filter(({ rows }) => rows.length > 0)
+    .map(({ section, rows }) => ({
+      id: section.id,
+      caption: copy.groups[section.id],
+      items: rows.map((row) => buildRowItem(row, task)).filter(Boolean)
+    }))
 
 const commodityTotalsOf = (answers, evaluation) => {
   const lines = linesOf(answers, evaluation)
@@ -17,10 +82,39 @@ const commodityTotalsOf = (answers, evaluation) => {
   }
 }
 
-export const { routes } = overviewPageController({
-  copy: copyFor({ en, cy }),
-  view: `${TEMPLATES}/features/hub/template`,
-  page: hubPage,
-  reviewPage: notificationViewPage,
-  commodityTotalsOf
-})
+const handler = async (request, h) => {
+  const { journeyId } = request.params
+  const { journey, answers, storedAnswers, scope, evaluation } =
+    await state.get(request, h)
+  const invalidRows = await invalidRowIds(answers, {
+    request,
+    storedAnswers
+  })
+
+  return h.view(view, {
+    pageTitle: copy.title,
+    heading: copy.title,
+    copy,
+    sharedCopy,
+    journeyStrip: journeyStrip(journey),
+    commodityTotals: commodityTotalsOf(answers, evaluation),
+    groups: buildGroups({
+      answers,
+      scope,
+      evaluation,
+      journeyId,
+      invalidRows
+    }),
+    reviewHref: fromOverview(pagePath(journeyId, notificationViewPage.slug)),
+    dashboardHref: dashboardPath()
+  })
+}
+
+export const routes = [
+  {
+    method: 'GET',
+    path: hubRoutePath(),
+    options: pageRouteOptions(hubPage),
+    handler
+  }
+]
