@@ -41,6 +41,7 @@ describe('live animals confirmation template', () => {
       PANEL
     ).nextElementSibling
 
+    expect(afterPanel.matches('h2')).toBe(true)
     expect(trimmedTextOf(afterPanel)).toBe(copy.outstanding.heading)
   })
 
@@ -71,15 +72,6 @@ describe('live animals confirmation template', () => {
 })
 
 describe('live animals confirmation template panel', () => {
-  it('Should follow the panel with what the trader still has to do', () => {
-    const afterPanel = render(['an item']).querySelector(
-      PANEL
-    ).nextElementSibling
-
-    expect(afterPanel.matches('h2')).toBe(true)
-    expect(trimmedTextOf(afterPanel)).toBe(copy.outstanding.heading)
-  })
-
   it('Should follow the panel with the transport guidance when nothing is outstanding', () => {
     const afterPanel = render([]).querySelector(PANEL).nextElementSibling
 

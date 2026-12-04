@@ -487,7 +487,7 @@ describe('declaration reached from the review', () => {
     configureReadyForCheckYourAnswers(SET_ID, () => true)
   })
 
-  it('Should supply the shared declaration copy and the shared chrome copy', async () => {
+  it('Should supply the declaration copy and the shared chrome copy', async () => {
     const result = await driveHandler(declarationRoutesFromReview[0].handler)
     expect(result.view.context.copy).toEqual(declarationCopy)
     expect(result.view.context.pageTitle).toBe(declarationCopy.title)
