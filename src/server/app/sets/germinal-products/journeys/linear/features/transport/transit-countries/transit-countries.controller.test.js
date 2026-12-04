@@ -52,6 +52,29 @@ describe('germinal POST transit-countries', () => {
   })
 
   it.each([
+    ['nothing chosen', [], '', 'Enter a country to add'],
+    [
+      'a country not offered',
+      [],
+      'NOT-OFFERED',
+      'Select countries from the list'
+    ],
+    ['France already added', ['FR'], 'FR', 'You have already added France']
+  ])(
+    'Should refuse adding %s with its message, adding nothing to the list',
+    async (_name, transitedCountries, transitedCountry, message) => {
+      const result = await driveHandler(post, {
+        seed: seedBy('ROAD_VEHICLE'),
+        payload: { action: 'add', transitedCountries, transitedCountry }
+      })
+
+      expect(result.response.statusCode).toBe(HTTP_STATUS_BAD_REQUEST)
+      expect(result.view.context.errors[COUNTRY_FIELD]).toBe(message)
+      expect(result.view.context.selectedCountries).toEqual(transitedCountries)
+    }
+  )
+
+  it.each([
     ['Air', 'AIRPLANE'],
     ['Sea', 'VESSEL'],
     ['no means chosen', undefined]

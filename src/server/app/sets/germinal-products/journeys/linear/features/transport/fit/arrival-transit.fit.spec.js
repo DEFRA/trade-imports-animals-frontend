@@ -43,6 +43,16 @@ const transitCountryLabel = copy.transitCountries.country.label
 const removeControl = (page, name) =>
   page.getByRole('button', { name: `Remove ${name}` })
 
+const addTwelveCountries = async (page) => {
+  const names = countryAndSubdivisionEntriesNamedWithCountry()
+    .slice(0, MAX_TRANSITED_COUNTRIES)
+    .map(({ name }) => name)
+  for (const name of names) {
+    await addTransitCountry(page, name)
+  }
+  return names
+}
+
 test.describe('germinal arrival details', () => {
   test.beforeEach(async ({ page }) => {
     await signIn(page)
@@ -181,16 +191,16 @@ test.describe('germinal transit countries', () => {
       /^Transit countries - Import notification service - GOV\.UK$/
     )
     await expectCaptionAboveHeading(page, {
-      captionText: captionCopy.sections.movement,
-      headingName: copy.transitCountries.title
+      captionText: 'Movement',
+      headingName: 'Which countries will the consignment travel through?'
     })
-    await expect(page.getByLabel(transitCountryLabel)).toBeVisible()
+    await expect(page.getByLabel('Enter a country')).toBeVisible()
     await expect(page.locator('#transitedCountry-hint')).toHaveText(
-      copy.transitCountries.country.hint
+      'Enter each country that the consignment will travel through'
     )
   })
 
-  test('offers each subdivision as "<territory> (<parent>)", in alphabetical order by that label', async ({
+  test('offers every country and subdivision, each subdivision as "<territory> (<parent>)", in alphabetical order by that label', async ({
     page
   }) => {
     await openTransitCountries(page)
@@ -199,6 +209,9 @@ test.describe('germinal transit countries', () => {
       ({ name }) => name
     )
     expect(offered).toEqual([...offered].sort((a, b) => a.localeCompare(b)))
+    await expect(
+      page.locator('select[name="transitedCountry"] option')
+    ).toHaveText([copy.transitCountries.country.selectText, ...offered])
     const subdivision = offered.find((name) => name.includes('('))
     await chooseTypeAheadOption(page, {
       label: transitCountryLabel,
@@ -235,24 +248,52 @@ test.describe('germinal transit countries', () => {
     await expect(cells).toHaveText(['France', 'Belgium'])
   })
 
+  test('takes away only France when its Remove control is used, leaving Belgium listed', async ({
+    page
+  }) => {
+    await openTransitCountries(page)
+    await addTransitCountry(page, 'France')
+    await addTransitCountry(page, 'Belgium')
+
+    await removeControl(page, 'France').click()
+
+    const cells = page.getByRole('cell', { name: /^(France|Belgium)$/ })
+    await expect(cells).toHaveText(['Belgium'])
+    await expect(removeControl(page, 'Belgium')).toBeVisible()
+  })
+
   test('shows the limit message in place of the search once twelve countries are added', async ({
     page
   }) => {
     await openTransitCountries(page)
-    const offered = countryAndSubdivisionEntriesNamedWithCountry()
-    for (const { name } of offered.slice(0, MAX_TRANSITED_COUNTRIES)) {
-      await addTransitCountry(page, name)
-    }
+    await addTwelveCountries(page)
 
     await expect(
       page.getByText(
-        copy.transitCountries.limitReached(MAX_TRANSITED_COUNTRIES)
+        'Maximum of 12 countries reached. Remove a country to add another.',
+        { exact: true }
       )
     ).toBeVisible()
     await expect(page.getByLabel(transitCountryLabel)).toHaveCount(0)
     await expect(
       page.getByRole('button', { name: copy.transitCountries.add, exact: true })
     ).toHaveCount(0)
+  })
+
+  test('shows the search and the Add country button again once a country is removed at the limit', async ({
+    page
+  }) => {
+    await openTransitCountries(page)
+    const added = await addTwelveCountries(page)
+
+    await page
+      .getByRole('button', { name: `Remove ${added[0]}`, exact: true })
+      .click()
+
+    await expect(page.getByLabel(transitCountryLabel)).toBeVisible()
+    await expect(
+      page.getByRole('button', { name: copy.transitCountries.add, exact: true })
+    ).toBeVisible()
   })
 
   test('opens the transporter list on Save and continue with no country added', async ({
