@@ -1,16 +1,9 @@
 import { expect, test } from '@playwright/test'
 import {
   addDocument,
-  answerArrivalDetailsBy,
-  AIR,
   cancelAndReturnToHub,
-  answerTransporter,
-  expectArrivalDetailsOpen,
   expectCaptionAboveHeading,
-  expectDocumentsOpen,
-  expectTransportersOpen,
-  openIdentification,
-  passIdentification,
+  openDocuments,
   saveAndContinue,
   signIn
 } from '../../../../../../../../../../fit/germinal-products-journey.js'
@@ -23,16 +16,6 @@ const HTTP_OK = 200
 
 const document = documentNamed('ITAHC-001', 'certificate.pdf')
 
-const openUploadDocuments = async (page) => {
-  await openIdentification(page)
-  await passIdentification(page)
-  await expectArrivalDetailsOpen(page)
-  await answerArrivalDetailsBy(page, AIR)
-  await expectTransportersOpen(page)
-  await answerTransporter(page)
-  await expectDocumentsOpen(page)
-}
-
 const rowFor = (page, reference) =>
   page.getByRole('row').filter({ hasText: reference })
 
@@ -44,7 +27,7 @@ test.describe('germinal upload documents', () => {
   test('heads the page with the Documents caption and holds the four fields in order inside the File upload card, with the three foot buttons', async ({
     page
   }) => {
-    await openUploadDocuments(page)
+    await openDocuments(page)
 
     await expectCaptionAboveHeading(page, {
       captionText: captionCopy.sections.documents,
@@ -79,7 +62,7 @@ test.describe('germinal upload documents', () => {
   test('offers the thirteen document types after Select one, in order', async ({
     page
   }) => {
-    await openUploadDocuments(page)
+    await openDocuments(page)
 
     const options = await page
       .getByLabel(copy.documentType.label)
@@ -92,7 +75,7 @@ test.describe('germinal upload documents', () => {
   })
 
   test('states the attachment rules in the file hint', async ({ page }) => {
-    await openUploadDocuments(page)
+    await openDocuments(page)
 
     const description = page.getByLabel(copy.file.label).first()
     await expect(description).toHaveAccessibleDescription(
@@ -107,7 +90,7 @@ test.describe('germinal upload documents', () => {
     page
   }) => {
     test.slow()
-    await openUploadDocuments(page)
+    await openDocuments(page)
 
     await addDocument(page, document)
 
@@ -130,7 +113,7 @@ test.describe('germinal upload documents', () => {
   test('refuses Save and add another with nothing entered, listing the four errors in order and repeating each inline', async ({
     page
   }) => {
-    await openUploadDocuments(page)
+    await openDocuments(page)
 
     await page.getByRole('button', { name: copy.addAnother }).click()
 
@@ -151,7 +134,7 @@ test.describe('germinal upload documents', () => {
   test('moves on to the addresses page on Save and continue', async ({
     page
   }) => {
-    await openUploadDocuments(page)
+    await openDocuments(page)
 
     await saveAndContinue(page).click()
 

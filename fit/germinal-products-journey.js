@@ -25,76 +25,38 @@ import {
   REASON_FOR_IMPORT_LABEL
 } from '../src/server/app/services/import-reason-purpose/stub.js'
 import { speciesLabel } from '../src/server/app/sets/germinal-products/journeys/linear/features/commodities/species-label.js'
+import { copy as pickerCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/addresses/party-picker/copy/copy.en.js'
+import {
+  addUtcMonths,
+  formatDateText
+} from '../src/server/app/lib/validate/calendar.js'
+import { PORTS } from '../src/server/app/services/ports/stub.js'
 import { searchCommodities } from './commodity-search.js'
 import {
-  addTransitCountry,
-  addressesSection,
-  fillAddressSectionFromSameAs,
-  searchAddresses,
-  backLink,
   chooseMeansOfTransport,
-  cancelAndReturnToHub,
-  dayLabel,
-  errorSummary,
-  errorSummaryLinks,
-  followErrorLinkToField,
-  openDatePicker,
-  fillArrivalDetails,
-  expectThreeSaveControls,
-  saveAndReturnToHub,
   chooseTypeAheadOption,
-  expectCaptionAboveHeading,
-  expectNoSeriousOrCriticalViolations,
-  openPartyPicker,
-  paragraphFollowing,
   partyPickerName,
-  pickEveryParty,
-  pickParty,
-  setUploadFile,
   saveAndContinue,
-  taskRow,
-  values,
-  withinFullWidthColumn,
-  withoutJavaScript
-} from './live-animals-journey.js'
-import {
-  addDocumentWithCopy,
-  chooseTransporterAndSave
-} from './documents-and-transport-steps.js'
+  setUploadFile
+} from './page-steps.js'
 import { journeyIdFromPageUnder, urlUnderBaseOf } from './set-journey-urls.js'
 import { signIn } from './sign-in.js'
 
-export {
-  addTransitCountry,
-  addressesSection,
-  chooseTypeAheadOption,
-  fillAddressSectionFromSameAs,
-  searchAddresses,
-  backLink,
-  chooseMeansOfTransport,
-  cancelAndReturnToHub,
-  dayLabel,
-  errorSummary,
-  errorSummaryLinks,
-  followErrorLinkToField,
-  openDatePicker,
-  fillArrivalDetails,
-  expectThreeSaveControls,
-  saveAndReturnToHub,
-  expectNoSeriousOrCriticalViolations,
-  openPartyPicker,
-  paragraphFollowing,
-  partyPickerName,
-  pickEveryParty,
-  pickParty,
-  setUploadFile,
-  saveAndContinue,
-  signIn,
-  taskRow,
-  expectCaptionAboveHeading,
-  values,
-  withinFullWidthColumn,
-  withoutJavaScript
+export { signIn }
+export * from './accessibility.js'
+export * from './page-steps.js'
+
+export const values = {
+  placeOfOrigin: { name: 'Origin Farm' },
+  consignor: { name: 'Astra Rosales' },
+  consignee: { name: 'British Livestock Ltd' },
+  importer: { name: 'Import Co UK' },
+  placeOfDestination: { name: 'Tech Imports Ltd' },
+  portOfEntry: 'GB ABD',
+  meansOfTransport: 'ROAD_VEHICLE',
+  transportIdentification: 'FR-892-LK',
+  transportDocumentReference: 'CMR-2026-884721',
+  commercialTransporter: { name: 'García Livestock Transport SL' }
 }
 
 export const france = countriesOrigin.find(({ code }) => code === 'FR')
@@ -222,9 +184,7 @@ export const passIdentification = async (page) => {
 }
 
 export const openAddresses = async (page) => {
-  await openIdentification(page)
-  await passIdentification(page)
-  await expectArrivalDetailsOpen(page)
+  await openArrivalDetails(page)
   await answerTransportAndDocuments(page)
 }
 
@@ -307,15 +267,104 @@ export const expectAddressesOpen = (page) =>
 
 export const AIR = 'AIRPLANE'
 
+export const ARRIVAL_DATE_IN_WINDOW = formatDateText(
+  addUtcMonths(new Date(), 1)
+)
+
+const choosePortOfEntry = (page) => {
+  const port = PORTS.find(({ code }) => code === values.portOfEntry)
+  const optionName = `${port.name} - ${port.code}`
+  return chooseTypeAheadOption(page, {
+    label: transportCopy.portOfEntry.port.label,
+    query: optionName,
+    optionName
+  })
+}
+
+export const fillArrivalDetails = async (page) => {
+  await page
+    .getByLabel(transportCopy.portOfEntry.arrivalDate.label)
+    .fill(ARRIVAL_DATE_IN_WINDOW)
+  await choosePortOfEntry(page)
+  await chooseMeansOfTransport(page, values.meansOfTransport)
+  await page
+    .getByLabel(transportCopy.portOfEntry.identification.label)
+    .fill(values.transportIdentification)
+  await page
+    .getByLabel(transportCopy.portOfEntry.documentReference.label)
+    .fill(values.transportDocumentReference)
+}
+
 export const answerArrivalDetailsBy = async (page, meansOfTransport) => {
   await fillArrivalDetails(page)
   await chooseMeansOfTransport(page, meansOfTransport)
   await saveAndContinue(page).click()
 }
 
+export const addTransitCountry = async (page, name) => {
+  await chooseTypeAheadOption(page, {
+    label: transportCopy.transitCountries.country.label,
+    query: name,
+    optionName: name
+  })
+  await page
+    .getByRole('button', {
+      name: transportCopy.transitCountries.add,
+      exact: true
+    })
+    .click()
+  await expect(page.getByRole('cell', { name, exact: true })).toBeVisible()
+}
+
 export const answerTransporter = async (page) => {
-  await chooseTransporterAndSave(page)
+  await page
+    .getByRole('radio', { name: values.commercialTransporter.name })
+    .check()
+  await saveAndContinue(page).click()
   await expectDocumentsOpen(page)
+}
+
+export const openArrivalDetails = async (page) => {
+  await openIdentification(page)
+  await passIdentification(page)
+  await expectArrivalDetailsOpen(page)
+}
+
+export const openTransporters = async (page) => {
+  await openArrivalDetails(page)
+  await answerArrivalDetailsBy(page, AIR)
+  await expectTransportersOpen(page)
+}
+
+export const openDocuments = async (page) => {
+  await openTransporters(page)
+  await answerTransporter(page)
+}
+
+export const searchAddresses = async (page, query) => {
+  await page.getByLabel(pickerCopy.search.label).fill(query)
+  await page
+    .getByRole('button', { name: pickerCopy.search.button, exact: true })
+    .click()
+}
+
+export const openPartyPicker = async (page, party) => {
+  await page.getByRole('link', { name: party.add, exact: true }).click()
+  await expect(page.getByRole('heading', { name: party.title })).toBeVisible()
+}
+
+export const pickParty = async (page, party) => {
+  await openPartyPicker(page, party)
+  await page
+    .getByRole('radio', { name: partyPickerName(values[party.id]) })
+    .check()
+  await saveAndContinue(page).click()
+}
+
+export const pickEveryParty = async (page, parties) => {
+  for (const party of parties) {
+    await pickParty(page, party)
+  }
 }
 
 export const passDocuments = async (page) => {
@@ -323,8 +372,20 @@ export const passDocuments = async (page) => {
   await expectAddressesOpen(page)
 }
 
-export const addDocument = (page, entry) =>
-  addDocumentWithCopy(page, entry, documentsCopy)
+export const addDocument = async (page, entry) => {
+  await page
+    .getByLabel(documentsCopy.reference.label)
+    .fill(entry.accompanyingDocumentReference)
+  await page
+    .getByLabel(documentsCopy.documentType.label)
+    .selectOption(entry.accompanyingDocumentType)
+  const issued = entry.accompanyingDocumentDateOfIssue
+  await page
+    .getByLabel(documentsCopy.dateOfIssue.label)
+    .fill(`${issued.day}/${issued.month}/${issued.year}`)
+  await setUploadFile(page, entry.filename)
+  await page.getByRole('button', { name: documentsCopy.addAnother }).click()
+}
 
 export const addCheckedDocument = async (page, entry) => {
   await addDocument(page, entry)

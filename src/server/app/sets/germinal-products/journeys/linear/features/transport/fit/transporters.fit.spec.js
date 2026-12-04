@@ -1,18 +1,14 @@
 import { expect, test } from '@playwright/test'
 import {
-  AIR,
-  answerArrivalDetailsBy,
-  expectArrivalDetailsOpen,
+  continueTransporterType,
   expectCaptionAboveHeading,
   expectDocumentsOpen,
   expectTransportersOpen,
-  openIdentification,
-  passIdentification,
+  openTransporters,
   saveAndContinue,
   signIn,
   values
 } from '../../../../../../../../../../fit/germinal-products-journey.js'
-import { continueTransporterType } from '../../../../../../../../../../fit/germinal-products-journey.js'
 import {
   fillCommercialTransporter,
   fillPrivateTransporter,
@@ -21,14 +17,6 @@ import {
 } from '../../../../../../../../../../fit/transporter-forms.js'
 import { copy as captionCopy } from '../../../flow/section-captions/copy/copy.en.js'
 import { copy } from '../copy/copy.en.js'
-
-const openTransporters = async (page) => {
-  await openIdentification(page)
-  await passIdentification(page)
-  await expectArrivalDetailsOpen(page)
-  await answerArrivalDetailsBy(page, AIR)
-  await expectTransportersOpen(page)
-}
 
 const openTransporterType = async (page) => {
   await openTransporters(page)

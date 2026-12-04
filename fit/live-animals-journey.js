@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
 import {
@@ -8,7 +7,6 @@ import {
   formatDateText
 } from '../src/server/app/lib/validate/calendar.js'
 import { COUNTRY_LABELS } from '../src/server/app/services/countries/stub.js'
-import { STUB_BOOK } from '../src/server/app/services/address-book/stub/index.js'
 import { PORTS } from '../src/server/app/services/ports/stub.js'
 import { copy as sharedAppCopy } from '../src/server/app/shared/copy.en.js'
 import {
@@ -30,9 +28,18 @@ import { commodityLabel } from '../src/server/app/sets/live-animals/journeys/lin
 import { commoditySearchBox, searchCommodities } from './commodity-search.js'
 import { SET_BASE } from '../src/server/app/sets/live-animals/set.js'
 import {
-  addDocumentWithCopy,
-  chooseTransporterAndSave
-} from './documents-and-transport-steps.js'
+  cancelAndReturnToHub,
+  chooseMeansOfTransport,
+  chooseTypeAheadOption,
+  errorSummary,
+  JOURNEY_FORM_SELECTOR,
+  journeyFormOf,
+  openDatePicker,
+  partyPickerName,
+  saveAndContinue,
+  saveAndReturnToHub,
+  setUploadFile
+} from './page-steps.js'
 import { journeyIdFromPageUnder, urlUnderBaseOf } from './set-journey-urls.js'
 import { copy as additionalDetailsCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/additional-details/copy/copy.en.js'
 import { copy as addressesCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/addresses/copy/copy.en.js'
@@ -58,6 +65,8 @@ import { amendFromList, cancelAmendLink } from './notification-actions.js'
 import { signIn } from './sign-in.js'
 
 export { signIn }
+export * from './accessibility.js'
+export * from './page-steps.js'
 
 export const BASE = SET_BASE
 
@@ -75,40 +84,6 @@ export {
   STRUTHIO_ROW,
   SUS_SCROFA_DOMESTICUS_ROW,
   labelFor
-}
-
-const isGovukConditionalRevealFalsePositive = (violation) =>
-  violation.id === 'aria-allowed-attr' &&
-  violation.nodes.every((node) =>
-    /govuk-(radios|checkboxes)__input/.test(node.html)
-  )
-
-const isGovukFileUploadFalsePositive = (violation) =>
-  violation.id === 'label-content-name-mismatch' &&
-  violation.nodes.every((node) =>
-    /class="govuk-file-upload-button[ "]/.test(node.html)
-  )
-
-/**
- * Fails when the page has a serious or critical accessibility violation.
- *
- * @param {import('@playwright/test').Page} page
- * @param {string} subject - names the page in the failure message.
- */
-export const expectNoSeriousOrCriticalViolations = async (page, subject) => {
-  const jsonIndent = 2
-  const results = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-    .analyze()
-  const blocking = results.violations
-    .filter(({ impact }) => ['serious', 'critical'].includes(impact))
-    .filter((violation) => !isGovukConditionalRevealFalsePositive(violation))
-    .filter((violation) => !isGovukFileUploadFalsePositive(violation))
-
-  expect(
-    blocking,
-    `${subject} has serious/critical accessibility violations.\nFull axe violations:\n${JSON.stringify(results.violations, null, jsonIndent)}`
-  ).toEqual([])
 }
 
 /**
@@ -142,9 +117,6 @@ export const expectNoHorizontalOverflow = async (element, subject) => {
     `${subject} overflows horizontally at ${viewportWidth}px: ${offenders.join(', ')}`
   ).toBeLessThanOrEqual(0)
 }
-
-export const FORM_GROUP_ANCESTOR_XPATH =
-  'xpath=ancestor::*[contains(@class,"govuk-form-group")][1]'
 
 export const expectStyle = async (element, styles) => {
   for (const [property, value] of Object.entries(styles)) {
@@ -227,84 +199,6 @@ export const govukPrimaryButtonStyleOf = (page) =>
     properties: ['background-color']
   })
 
-/**
- * Fails unless the page's level 1 heading is showing with its caption, found by its text, above it.
- *
- * @param {import('@playwright/test').Page} page
- * @param {{ captionText: string, headingName: string }} options
- */
-export const expectCaptionAboveHeading = async (
-  page,
-  { captionText, headingName }
-) => {
-  const heading = page.getByRole('heading', {
-    level: 1,
-    name: headingName,
-    exact: true
-  })
-  const caption = page.getByRole('main').getByText(captionText, { exact: true })
-
-  await expect(heading).toBeVisible()
-  await expect(caption).toBeVisible()
-  expect((await caption.boundingBox()).y).toBeLessThan(
-    (await heading.boundingBox()).y
-  )
-}
-
-/**
- * The page's error summary.
- *
- * @param {import('@playwright/test').Page} page
- * @returns {import('@playwright/test').Locator}
- */
-export const errorSummary = (page) => page.getByRole('alert')
-
-/**
- * The links of the page's error summary, narrowed to the one named when a name is given.
- *
- * @param {import('@playwright/test').Page} page
- * @param {string} [name] - the link's accessible name.
- * @param {{ exact?: boolean }} [options] - exact: true matches the whole accessible name only.
- * @returns {import('@playwright/test').Locator}
- */
-export const errorSummaryLinks = (page, name, { exact } = {}) =>
-  errorSummary(page).getByRole('link', { name, exact })
-
-/**
- * The page's Back link.
- *
- * @param {import('@playwright/test').Page} page
- * @returns {import('@playwright/test').Locator}
- */
-export const backLink = (page) =>
-  page.getByRole('link', { name: 'Back', exact: true })
-
-/**
- * The paragraph directly after a heading.
- *
- * @param {import('@playwright/test').Locator} heading
- * @returns {import('@playwright/test').Locator}
- */
-export const paragraphFollowing = (heading) =>
-  heading.locator('xpath=following-sibling::*[1][self::p]')
-
-/**
- * Follows the error summary link named `message` and expects focus to land on
- * the field the link points to.
- *
- * @param {import('@playwright/test').Page} page
- * @param {string} message - the error summary link's accessible name.
- * @param {string | import('@playwright/test').Locator} field - the id of the
- *   field, or a locator for it.
- */
-export const followErrorLinkToField = async (page, message, field) => {
-  const link = errorSummaryLinks(page, message)
-  await expect(link).toBeVisible()
-  await link.click()
-  const target = typeof field === 'string' ? page.locator('#' + field) : field
-  await expect(target).toBeFocused()
-}
-
 export const PHONE_VIEWPORT = { width: 360, height: 740 }
 export const DESKTOP_VIEWPORT = { width: 1280, height: 720 }
 
@@ -347,12 +241,6 @@ export const expectStackedOnSameRightEdge = async (above, below, subject) => {
 
 export const urlUnderBase = urlUnderBaseOf(BASE)
 
-const stubNameById = new Map(STUB_BOOK.map(({ id, name }) => [id, name]))
-
-/** The name a happy-path party shows in the address-book picker. */
-export const partyPickerName = (party) =>
-  party?.name ?? stubNameById.get(party?.addressId)
-
 export const journeyIdFromPage = journeyIdFromPageUnder(BASE)
 
 const notificationUrl = (reference, slug = '') =>
@@ -360,27 +248,6 @@ const notificationUrl = (reference, slug = '') =>
 
 export const journeyUrl = (page, slug = '') =>
   notificationUrl(journeyIdFromPage(page), slug)
-
-const datePickerOf = (page, label) =>
-  page.locator('.moj-datepicker', { has: page.getByLabel(label) })
-
-const dateToggleOf = (page, label) =>
-  datePickerOf(page, label).getByRole('button', { name: 'Choose date' })
-
-/** Opens the named date field's calendar with the mouse and returns its dialog. */
-export const openDatePicker = async (page, label) => {
-  await dateToggleOf(page, label).click()
-  const dialog = datePickerOf(page, label).getByRole('dialog')
-  await expect(dialog).toBeVisible()
-  return dialog
-}
-
-const inUtc = (options) =>
-  new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', ...options })
-
-/** The accessible name of a date's calendar button, such as "Monday 3 March 2025", for the date's UTC day. */
-export const dayLabel = (date) =>
-  `${inUtc({ weekday: 'long' }).format(date)} ${date.getUTCDate()} ${inUtc({ month: 'long' }).format(date)} ${date.getUTCFullYear()}`
 
 /**
  * The width of an element's content box, without its padding.
@@ -397,42 +264,6 @@ export const contentWidthOf = (locator) =>
       Number.parseFloat(style.paddingRight)
     )
   })
-
-const withinGridColumn = (locator, widthClass) =>
-  locator.locator(
-    `xpath=ancestor::*[contains(@class,"govuk-grid-column-${widthClass}")]`
-  )
-
-/**
- * The two-thirds grid column holding a locator, matching nothing when the
- * locator sits outside one.
- *
- * @param {import('@playwright/test').Locator} locator
- * @returns {import('@playwright/test').Locator}
- */
-export const withinTwoThirdsColumn = (locator) =>
-  withinGridColumn(locator, 'two-thirds')
-
-/**
- * The full-width grid column holding a locator, matching nothing when the
- * locator sits outside one.
- *
- * @param {import('@playwright/test').Locator} locator
- * @returns {import('@playwright/test').Locator}
- */
-export const withinFullWidthColumn = (locator) =>
-  withinGridColumn(locator, 'full')
-
-/** Selects the page's journey form. */
-export const JOURNEY_FORM_SELECTOR = 'form[method="post"]'
-
-/**
- * The page's journey form, the one that posts the page's answers.
- *
- * @param {import('@playwright/test').Page} page
- * @returns {import('@playwright/test').Locator}
- */
-export const journeyFormOf = (page) => page.locator(JOURNEY_FORM_SELECTOR)
 
 /**
  * Posts the page's journey form to the declaration, with each given field
@@ -656,39 +487,6 @@ export const startNotificationAtOrigin = async (page) => {
   ).toBeVisible()
 }
 
-/**
- * Chooses a type-ahead option by its field's visible label: the enhanced
- * search box with JavaScript, the native select without it.
- *
- * @param {import('@playwright/test').Page} page
- * @param {{ label: string, optionName: string, query?: string, inputId?: string }} field
- *   - `query` is the text typed into the search box, defaulting to the option's name.
- *   - `inputId` scopes the label lookup to one form group when the page shows
- *   the same label more than once.
- */
-export const chooseTypeAheadOption = async (
-  page,
-  { label, optionName, query = optionName, inputId }
-) => {
-  await page.waitForLoadState('load')
-  const scope = inputId
-    ? page.locator(`#${inputId}`).locator(FORM_GROUP_ANCESTOR_XPATH)
-    : page
-  const field = scope.getByLabel(label, { exact: true })
-  if ((await field.evaluate((el) => el.tagName)) === 'SELECT') {
-    await field.selectOption({ label: optionName })
-    return
-  }
-  const searchBox = scope.getByRole('combobox', { name: label, exact: true })
-  await expect(searchBox).toBeVisible()
-  await expect(searchBox).toBeEnabled()
-  await searchBox.click()
-  await searchBox.fill(query)
-  const option = page.getByRole('option', { name: optionName, exact: true })
-  await expect(option).toBeVisible()
-  await option.click()
-}
-
 export const chooseCountryOfOrigin = (
   page,
   name = COUNTRY_LABELS[values.countryOfOrigin]
@@ -722,11 +520,6 @@ export const expectNotificationListOpen = (page) =>
   expect(
     page.getByRole('heading', { name: dashboardCopy.notificationsHeading })
   ).toBeVisible()
-
-export const taskRow = (page, title) =>
-  page.getByRole('listitem').filter({
-    has: page.getByText(title, { exact: true })
-  })
 
 /**
  * Opens the notification's overview, then follows the link in the row titled
@@ -954,23 +747,6 @@ export const unlockSections = async (page, chosen = FELIS_CATUS_ROW) => {
   await openOverview(page)
 }
 
-export const setUploadFile = (
-  page,
-  filename,
-  bytes,
-  mimeType = 'application/pdf'
-) => {
-  const setFileTimeoutMs = 60_000
-  return page.locator('input[type="file"]').setInputFiles(
-    {
-      name: filename,
-      mimeType,
-      buffer: bytes ?? Buffer.from('%PDF-1.4 test upload')
-    },
-    { timeout: setFileTimeoutMs }
-  )
-}
-
 /**
  * Opens the document upload page from a fresh notification with the origin,
  * commodity and commodity details answered.
@@ -986,8 +762,20 @@ export const openDocuments = async (page) => {
   ).toBeVisible()
 }
 
-export const addDocument = (page, entry) =>
-  addDocumentWithCopy(page, entry, documentsCopy)
+export const addDocument = async (page, entry) => {
+  await page
+    .getByLabel(documentsCopy.reference.label)
+    .fill(entry.accompanyingDocumentReference)
+  await page
+    .getByLabel(documentsCopy.documentType.label)
+    .selectOption(entry.accompanyingDocumentType)
+  const issued = entry.accompanyingDocumentDateOfIssue
+  await page
+    .getByLabel(documentsCopy.dateOfIssue.label)
+    .fill(`${issued.day}/${issued.month}/${issued.year}`)
+  await setUploadFile(page, entry.filename)
+  await page.getByRole('button', { name: documentsCopy.addAnother }).click()
+}
 
 export const save = async (page) => {
   await saveAndContinue(page).click()
@@ -1268,21 +1056,6 @@ export const pickEveryParty = async (page, parties) => {
   }
 }
 
-export const fillAddressSectionFromSameAs = async (
-  page,
-  { sectionTitle, sameAsLabel, addressName }
-) => {
-  await addressesSection(page, sectionTitle)
-    .getByRole('button', { name: sameAsLabel })
-    .click()
-  await expect(
-    addressesSection(page, sectionTitle).getByText(addressName, { exact: true })
-  ).toBeVisible()
-}
-
-export const addressesSection = (page, heading) =>
-  page.getByRole('region', { name: heading, exact: true })
-
 export const addPlaceOfDestination = async (page) => {
   await page
     .getByRole('link', { name: 'Add a place of destination', exact: true })
@@ -1382,11 +1155,6 @@ export const answerPermanentAddressCard = async (
     }
   }
 }
-
-export const MEANS_OF_TRANSPORT_SELECT = 'select#meansOfTransport'
-
-export const chooseMeansOfTransport = (page, meansOfTransport) =>
-  page.locator(MEANS_OF_TRANSPORT_SELECT).selectOption(meansOfTransport)
 
 export const fillArrivalDetails = async (page) => {
   await page
@@ -1598,7 +1366,10 @@ export const chooseTransporterType = async (page, transporterType) => {
 }
 
 export const answerTransporter = async (page) => {
-  await chooseTransporterAndSave(page)
+  await page
+    .getByRole('radio', { name: values.commercialTransporter.name })
+    .check()
+  await saveAndContinue(page).click()
   await expectLanding(page, LANDINGS.documents)
 }
 
@@ -1743,28 +1514,6 @@ export const submitCompleteNotification = async (
   return journeyIdFromPage(page)
 }
 
-/**
- * Opens the page's current URL in a new signed-in context with JavaScript
- * switched off, hands that page to `use`, and closes the context afterwards.
- *
- * @param {import('@playwright/test').Page} page - the signed-in page to reopen
- * @param {import('@playwright/test').Browser} browser
- * @param {(plainPage: import('@playwright/test').Page) => Promise<void>} use
- */
-export const withoutJavaScript = async (page, browser, use) => {
-  const context = await browser.newContext({
-    javaScriptEnabled: false,
-    storageState: await page.context().storageState()
-  })
-  try {
-    const plainPage = await context.newPage()
-    await plainPage.goto(page.url())
-    await use(plainPage)
-  } finally {
-    await context.close()
-  }
-}
-
 export const changeOriginOnAmendment = async (page, internalReference) => {
   await page.getByRole('link', { name: 'Change origin of import' }).click()
   await chooseCountryOfOrigin(page, 'France')
@@ -1787,66 +1536,11 @@ export const amendChangeOriginAndOpenCancel = async (page, reference) => {
   await cancelAmendLink(page).click()
 }
 
-export const saveAndContinue = (page) =>
-  page.getByRole('button', {
-    name: sharedAppCopy.saveActions.saveAndContinue,
-    exact: true
-  })
-
 export const continueTransporterType = (page) =>
   page.getByRole('button', {
     name: transportCopy.transporterAdd.continueButton,
     exact: true
   })
-
-export const saveAndReturnToHub = (
-  page,
-  label = sharedAppCopy.saveActions.saveAndReturnToHub
-) =>
-  page.getByRole('button', {
-    name: label,
-    exact: true
-  })
-
-export const cancelAndReturnToHub = (
-  page,
-  label = sharedAppCopy.saveActions.cancelAndReturnToHub
-) =>
-  page.getByRole('link', {
-    name: label
-  })
-
-/**
- * Fails unless the journey form offers Save and continue, the save-and-return
- * control and the cancel link in that order, with the save-and-return control
- * as the form's last button.
- *
- * @param {import('@playwright/test').Page} page
- * @param {{ saveAndReturnToHubLabel?: string, cancelAndReturnToHubLabel?: string }} [labels] -
- *   the page's own words for the two return controls, defaulting to the shared copy.
- */
-export const expectThreeSaveControls = async (
-  page,
-  {
-    saveAndReturnToHubLabel = sharedAppCopy.saveActions.saveAndReturnToHub,
-    cancelAndReturnToHubLabel = sharedAppCopy.saveActions.cancelAndReturnToHub
-  } = {}
-) => {
-  const form = journeyFormOf(page)
-  const saveControls = form
-    .locator(saveAndContinue(page))
-    .or(form.locator(saveAndReturnToHub(page, saveAndReturnToHubLabel)))
-    .or(form.locator(cancelAndReturnToHub(page, cancelAndReturnToHubLabel)))
-
-  await expect(saveControls).toHaveText([
-    sharedAppCopy.saveActions.saveAndContinue,
-    saveAndReturnToHubLabel,
-    cancelAndReturnToHubLabel
-  ])
-  await expect(form.getByRole('button').last()).toHaveText(
-    saveAndReturnToHubLabel
-  )
-}
 
 /**
  * Fails unless the primary named — Save and continue by default — is the

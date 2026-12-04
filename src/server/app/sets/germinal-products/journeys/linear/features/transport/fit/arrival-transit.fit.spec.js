@@ -1,17 +1,15 @@
 import { expect, test } from '@playwright/test'
 import {
   addTransitCountry,
-  BASE,
   journeyIdFromPage,
   answerArrivalDetailsBy,
   chooseTypeAheadOption,
-  expectArrivalDetailsOpen,
   expectCaptionAboveHeading,
   expectTransitCountriesOpen,
   expectTransportersOpen,
   chooseMeansOfTransport,
-  openIdentification,
-  passIdentification,
+  notificationUrl,
+  openArrivalDetails,
   saveAndContinue,
   signIn,
   AIR
@@ -25,13 +23,7 @@ const ROAD = 'ROAD_VEHICLE'
 const RAIL = 'RAILWAY'
 
 const openPage = (page, slug) =>
-  page.goto(`${BASE}/notifications/${journeyIdFromPage(page)}/${slug}`)
-
-const openArrivalDetails = async (page) => {
-  await openIdentification(page)
-  await passIdentification(page)
-  await expectArrivalDetailsOpen(page)
-}
+  page.goto(notificationUrl(journeyIdFromPage(page), slug))
 
 const arriveBy = async (page, meansOfTransport) => {
   await openArrivalDetails(page)

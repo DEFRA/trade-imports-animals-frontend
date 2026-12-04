@@ -324,6 +324,12 @@ The frontend's own FIT specs build URLs from `BASE` in
 re-export their set's `SET_BASE`. Give your set the same single seam rather than
 literals in specs.
 
+Each set's journey helper drives only its own pages, with its own copy and
+answers, and imports nothing from another set's helper. Steps that work the
+same on every set's pages (save controls, type-ahead, file upload, error
+summary, the accessibility check) live in `fit/page-steps.js` and
+`fit/accessibility.js`, and each journey helper re-exports them.
+
 Cross-repo changes share one branch name across every affected repository, and
 the frontend and tests changes land together — a split landing breaks the E2E
 suite.
