@@ -17,34 +17,40 @@ beforeAll(() => {
   evaluate = (fulfilments) => evaluator.evaluate(fulfilments)
 })
 
+const stateUnder = (reason) => evaluate({ [reasonForImport.id]: reason })
+
 const questionsPlayedBy = (reason) => {
-  const state = evaluate({ [reasonForImport.id]: reason })
+  const state = stateUnder(reason)
   return obligations
     .filter(({ id }) => state.obligations[id]?.inScope)
     .map(({ name }) => name)
 }
 
 describe('germinal import reason obligations', () => {
-  it('Should put the purpose in play and no exit date question under Internal market', () => {
-    expect(questionsPlayedBy('internalMarket')).toEqual(
-      expect.arrayContaining([purposeInInternalMarket.name])
+  it('Should hold the purpose mandatory and the port of exit and destination country out of scope under Internal market', () => {
+    const state = stateUnder('internalMarket')
+
+    expect(effectiveStatus(purposeInInternalMarket, '', state)).toBe(
+      'mandatory'
     )
-    expect(questionsPlayedBy('internalMarket')).toEqual(
-      expect.not.arrayContaining([
-        destinationCountry.name,
-        portOfExit.name,
-        'exitDate'
-      ])
-    )
+    expect(state.obligations[purposeInInternalMarket.id].inScope).toBe(true)
+    expect(state.obligations[portOfExit.id].inScope).toBe(false)
+    expect(state.obligations[destinationCountry.id].inScope).toBe(false)
   })
 
-  it('Should put the port of exit and destination country in play and no exit date question under Transit', () => {
-    expect(questionsPlayedBy('transit')).toEqual(
-      expect.arrayContaining([portOfExit.name, destinationCountry.name])
-    )
-    expect(questionsPlayedBy('transit')).toEqual(
-      expect.not.arrayContaining([purposeInInternalMarket.name, 'exitDate'])
-    )
+  it('Should hold the port of exit and destination country mandatory and the purpose out of scope under Transit', () => {
+    const state = stateUnder('transit')
+
+    expect(effectiveStatus(portOfExit, '', state)).toBe('mandatory')
+    expect(effectiveStatus(destinationCountry, '', state)).toBe('mandatory')
+    expect(state.obligations[portOfExit.id].inScope).toBe(true)
+    expect(state.obligations[destinationCountry.id].inScope).toBe(true)
+    expect(state.obligations[purposeInInternalMarket.id].inScope).toBe(false)
+  })
+
+  it('Should put no exit date question in play under Internal market or Transit', () => {
+    expect(questionsPlayedBy('internalMarket')).not.toContain('exitDate')
+    expect(questionsPlayedBy('transit')).not.toContain('exitDate')
   })
 
   it('Should hold the main import reason mandatory and unmet when none is saved', () => {
