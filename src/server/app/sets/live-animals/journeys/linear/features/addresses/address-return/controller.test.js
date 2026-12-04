@@ -18,8 +18,8 @@ import { consignor } from '../../../../../obligations/index.js'
 import { hubPath, pagePath } from '../../../../../../../shared/paths.js'
 import { TRAIL_START } from '../../../../../../../shared/kit.js'
 import { partyForFulfilmentId } from '../parties.js'
-import { ADDRESS_LANDING } from '../../../../../../../shared/party-addresses/ins-handshake.js'
-import { addedAddressBannerState } from '../../../../../../../shared/party-addresses/test-support.js'
+import { ADDRESS_LANDING } from '../ins-handshake.js'
+import { addedAddressBannerState } from '../test-support.js'
 
 import * as addressReturn from './controller.js'
 

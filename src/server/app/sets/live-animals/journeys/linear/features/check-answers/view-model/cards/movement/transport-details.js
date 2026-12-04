@@ -1,4 +1,4 @@
-import { addressParts } from '../../../../../../../../../shared/party-addresses/address-lines.js'
+import { addressParts } from '../../../../addresses/party-picker/view-model/address-lines.js'
 import { copyFor } from '../../../../../../../../../shared/copy.js'
 import { escapeHtml } from '../../../../../../../../../../../shared/escape-html.js'
 import { transportersPage } from '../../../../transport/page.js'

@@ -1,5 +1,5 @@
 import * as addressBook from '../../../../../../../services/address-book/index.js'
-import { answerForInlineParty } from '../../../../../../../shared/party-addresses/party-inline.js'
+import { answerForInlineParty } from '../party-inline.js'
 
 /** A picker selection, looked up in the book. A missing, soft-deleted or
  * wrong-role record is treated as no selection (UCD — never entered). */

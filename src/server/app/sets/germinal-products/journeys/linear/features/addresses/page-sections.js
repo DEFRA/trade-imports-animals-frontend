@@ -1,7 +1,7 @@
 import { pagePath } from '../../../../../../shared/paths.js'
 import * as kit from '../../../../../../shared/kit.js'
 import { linkActionButton } from '../../../../../../../common/components/link-action-button.js'
-import { insetAddressLines } from '../../../../../../shared/party-addresses/address-lines.js'
+import { insetAddressLines } from './party-picker/view-model/address-lines.js'
 import { partyEditHref } from './party-edit/edit-href.js'
 import {
   removeActionFor,

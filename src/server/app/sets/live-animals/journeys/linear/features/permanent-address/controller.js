@@ -16,7 +16,7 @@ import {
   animalIdentificationPage,
   consignmentDetailsPage
 } from '../commodities/page.js'
-import { toDisplayParty } from '../../../../../../shared/party-addresses/frozen-parties.js'
+import { toDisplayParty } from '../addresses/frozen-parties.js'
 import { permanentAddressPage as page } from './page.js'
 import { copy as en } from './copy/copy.en.js'
 import { copy as cy } from './copy/copy.cy.js'

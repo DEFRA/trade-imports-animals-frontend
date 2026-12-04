@@ -17,10 +17,10 @@ import {
   issueInsAddAddressUrl,
   handshakeErrorMessage,
   takeAddedAddressBanner
-} from '../../../../../../../shared/party-addresses/ins-handshake.js'
+} from '../ins-handshake.js'
 import { TEMPLATES } from '../../../config.js'
 import { addressesPage } from '../page.js'
-import { fulfilmentIdForParty, PARTIES } from '../parties.js'
+import { PARTIES } from '../parties.js'
 import { copy as en } from './copy/copy.en.js'
 import { copy as cy } from './copy/copy.cy.js'
 import { isSearchAction } from './request-params.js'
@@ -133,9 +133,7 @@ const issueAddAddressLink = (request, h, journey, party) =>
   linksToInsAddressBook() &&
   issueInsAddAddressUrl(request, h, {
     notificationId: journey.journeyId,
-    party,
-    journeyType: 'gbn-ag',
-    fulfilmentIdForParty
+    party
   })
 
 const get = (party) => async (request, h) => {

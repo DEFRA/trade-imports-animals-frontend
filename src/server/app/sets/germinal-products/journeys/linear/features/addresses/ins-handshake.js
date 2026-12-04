@@ -1,11 +1,14 @@
 import crypto from 'node:crypto'
 
-import { insAddAddressUrl } from '../../../common/helpers/ins-address-book-urls.js'
+import { insAddAddressUrl } from '../../../../../../../common/helpers/ins-address-book-urls.js'
 import {
   addedAddressBannerCookie,
   addressHandshakeTokensCookie
-} from '../../engine/persistence/session.js'
-import { sharedCopy } from '../kit.js'
+} from '../../../../../../engine/persistence/session.js'
+import { sharedCopy } from '../../../../../../shared/kit.js'
+import { fulfilmentIdForParty } from './parties.js'
+
+export const JOURNEY_TYPE = 'gbn-ag-germinal-products'
 
 export const ADDRESS_LANDING_PARAM = 'landing'
 
@@ -74,12 +77,16 @@ export const takeAddedAddressBanner = (request, h) => {
 export const issueInsAddAddressUrl = (
   request,
   h,
-  { notificationId, party, journeyType, fulfilmentIdForParty }
+  { notificationId, party }
 ) => {
   const fulfilmentId = fulfilmentIdForParty(party)
   if (!fulfilmentId) {
     request.logger.warn(
-      { journeyId: notificationId, journeyType, partyId: party.id },
+      {
+        journeyId: notificationId,
+        journeyType: JOURNEY_TYPE,
+        partyId: party.id
+      },
       'No address book fulfilment id for party, add-address hand-off not offered'
     )
     return undefined
@@ -89,7 +96,7 @@ export const issueInsAddAddressUrl = (
   storeHandshakeToken(request, h, fulfilmentId, token)
 
   return insAddAddressUrl({
-    'journey-type': journeyType,
+    'journey-type': JOURNEY_TYPE,
     'notification-id': notificationId,
     'fulfilment-id': fulfilmentId,
     'handshake-token': token

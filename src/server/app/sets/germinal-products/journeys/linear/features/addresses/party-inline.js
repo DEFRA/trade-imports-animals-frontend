@@ -1,4 +1,4 @@
-import { toWireAddress } from '../../services/address-book/to-wire-address.js'
+import { toWireAddress } from '../../../../../../services/address-book/to-wire-address.js'
 
 export const answerForInlineParty = (chosen) => ({
   pickedFromId: chosen.id,

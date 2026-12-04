@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   resetModulesAndRunModeEachTest,
   switchToRealMode
-} from '../../../common/test-helpers/run-mode.js'
-import { addressBookCountryName } from '../../services/countries/index.js'
+} from '../../../../../../../common/test-helpers/run-mode.js'
+import { addressBookCountryName } from '../../../../../../services/countries/index.js'
 import { partiesFromStoredAnswers, toDisplayParty } from './frozen-parties.js'
 
 const PARTIES = [

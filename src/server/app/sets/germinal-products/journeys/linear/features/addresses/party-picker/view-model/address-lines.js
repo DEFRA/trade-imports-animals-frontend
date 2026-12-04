@@ -1,4 +1,4 @@
-import { isBlank } from '../../lib/answered.js'
+import { isBlank } from '../../../../../../../../lib/answered.js'
 
 const STREET_PARTS = ['addressLine1', 'addressLine2', 'addressLine3']
 const LOCALITY_PARTS = ['townOrCity', 'county', 'postcode']

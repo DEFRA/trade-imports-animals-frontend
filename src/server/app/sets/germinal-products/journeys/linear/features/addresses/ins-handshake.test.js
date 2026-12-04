@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
-import { addressHandshakeTokensCookie } from '../../engine/persistence/session.js'
+import { addressHandshakeTokensCookie } from '../../../../../../engine/persistence/session.js'
 import {
   expectOneLogged,
   recordingH,
   journeyRequest
-} from '../../engine/test-support.js'
-import { useInsFrontendBaseUrl } from '../../../common/test-helpers/use-ins-frontend-base-url.js'
+} from '../../../../../../engine/test-support.js'
+import { useInsFrontendBaseUrl } from '../../../../../../../common/test-helpers/use-ins-frontend-base-url.js'
+import { consignor as consignorObligation } from '../../../../obligations/index.js'
+import { partyOf } from './parties.js'
 import {
   issueInsAddAddressUrl,
   setAddedAddressBanner,
@@ -15,39 +17,30 @@ import {
 import { addedAddressBannerState } from './test-support.js'
 
 const notificationId = 'notification-123'
-const journeyType = 'some-journey-type'
-const consignorFulfilmentId = 'consignor-fulfilment-id'
-
-const consignor = { id: 'consignor', title: 'Consignor' }
-
-const fulfilmentIdForParty = (party) =>
-  party.id === 'consignor' ? consignorFulfilmentId : undefined
 
 describe('ins-handshake', () => {
   const setInsFrontendBaseUrl = useInsFrontendBaseUrl()
 
-  it('issues a handshake token, stores it in the tokens cookie and returns the INS add URL carrying it and the journey type it was given', () => {
+  it('issues a handshake token, stores it in the tokens cookie and returns the INS add URL carrying it and the germinal products journey type', () => {
     setInsFrontendBaseUrl('http://localhost:3002/')
     const h = recordingH()
     const request = journeyRequest(notificationId)
 
     const url = issueInsAddAddressUrl(request, h, {
       notificationId,
-      party: consignor,
-      journeyType,
-      fulfilmentIdForParty
+      party: partyOf('consignor')
     })
 
     expect(url).toMatch(
       new RegExp(
-        `^http://localhost:3002/address-book/add\\?journey-type=${journeyType}&notification-id=${notificationId}&fulfilment-id=`
+        `^http://localhost:3002/address-book/add\\?journey-type=gbn-ag-germinal-products&notification-id=${notificationId}&fulfilment-id=`
       )
     )
-    expect(url).toContain(`fulfilment-id=${consignorFulfilmentId}`)
+    expect(url).toContain(`fulfilment-id=${consignorObligation.id}`)
     expect(url).toContain('handshake-token=')
     expect(h.cookies[addressHandshakeTokensCookie()]).toBeDefined()
     expect(
-      h.cookies[addressHandshakeTokensCookie()][consignorFulfilmentId]
+      h.cookies[addressHandshakeTokensCookie()][consignorObligation.id]
     ).toMatch(/^[0-9a-f]{32}$/)
   })
 
@@ -88,23 +81,21 @@ describe('ins-handshake', () => {
     expect(takeAddedAddressBanner(request, recordingH())).toBeNull()
   })
 
-  it('returns undefined and warns with the party id when the party has no fulfilment mapping', () => {
+  it('returns undefined and warns with the party id and germinal products journey type when the party has no fulfilment mapping', () => {
     const h = recordingH()
     const request = journeyRequest(notificationId)
 
     expect(
       issueInsAddAddressUrl(request, h, {
         notificationId,
-        party: { id: 'unknown-party' },
-        journeyType,
-        fulfilmentIdForParty
+        party: { id: 'unknown-party' }
       })
     ).toBeUndefined()
     expectOneLogged(request.logger, {
       level: 'warn',
       fields: {
         journeyId: notificationId,
-        journeyType,
+        journeyType: 'gbn-ag-germinal-products',
         partyId: 'unknown-party'
       },
       message:

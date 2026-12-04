@@ -1,4 +1,4 @@
-import { addressBookCountryName } from '../../services/countries/index.js'
+import { addressBookCountryName } from '../../../../../../services/countries/index.js'
 import { isPartyHeld } from './party-held.js'
 
 /** The stored inline party in the shape the journey renders, or nothing when it has no name. */

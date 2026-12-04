@@ -1,5 +1,5 @@
 import { addressableUnits, originOf } from './cards.js'
-import { toDisplayParty } from '../../../../../../shared/party-addresses/frozen-parties.js'
+import { toDisplayParty } from '../addresses/frozen-parties.js'
 import { animalLabelOf } from '../commodities/animal-identification/animal-label.js'
 
 /**

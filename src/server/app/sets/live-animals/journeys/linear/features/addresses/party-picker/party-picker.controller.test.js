@@ -29,7 +29,7 @@ import * as partyPicker from './party-picker.controller.js'
 import * as addresses from '../controller.js'
 import { PARTIES } from '../parties.js'
 import { sameAsActionFor } from '../page-actions.js'
-import { expectAddedAddressBannerShownOnce } from '../../../../../../../shared/party-addresses/test-support.js'
+import { expectAddedAddressBannerShownOnce } from '../test-support.js'
 import { recordsHoldingRole } from '../../../../../../../services/address-book/stub/test-support.js'
 
 const CONSIGNOR_SELECT_SLUG = 'consignors/select'

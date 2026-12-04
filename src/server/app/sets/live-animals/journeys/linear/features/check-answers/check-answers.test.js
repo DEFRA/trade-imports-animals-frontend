@@ -46,7 +46,7 @@ import {
   withTrail
 } from '../../../../../../shared/kit.js'
 import { copy as documentsCopy } from '../documents/copy/copy.en.js'
-import { answerForInlineParty } from '../../../../../../shared/party-addresses/party-inline.js'
+import { answerForInlineParty } from '../addresses/party-inline.js'
 import { taskRows } from '../../flow/task-rows.js'
 import { dispatchPages } from '../index.js'
 import { routes } from './controller.js'

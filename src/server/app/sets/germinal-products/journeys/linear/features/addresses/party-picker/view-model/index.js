@@ -1,5 +1,5 @@
 import { insViewAddressUrl } from '../../../../../../../../../common/helpers/ins-address-book-urls.js'
-import { pickerAddressLines } from '../../../../../../../../shared/party-addresses/address-lines.js'
+import { pickerAddressLines } from './address-lines.js'
 import { addressesOnPage, pageCountOf, paginationLinks } from './pagination.js'
 import { resultsHref } from './results-href.js'
 import { pickerTableRows } from './table-rows.js'

@@ -1,5 +1,5 @@
 import { APPROVED, NEW } from '../../../services/transporters/index.js'
-import { addressSummary } from '../../party-addresses/address-summary.js'
+import { addressSummary } from '../../address-summary.js'
 import { copyFor } from '../../copy.js'
 import { containsTerm } from '../../../../../client/common/helpers/search-fold.js'
 import { renderMacro } from '../../render-macro.js'

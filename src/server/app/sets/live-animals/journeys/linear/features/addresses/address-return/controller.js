@@ -16,7 +16,7 @@ import {
   clearHandshakeToken,
   setAddedAddressBanner,
   verifyHandshakeToken
-} from '../../../../../../../shared/party-addresses/ins-handshake.js'
+} from '../ins-handshake.js'
 import { answerFor, chosenPartyFor } from '../party-picker/selection.js'
 import { addressesPage } from '../page.js'
 import { partyForFulfilmentId } from '../parties.js'

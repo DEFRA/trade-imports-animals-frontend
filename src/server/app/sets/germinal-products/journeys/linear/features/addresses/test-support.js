@@ -1,7 +1,7 @@
 import { expect } from 'vitest'
 
-import { addedAddressBannerCookie } from '../../engine/persistence/session.js'
-import { driveHandler } from '../../engine/test-support.js'
+import { addedAddressBannerCookie } from '../../../../../../engine/persistence/session.js'
+import { driveHandler } from '../../../../../../engine/test-support.js'
 export const addedAddressBannerState = (addressName) => ({
   [addedAddressBannerCookie()]: { name: addressName }
 })
