@@ -544,7 +544,7 @@ describe('/transporters with a transporter the organisation added', () => {
 })
 
 const ADDED_COUNT = 12
-const FIRST_PAGE_SIZE = 8
+const TRANSPORTERS_A_PAGE = 8
 const SEARCH_MATCHING_ADDED = 'hill haulage'
 
 const seedAddedTransporters = async (count) => {
@@ -586,7 +586,9 @@ describe('/transporters — paging the list', () => {
     const result = await driveHandler(getHandler)
 
     const { pagination, page } = result.view.context
-    expect(result.view.context.transporterRows).toHaveLength(FIRST_PAGE_SIZE)
+    expect(result.view.context.transporterRows).toHaveLength(
+      TRANSPORTERS_A_PAGE
+    )
     expect(pagination.previous).toBeUndefined()
     expect(pagination.next.text).toBe('Next')
     expect(page).toBe(1)
@@ -598,7 +600,7 @@ describe('/transporters — paging the list', () => {
     const pages = await idsOfEveryPage()
 
     expect(pages.slice(0, -1).every((ids) => ids.length === 8)).toBe(true)
-    expect(pages.at(-1).length).toBeLessThanOrEqual(FIRST_PAGE_SIZE)
+    expect(pages.at(-1).length).toBeLessThanOrEqual(TRANSPORTERS_A_PAGE)
     expect(new Set(pages.flat()).size).toBe(parties().length + ADDED_COUNT)
   })
 
@@ -607,10 +609,11 @@ describe('/transporters — paging the list', () => {
       query: { search: 'livestock' }
     })
 
-    expect(result.view.context.transporterRows.length).toBeGreaterThan(0)
-    expect(result.view.context.transporterRows.length).toBeLessThanOrEqual(
-      FIRST_PAGE_SIZE
-    )
+    expect(result.view.context.transporterRows.map((row) => row.name)).toEqual([
+      GARCIA_NAME,
+      ABERDEEN_NAME,
+      'Finnish Livestock Oy'
+    ])
     expect(result.view.context.pagination).toBeNull()
   })
 
@@ -640,14 +643,16 @@ describe('/transporters — paging the list', () => {
       query: { search: SEARCH_MATCHING_ADDED }
     })
 
-    expect(result.view.context.transporterRows).toHaveLength(FIRST_PAGE_SIZE)
+    expect(result.view.context.transporterRows).toHaveLength(
+      TRANSPORTERS_A_PAGE
+    )
     expect(
       result.view.context.transporterRows.every((row) =>
         row.name.startsWith('Hill Haulage')
       )
     ).toBe(true)
     expect(result.view.context.announcement).toBe(
-      copy.transporters.resultsCount(FIRST_PAGE_SIZE, ADDED_COUNT)
+      copy.transporters.resultsCount(TRANSPORTERS_A_PAGE, ADDED_COUNT)
     )
   })
 
@@ -659,7 +664,7 @@ describe('/transporters — paging the list', () => {
     })
 
     expect(result.view.context.transporterRows).toHaveLength(
-      ADDED_COUNT - FIRST_PAGE_SIZE
+      ADDED_COUNT - TRANSPORTERS_A_PAGE
     )
   })
 
@@ -671,7 +676,9 @@ describe('/transporters — paging the list', () => {
     })
 
     expect(result.view.context.page).toBe(1)
-    expect(result.view.context.transporterRows).toHaveLength(FIRST_PAGE_SIZE)
+    expect(result.view.context.transporterRows).toHaveLength(
+      TRANSPORTERS_A_PAGE
+    )
   })
 
   it('Should serve the last page, logged once, when the page asked for is past it', async () => {
@@ -680,7 +687,7 @@ describe('/transporters — paging the list', () => {
     const result = await driveHandler(getHandler, { query: { page: '99' } })
 
     const lastPage = Math.ceil(
-      (parties().length + ADDED_COUNT) / FIRST_PAGE_SIZE
+      (parties().length + ADDED_COUNT) / TRANSPORTERS_A_PAGE
     )
     expect(result.view.context.page).toBe(lastPage)
     expect(pagingLogsOf(result.logger)).toEqual([
