@@ -1,3 +1,4 @@
+import { ecsLine } from '../../../../../../../../common/test-helpers/ecs-log-lines.js'
 import { SET_ID } from '../../../../../set.js'
 import { describe, expect, it } from 'vitest'
 
@@ -10,6 +11,7 @@ import {
   expectBackLinkIsPath,
   withFlowOnlyAnswers,
   expectRemovalRefusedLogged,
+  expectOneLogged,
   journeyRequest,
   postHandlerEndingWith,
   postHandlerOf,
@@ -285,11 +287,13 @@ describe('commodity search — carried and stored search rows', () => {
     })
     await post(request, stubH(request))
 
-    expect(request.logger.entries).toContainEqual({
-      level: 'warn',
-      fields: { journeyId: journey.journeyId, droppedKeys: [BOS_TAURUS_KEY] },
-      message: 'Commodity choices not in the stored search rows were dropped'
-    })
+    expect(request.logger.entries).toContainEqual(
+      ecsLine({
+        level: 'warn',
+        fields: { event: { reference: journey.journeyId } },
+        message: `Commodity choices not in the stored search rows were dropped for droppedKeys ${BOS_TAURUS_KEY}`
+      })
+    )
   })
 
   it('Should forget the rows once the page has saved its lines', async () => {
@@ -828,34 +832,23 @@ describe('commodity search — logging a save when another page opened the quest
 
   it('Should log the page returned to once at info when the marker names an opener', async () => {
     const result = await saveMarked(consignmentDetailsPage.slug)
-    expect(result.logger.entries).toEqual([
-      {
-        level: 'info',
-        fields: {
-          journeyId: result.journeyId,
-          honouredReturn: pagePath(
-            result.journeyId,
-            consignmentDetailsPage.slug
-          )
-        },
-        message:
-          'Commodity question saved: returning to the page that opened it'
-      }
-    ])
+    expectOneLogged(result.logger, {
+      level: 'info',
+      fields: { event: { reference: result.journeyId } },
+      message: `Commodity question saved: returning to the page that opened it for honouredReturn ${pagePath(
+        result.journeyId,
+        consignmentDetailsPage.slug
+      )}`
+    })
   })
 
   it('Should log the refused marker once at warn when it names a page not opening the question', async () => {
     const result = await saveMarked(UNLISTED_RETURN)
-    expect(result.logger.entries).toEqual([
-      {
-        level: 'warn',
-        fields: {
-          journeyId: result.journeyId,
-          received: UNLISTED_RETURN
-        },
-        message: 'Return marker not recognised, marker dropped'
-      }
-    ])
+    expectOneLogged(result.logger, {
+      level: 'warn',
+      fields: { event: { reference: result.journeyId } },
+      message: `Return marker not recognised, marker dropped for received ${UNLISTED_RETURN}`
+    })
   })
 
   it('Should log nothing about the question when the save carries no marker', async () => {

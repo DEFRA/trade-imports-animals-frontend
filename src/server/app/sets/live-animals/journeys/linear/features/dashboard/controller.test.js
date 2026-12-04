@@ -369,14 +369,8 @@ describe('live animals notification list, queried and started', () => {
       const newJourneyId = h.cookies[knownJourneysCookie()].at(-1)
       expectOneLogged(request.logger, {
         level: 'info',
-        fields: {
-          setId: SET_ID,
-          journeyId: newJourneyId,
-          startPlace,
-          organisationId: authenticatedActor.organisationId,
-          openingAnswerNames: []
-        },
-        message: 'New notification opened'
+        fields: { event: { reference: newJourneyId } },
+        message: `New notification opened for setId ${SET_ID}, startPlace ${startPlace}, organisationId ${authenticatedActor.organisationId}`
       })
     })
   })

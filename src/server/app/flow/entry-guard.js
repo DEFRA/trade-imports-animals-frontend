@@ -14,6 +14,7 @@ import { obligationByName } from '../model/obligations/manifest.js'
 import { journeyEntryPage } from './journey-flow.js'
 import { buildInsFrontendUrl } from '../../common/helpers/frontend-url.js'
 import { countEventInBackground } from '../../common/helpers/metrics/publish-metrics.js'
+import { journeyLogArguments } from '../../common/helpers/logging/journey-log-arguments.js'
 
 const journeyPrefix = () => `${setBase()}/notifications/`
 const ACTION_SLUGS = new Set(Object.values(notificationActionSlugs))
@@ -65,8 +66,10 @@ export const entryGuardTarget = async (request, h) => {
     return null
   }
   request.logger.info(
-    { journeyId: journey.journeyId, path: request.path, setId: currentSetId() },
-    'No answer entered, sent to the first page'
+    ...journeyLogArguments(
+      { journeyId: journey.journeyId, setId: currentSetId() },
+      'No answer entered, sent to the first page'
+    )
   )
   countEventInBackground('journey.entry.redirect')
   return pagePath(request.params.journeyId, journeyEntryPage().slug)

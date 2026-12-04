@@ -10,6 +10,7 @@ import {
   ALLOWED_MIME_TYPES,
   MAX_FILE_SIZE_BYTES
 } from '../../../../../../../shared/document-upload/upload-config.js'
+import { documentsLogArguments } from '../documents-log-arguments.js'
 
 const openSession = async (request, journeyId) => {
   const correlationId = newCorrelationId()
@@ -24,14 +25,18 @@ const openSession = async (request, journeyId) => {
     await documentUploads.register({ journeyId, uploadId, correlationId })
   } catch (err) {
     request.logger.error(
-      { err, status: err.status, journeyId, uploadId, correlationId },
-      'Could not record the upload session against the notification'
+      ...documentsLogArguments(
+        { err, journeyId, uploadId, correlationId },
+        'Could not record the upload session against the notification'
+      )
     )
     throw err
   }
   request.logger.info(
-    { journeyId, uploadId, correlationId },
-    'Upload session opened'
+    ...documentsLogArguments(
+      { journeyId, uploadId, correlationId },
+      'Upload session opened'
+    )
   )
   return { uploadPath, uploadSession: correlationId }
 }
@@ -48,8 +53,10 @@ const sessionStillOpenToAFile = async (request, journeyId, correlationId) => {
   const { uploadStatus } = await documentUploadSessions.read(uploadId)
   if (!awaitsItsFile(uploadStatus)) {
     request.logger.info(
-      { journeyId, uploadId, correlationId, uploadStatus },
-      'Upload session has already taken a file, opening another'
+      ...documentsLogArguments(
+        { journeyId, uploadId, correlationId, uploadStatus },
+        'Upload session has already taken a file, opening another'
+      )
     )
     return undefined
   }
@@ -68,8 +75,10 @@ const sessionCarriedIn = async (request, journeyId) => {
     return await sessionStillOpenToAFile(request, journeyId, correlationId)
   } catch (err) {
     request.logger.warn(
-      { err, status: err.status, journeyId, correlationId },
-      'Could not read the upload session this page already opened, opening another'
+      ...documentsLogArguments(
+        { err, journeyId, correlationId },
+        'Could not read the upload session this page already opened, opening another'
+      )
     )
     return undefined
   }

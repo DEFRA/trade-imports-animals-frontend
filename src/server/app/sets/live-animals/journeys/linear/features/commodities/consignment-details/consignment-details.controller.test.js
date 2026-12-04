@@ -25,6 +25,7 @@ import {
   useStubbedJourney
 } from '../../../../../../../engine/test-support.js'
 import { HTTP_STATUS_BAD_REQUEST } from '../../../../../../../lib/http-status.js'
+import { messageNaming } from '../../../../../../../../common/helpers/logging/message-naming.js'
 import { dispatchPages } from '../../index.js'
 import { itSendsBackToWhereTheTraderCameFrom } from '../../../test-support.js'
 import { importReasonPage } from '../../import-reason/page.js'
@@ -127,19 +128,41 @@ const seedTwoSpeciesOfOneCommodity = () => ({
   ]
 })
 
-const expectRedirectedToCommodityQuestionLogged = (result, fields) =>
+const expectRedirectedToCommodityQuestionLogged = (
+  result,
+  { reason, ...details }
+) =>
   expectOneLogged(result.logger, {
     level: 'info',
-    fields: { journeyId: result.journeyId, ...fields },
-    message: 'Redirected to the commodity question'
+    fields: { event: { reference: result.journeyId, reason } },
+    message: messageNaming('Redirected to the commodity question', details)
   })
 
-const expectSettledRemovalLogged = ({ logger, journeyId }, fields) =>
+const expectSettledRemovalLogged = ({ logger, journeyId }, details) =>
   expectOneLogged(logger, {
     level: 'warn',
-    fields: { journeyId, ...fields },
-    message:
-      'A removal named an entry the selection no longer holds: the page is shown as it now stands'
+    fields: { event: { reference: journeyId } },
+    message: messageNaming(
+      'A removal named an entry the selection no longer holds: the page is shown as it now stands',
+      details
+    )
+  })
+
+const expectStoredAnswerShownLogged = (
+  { logger, journeyId },
+  { removedLine, survivingLine, questions }
+) =>
+  expectOneLogged(logger, {
+    level: 'warn',
+    fields: { event: { reference: journeyId } },
+    message: messageNaming(
+      'A removal post named no answer the page renders for a surviving line: its stored value is shown',
+      {
+        action: `remove-species:${lineKey(removedLine)}`,
+        lineKeys: [lineKey(survivingLine)],
+        questions
+      }
+    )
   })
 
 const SPECIES_REMOVAL_REFUSED = {
@@ -496,16 +519,10 @@ describe('#consignmentDetailsController — a removal keeps the numbers typed in
       lines.map((line) => valueRenderedFor(line, animalsQuestion))
     ).toEqual(['15', '', '21'])
     expect(valueRenderedFor(lines[1], packagesQuestion)).toBe('3')
-    expectOneLogged(result.logger, {
-      level: 'warn',
-      fields: {
-        journeyId: result.journeyId,
-        action: `remove-species:${lineKey(seed.commodityLines[2])}`,
-        lineKeys: [lineKey(seed.commodityLines[1])],
-        questions: ['numberOfAnimalsQuantity']
-      },
-      message:
-        'A removal post named no answer the page renders for a surviving line: its stored value is shown'
+    expectStoredAnswerShownLogged(result, {
+      removedLine: seed.commodityLines[2],
+      survivingLine: seed.commodityLines[1],
+      questions: ['numberOfAnimalsQuantity']
     })
   })
 
@@ -529,16 +546,10 @@ describe('#consignmentDetailsController — a removal keeps the numbers typed in
     const [line] = result.view.context.groups.flatMap((group) => group.lines)
     expect(valueRenderedFor(line, animalsQuestion)).toBe('12')
     expect(valueRenderedFor(line, packagesQuestion)).toBe('5')
-    expectOneLogged(result.logger, {
-      level: 'warn',
-      fields: {
-        journeyId: result.journeyId,
-        action: `remove-species:${lineKey(seed.commodityLines[0])}`,
-        lineKeys: [lineKey(seed.commodityLines[1])],
-        questions: ['numberOfPackages']
-      },
-      message:
-        'A removal post named no answer the page renders for a surviving line: its stored value is shown'
+    expectStoredAnswerShownLogged(result, {
+      removedLine: seed.commodityLines[0],
+      survivingLine: seed.commodityLines[1],
+      questions: ['numberOfPackages']
     })
   })
 })

@@ -127,8 +127,7 @@ export const requestMetrics = {
     register(server) {
       const publishesCallCounts = config.get('callCounts.metrics.enabled')
       logger.info(
-        { callCountsMetricsEnabled: publishesCallCounts },
-        'Request metrics registered'
+        `Request metrics registered, call-count metrics ${publishesCallCounts ? 'on' : 'off'}`
       )
       server.events.on(
         'response',

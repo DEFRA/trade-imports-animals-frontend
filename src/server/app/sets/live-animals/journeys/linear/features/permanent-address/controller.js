@@ -1,3 +1,5 @@
+import { journeyEventFields } from '../../../../../../../common/helpers/logging/log-fields.js'
+import { messageNaming } from '../../../../../../../common/helpers/logging/message-naming.js'
 import { pagePath } from '../../../../../../shared/paths.js'
 import { TEMPLATES } from '../../config.js'
 import * as state from '../../../../../../engine/index.js'
@@ -129,12 +131,14 @@ const noAnimalIdentifiedOnALineThatNeedsOne = (answers, evaluation) =>
 
 const logSkipped = (request, answers, evaluation) =>
   request.logger.info(
-    {
+    journeyEventFields({
       journeyId: request.params.journeyId,
-      reason: 'no-animal-needs-permanent-address',
-      commodityCodes: commodityCodesOf(linesOf(answers, evaluation))
-    },
-    'Permanent address skipped: no animal on this consignment needs a permanent address'
+      reason: 'no-animal-needs-permanent-address'
+    }),
+    messageNaming(
+      'Permanent address skipped: no animal on this consignment needs a permanent address',
+      { commodityCodes: commodityCodesOf(linesOf(answers, evaluation)) }
+    )
   )
 
 const redirectSkipping = (request, h, answers, evaluation, scope) => {
@@ -150,14 +154,15 @@ const logNoAddressableAnimal = (
   outcome
 ) =>
   request.logger.info(
-    {
+    journeyEventFields({
       journeyId: request.params.journeyId,
-      reason: emptyState.reason,
+      reason: emptyState.reason
+    }),
+    messageNaming(emptyState.messages[outcome], {
       commodityCodes: commodityCodesOf(
         linesNeedingPermanentAddress(answers, evaluation)
       )
-    },
-    emptyState.messages[outcome]
+    })
   )
 
 const get = async (request, h) => {

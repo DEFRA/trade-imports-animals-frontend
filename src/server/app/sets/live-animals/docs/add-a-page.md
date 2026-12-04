@@ -371,8 +371,7 @@ set-up in the test file:
     dispatch for a describe, and restores the stub records and clears the store
     before each test; it and `useBackendRecords` go on sibling describes, never
     nested
-  - `journeyRequest`, `stubH`, `recordingH` and `recordingLogger` build the
-    request, toolkit and logger
+  - `journeyRequest`, `stubH` and `recordingH` build the request and toolkit
   - `expectBackLinkIsPage` asserts the Back link is a page of the journey, and
     `expectBackLinkIsPath` asserts it is a given path, such as a page carrying
     the trail
@@ -397,6 +396,14 @@ set-up in the test file:
   - `expectOneRefusalLogged` asserts the logger holds exactly one refusal line
   - `expectOneSaveFallbackLogged` asserts it holds exactly one save fallback line
   - `expectRemovalRefusedLogged` asserts it holds exactly one refused removal line
+  - the logging test helpers, each exported by the module named. The logger keeps
+    each line as the ECS JSON CDP receives, and fails the test on a field CDP's
+    logging schema drops. From `common/test-helpers/ecs-log-lines.js`:
+    `recordingLogger` builds the logger and `ecsLine` builds one expected line.
+    From `engine/test-support.js`: `expectOneLogged` asserts a whole line;
+    `refusalLogLine` and `saveFallbackLogLine` build the expected refusal and
+    save fallback lines, which `expectOneRefusalLogged` and
+    `expectOneSaveFallbackLogged` assert
   - `loggedBackendRefusal(operation)` builds a 503 backend refusal the records
     adapter has already logged, the error a save failure is given
   - `useBackendRecords(setId)` registers the real records and the stub session

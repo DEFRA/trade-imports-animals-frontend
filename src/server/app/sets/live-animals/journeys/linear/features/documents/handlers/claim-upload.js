@@ -14,7 +14,9 @@ import {
   startsADocument
 } from '../form/payload.js'
 import { atDocumentCapacity } from '../contracts/max-documents.js'
+import { DOCUMENTS_REFUSAL } from '../contracts/documents-refusal.js'
 import { attachmentTypeFor } from '../../../../../../../shared/document-upload/upload-config.js'
+import { documentsLogArguments } from '../documents-log-arguments.js'
 
 const submittedForm = async (uploadId) => {
   const { form } = await documentUploadSessions.read(uploadId)
@@ -33,8 +35,10 @@ const callOrRefuse = async (request, ids, call) => {
     return { value: await call() }
   } catch (err) {
     request.logger.error(
-      { err, status: err.status, ...ids },
-      'Could not take on the returned upload'
+      ...documentsLogArguments(
+        { ...ids, err },
+        'Could not take on the returned upload'
+      )
     )
     return { takeOnFailed: true }
   }
@@ -60,6 +64,27 @@ const takeOn = async (request, ids, form, upload) => {
     : { entry }
 }
 
+const findRegisteredUpload = async (request, journeyId, correlationId) => {
+  const lookup = await callOrRefuse(
+    request,
+    { journeyId, uploadId: null, correlationId },
+    () => documentUploads.findByCorrelationId({ journeyId, correlationId })
+  )
+  if (!lookup.takeOnFailed && !lookup.value) {
+    request.logger.info(
+      ...documentsLogArguments(
+        {
+          journeyId,
+          correlationId,
+          reason: DOCUMENTS_REFUSAL.uploadNotRegistered
+        },
+        'Returned upload is not registered against this notification'
+      )
+    )
+  }
+  return lookup
+}
+
 /**
  * Takes on the document a returning browser just uploaded, or reports why not.
  *
@@ -74,20 +99,12 @@ const takeOn = async (request, ids, form, upload) => {
  */
 export const claimUpload = async (request, correlationId, pageState) => {
   const journeyId = pageState.journey.journeyId
-  const lookup = await callOrRefuse(
-    request,
-    { journeyId, uploadId: null, correlationId },
-    () => documentUploads.findByCorrelationId({ journeyId, correlationId })
-  )
+  const lookup = await findRegisteredUpload(request, journeyId, correlationId)
   if (lookup.takeOnFailed) {
     return lookup
   }
   const registered = lookup.value
   if (!registered) {
-    request.logger.info(
-      { journeyId, correlationId },
-      'Returned upload is not registered against this notification'
-    )
     return null
   }
 
@@ -104,8 +121,10 @@ export const claimUpload = async (request, correlationId, pageState) => {
 
   if (!startsADocument(form) && !addsAnother) {
     request.logger.info(
-      { ...ids, saveChoice },
-      'Returned upload left unclaimed: no document was started'
+      ...documentsLogArguments(
+        { ...ids, saveChoice },
+        'Returned upload left unclaimed: no document was started'
+      )
     )
     return { unclaimed: true, saveChoice, addsAnother }
   }
@@ -113,8 +132,10 @@ export const claimUpload = async (request, correlationId, pageState) => {
   const values = documentFromPayload(form)
   if (atDocumentCapacity(pageState.documents)) {
     request.logger.info(
-      ids,
-      'Returned upload refused: the notification is at its document capacity'
+      ...documentsLogArguments(
+        { ...ids, reason: DOCUMENTS_REFUSAL.atDocumentCapacity },
+        'Returned upload refused: the notification is at its document capacity'
+      )
     )
     return { values, summaryErrors: capacityExceededError() }
   }
@@ -138,6 +159,11 @@ export const claimUpload = async (request, correlationId, pageState) => {
   if (taken.takeOnFailed) {
     return taken
   }
-  request.logger.info({ ...ids, saveChoice }, 'Took on the returned upload')
+  request.logger.info(
+    ...documentsLogArguments(
+      { ...ids, saveChoice },
+      'Took on the returned upload'
+    )
+  )
   return { ...taken, saveChoice, addsAnother }
 }

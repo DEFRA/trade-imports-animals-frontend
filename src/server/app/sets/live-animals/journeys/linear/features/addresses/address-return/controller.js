@@ -10,6 +10,8 @@ import * as kit from '../../../../../../../shared/kit.js'
 import { pageRouteOptions } from '../../../../../../../shared/kit.js'
 import { isRecoverableBackendError } from '../../../../../../../services/persistence/records/errors.js'
 import { organisationIdOf } from '../../../../../../../../common/helpers/organisation-id.js'
+import { journeyEventFields } from '../../../../../../../../common/helpers/logging/log-fields.js'
+import { messageNaming } from '../../../../../../../../common/helpers/logging/message-naming.js'
 import {
   ADDRESS_LANDING,
   ADDRESS_LANDING_PARAM,
@@ -42,14 +44,17 @@ const logAndRefuse = (
   message
 ) => {
   request.logger.warn(
-    { journeyId, fulfilmentId, landing, partyId, reason },
-    'Address return refused'
+    journeyEventFields({ journeyId, reason }),
+    messageNaming('Address return refused', { fulfilmentId, landing, partyId })
   )
   return Boom.badRequest(message)
 }
 
-const logLanding = (request, fields) => {
-  request.logger.info(fields, 'Returned from the address book')
+const logLanding = (request, { journeyId, ...details }) => {
+  request.logger.info(
+    journeyEventFields({ journeyId }),
+    messageNaming('Returned from the address book', details)
+  )
 }
 
 const validLandingOf = (request, returned) => {
@@ -82,7 +87,7 @@ const readReturnedAddress = async (
   request,
   { journeyId, party, addressId }
 ) => {
-  const logged = { journeyId, partyId: party.id, addressId }
+  const namedIds = { partyId: party.id, addressId }
   try {
     const chosen = await chosenPartyFor(
       organisationIdOf(request),
@@ -93,8 +98,11 @@ const readReturnedAddress = async (
       return { chosen }
     }
     request.logger.info(
-      { ...logged, reason: 'address-not-found' },
-      'Returned address not found, party page shown again'
+      journeyEventFields({ journeyId, reason: 'address-not-found' }),
+      messageNaming(
+        'Returned address not found, party page shown again',
+        namedIds
+      )
     )
     return { handshakeError: 'not-found' }
   } catch (error) {
@@ -102,8 +110,11 @@ const readReturnedAddress = async (
       throw error
     }
     request.logger.warn(
-      { ...logged, err: error },
-      'Returned address could not be read, party page shown again'
+      { err: error, ...journeyEventFields({ journeyId }) },
+      messageNaming(
+        'Returned address could not be read, party page shown again',
+        namedIds
+      )
     )
     return { handshakeError: 'unavailable' }
   }

@@ -1,4 +1,6 @@
+import { ecsLine } from '../../../../../../../common/test-helpers/ecs-log-lines.js'
 import { randomUUID } from 'node:crypto'
+import { expect } from 'vitest'
 
 import { store } from '../../../../../../engine/store.js'
 import {
@@ -15,6 +17,12 @@ import {
   ALLOWED_MIME_TYPES,
   MAX_FILE_SIZE_BYTES
 } from '../../../../../../shared/document-upload/upload-config.js'
+import {
+  journeyEventFields,
+  responseStatusFields,
+  uploadFields
+} from '../../../../../../../common/helpers/logging/log-fields.js'
+import { messageNaming } from '../../../../../../../common/helpers/logging/message-naming.js'
 
 export const documentsPageHandler = getHandlerEndingWith(documents, page.slug)
 
@@ -31,15 +39,6 @@ export const addDocumentSubmission = (overrides = {}) => ({
   ...overrides
 })
 
-/**
- * Opens an upload session against a notification, records what the add-a-document form submitted
- * to it and reports the handle the browser returns with.
- *
- * @param {object} upload - the upload to stand up
- * @param {string} upload.journeyId - the notification the upload belongs to
- * @param {object} upload.submission - the submitted fields, `file` as an annotated multipart entry
- * @returns {Promise<{correlationId: string, uploadId: string}>} the handle and the session it opened
- */
 export const submitUploadForJourney = async ({ journeyId, submission }) => {
   const correlationId = randomUUID()
   const { uploadId } = await documentUploadSessions.open({
@@ -55,13 +54,6 @@ export const submitUploadForJourney = async ({ journeyId, submission }) => {
   return { correlationId, uploadId }
 }
 
-/**
- * Drives the documents page the way the upload service returns the browser to it: the submitted
- * form readable from the session it was posted to, and the correlation handle in the query.
- *
- * @param {object} [options] - `driveHandler` options, plus `submission` for what the form posted
- * @returns {Promise<object>} what `driveHandler` reports, plus the session's `uploadId`
- */
 export const driveReturnFromUpload = async ({
   submission = addDocumentSubmission(),
   query = {},
@@ -79,3 +71,53 @@ export const driveReturnFromUpload = async ({
   })
   return { ...result, uploadId }
 }
+
+export const loggedErrorOf = (err) => ({
+  type: err.name,
+  message: err.message,
+  stack_trace: expect.any(String),
+  ...(err.code === undefined ? {} : { code: err.code })
+})
+
+const escapeRegExp = (text) =>
+  text.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)
+
+export const ANY_CORRELATION_ID = Symbol('any correlation id')
+
+export const messageForAnyCorrelationId = (message, details = {}) => {
+  const named = escapeRegExp(
+    messageNaming(message, { correlationId: ANY_CORRELATION_ID, ...details })
+  )
+  const anyId = named.replace(
+    escapeRegExp(String(ANY_CORRELATION_ID)),
+    String.raw`\S+`
+  )
+  return expect.stringMatching(new RegExp(`^${anyId}$`))
+}
+
+export const documentsLineFields = ({
+  level,
+  message,
+  journeyId,
+  reason,
+  uploadId,
+  uploadStatus,
+  err,
+  status,
+  correlationId,
+  ...details
+}) => ({
+  level,
+  message:
+    correlationId === ANY_CORRELATION_ID
+      ? messageForAnyCorrelationId(message, details)
+      : messageNaming(message, { correlationId, ...details }),
+  fields: {
+    ...(err === undefined ? {} : { error: loggedErrorOf(err) }),
+    ...responseStatusFields(status),
+    ...journeyEventFields({ journeyId, reason }),
+    ...uploadFields({ uploadId, uploadStatus })
+  }
+})
+
+export const documentsLine = (upload) => ecsLine(documentsLineFields(upload))

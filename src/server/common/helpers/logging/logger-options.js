@@ -2,6 +2,7 @@ import { ecsFormat } from '@elastic/ecs-pino-format'
 import { getTraceId } from '@defra/hapi-tracing'
 import { stdSerializers } from 'pino'
 
+import { responseStatusFields } from './log-fields.js'
 import { config } from '../../../../config/config.js'
 
 const logConfig = config.get('log')
@@ -24,17 +25,28 @@ const errorFieldsOf = (err, ecsError) => {
   }
 }
 
+const withErrorFields = ({ err: _err, ...ecsFields }, err) => {
+  if (err instanceof Error) {
+    return { ...ecsFields, error: errorFieldsOf(err, ecsFields.error) }
+  }
+  const message = typeof err === 'string' ? err : JSON.stringify(err)
+  return { ...ecsFields, error: { message } }
+}
+
 const ecsOptions = () => {
   const options = ecsFormat({
     serviceVersion: config.get('serviceVersion'),
     serviceName: config.get('serviceName')
   })
   const formatEcsFields = options.formatters.log
-  const formatFields = (fields) => {
-    const ecsFields = formatEcsFields(fields)
-    return fields.err instanceof Error
-      ? { ...ecsFields, error: errorFieldsOf(fields.err, ecsFields.error) }
-      : ecsFields
+  const formatFields = ({ res, responseTime, tags: _tags, ...fields }) => {
+    const ecsFields = {
+      ...formatEcsFields(fields),
+      ...responseStatusFields(res?.statusCode, responseTime)
+    }
+    return fields.err === undefined
+      ? ecsFields
+      : withErrorFields(ecsFields, fields.err)
   }
   return {
     ...options,
@@ -49,7 +61,6 @@ const optionsForFormat = {
 
 export const loggerOptions = {
   enabled: logConfig.enabled,
-  ignorePaths: ['/health'],
   redact: {
     paths: logConfig.redact,
     remove: true

@@ -197,7 +197,7 @@ describe('real records adapter — canonical fulfilment boundary', () => {
     }
   )
 
-  it('Should log one warn line with the journey as event.reference and the organisation as a field when the fulfilment GET returns 403', async () => {
+  it('Should log one warn line with the journey as event.reference, the organisation in the message and the status as http.response.status_code, when the fulfilment GET returns 403', async () => {
     fetchMocker.mockResponse('Forbidden', { status: 403 })
 
     const loaded = await asDefaultOrganisation(() =>
@@ -209,8 +209,8 @@ describe('real records adapter — canonical fulfilment boundary', () => {
       {
         ...ECS_PLATFORM_FIELDS,
         'log.level': 'warn',
-        message: 'Backend refused fulfilment read for the organisation',
-        organisationId: DEFAULT_TEST_ORG,
+        message: `Backend refused fulfilment read for organisationId ${DEFAULT_TEST_ORG}`,
+        http: { response: { status_code: 403 } },
         event: { reference: journeyId }
       }
     ])
@@ -235,7 +235,7 @@ describe('real records adapter — set category', () => {
     fetchMocker.resetMocks()
   })
 
-  it('Should answer another set notification as not found and log one warn line with the stored category and the requesting set', async () => {
+  it('Should answer another set notification as not found and log one warn line with the journey as event.reference and the organisation, stored category and requesting set in the message', async () => {
     fetchMocker.mockResponse(
       JSON.stringify(canonical({ category: GERMINAL_PRODUCTS_CATEGORY }))
     )
@@ -249,17 +249,13 @@ describe('real records adapter — set category', () => {
       {
         ...ECS_PLATFORM_FIELDS,
         'log.level': 'warn',
-        message:
-          'Backend returned a notification of another set, answered as not found',
-        organisationId: DEFAULT_TEST_ORG,
-        category: GERMINAL_PRODUCTS_CATEGORY,
-        setId: LIVE_ANIMALS_CATEGORY,
+        message: `Backend returned a notification of another set, answered as not found for organisationId ${DEFAULT_TEST_ORG}, category ${GERMINAL_PRODUCTS_CATEGORY}, setId ${LIVE_ANIMALS_CATEGORY}`,
         event: { reference: journeyId }
       }
     ])
   })
 
-  it('Should answer a live animals notification as not found inside the germinal products set and log one warn line with the stored category and the requesting set', async () => {
+  it('Should answer a live animals notification as not found inside the germinal products set and log one warn line with the journey as event.reference and the organisation, stored category and requesting set in the message', async () => {
     fetchMocker.mockResponse(
       JSON.stringify(canonical({ category: LIVE_ANIMALS_CATEGORY }))
     )
@@ -273,11 +269,7 @@ describe('real records adapter — set category', () => {
       {
         ...ECS_PLATFORM_FIELDS,
         'log.level': 'warn',
-        message:
-          'Backend returned a notification of another set, answered as not found',
-        organisationId: DEFAULT_TEST_ORG,
-        category: LIVE_ANIMALS_CATEGORY,
-        setId: GERMINAL_PRODUCTS_CATEGORY,
+        message: `Backend returned a notification of another set, answered as not found for organisationId ${DEFAULT_TEST_ORG}, category ${LIVE_ANIMALS_CATEGORY}, setId ${GERMINAL_PRODUCTS_CATEGORY}`,
         event: { reference: journeyId }
       }
     ])

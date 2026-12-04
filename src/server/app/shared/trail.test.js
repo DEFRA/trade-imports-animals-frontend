@@ -19,7 +19,6 @@ import {
 } from './trail.js'
 
 const HREF = '/n/j-1/a'
-const ORIGIN_ROUTE_PATH = '/notifications/{journeyId}/origin'
 const REFUSED_RETURN = '//evil.example'
 const OVERVIEW_THEN_ORIGIN = 'overview,origin'
 const IMPORT_REASON_SLUG = 'import-reason'
@@ -127,11 +126,8 @@ describe('#carryTrail', () => {
     expect(carryTrail(request, HREF)).toBe(HREF)
     expectOneLogged(request.logger, {
       level: 'warn',
-      fields: expect.objectContaining({
-        journeyId: 'j-1',
-        trail: 'https://elsewhere.test'
-      }),
-      message: UNRECOGNISED_TRAIL_MESSAGE
+      fields: { event: { reference: 'j-1' } },
+      message: `${UNRECOGNISED_TRAIL_MESSAGE} for trail https://elsewhere.test`
     })
   })
 })
@@ -206,27 +202,41 @@ describe('#trailBackLink', () => {
   })
 
   it.each([
-    ['an unknown place', 'not-a-place'],
-    ['an absolute URL', 'https://elsewhere.test/x'],
-    ['an unknown place beneath a known one', 'not-a-place,origin'],
-    ['an empty trail', '']
-  ])('Should go to the fallback and log once for %s', (_description, trail) => {
-    const request = trailRequest(trail, {
-      route: { path: ORIGIN_ROUTE_PATH }
-    })
+    [
+      'an unknown place',
+      'not-a-place',
+      `${UNRECOGNISED_TRAIL_MESSAGE} for trail not-a-place, fallback /fallback`
+    ],
+    [
+      'an absolute URL',
+      'https://elsewhere.test/x',
+      `${UNRECOGNISED_TRAIL_MESSAGE} for trail https://elsewhere.test/x, fallback /fallback`
+    ],
+    [
+      'an unknown place beneath a known one',
+      'not-a-place,origin',
+      `${UNRECOGNISED_TRAIL_MESSAGE} for trail not-a-place,origin, fallback /fallback`
+    ],
+    [
+      'an empty trail',
+      '',
+      `${UNRECOGNISED_TRAIL_MESSAGE} for fallback /fallback`
+    ]
+  ])(
+    'Should go to the fallback and log once for %s',
+    (_description, trail, message) => {
+      const request = trailRequest(trail)
 
-    expect(trailBackLink(request, { fallback: '/fallback' })).toBe('/fallback')
-    expectOneLogged(request.logger, {
-      level: 'warn',
-      fields: {
-        journeyId: 'j-1',
-        route: ORIGIN_ROUTE_PATH,
-        trail,
-        fallback: '/fallback'
-      },
-      message: UNRECOGNISED_TRAIL_MESSAGE
-    })
-  })
+      expect(trailBackLink(request, { fallback: '/fallback' })).toBe(
+        '/fallback'
+      )
+      expectOneLogged(request.logger, {
+        level: 'warn',
+        fields: { event: { reference: 'j-1' } },
+        message
+      })
+    }
+  )
 
   it('Should go to the fallback for a trail given more than once', () => {
     expect(
@@ -290,7 +300,6 @@ describe('#readReturnMarker — the page a request says it came from', () => {
   const markerRequest = (query, overrides = {}) =>
     journeyRequest('j-1', {
       query,
-      route: { path: ORIGIN_ROUTE_PATH },
       ...overrides
     })
 
@@ -317,12 +326,8 @@ describe('#readReturnMarker — the page a request says it came from', () => {
     expect(readReturnMarker(request, allowedSlugs)).toEqual({})
     expectOneLogged(request.logger, {
       level: 'warn',
-      fields: {
-        journeyId: 'j-1',
-        route: ORIGIN_ROUTE_PATH,
-        received: REFUSED_RETURN
-      },
-      message: REFUSED_MARKER_MESSAGE
+      fields: { event: { reference: 'j-1' } },
+      message: `${REFUSED_MARKER_MESSAGE} for received ${REFUSED_RETURN}`
     })
   })
 
@@ -340,7 +345,9 @@ describe('#readReturnMarker — the page a request says it came from', () => {
 
     readReturnMarker(request, allowedSlugs)
 
-    expect(request.logger.entries[0].fields.received).toBe('x'.repeat(200))
+    expect(request.logger.entries[0].message).toBe(
+      `${REFUSED_MARKER_MESSAGE} for received ${'x'.repeat(200)}`
+    )
   })
 
   it('Should log an unrecognised trail and a refused marker on one request once each', () => {
@@ -353,8 +360,8 @@ describe('#readReturnMarker — the page a request says it came from', () => {
     readReturnMarker(request, allowedSlugs)
 
     expect(request.logger.entries.map(({ message }) => message)).toEqual([
-      UNRECOGNISED_TRAIL_MESSAGE,
-      REFUSED_MARKER_MESSAGE
+      `${UNRECOGNISED_TRAIL_MESSAGE} for trail not-a-place`,
+      `${REFUSED_MARKER_MESSAGE} for received ${REFUSED_RETURN}`
     ])
   })
 })

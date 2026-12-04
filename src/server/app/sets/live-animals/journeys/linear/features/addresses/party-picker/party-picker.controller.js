@@ -11,6 +11,8 @@ import { copy as sharedEn } from '../../../../../../../shared/copy.en.js'
 import { copy as sharedCy } from '../../../../../../../shared/copy.cy.js'
 import * as addressBook from '../../../../../../../services/address-book/index.js'
 import { organisationIdOf } from '../../../../../../../../common/helpers/organisation-id.js'
+import { journeyEventFields } from '../../../../../../../../common/helpers/logging/log-fields.js'
+import { messageNaming } from '../../../../../../../../common/helpers/logging/message-naming.js'
 import { isStubMode } from '../../../../../../../../common/services/mode.js'
 import { FIRST_PAGE, pageAskedFor } from '../../../../../../../shared/paging.js'
 import {
@@ -43,13 +45,11 @@ const resultsPageToOpen = (request, party, requestedPage) => {
   }
   if (requestedPage !== undefined) {
     request.logger.info(
-      {
-        journeyId: request.params.journeyId,
-        partyId: party.id,
-        requestedPage,
-        servedPage: FIRST_PAGE
-      },
-      'Address picker page is not a page number, serving the first page'
+      journeyEventFields({ journeyId: request.params.journeyId }),
+      messageNaming(
+        'Address picker page is not a page number, serving the first page',
+        { partyId: party.id, requestedPage, servedPage: FIRST_PAGE }
+      )
     )
   }
   return FIRST_PAGE
@@ -78,13 +78,11 @@ const render = async (
   const page = servedPageOf(requestedPage, found.length)
   if (page !== requestedPage) {
     request.logger.info(
-      {
-        journeyId: journey.journeyId,
-        partyId: party.id,
-        requestedPage,
-        servedPage: page
-      },
-      'Address picker page is past the last page, serving the last page'
+      journeyEventFields({ journeyId: journey.journeyId }),
+      messageNaming(
+        'Address picker page is past the last page, serving the last page',
+        { partyId: party.id, requestedPage, servedPage: page }
+      )
     )
   }
   const selected = await chosenPartyFor(
@@ -206,8 +204,11 @@ const post = (party) => async (request, h) => {
 
   if (!selectedId) {
     request.logger.info(
-      { journeyId: request.params.journeyId, partyId: party.id },
-      'Address picker saved with no address chosen, nothing committed'
+      journeyEventFields({ journeyId: request.params.journeyId }),
+      messageNaming(
+        'Address picker saved with no address chosen, nothing committed',
+        { partyId: party.id }
+      )
     )
     return h.redirect(savedTarget(request))
   }

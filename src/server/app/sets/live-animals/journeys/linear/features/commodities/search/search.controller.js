@@ -1,3 +1,5 @@
+import { journeyEventFields } from '../../../../../../../../common/helpers/logging/log-fields.js'
+import { messageNaming } from '../../../../../../../../common/helpers/logging/message-naming.js'
 import Boom from '@hapi/boom'
 
 import { TEMPLATES } from '../../../config.js'
@@ -122,8 +124,11 @@ const searchAndStoreRows = async (
 const logDroppedKeys = (request, { droppedKeys }) => {
   if (droppedKeys.length > 0) {
     request.logger.warn(
-      { journeyId: request.params.journeyId, droppedKeys },
-      'Commodity choices not in the stored search rows were dropped'
+      journeyEventFields({ journeyId: request.params.journeyId }),
+      messageNaming(
+        'Commodity choices not in the stored search rows were dropped',
+        { droppedKeys }
+      )
     )
   }
 }

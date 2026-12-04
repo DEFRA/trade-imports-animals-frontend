@@ -123,26 +123,18 @@ describe('delete notification routes', () => {
     await get(getRequest, stubH())
     await post(postRequest, stubH())
 
-    expectOneLogged(getRequest.logger, {
+    const deleteRefusedLine = {
       level: 'info',
       fields: {
-        setId: SET_ID,
-        journeyId: journey.journeyId,
-        status: DELETED,
-        refusal: DELETE_REFUSAL.notDeletable
+        event: {
+          reference: journey.journeyId,
+          reason: DELETE_REFUSAL.notDeletable
+        }
       },
-      message: DELETE_REFUSED_MESSAGE
-    })
-    expectOneLogged(postRequest.logger, {
-      level: 'info',
-      fields: {
-        setId: SET_ID,
-        journeyId: journey.journeyId,
-        status: DELETED,
-        refusal: DELETE_REFUSAL.notDeletable
-      },
-      message: DELETE_REFUSED_MESSAGE
-    })
+      message: `${DELETE_REFUSED_MESSAGE} for status ${DELETED}, setId ${SET_ID}`
+    }
+    expectOneLogged(getRequest.logger, deleteRefusedLine)
+    expectOneLogged(postRequest.logger, deleteRefusedLine)
   })
 
   it('Should open the notification list without the deleted banner and log the refusal once when no journey is found to delete', async () => {
@@ -159,11 +151,12 @@ describe('delete notification routes', () => {
     expectOneLogged(request.logger, {
       level: 'info',
       fields: {
-        setId: SET_ID,
-        journeyId: journey.journeyId,
-        refusal: DELETE_REFUSAL.journeyNotFound
+        event: {
+          reference: journey.journeyId,
+          reason: DELETE_REFUSAL.journeyNotFound
+        }
       },
-      message: DELETE_REFUSED_MESSAGE
+      message: `${DELETE_REFUSED_MESSAGE} for setId ${SET_ID}`
     })
   })
 

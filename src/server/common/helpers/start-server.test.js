@@ -14,7 +14,10 @@ import { statusCodes } from '../constants/status-codes.js'
 import { mockOidcConfig } from '../test-helpers/mock-oidc-config.js'
 import { restoreConfigAfterEach } from '../test-helpers/restore-config-after-each.js'
 import { config } from '../../../config/config.js'
-import { recordEcsLogLines } from '../test-helpers/ecs-log-lines.js'
+import {
+  ECS_PLATFORM_FIELDS,
+  recordEcsLogLines
+} from '../test-helpers/ecs-log-lines.js'
 
 vi.mock('../../../auth/get-oidc-config.js', () => ({
   getOidcConfig: vi.fn(() => Promise.resolve(mockOidcConfig))
@@ -92,7 +95,28 @@ describe('#startServer', () => {
           'Wreck plain-HTTP calls use the retrying keep-alive agent'
         )
       ).toEqual([
-        expect.objectContaining({ 'log.level': 'info', keepAliveAgent: true })
+        {
+          ...ECS_PLATFORM_FIELDS,
+          'log.level': 'info',
+          message: 'Wreck plain-HTTP calls use the retrying keep-alive agent'
+        }
+      ])
+    })
+  })
+
+  describe('When the server stops', () => {
+    const ecsLog = recordEcsLogLines()
+
+    test('writes one whole schema-clean line saying so', async () => {
+      const server = await startServer()
+      await server.stop({ timeout: 0 })
+
+      expect(ecsLog.linesWithMessage('Server stopped')).toEqual([
+        {
+          ...ECS_PLATFORM_FIELDS,
+          'log.level': 'info',
+          message: 'Server stopped'
+        }
       ])
     })
   })
@@ -111,13 +135,12 @@ describe('#startServer', () => {
         'HTTP proxy configured; Wreck keeps its own agent'
       )
       expect(lines).toEqual([
-        expect.objectContaining({
+        {
+          ...ECS_PLATFORM_FIELDS,
           'log.level': 'info',
-          keepAliveAgent: false,
-          reason: 'httpProxy'
-        })
+          message: 'HTTP proxy configured; Wreck keeps its own agent'
+        }
       ])
-      expect(JSON.stringify(lines)).not.toContain('proxy.test')
     })
   })
 

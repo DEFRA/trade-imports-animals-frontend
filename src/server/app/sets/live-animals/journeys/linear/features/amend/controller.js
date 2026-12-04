@@ -1,3 +1,4 @@
+import { journeyLogArguments } from '../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import {
   dashboardPath,
   pagePath,
@@ -40,24 +41,28 @@ const render = (h, journey, { recoverableError = false } = {}) =>
 
 const redirectNotStarted = (request, h, journeyId) => {
   request.logger.info(
-    {
-      setId: currentSetId(),
-      journeyId,
-      refusal: AMEND_REFUSAL.notStarted
-    },
-    'Amend refused'
+    ...journeyLogArguments(
+      {
+        journeyId,
+        reason: AMEND_REFUSAL.notStarted,
+        setId: currentSetId()
+      },
+      'Amend refused'
+    )
   )
   return h.redirect(dashboardPath())
 }
 
 const redirectStarted = (request, h, started) => {
   request.logger.info(
-    {
-      setId: currentSetId(),
-      journeyId: started.journeyId,
-      organisationId: organisationIdOf(request)
-    },
-    'Amendment started'
+    ...journeyLogArguments(
+      {
+        journeyId: started.journeyId,
+        setId: currentSetId(),
+        organisationId: organisationIdOf(request)
+      },
+      'Amendment started'
+    )
   )
   return h.redirect(
     kit.withTrail(pagePath(started.journeyId, kit.CYA_SLUG), [

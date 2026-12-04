@@ -1,3 +1,5 @@
+import { journeyEventFields } from '../../../../../../../common/helpers/logging/log-fields.js'
+import { messageNaming } from '../../../../../../../common/helpers/logging/message-naming.js'
 import { pagePath } from '../../../../../../shared/paths.js'
 import * as state from '../../../../../../engine/index.js'
 import * as kit from '../../../../../../shared/kit.js'
@@ -19,14 +21,14 @@ export const redirectUnlessOwnTransporterType = async (
     return undefined
   }
   request.logger.info(
-    {
+    journeyEventFields({
       journeyId: journey.journeyId,
-      route: request.route?.path,
-      reason: 'not-own-transporter-type',
+      reason: 'not-own-transporter-type'
+    }),
+    messageNaming(OWN_TRANSPORTER_TYPE_REDIRECT_MESSAGE, {
       transporterType,
       storedTransporterType: intendedTransporterType ?? 'none'
-    },
-    OWN_TRANSPORTER_TYPE_REDIRECT_MESSAGE
+    })
   )
   return h.redirect(
     kit.carryTrail(

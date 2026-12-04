@@ -2,6 +2,7 @@ import Joi from 'joi'
 
 import { pageRoutePath } from '../../../../../../shared/paths.js'
 import { TEMPLATES } from '../../config.js'
+import { documentsLogArguments } from './documents-log-arguments.js'
 import * as state from '../../../../../../engine/index.js'
 import {
   HTTP_STATUS_BAD_REQUEST,
@@ -15,6 +16,7 @@ import { copy as sharedEn } from '../../../../../../shared/copy.en.js'
 import { copy as sharedCy } from '../../../../../../shared/copy.cy.js'
 import { documentUploads } from '../../../../../../services/document-uploads/index.js'
 import { atDocumentCapacity } from './contracts/max-documents.js'
+import { DOCUMENTS_REFUSAL } from './contracts/documents-refusal.js'
 import { isRemoveAction, removeIndexOf } from './contracts/remove-action.js'
 import { UPLOAD_ID_PATTERN, ownsUpload } from './contracts/upload-id.js'
 import { copy as en } from './copy/copy.en.js'
@@ -63,8 +65,10 @@ const addFormSessionFields = async (request, journeyId) => {
     return await addFormSession(request, journeyId)
   } catch (err) {
     request.logger.error(
-      { err, status: err.status, journeyId },
-      'Could not open an upload session'
+      ...documentsLogArguments(
+        { err, journeyId },
+        'Could not open an upload session'
+      )
     )
     return {}
   }
@@ -117,13 +121,15 @@ const saveClaimedEntry = (request, h, pageState, entry, correlationId) =>
     },
     async (err) => {
       request.logger.error(
-        {
-          err,
-          journeyId: pageState.journey.journeyId,
-          uploadId: entry.uploadId,
-          correlationId
-        },
-        'Took on the returned upload but could not save the document'
+        ...documentsLogArguments(
+          {
+            err,
+            journeyId: pageState.journey.journeyId,
+            uploadId: entry.uploadId,
+            correlationId
+          },
+          'Took on the returned upload but could not save the document'
+        )
       )
       return renderAfterServiceFailure(request, h, pageState, EMPTY_FORM, {
         unsavedDocument: { uploadId: entry.uploadId, correlationId }
@@ -184,8 +190,10 @@ const getFile = async (request, h) => {
   const { journeyId, uploadId } = request.params
   if (!ownsUpload(answers, evaluation, uploadId)) {
     request.logger.info(
-      { journeyId, uploadId },
-      'Document file refused: upload not held by the journey'
+      ...documentsLogArguments(
+        { journeyId, uploadId, reason: DOCUMENTS_REFUSAL.uploadNotHeld },
+        'Document file refused: upload not held by the journey'
+      )
     )
     return h.response().code(HTTP_STATUS_NOT_FOUND)
   }
@@ -251,8 +259,14 @@ const postRemove = async (request, h, index, { retryUploadId = null } = {}) => {
     : index
   if (retryUploadId && retryIndex === -1) {
     request.logger.info(
-      { journeyId: request.params.journeyId, index, uploadId: retryUploadId },
-      'Document already removed: saving the notification without it'
+      ...documentsLogArguments(
+        {
+          journeyId: request.params.journeyId,
+          uploadId: retryUploadId,
+          index
+        },
+        'Document already removed: saving the notification without it'
+      )
     )
     return retryProjectionSave(request, h, pageState, {
       index,
@@ -263,8 +277,14 @@ const postRemove = async (request, h, index, { retryUploadId = null } = {}) => {
   const entry = documentAt(pageState.answers, pageState.evaluation, retryIndex)
   if (!entry) {
     request.logger.info(
-      { journeyId: request.params.journeyId, index },
-      'Document removal refused: no document at the index'
+      ...documentsLogArguments(
+        {
+          journeyId: request.params.journeyId,
+          reason: DOCUMENTS_REFUSAL.noDocumentAtIndex,
+          index
+        },
+        'Document removal refused: no document at the index'
+      )
     )
     return h.response().code(HTTP_STATUS_BAD_REQUEST)
   }
@@ -274,12 +294,14 @@ const postRemove = async (request, h, index, { retryUploadId = null } = {}) => {
       await documentUploads.remove(entry.uploadId)
     } catch (err) {
       request.logger.warn(
-        {
-          journeyId: request.params.journeyId,
-          uploadId: entry.uploadId,
-          err
-        },
-        'Document not removed: upload service failed, document kept'
+        ...documentsLogArguments(
+          {
+            err,
+            journeyId: request.params.journeyId,
+            uploadId: entry.uploadId
+          },
+          'Document not removed: upload service failed, document kept'
+        )
       )
       return backToPage(request, h)
     }
@@ -307,7 +329,7 @@ const continueToNextPage = async (request, h, pageState, saveChoice) =>
 const renderRejectedDocumentRefusal = async (request, h, pageState) => {
   kit.logRefusal(request, {
     fieldErrors: { documents: copy.errors.someRejected },
-    reason: 'scan-rejected',
+    reason: DOCUMENTS_REFUSAL.scanRejected,
     rejectedScans: rejectedScans(pageState.documents)
   })
   return (
@@ -328,7 +350,7 @@ const leavePage = async (request, h, saveChoice) => {
   const unsaved = await unsavedClaimedUpload(request, pageState)
   if (unsaved.uploadId) {
     kit.logRefusal(request, {
-      reason: 'document-taken-on-but-not-listed',
+      reason: DOCUMENTS_REFUSAL.documentTakenOnButNotListed,
       uploadId: unsaved.uploadId,
       correlationId: unsaved.correlationId
     })
@@ -348,8 +370,10 @@ const refuseUnaddedDocument = async (request, h, payload) => {
   const addForm = await addFormSessionFields(request, journeyId)
   if (atDocumentCapacity(pageState.documents)) {
     request.logger.info(
-      { journeyId },
-      'Continue refused: the notification is at its document capacity'
+      ...documentsLogArguments(
+        { journeyId, reason: DOCUMENTS_REFUSAL.atDocumentCapacity },
+        'Continue refused: the notification is at its document capacity'
+      )
     )
     return (
       await render(request, h, pageState, values, {
@@ -374,8 +398,10 @@ const refuseUnaddedDocument = async (request, h, payload) => {
 const retryTakingOnTheUpload = async (request, h, correlationId) => {
   const pageState = await loadPage(request, h)
   request.logger.info(
-    { journeyId: pageState.journey.journeyId, correlationId },
-    'Taking on the returned upload again, to save the document it was taken on for'
+    ...documentsLogArguments(
+      { journeyId: pageState.journey.journeyId, correlationId },
+      'Taking on the returned upload again, to save the document it was taken on for'
+    )
   )
   return claimReturnedUpload(request, h, pageState, correlationId)
 }
