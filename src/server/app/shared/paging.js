@@ -1,3 +1,6 @@
+import { journeyEventFields } from '../../common/helpers/logging/log-fields.js'
+import { messageNaming } from '../../common/helpers/logging/message-naming.js'
+
 export const FIRST_PAGE = 1
 
 const A_WHOLE_NUMBER = /^\d+$/
@@ -10,11 +13,42 @@ export const pageAskedFor = (value) => {
   return asked >= FIRST_PAGE ? asked : undefined
 }
 
+const logPageServed = (
+  { logger, journeyId, details, message },
+  requestedPage,
+  servedPage
+) =>
+  logger.info(
+    journeyEventFields({ journeyId }),
+    messageNaming(message, { ...details, requestedPage, servedPage })
+  )
+
+export const pageAskedForLoggingInvalid = (requestedValue, logging) => {
+  const asked = pageAskedFor(requestedValue)
+  if (asked === undefined && requestedValue !== undefined) {
+    logPageServed(logging, requestedValue, FIRST_PAGE)
+  }
+  return asked
+}
+
 export const pageCountOf = (foundCount, pageSize) =>
   Math.max(FIRST_PAGE, Math.ceil(foundCount / pageSize))
 
 export const servedPageOf = (requestedPage, foundCount, pageSize) =>
   Math.min(requestedPage, pageCountOf(foundCount, pageSize))
+
+export const servedPageLoggingClamp = (
+  requestedPage,
+  foundCount,
+  pageSize,
+  logging
+) => {
+  const served = servedPageOf(requestedPage, foundCount, pageSize)
+  if (served !== requestedPage) {
+    logPageServed(logging, requestedPage, served)
+  }
+  return served
+}
 
 export const itemsOnPage = (items, page, pageSize) => {
   const from = (page - FIRST_PAGE) * pageSize

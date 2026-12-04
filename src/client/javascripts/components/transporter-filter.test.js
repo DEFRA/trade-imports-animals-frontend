@@ -10,9 +10,13 @@ import { matchingTransporters } from '../../../server/app/sets/live-animals/jour
 import {
   listHref,
   listViewModel,
-  servedPage
+  TRANSPORTERS_A_PAGE
 } from '../../../server/app/sets/live-animals/journeys/linear/features/transport/transporters/list-view-model.js'
-import { FIRST_PAGE, pageAskedFor } from '../../../server/app/shared/paging.js'
+import {
+  FIRST_PAGE,
+  pageAskedFor,
+  servedPageOf
+} from '../../../server/app/shared/paging.js'
 import { nunjucksConfig } from '../../../config/nunjucks/nunjucks.js'
 import { copy as sharedCopy } from '../../../server/app/shared/copy.en.js'
 import { copy } from '../../../server/app/sets/live-animals/journeys/linear/features/transport/copy/copy.en.js'
@@ -49,9 +53,10 @@ const listPageHtml = (url) => {
   const found = matchingTransporters(records, term)
   const list = listViewModel({
     found,
-    page: servedPage(
+    page: servedPageOf(
       pageAskedFor(url.searchParams.get('page')) ?? FIRST_PAGE,
-      found.length
+      found.length,
+      TRANSPORTERS_A_PAGE
     ),
     selectedId,
     returnPath: RETURN_PATH,

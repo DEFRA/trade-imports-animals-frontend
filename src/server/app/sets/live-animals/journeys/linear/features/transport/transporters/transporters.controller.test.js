@@ -1,4 +1,6 @@
 import { ecsLine } from '../../../../../../../../common/test-helpers/ecs-log-lines.js'
+import { journeyEventFields } from '../../../../../../../../common/helpers/logging/log-fields.js'
+import { messageNaming } from '../../../../../../../../common/helpers/logging/message-naming.js'
 import { SET_ID } from '../../../../../set.js'
 import { describe, expect, it } from 'vitest'
 
@@ -691,16 +693,14 @@ describe('/transporters — paging the list', () => {
     )
     expect(result.view.context.page).toBe(lastPage)
     expect(pagingLogsOf(result.logger)).toEqual([
-      {
+      ecsLine({
         level: 'info',
-        fields: {
-          journeyId: result.journeyId,
-          requestedPage: 99,
-          servedPage: lastPage
-        },
-        message:
-          'Transporter list page is past the last page, serving the last page'
-      }
+        fields: journeyEventFields({ journeyId: result.journeyId }),
+        message: messageNaming(
+          'Transporter list page is past the last page, serving the last page',
+          { requestedPage: 99, servedPage: lastPage }
+        )
+      })
     ])
   })
 
@@ -713,16 +713,14 @@ describe('/transporters — paging the list', () => {
 
       expect(result.view.context.page).toBe(1)
       expect(pagingLogsOf(result.logger)).toEqual([
-        {
+        ecsLine({
           level: 'info',
-          fields: {
-            journeyId: result.journeyId,
-            requestedPage: asked,
-            servedPage: 1
-          },
-          message:
-            'Transporter list page is not a page number, serving the first page'
-        }
+          fields: journeyEventFields({ journeyId: result.journeyId }),
+          message: messageNaming(
+            'Transporter list page is not a page number, serving the first page',
+            { requestedPage: asked, servedPage: 1 }
+          )
+        })
       ])
     }
   )
