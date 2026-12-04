@@ -9,6 +9,7 @@ import {
 } from '../../../../../shared/paths.js'
 import {
   driveHandler,
+  expectOneLogged,
   journeyRequest,
   stubH,
   useStubbedJourney
@@ -69,16 +70,14 @@ describe('entry guard', () => {
     }
   )
 
-  it('Should log the redirect once with the journey id and the requested path', async () => {
+  it('Should log the redirect once with the journey id', async () => {
     const { journeyId, logger } = await guardFor()
 
-    expect(logger.entries).toEqual([
-      {
-        level: 'info',
-        fields: { journeyId, path: hubPath(journeyId) },
-        message: 'No answer entered, sent to the first page'
-      }
-    ])
+    expectOneLogged(logger, {
+      level: 'info',
+      fields: { event: { reference: journeyId } },
+      message: 'No answer entered, sent to the first page'
+    })
   })
 
   it('Should let a notification with an entered answer straight through', async () => {

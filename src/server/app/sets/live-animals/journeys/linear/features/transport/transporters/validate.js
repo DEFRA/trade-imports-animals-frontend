@@ -1,3 +1,4 @@
+import { journeyLogArguments } from '../../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import {
   compose,
   pageValidation,
@@ -16,8 +17,10 @@ const availableRecordsFor = async (request, organisationId) => {
     return await transporters.partiesFor(organisationId)
   } catch (err) {
     request.logger.warn(
-      { err, organisationId },
-      'Address book unavailable while checking a stored transporter pick is still on the list; falling back to the shipped list'
+      ...journeyLogArguments(
+        { journeyId: request.params?.journeyId, err, organisationId },
+        'Address book unavailable while checking a stored transporter pick is still on the list; falling back to the shipped list'
+      )
     )
     return transporters.parties()
   }

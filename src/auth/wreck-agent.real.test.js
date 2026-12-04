@@ -1,8 +1,10 @@
 import { createServer } from 'node:http'
-import { Writable } from 'node:stream'
 import Wreck from '@hapi/wreck'
-import { pino } from 'pino'
 
+import {
+  ECS_PLATFORM_FIELDS,
+  recordingLogger
+} from '../server/common/test-helpers/ecs-log-lines.js'
 import {
   createRetryingKeepAliveAgent,
   useRetryingKeepAliveAgentForWreck
@@ -30,28 +32,14 @@ const portNobodyListensOn = async () => {
   return port
 }
 
-const loggerCalling = (onLine) =>
-  pino(
-    { level: 'warn' },
-    new Writable({
-      write(chunk, _encoding, done) {
-        onLine(JSON.parse(chunk))
-        done()
-      }
-    })
-  )
+const loggerCalling = (onLine) => recordingLogger({ onLine })
 
 describe('createRetryingKeepAliveAgent over a real connection', () => {
   test('connects on the second attempt after the first is refused, and logs the retry with the port', async () => {
     const port = await portNobodyListensOn()
     const server = answeringWithUrl()
-    const warnings = []
-    const agent = createRetryingKeepAliveAgent(
-      loggerCalling((line) => {
-        warnings.push({ msg: line.msg, port: line.port, code: line.err.code })
-        server.listen(port, '127.0.0.1')
-      })
-    )
+    const logger = loggerCalling(() => server.listen(port, '127.0.0.1'))
+    const agent = createRetryingKeepAliveAgent(logger)
 
     try {
       const { payload } = await Wreck.get(`http://127.0.0.1:${port}/keys`, {
@@ -59,8 +47,21 @@ describe('createRetryingKeepAliveAgent over a real connection', () => {
         json: true
       })
 
-      expect({ warnings, payload }).toEqual({
-        warnings: [{ msg: RETRY_WARNING, port, code: 'ECONNREFUSED' }],
+      expect({ lines: logger.entries, payload }).toEqual({
+        lines: [
+          {
+            ...ECS_PLATFORM_FIELDS,
+            'log.level': 'warn',
+            message: RETRY_WARNING,
+            server: { address: `127.0.0.1:${port}` },
+            error: {
+              type: 'Error',
+              message: `connect ECONNREFUSED 127.0.0.1:${port}`,
+              code: 'ECONNREFUSED',
+              stack_trace: expect.stringMatching(/^Error: connect ECONNREFUSED/)
+            }
+          }
+        ],
         payload: { url: '/keys' }
       })
     } finally {
@@ -73,7 +74,7 @@ describe('createRetryingKeepAliveAgent over a real connection', () => {
     const port = await portNobodyListensOn()
     const warnings = []
     const agent = createRetryingKeepAliveAgent(
-      loggerCalling((line) => warnings.push(line.msg))
+      loggerCalling((line) => warnings.push(line.message))
     )
 
     try {

@@ -13,6 +13,7 @@ import { obligationByName } from '../../../../../model/obligations/manifest.js'
 import { originPage } from '../features/origin/page.js'
 import { buildInsFrontendUrl } from '../../../../../../common/helpers/frontend-url.js'
 import { countEventInBackground } from '../../../../../../common/helpers/metrics/publish-metrics.js'
+import { journeyEventFields } from '../../../../../../common/helpers/logging/log-fields.js'
 import { SET_ID } from '../../../set.js'
 
 const journeyPrefix = () => `${setBase()}/notifications/`
@@ -65,7 +66,7 @@ export const entryGuardTarget = async (request, h) => {
     return null
   }
   request.logger.info(
-    { journeyId: journey.journeyId, path: request.path },
+    journeyEventFields({ journeyId: journey.journeyId }),
     'No answer entered, sent to the first page'
   )
   countEventInBackground('journey.entry.redirect')

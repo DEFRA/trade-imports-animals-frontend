@@ -151,11 +151,12 @@ describe('cancel amendment routes', () => {
     expectOneLogged(request.logger, {
       level: 'info',
       fields: {
-        journeyId: submitted.journeyId,
-        status: SUBMITTED,
-        refusal: CANCEL_AMEND_REFUSAL.notInAmend
+        event: {
+          reference: submitted.journeyId,
+          reason: CANCEL_AMEND_REFUSAL.notInAmend
+        }
       },
-      message: 'Cancel amend refused'
+      message: `Cancel amend refused for status ${SUBMITTED}`
     })
   })
 

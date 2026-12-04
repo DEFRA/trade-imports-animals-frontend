@@ -123,24 +123,18 @@ describe('delete notification routes', () => {
     await get(getRequest, stubH())
     await post(postRequest, stubH())
 
-    expectOneLogged(getRequest.logger, {
+    const deleteRefusedLine = {
       level: 'info',
       fields: {
-        journeyId: journey.journeyId,
-        status: DELETED,
-        refusal: DELETE_REFUSAL.notDeletable
+        event: {
+          reference: journey.journeyId,
+          reason: DELETE_REFUSAL.notDeletable
+        }
       },
-      message: DELETE_REFUSED_MESSAGE
-    })
-    expectOneLogged(postRequest.logger, {
-      level: 'info',
-      fields: {
-        journeyId: journey.journeyId,
-        status: DELETED,
-        refusal: DELETE_REFUSAL.notDeletable
-      },
-      message: DELETE_REFUSED_MESSAGE
-    })
+      message: `${DELETE_REFUSED_MESSAGE} for status ${DELETED}`
+    }
+    expectOneLogged(getRequest.logger, deleteRefusedLine)
+    expectOneLogged(postRequest.logger, deleteRefusedLine)
   })
 
   it('Should ask the question for a notification the trader reached from the dashboard without opening it in this session', async () => {

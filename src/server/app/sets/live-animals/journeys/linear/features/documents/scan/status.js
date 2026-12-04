@@ -1,6 +1,7 @@
 import { documentUploads } from '../../../../../../../services/document-uploads/index.js'
 import { SCAN_STATUS } from '../scan-poll.js'
 import { tagKeyFor } from '../view-model/fragments/status.js'
+import { documentsLogArguments } from '../documents-log-arguments.js'
 
 export const scanStatusOf = async (entry, { refresh, request }) => {
   if (!entry.uploadId) {
@@ -15,13 +16,14 @@ export const scanStatusOf = async (entry, { refresh, request }) => {
     return { scanStatus, rejectionReason }
   } catch (err) {
     request.logger.warn(
-      {
-        err,
-        status: err.status,
-        journeyId: request.params.journeyId,
-        uploadId: entry.uploadId
-      },
-      'Could not read the document scan status, treating it as pending'
+      ...documentsLogArguments(
+        {
+          err,
+          journeyId: request.params.journeyId,
+          uploadId: entry.uploadId
+        },
+        'Could not read the document scan status, treating it as pending'
+      )
     )
     return { scanStatus: SCAN_STATUS.PENDING }
   }

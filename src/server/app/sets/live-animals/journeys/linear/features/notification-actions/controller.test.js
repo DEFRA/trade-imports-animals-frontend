@@ -59,6 +59,18 @@ const backendAnsweringCopyWith = (copyResponse) =>
     return { body: defaultCopyBackendBody(request) }
   })
 
+const expectCopyRefusedAsStaleLogged = (request, copyOrigin) =>
+  expectOneLogged(request.logger, {
+    level: 'info',
+    fields: {
+      event: {
+        reference: backendJourneyId,
+        reason: 'stale-concurrency-token'
+      }
+    },
+    message: `Copy refused as stale for copyOrigin ${copyOrigin}, postedConcurrencyToken 0`
+  })
+
 describe('copy notification action', () => {
   describe('against the stub store', () => {
     useStubbedJourney(SET_ID, dispatchPages)
@@ -225,16 +237,7 @@ describe('copy notification action', () => {
       expect(response.redirect).toBe(
         `${pagePath(backendJourneyId, CYA_SLUG)}?staleAction=1`
       )
-      expectOneLogged(request.logger, {
-        level: 'info',
-        fields: {
-          journeyId: backendJourneyId,
-          reason: 'stale-concurrency-token',
-          copyOrigin: 'notification-view',
-          postedConcurrencyToken: '0'
-        },
-        message: 'Copy refused as stale'
-      })
+      expectCopyRefusedAsStaleLogged(request, 'notification-view')
     })
 
     it('Should redirect to the notification list with ?staleAction=1 on 409 STALE_CONCURRENCY_TOKEN from a copy started there', async () => {
@@ -250,16 +253,7 @@ describe('copy notification action', () => {
       const response = await copyWithOrganisation(request, stubH())
 
       expect(response.redirect).toBe(`${dashboardPath()}?staleAction=1`)
-      expectOneLogged(request.logger, {
-        level: 'info',
-        fields: {
-          journeyId: backendJourneyId,
-          reason: 'stale-concurrency-token',
-          copyOrigin: 'dashboard',
-          postedConcurrencyToken: '0'
-        },
-        message: 'Copy refused as stale'
-      })
+      expectCopyRefusedAsStaleLogged(request, 'dashboard')
     })
 
     it('Should propagate a network failure that is not a backend response', async () => {

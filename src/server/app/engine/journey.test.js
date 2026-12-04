@@ -1,3 +1,4 @@
+import { ecsLine } from '../../common/test-helpers/ecs-log-lines.js'
 import { SET_ID } from '../../../../test/fixtures/index.js'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import createFetchMock from 'vitest-fetch-mock'
@@ -33,6 +34,7 @@ import {
   backendJourneyId,
   backendNotification,
   completeNotification,
+  expectOneLogged,
   journeyRequest,
   recordingH
 } from './test-support.js'
@@ -168,13 +170,11 @@ describe('#currentJourney', () => {
 
     expect(loaded.journeyId).toBe(journey.journeyId)
     expect(h.cookies[knownJourneysCookie()]).toContain(journey.journeyId)
-    expect(request.logger.entries).toEqual([
-      {
-        level: 'info',
-        fields: { journeyId: journey.journeyId },
-        message: 'Notification added to the known journeys of this session'
-      }
-    ])
+    expectOneLogged(request.logger, {
+      level: 'info',
+      fields: { event: { reference: journey.journeyId } },
+      message: 'Notification added to the known journeys of this session'
+    })
   })
 })
 
@@ -188,13 +188,11 @@ describe('#amendableJourney', () => {
 
     expect(journey).toBeUndefined()
     expect((await store.get(journeyId)).status).toBe(status)
-    expect(request.logger.entries).toEqual([
-      {
-        level: 'info',
-        fields: { journeyId, reason: 'not-editable', status },
-        message: 'Amend refused'
-      }
-    ])
+    expectOneLogged(request.logger, {
+      level: 'info',
+      fields: { event: { reference: journeyId, reason: 'not-editable' } },
+      message: `Amend refused for status ${status}`
+    })
   }
 
   it('Should refuse a deleted notification, leave it deleted and log the refusal once with its status', async () => {
@@ -242,13 +240,11 @@ describe('#amendableJourney against the backend', () => {
         url: `${notificationsUrl}/${backendJourneyId}/fulfilments`
       }
     ])
-    expect(request.logger.entries).toEqual([
-      {
-        level: 'info',
-        fields: { journeyId: backendJourneyId, reason: 'not-found' },
-        message: 'Amend refused'
-      }
-    ])
+    expectOneLogged(request.logger, {
+      level: 'info',
+      fields: { event: { reference: backendJourneyId, reason: 'not-found' } },
+      message: 'Amend refused'
+    })
   })
 })
 
@@ -309,13 +305,11 @@ describe('#copyJourney', () => {
     const copied = await copyJourney(request, recordingH(), 'unknown', 'unused')
 
     expect(copied).toBeUndefined()
-    expect(request.logger.entries).toEqual([
-      {
-        level: 'info',
-        fields: { journeyId: 'unknown', reason: 'not-found' },
-        message: 'Copy refused'
-      }
-    ])
+    expectOneLogged(request.logger, {
+      level: 'info',
+      fields: { event: { reference: 'unknown', reason: 'not-found' } },
+      message: 'Copy refused'
+    })
   })
 
   it('Should hold only the carried trade answers after copying a fully answered submitted notification', async () => {
@@ -382,7 +376,10 @@ describe('#copyJourney against the backend', () => {
     fetchMocker.resetMocks()
   })
 
-  const COPY_FULFILMENTS_AND_PUT_REQUESTS = [
+  const copyJourneyId = 'GBN-AG-26-COPY01'
+  const SERVICE_UNAVAILABLE_BODY = 'Service unavailable'
+
+  const copyFulfilmentsAndPutRequests = (copyId = backendJourneyId) => [
     {
       method: 'GET',
       url: `${notificationsUrl}/${backendJourneyId}/fulfilments`
@@ -391,8 +388,17 @@ describe('#copyJourney against the backend', () => {
       method: 'POST',
       url: `${notificationsUrl}/${backendJourneyId}/copy?concurrencyToken=7`
     },
-    { method: 'PUT', url: `${notificationsUrl}/${backendJourneyId}` }
+    { method: 'PUT', url: `${notificationsUrl}/${copyId}` }
   ]
+
+  const copyCarryFailedMessage = (copyId) =>
+    `Copying notification failed to carry its answers — removing the copy for copyJourneyId ${copyId}`
+
+  const copyRemovalFailedMessage = (sourceId) =>
+    `Removing a copy whose carried-answers write failed also failed for sourceJourneyId ${sourceId}`
+
+  const copyBackendNotification = (overrides) =>
+    backendNotification({ journeyId: copyJourneyId, ...overrides })
 
   const requestsSent = () =>
     fetchMocker.requests().map(({ method, url }) => ({ method, url }))
@@ -405,9 +411,9 @@ describe('#copyJourney against the backend', () => {
   it('Should remove the copy and rethrow when the carried-answers write fails', async () => {
     fetchMocker.mockResponses(
       [backendNotification(), { status: 200 }],
-      [backendNotification(), { status: 200 }],
-      ['Service unavailable', { status: 503 }],
-      [backendNotification({ status: 'DELETED' }), { status: 200 }]
+      [copyBackendNotification(), { status: 200 }],
+      [SERVICE_UNAVAILABLE_BODY, { status: 503 }],
+      [copyBackendNotification({ status: 'DELETED' }), { status: 200 }]
     )
     const request = journeyRequest(backendJourneyId, {
       knownJourneyIds: [backendJourneyId]
@@ -416,50 +422,76 @@ describe('#copyJourney against the backend', () => {
     await expect(attemptCopy(request)).rejects.toThrow()
 
     expect(requestsSent()).toEqual([
-      ...COPY_FULFILMENTS_AND_PUT_REQUESTS,
+      ...copyFulfilmentsAndPutRequests(copyJourneyId),
       {
         method: 'POST',
-        url: `${notificationsUrl}/${backendJourneyId}/soft-delete`
+        url: `${notificationsUrl}/${copyJourneyId}/soft-delete`
       }
     ])
+    expectOneLogged(request.logger, {
+      level: 'warn',
+      fields: { event: { reference: backendJourneyId } },
+      message: copyCarryFailedMessage(copyJourneyId)
+    })
+  })
+
+  it('Should log the copy that could not be removed under its own journey id', async () => {
+    const softDeleteError = new Error('soft delete dropped')
+    fetchMocker.mockResponseOnce(backendNotification())
+    fetchMocker.mockResponseOnce(copyBackendNotification())
+    fetchMocker.mockResponseOnce(SERVICE_UNAVAILABLE_BODY, { status: 503 })
+    fetchMocker.mockRejectOnce(softDeleteError)
+    const request = journeyRequest(backendJourneyId, {
+      knownJourneyIds: [backendJourneyId]
+    })
+
+    await expect(attemptCopy(request)).rejects.toThrow()
+
     expect(request.logger.entries).toEqual([
-      {
+      ecsLine({
+        level: 'warn',
+        fields: { event: { reference: backendJourneyId } },
+        message: copyCarryFailedMessage(copyJourneyId)
+      }),
+      ecsLine({
         level: 'warn',
         fields: {
-          sourceJourneyId: backendJourneyId,
-          copyJourneyId: backendJourneyId
+          event: { reference: copyJourneyId },
+          error: {
+            type: 'Error',
+            message: 'soft delete dropped',
+            stack_trace: expect.stringMatching(/^Error: soft delete dropped/)
+          }
         },
-        message:
-          'Copying notification failed to carry its answers — removing the copy'
-      }
+        message: copyRemovalFailedMessage(backendJourneyId)
+      })
     ])
-    expect(request.logger.entries[0].fields).not.toHaveProperty('err')
   })
 
   it('Should still carry the error when the carried-answers write fails with one not already logged', async () => {
     const unloggedError = new Error('network dropped mid-request')
     fetchMocker.mockResponseOnce(backendNotification())
-    fetchMocker.mockResponseOnce(backendNotification())
+    fetchMocker.mockResponseOnce(copyBackendNotification())
     fetchMocker.mockRejectOnce(unloggedError)
-    fetchMocker.mockResponseOnce(backendNotification({ status: 'DELETED' }))
+    fetchMocker.mockResponseOnce(copyBackendNotification({ status: 'DELETED' }))
     const request = journeyRequest(backendJourneyId, {
       knownJourneyIds: [backendJourneyId]
     })
 
     await expect(attemptCopy(request)).rejects.toThrow(unloggedError)
 
-    expect(request.logger.entries).toEqual([
-      {
-        level: 'warn',
-        fields: {
-          sourceJourneyId: backendJourneyId,
-          copyJourneyId: backendJourneyId,
-          err: unloggedError
-        },
-        message:
-          'Copying notification failed to carry its answers — removing the copy'
-      }
-    ])
+    expectOneLogged(request.logger, {
+      level: 'warn',
+      fields: {
+        event: { reference: backendJourneyId },
+        error: {
+          type: 'Error',
+          message: 'network dropped mid-request',
+          stack_trace: expect.stringMatching(/^Error: network dropped/)
+        }
+      },
+      message: copyCarryFailedMessage(copyJourneyId)
+    })
   })
 
   it('Should keep the copy drafted when registering it in the session fails', async () => {
@@ -478,7 +510,7 @@ describe('#copyJourney against the backend', () => {
 
     await expect(attemptCopy(request)).rejects.toThrow(sessionWriteError)
 
-    expect(requestsSent()).toEqual(COPY_FULFILMENTS_AND_PUT_REQUESTS)
+    expect(requestsSent()).toEqual(copyFulfilmentsAndPutRequests())
     addKnownJourney.mockRestore()
   })
 })

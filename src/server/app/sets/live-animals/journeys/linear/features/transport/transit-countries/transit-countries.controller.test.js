@@ -475,11 +475,12 @@ describe('GET transit-countries — a stored list containing a code the page no 
     expectOneLogged(result.logger, {
       level: 'info',
       fields: {
-        journeyId: result.journeyId,
-        reason: TRANSIT_REFUSAL.noLongerAvailable,
-        codes: ['ZZ']
+        event: {
+          reference: result.journeyId,
+          reason: TRANSIT_REFUSAL.noLongerAvailable
+        }
       },
-      message: 'Stored transit countries refused: banner shown'
+      message: 'Stored transit countries refused: banner shown for codes ZZ'
     })
   })
 
@@ -601,6 +602,18 @@ describe('transit-countries — when the page is out of scope for the means of t
   const OUT_OF_SCOPE_REDIRECT_MESSAGE =
     'Redirected to the overview: transit countries is out of scope for the means of transport'
 
+  const expectOutOfScopeLogged = (result, means) =>
+    expectOneLogged(result.logger, {
+      level: 'info',
+      fields: {
+        event: {
+          reference: result.journeyId,
+          reason: 'out-of-scope-for-means-of-transport'
+        }
+      },
+      message: `${OUT_OF_SCOPE_REDIRECT_MESSAGE} for meansOfTransport ${means}`
+    })
+
   const outOfScopeSeeds = [
     {
       name: 'Air',
@@ -683,15 +696,7 @@ describe('transit-countries — when the page is out of scope for the means of t
     async ({ seed: gateFailingSeed, logged }) => {
       const result = await driveHandler(get, { seed: gateFailingSeed })
 
-      expectOneLogged(result.logger, {
-        level: 'info',
-        fields: {
-          journeyId: result.journeyId,
-          reason: 'out-of-scope-for-means-of-transport',
-          meansOfTransport: logged
-        },
-        message: OUT_OF_SCOPE_REDIRECT_MESSAGE
-      })
+      expectOutOfScopeLogged(result, logged)
     }
   )
 
@@ -701,15 +706,7 @@ describe('transit-countries — when the page is out of scope for the means of t
       payload: { transitedCountries: ['FR'] }
     })
 
-    expectOneLogged(result.logger, {
-      level: 'info',
-      fields: {
-        journeyId: result.journeyId,
-        reason: 'out-of-scope-for-means-of-transport',
-        meansOfTransport: 'AIRPLANE'
-      },
-      message: OUT_OF_SCOPE_REDIRECT_MESSAGE
-    })
+    expectOutOfScopeLogged(result, 'AIRPLANE')
   })
 })
 
@@ -795,11 +792,12 @@ describe('transit-countries — when a required earlier answer is missing', () =
       expectOneLogged(result.logger, {
         level: 'info',
         fields: {
-          journeyId: result.journeyId,
-          reason: 'required-earlier-answer-missing',
-          missingAnswerIds
+          event: {
+            reference: result.journeyId,
+            reason: 'required-earlier-answer-missing'
+          }
         },
-        message: MISSING_ANSWER_REDIRECT_MESSAGE
+        message: `${MISSING_ANSWER_REDIRECT_MESSAGE} for missingAnswerIds ${missingAnswerIds.join(',')}`
       })
     }
   )
