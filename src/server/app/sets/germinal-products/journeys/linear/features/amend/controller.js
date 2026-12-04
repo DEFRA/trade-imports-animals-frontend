@@ -13,7 +13,7 @@ import { organisationIdOf } from '../../../../../../../common/helpers/organisati
 import { HTTP_STATUS_INTERNAL_SERVER_ERROR } from '../../../../../../lib/http-status.js'
 import * as kit from '../../../../../../shared/kit.js'
 import { copyFor } from '../../../../../../shared/copy.js'
-import { reviewHref } from '../../../../../../shared/review-page/review-href.js'
+import { reviewHref } from '../check-answers/review-href.js'
 import { currentSetId } from '../../../../../../shared/set-context.js'
 import { germinalSummaryRowsFor } from '../commodities/summary-figures.js'
 import { copy as en } from './copy/copy.en.js'

@@ -1,6 +1,8 @@
 // MACHINE-DRAFT Welsh — not reviewed by a translator. Do not ship user-facing without Welsh Language Standards sign-off.
 export const copy = {
   title: 'Adolygu eich hysbysiad',
+  missing: 'Ar goll',
+  change: 'Newid',
   sections: {
     aboutTheConsignment: '1. Am y llwyth',
     descriptionOfTheGoods: '2. Disgrifiad o’r nwyddau',
@@ -53,6 +55,7 @@ export const copy = {
   identificationDetails: {
     heading: 'Manylion adnabod'
   },
+  editDetails: 'Golygu manylion',
   documentN: (n) => `Dogfen ${n}`,
   weightInKilograms: (weight, unit) => `${weight} ${unit}`,
   hidden: {
@@ -92,6 +95,7 @@ export const copy = {
     customsDocumentCode: 'Cod dogfen tollau'
   },
   errors: {
+    prefix: 'Gwall:',
     cards: {
       originOfImport: 'Cwblhewch darddiad y mewnforio',
       mainImportReason: 'Cwblhewch y prif reswm mewnforio',

@@ -1,10 +1,7 @@
 import { copyFor } from '../../../../../../../../shared/copy.js'
 import { linesOf } from '../../../../../../../../shared/consignment-details-page/lines.js'
 import { buildCommodityGroups } from '../../../../../../../../shared/consignment-details-page/view-model/commodity-groups.js'
-import {
-  changeAction,
-  editableActions
-} from '../../../../../../../../shared/review-page/rows/change-link.js'
+import { changeAction, editableActions } from '../rows/change-link.js'
 import { consignmentDetailsPage } from '../../../commodities/page.js'
 import { copy as en } from '../../copy/copy.en.js'
 import { copy as cy } from '../../copy/copy.cy.js'

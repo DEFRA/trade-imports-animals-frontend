@@ -1,9 +1,6 @@
 import { copyFor } from '../../../../../../../../shared/copy.js'
-import {
-  changeAction,
-  editableActions
-} from '../../../../../../../../shared/review-page/rows/change-link.js'
-import { row } from '../../../../../../../../shared/review-page/rows/summary-row.js'
+import { changeAction, editableActions } from '../rows/change-link.js'
+import { row } from '../rows/summary-row.js'
 import { consignmentDetailsPage } from '../../../commodities/page.js'
 import { copy as commoditiesEn } from '../../../commodities/copy/copy.en.js'
 import { copy as commoditiesCy } from '../../../commodities/copy/copy.cy.js'

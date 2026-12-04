@@ -1,5 +1,7 @@
+import { TEMPLATES } from '../../config.js'
 import * as state from '../../../../../../engine/index.js'
 import {
+  cancelAmendControl,
   CYA_SLUG,
   errorSummary,
   journeyStrip,
@@ -11,20 +13,13 @@ import {
 import { dashboardPath, pagePath } from '../../../../../../shared/paths.js'
 import { copyFor } from '../../../../../../shared/copy.js'
 import { partiesFromStoredAnswers } from '../../../../../../shared/consignment-addresses/frozen-parties.js'
-import { anchorsOf } from '../../../../../../shared/review-page/card-errors.js'
-import { reviewPageCopy } from '../../../../../../shared/review-page/review-copy.js'
-import { recordReviewed } from '../../../../../../shared/review-page/reviewed.js'
-import {
-  cancelAmendButtonFor,
-  deleteButtonFor
-} from '../../../../../../shared/review-page/review-buttons.js'
-import { viewHeaderFor } from '../../../../../../shared/review-page/view-header.js'
 import { PARTIES } from '../addresses/parties.js'
 import { declarationPage } from '../declaration/page.js'
 import { documentScanCardErrors } from './document-scan-errors.js'
 import { notificationViewPage as page } from './page.js'
 import { copy as en } from './copy/copy.en.js'
 import { copy as cy } from './copy/copy.cy.js'
+import { recordReviewed } from './reviewed.js'
 import { buildSections } from './view-model/index.js'
 import {
   incompleteCardErrors,
@@ -32,10 +27,29 @@ import {
   withCardErrors
 } from './view-model/review-cards.js'
 import { storedAndSpeciesErrorsOf } from './view-model/stored-and-species-errors.js'
+import { deleteButtonFor, viewHeader } from './view-model/view-header.js'
 
-const view = 'shared/review-page/template'
+const view = `${TEMPLATES}/features/check-answers/template`
 
 const copy = copyFor({ en, cy })
+
+const anchorsOf = (sections) =>
+  new Set(
+    sections.flatMap((section) => [
+      section.anchor,
+      ...section.cards.flatMap((card) => [
+        card.anchor,
+        ...(card.speciesBlocks ?? []).map((block) => block.anchor)
+      ])
+    ])
+  )
+
+const cancelAmendButtonFor = (journey) => {
+  const cancelAmend = cancelAmendControl(journey)
+  return cancelAmend
+    ? { ...cancelAmend, classes: 'govuk-button--secondary' }
+    : null
+}
 
 const reviewErrorSummary = (cardErrors, { disableAutoFocus, pageAnchors }) =>
   errorSummary(cardErrors, {
@@ -61,9 +75,6 @@ const cardErrorsOf = async ({
   })),
   ...incompleteCardErrors(answers, scope, evaluation)
 })
-
-const submittedViewHeader = (journey) =>
-  journey.status === state.SUBMITTED ? viewHeaderFor(copy, journey) : null
 
 const renderReview = async (
   request,
@@ -95,13 +106,12 @@ const renderReview = async (
     }),
     cardErrors
   )
-  const header = submittedViewHeader(journey)
+  const header = viewHeader(journey)
   const title = header ? header.reference : copy.title
   return h.view(view, {
     pageTitle: title,
     heading: title,
     copy,
-    reviewPageCopy,
     sharedCopy,
     concurrencyToken: journey.concurrencyToken,
     declarationHref: pagePath(journey.journeyId, declarationPage.slug),

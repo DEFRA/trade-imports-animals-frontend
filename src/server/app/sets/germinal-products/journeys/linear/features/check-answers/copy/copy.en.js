@@ -1,5 +1,7 @@
 export const copy = {
   title: 'Review your notification',
+  missing: 'Missing',
+  change: 'Change',
   sections: {
     aboutTheConsignment: '1. About the consignment',
     descriptionOfTheGoods: '2. Description of the goods',
@@ -52,6 +54,7 @@ export const copy = {
   identificationDetails: {
     heading: 'Identification details'
   },
+  editDetails: 'Edit details',
   documentN: (n) => `Document ${n}`,
   weightInKilograms: (weight, unit) => `${weight} ${unit}`,
   hidden: {
@@ -91,6 +94,7 @@ export const copy = {
     customsDocumentCode: 'Customs document code'
   },
   errors: {
+    prefix: 'Error:',
     cards: {
       originOfImport: 'Complete origin of import',
       mainImportReason: 'Complete main import reason',

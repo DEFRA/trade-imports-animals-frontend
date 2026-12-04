@@ -30,7 +30,7 @@ import {
 import { records as recordsStub } from '../../../../../../services/persistence/records/stub/index.js'
 import { records as realRecords } from '../../../../../../services/persistence/records/real/index.js'
 import { session as sessionStub } from '../../../../../../services/persistence/session/stub.js'
-import { reviewHref } from '../../../../../../shared/review-page/review-href.js'
+import { reviewHref } from '../check-answers/review-href.js'
 import { dispatchPages } from '../index.js'
 import { DELETE_REFUSAL, routes } from './controller.js'
 

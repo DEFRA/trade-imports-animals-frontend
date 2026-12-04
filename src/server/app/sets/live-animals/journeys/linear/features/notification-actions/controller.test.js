@@ -204,7 +204,9 @@ describe('copy notification action', () => {
       const response = await copyWithOrganisation(request, stubH())
 
       expect(response.statusCode).toBe(500)
-      expect(response.view).toBe('shared/review-page/template')
+      expect(response.view).toBe(
+        'live-animals/journeys/linear/features/check-answers/template'
+      )
       expect(response.context.recoverableError).toBe(true)
       expect(response.context.viewHeader.reference).toBe(backendJourneyId)
     })

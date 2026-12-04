@@ -2,7 +2,7 @@ import { copyFor } from '../../../../../../../../../../shared/copy.js'
 import { copy as en } from '../../../../copy/copy.en.js'
 import { copy as cy } from '../../../../copy/copy.cy.js'
 import { animalLabelOf } from '../../../../../commodities/animal-identification/animal-label.js'
-import { valueText } from '../../../../../../../../../../shared/review-page/rows/value-text.js'
+import { valueText } from '../../../rows/value-text.js'
 import { filledIdentifierColumns } from './identifier-columns.js'
 
 const copy = copyFor({ en, cy })

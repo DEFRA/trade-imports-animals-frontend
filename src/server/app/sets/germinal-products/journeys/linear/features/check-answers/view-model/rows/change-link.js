@@ -1,7 +1,14 @@
-import { pagePath } from '../../paths.js'
-import { withTrail } from '../../kit.js'
-import { pageOfObligation, slugOfPage } from '../../../flow/dispatch.js'
-import { reviewPageCopy as copy } from '../review-copy.js'
+import { pagePath } from '../../../../../../../../shared/paths.js'
+import { withTrail } from '../../../../../../../../shared/kit.js'
+import {
+  pageOfObligation,
+  slugOfPage
+} from '../../../../../../../../flow/dispatch.js'
+import { copyFor } from '../../../../../../../../shared/copy.js'
+import { copy as en } from '../../copy/copy.en.js'
+import { copy as cy } from '../../copy/copy.cy.js'
+
+const copy = copyFor({ en, cy })
 
 export const changeHref = ({ journeyId, changeLinkTrail }, obligationId) =>
   withTrail(

@@ -1,4 +1,4 @@
-import { toArray } from '../../review-page/rows/value-text.js'
+import { toArray } from '../../../lib/to-array.js'
 import { SCAN_STATUS } from '../scan-poll.js'
 import { hasRejectedDocuments, withScanStatus } from './status.js'
 

@@ -1,5 +1,5 @@
 import { appliesForGateValue } from '../../../../../../../bridge/applicability.js'
-import { toArray } from '../../../../../../../shared/review-page/rows/value-text.js'
+import { toArray } from '../../../../../../../lib/to-array.js'
 
 export const anyLineApplies = (answers, name) =>
   toArray(answers.commodityLines).some((line) =>

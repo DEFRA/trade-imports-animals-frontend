@@ -1,7 +1,9 @@
 export const copy = {
   title: 'Review your notification',
   resubmittingTitle: 'Review before re-submitting',
+  missing: 'Missing',
   yesNo: { yes: 'Yes', no: 'No' },
+  change: 'Change',
   sections: {
     aboutTheConsignment: '1. About the consignment',
     descriptionOfTheGoods: '2. Description of the goods',
@@ -64,6 +66,7 @@ export const copy = {
     animalColumn: 'Animal',
     heading: 'Identification details'
   },
+  editDetails: 'Edit details',
   documentN: (n) => `Document ${n}`,
   hidden: {
     cards: {
@@ -100,6 +103,7 @@ export const copy = {
     customsDocumentCode: 'Customs document code'
   },
   errors: {
+    prefix: 'Error:',
     cards: {
       originOfImport: 'Complete origin of import',
       mainImportReason: 'Complete main import reason',

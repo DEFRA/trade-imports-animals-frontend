@@ -2,7 +2,9 @@
 export const copy = {
   title: 'Adolygu eich hysbysiad',
   resubmittingTitle: 'Adolygu cyn ailgyflwyno',
+  missing: 'Ar goll',
   yesNo: { yes: 'Iawn', no: 'Na' },
+  change: 'Newid',
   sections: {
     aboutTheConsignment: '1. Am y llwyth',
     descriptionOfTheGoods: '2. Disgrifiad o’r nwyddau',
@@ -65,6 +67,7 @@ export const copy = {
     animalColumn: 'Anifail',
     heading: 'Manylion adnabod'
   },
+  editDetails: 'Golygu manylion',
   documentN: (n) => `Dogfen ${n}`,
   hidden: {
     cards: {
@@ -101,6 +104,7 @@ export const copy = {
     customsDocumentCode: 'Cod dogfen tollau'
   },
   errors: {
+    prefix: 'Gwall:',
     cards: {
       originOfImport: 'Cwblhewch darddiad y mewnforio',
       mainImportReason: 'Cwblhewch y prif reswm mewnforio',

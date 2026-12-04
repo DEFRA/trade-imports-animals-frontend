@@ -2,12 +2,9 @@ import { copyFor } from '../../../../../../../../shared/copy.js'
 import { isBlank } from '../../../../../../../../lib/answered.js'
 import { speciesDisplayName } from '../../../../../../../../shared/commodity-search-page/species-label.js'
 import { dateTextOf } from '../../../../../../../../shared/kit.js'
-import {
-  changeAction,
-  editableActions
-} from '../../../../../../../../shared/review-page/rows/change-link.js'
-import { row } from '../../../../../../../../shared/review-page/rows/summary-row.js'
-import { speciesBlockAnchor } from '../../../../../../../../shared/review-page/card-errors.js'
+import { changeAction, editableActions } from '../rows/change-link.js'
+import { row } from '../rows/summary-row.js'
+import { speciesBlockAnchor } from '../species-errors.js'
 import {
   consignmentDetailsPage,
   identificationPage

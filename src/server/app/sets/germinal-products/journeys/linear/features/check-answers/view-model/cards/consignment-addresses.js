@@ -1,9 +1,6 @@
 import { copyFor } from '../../../../../../../../shared/copy.js'
-import {
-  changeAction,
-  editableActions
-} from '../../../../../../../../shared/review-page/rows/change-link.js'
-import { partyRow } from '../../../../../../../../shared/review-page/rows/party-row.js'
+import { changeAction, editableActions } from '../rows/change-link.js'
+import { partyRow } from '../rows/party-row.js'
 import { addressesPage } from '../../../addresses/page.js'
 import { PARTIES } from '../../../addresses/parties.js'
 import { copy as en } from '../../copy/copy.en.js'

@@ -7,12 +7,9 @@ import {
 } from '../../../../../commodities/page.js'
 import { speciesDisplayName } from '../../../../../../../../../../shared/commodity-search-page/species-label.js'
 import { packagesApply } from '../../../applicability.js'
-import {
-  changeAction,
-  editableActions
-} from '../../../../../../../../../../shared/review-page/rows/change-link.js'
-import { row } from '../../../../../../../../../../shared/review-page/rows/summary-row.js'
-import { speciesBlockAnchor } from '../../../../../../../../../../shared/review-page/card-errors.js'
+import { changeAction, editableActions } from '../../../rows/change-link.js'
+import { row } from '../../../rows/summary-row.js'
+import { speciesBlockAnchor } from '../../../species-errors.js'
 import { identificationDetailsTable } from './identification-details-table.js'
 import { unitsForCommodityLine } from '../../../../../commodities/animal-identification/units-for-commodity-line.js'
 

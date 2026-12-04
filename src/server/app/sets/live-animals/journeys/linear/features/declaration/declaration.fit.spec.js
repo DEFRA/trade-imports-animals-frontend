@@ -29,7 +29,6 @@ import { copy as sharedCopy } from '../../../../../../shared/copy.en.js'
 import { copy as checkAnswersCopy } from '../check-answers/copy/copy.en.js'
 import { copy as documentsCopy } from '../documents/copy/copy.en.js'
 import { copy as hubCopy } from '../hub/copy/copy.en.js'
-import { copy as reviewPageCopy } from '../../../../../../shared/review-page/copy/copy.en.js'
 import { copy } from './copy/copy.en.js'
 
 const SUBMIT_BUTTON = 'form button[type="submit"]'
@@ -359,7 +358,7 @@ test.describe('declaration reached only from the review', () => {
       ])
       await expect(
         rowFor(page, blankRowLabel).getByRole('definition').first()
-      ).toHaveText(reviewPageCopy.missing)
+      ).toHaveText(checkAnswersCopy.missing)
       if (answeredRowLabel) {
         await expect(
           rowFor(page, answeredRowLabel).getByRole('definition').first()

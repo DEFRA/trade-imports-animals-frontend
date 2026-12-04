@@ -52,7 +52,7 @@ import { dispatchPages } from '../index.js'
 import { routes } from './controller.js'
 import { buildSections } from './view-model/index.js'
 import { REVIEW_CARDS } from './view-model/incomplete-cards.js'
-import { notApplicableCell } from '../../../../../../shared/review-page/rows/value-text.js'
+import { notApplicableCell } from './view-model/rows/value-text.js'
 import { copy as copyEn } from './copy/copy.en.js'
 import { nunjucksConfig } from '../../../../../../../../config/nunjucks/nunjucks.js'
 import { documentOf } from '../../../../../../../common/test-helpers/document-of.js'
@@ -89,11 +89,14 @@ const SUBMITTED_BUTTON_TEXTS = [
 
 const renderedReviewOf = (view) =>
   documentOf(
-    environment.render('shared/review-page/template.njk', {
-      ...view.context,
-      userSession: { isAuthenticated: true, displayName: 'Sam Example' },
-      getAssetPath: (asset) => `/assets/${asset}`
-    })
+    environment.render(
+      'live-animals/journeys/linear/features/check-answers/template.njk',
+      {
+        ...view.context,
+        userSession: { isAuthenticated: true, displayName: 'Sam Example' },
+        getAssetPath: (asset) => `/assets/${asset}`
+      }
+    )
   )
 
 const getHandler = routes.find((route) => route.method === 'GET').handler

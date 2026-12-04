@@ -1,8 +1,12 @@
-import { isBlank } from '../../../lib/answered.js'
-import { reviewPageCopy as copy } from '../review-copy.js'
-import { escapeHtml } from '../../../../../shared/escape-html.js'
-import { addressParts } from '../../consignment-addresses/party-picker/view-model/address-lines.js'
+import { isBlank } from '../../../../../../../../lib/answered.js'
+import { copyFor } from '../../../../../../../../shared/copy.js'
+import { copy as en } from '../../copy/copy.en.js'
+import { copy as cy } from '../../copy/copy.cy.js'
+import { escapeHtml } from '../../../../../../../../../../shared/escape-html.js'
+import { addressParts } from '../../../../../../../../shared/consignment-addresses/party-picker/view-model/address-lines.js'
 import { notApplicableCell } from './value-text.js'
+
+const copy = copyFor({ en, cy })
 
 const htmlLines = (namedAddress) => {
   if (isBlank(namedAddress?.name)) {

@@ -2,11 +2,8 @@ import { copyFor } from '../../../../../../../../shared/copy.js'
 import { linesOf } from '../../../../../../../../shared/consignment-details-page/lines.js'
 import { buildSelectedCommodityRows } from '../../../../../../../../shared/consignment-details-page/view-model/selected-commodity-rows.js'
 import { speciesDisplayName } from '../../../../../../../../shared/commodity-search-page/species-label.js'
-import {
-  changeAction,
-  editableActions
-} from '../../../../../../../../shared/review-page/rows/change-link.js'
-import { row } from '../../../../../../../../shared/review-page/rows/summary-row.js'
+import { changeAction, editableActions } from '../rows/change-link.js'
+import { row } from '../rows/summary-row.js'
 import { listsSpeciesIndividually } from '../../../../../../services/commodities/index.js'
 import { commoditiesPage } from '../../../commodities/page.js'
 import { copy as en } from '../../copy/copy.en.js'

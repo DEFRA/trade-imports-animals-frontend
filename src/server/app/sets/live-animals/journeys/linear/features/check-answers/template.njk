@@ -8,7 +8,7 @@
 {% macro cardError(text) %}
   {% if text %}
     <p class="govuk-error-message">
-      <span class="govuk-visually-hidden">{{ reviewPageCopy.errors.prefix }}</span> {{ text }}
+      <span class="govuk-visually-hidden">{{ copy.errors.prefix }}</span> {{ text }}
     </p>
   {% endif %}
 {% endmacro %}
@@ -98,14 +98,10 @@
                     {% endfor %}
                   </p>
                 {% endif %}
-                {% if block.identificationDetails.table %}
-                  {{ govukTable({
-                    head: block.identificationDetails.table.head,
-                    rows: block.identificationDetails.table.rows
-                  }) }}
-                {% else %}
-                  {{ govukSummaryList({ rows: block.identificationDetails.rows }) }}
-                {% endif %}
+                {{ govukTable({
+                  head: block.identificationDetails.table.head,
+                  rows: block.identificationDetails.table.rows
+                }) }}
               {% endif %}
             </div>
           {% endfor %}

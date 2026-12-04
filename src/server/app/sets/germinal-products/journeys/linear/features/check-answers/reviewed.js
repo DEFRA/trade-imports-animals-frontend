@@ -1,4 +1,4 @@
-import { session } from '../../engine/persistence/session.js'
+import { session } from '../../../../../../engine/persistence/session.js'
 
 export const recordReviewed = (request, h, journey) =>
   session.setReviewedConcurrencyToken(
