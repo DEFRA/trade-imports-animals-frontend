@@ -34,9 +34,6 @@ const searchTextOf = (record) =>
     .filter(Boolean)
     .join(' ')
 
-export const shownCountMessages = (rowCount) =>
-  Array.from({ length: rowCount }, (_, index) => copy.shownCount(index + 1))
-
 /** The transporters a search term leaves on the list.
  *
  * An empty term leaves the whole list. */
@@ -56,19 +53,17 @@ export const transporterRows = (records, { selectedId }) =>
       text: copy.statuses[record.status],
       classes: STATUS_CLASSES[record.status]
     },
-    searchText: searchTextOf(record),
     checked: record.id === selectedId
   }))
 
 const CELLS_TEMPLATE =
   'live-animals/journeys/linear/features/transport/transporters/_cells.njk'
 
-/** One table row of cells per transporter row, searchable by its search text. */
+/** One table row of cells per transporter row. */
 export const transporterTableRows = (rows, { returnPath }) =>
   rows.map((row) => [
     {
-      html: renderMacro(CELLS_TEMPLATE, 'transporterSelectCell', row, copy),
-      attributes: { 'data-search-text': row.searchText }
+      html: renderMacro(CELLS_TEMPLATE, 'transporterSelectCell', row, copy)
     },
     { text: row.name, attributes: { 'data-search-words': '' } },
     { text: row.addressText, attributes: { 'data-search-words': '' } },

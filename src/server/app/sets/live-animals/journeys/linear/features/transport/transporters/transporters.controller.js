@@ -24,11 +24,13 @@ import {
 } from '../transporter-add-session.js'
 import { transporterAnswer } from './transporter-record.js'
 import {
-  matchingTransporters,
-  shownCountMessages,
-  transporterRows,
-  transporterTableRows
-} from './rows.js'
+  FIRST_PAGE,
+  pageAskedForLoggingInvalid,
+  servedPageLoggingClamp
+} from '../../../../../../../shared/paging.js'
+import { listHref, listViewModel, pageToOpen } from './list-view-model.js'
+import { TRANSPORTERS_A_PAGE } from './page-size.js'
+import { matchingTransporters } from './rows.js'
 import { validation } from './validate.js'
 
 export const meta = {
@@ -45,6 +47,17 @@ const availableTransporters = async (request) =>
 
 const isSearchAction = (payload) => payload.action === 'search'
 
+const firstValueOf = (queryValue) =>
+  Array.isArray(queryValue) ? queryValue[0] : queryValue
+
+const askedPageLoggingInvalid = (request, requestedPage) =>
+  pageAskedForLoggingInvalid(requestedPage, {
+    logger: request.logger,
+    journeyId: request.params.journeyId,
+    message:
+      'Transporter list page is not a page number, serving the first page'
+  })
+
 const render = async (
   request,
   h,
@@ -54,11 +67,41 @@ const render = async (
 ) => {
   const { journey } = current
   const query = String(values.query ?? '')
+  const narrowBy = String(values.narrowBy ?? '')
   const available = await availableTransporters(request)
-  const rows = transporterRows(
-    matchingTransporters(available, String(values.narrowBy ?? '')),
-    { selectedId: values.selectedId }
+  const found = matchingTransporters(available, narrowBy)
+  const requestedPage =
+    values.page ??
+    pageToOpen({
+      found,
+      selectedId: values.selectedId,
+      searched: narrowBy.trim() !== ''
+    })
+  const servedPageNumber = servedPageLoggingClamp(
+    requestedPage,
+    found.length,
+    TRANSPORTERS_A_PAGE,
+    {
+      logger: request.logger,
+      journeyId: journey.journeyId,
+      message:
+        'Transporter list page is past the last page, serving the last page'
+    }
   )
+  const trail = kit.requestTrail(request)
+  const list = listViewModel({
+    found,
+    page: servedPageNumber,
+    selectedId: values.selectedId,
+    returnPath: kit.carryTrail(request, pagePath(journey.journeyId, page.slug)),
+    hrefForPage: (number) =>
+      listHref(journey.journeyId, {
+        query: narrowBy,
+        page: number,
+        selectedId: values.selectedId,
+        trail
+      })
+  })
   const queryMatchesNothing =
     matchingTransporters(available, query).length === 0
   return h.view(view, {
@@ -80,14 +123,11 @@ const render = async (
     ),
     query,
     selectedId: values.selectedId,
-    shownMessages: shownCountMessages(rows.length),
-    transporterRows: rows,
-    transporterTableRows: transporterTableRows(rows, {
-      returnPath: kit.carryTrail(
-        request,
-        pagePath(journey.journeyId, page.slug)
-      )
-    })
+    page: list.page,
+    announcement: list.announcement,
+    pagination: list.pagination,
+    transporterRows: list.rows,
+    transporterTableRows: list.tableRows
   })
 }
 
@@ -163,11 +203,19 @@ const get = async (request, h) => {
     flowOnlyAnswers,
     copy.addedBanner
   )
+  const search = String(request.query.search ?? '')
   return render(
     request,
     h,
     current,
-    { selectedId: await selectedIdFor(request, answers) },
+    {
+      query: search,
+      narrowBy: search,
+      page: askedPageLoggingInvalid(request, request.query.page),
+      selectedId:
+        firstValueOf(request.query.selected) ??
+        (await selectedIdFor(request, answers))
+    },
     { errors, successBanner }
   )
 }
@@ -181,6 +229,7 @@ const post = async (request, h) => {
     return render(request, h, current, {
       query,
       narrowBy: query,
+      page: FIRST_PAGE,
       selectedId:
         payload.transporter ||
         payload.selected ||
@@ -188,12 +237,22 @@ const post = async (request, h) => {
     })
   }
 
+  const postedPage = askedPageLoggingInvalid(request, payload.page)
   const records = await availableTransporters(request)
-  const { values, errors } = await validation.onSubmit(payload, { records })
+  const { values, errors } = await validation.onSubmit(
+    { ...payload, transporter: payload.transporter || payload.selected },
+    { records }
+  )
   if (hasErrors(errors)) {
     const current = await state.get(request, h)
     return (
-      await render(request, h, current, { query, narrowBy: query }, { errors })
+      await render(
+        request,
+        h,
+        current,
+        { query, narrowBy: query, page: postedPage },
+        { errors }
+      )
     ).code(HTTP_STATUS_BAD_REQUEST)
   }
 
@@ -208,7 +267,12 @@ const post = async (request, h) => {
           request,
           h,
           current,
-          { selectedId: chosen?.id, query, narrowBy: query },
+          {
+            selectedId: chosen?.id,
+            query,
+            narrowBy: query,
+            page: postedPage
+          },
           { recoverableError: true }
         )
       ).code(HTTP_STATUS_INTERNAL_SERVER_ERROR)
