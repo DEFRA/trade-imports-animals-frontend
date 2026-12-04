@@ -87,13 +87,13 @@ describe('POST /origin — error messages', () => {
       'internalReferenceMaxLength'
     ]
   ])(
-    'Should show %s as its error and save nothing',
+    'Should show %s as its error in the error summary and save nothing',
     async (_name, payload, key) => {
       const result = await driveHandler(post, { payload })
 
-      expect(Object.values(result.view.context.errors)).toContain(
-        copy.errors[key]
-      )
+      expect(
+        result.view.context.errorSummary.errorList.map(({ text }) => text)
+      ).toContain(copy.errors[key])
       expect(result.after).toEqual({})
     }
   )
