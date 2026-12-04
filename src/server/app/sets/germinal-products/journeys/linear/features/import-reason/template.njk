@@ -1,7 +1,6 @@
 {% extends "shared/layout.njk" %}
 {% from "accessible-autocomplete/macro.njk" import appAccessibleAutocomplete %}
 {% from "govuk/components/radios/macro.njk" import govukRadios %}
-{% from "moj/components/date-picker/macro.njk" import mojDatePicker %}
 {% from "shared/save-actions.njk" import saveActions %}
 {% from "shared/section-caption.njk" import sectionCaption %}
 
@@ -41,29 +40,15 @@
     }) }}
   {% endset %}
 
-  {% set transhipmentReveal %}
-    {{ revealAutocomplete({ id: "transhipmentDestinationCountry", items: countryItems, values: values, errors: errors, copy: copy.country }) }}
-  {% endset %}
-
   {% set transitReveal %}
     {{ revealAutocomplete({ id: "transitPortOfExit", items: portItems, values: values, errors: errors, copy: copy.port }) }}
 
     {{ revealAutocomplete({ id: "transitDestinationCountry", items: countryItems, values: values, errors: errors, copy: copy.country }) }}
   {% endset %}
 
-  {% set temporaryAdmissionReveal %}
-    {% if exitDateField %}
-      {{ mojDatePicker(exitDateField) }}
-    {% endif %}
-
-    {{ revealAutocomplete({ id: "temporaryAdmissionPortOfExit", items: portItems, values: values, errors: errors, copy: copy.port }) }}
-  {% endset %}
-
   {% set reveals = {
     internalMarket: internalMarketReveal,
-    transhipmentOrOnwardTravel: transhipmentReveal,
-    transit: transitReveal,
-    temporaryAdmissionHorses: temporaryAdmissionReveal
+    transit: transitReveal
   } %}
 
   <form method="post" novalidate>
