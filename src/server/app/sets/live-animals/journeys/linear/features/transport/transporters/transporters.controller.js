@@ -28,12 +28,8 @@ import {
   pageAskedForLoggingInvalid,
   servedPageLoggingClamp
 } from '../../../../../../../shared/paging.js'
-import {
-  listHref,
-  listViewModel,
-  pageToOpen,
-  TRANSPORTERS_A_PAGE
-} from './list-view-model.js'
+import { listHref, listViewModel, pageToOpen } from './list-view-model.js'
+import { TRANSPORTERS_A_PAGE } from './page-size.js'
 import { matchingTransporters } from './rows.js'
 import { validation } from './validate.js'
 

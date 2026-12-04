@@ -11,14 +11,11 @@ import { copyFor } from '../../../../../../../shared/copy.js'
 import { copy as en } from '../copy/copy.en.js'
 import { copy as cy } from '../copy/copy.cy.js'
 import { transporterRows, transporterTableRows } from './rows.js'
+import { TRANSPORTERS_A_PAGE } from './page-size.js'
 import { transportersPage } from '../page.js'
-
-export const TRANSPORTERS_A_PAGE = 8
 
 const copy = copyFor({ en, cy }).transporters
 
-/** The page a list opens on when the request names none: the first page of a
- * search, otherwise the page holding the chosen transporter. */
 export const pageToOpen = ({ found, selectedId, searched }) =>
   searched
     ? FIRST_PAGE
@@ -44,9 +41,6 @@ export const listHref = (journeyId, { query, page, selectedId, trail }) => {
   return withTrail(search ? `${path}?${search}` : path, trail)
 }
 
-/** What the list shows for the transporters a search found: the rows on the
- * page being served, the pagination under them, and the words a screen reader
- * hears when the results change. */
 export const listViewModel = ({
   found,
   page,

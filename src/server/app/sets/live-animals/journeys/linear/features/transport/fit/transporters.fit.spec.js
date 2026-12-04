@@ -55,6 +55,7 @@ import {
 } from '../../../../../../../services/transporters/index.js'
 import { copy as sectionCaptionsCopy } from '../../../flow/section-captions/copy/copy.en.js'
 import { copy } from '../copy/copy.en.js'
+import { TRANSPORTERS_A_PAGE } from '../transporters/page-size.js'
 import { config } from '../../../../../../../../../config/config.js'
 import {
   addressOverLengthValidations,
@@ -90,6 +91,9 @@ const transporterRow = (page, name) =>
     .getByRole('row')
     .filter({ has: page.getByRole('cell', { name, exact: true }) })
 
+const rowsOnThePage = (page) =>
+  page.getByRole('row').filter({ has: page.getByRole('radio') })
+
 const searchBoxOf = (page) =>
   page.getByLabel(copy.transporters.search.label, { exact: true })
 
@@ -123,15 +127,15 @@ const searchRowLeftHalfOf = (page) =>
 const addTransporterOf = (page) =>
   page.getByRole('button', { name: copy.transporters.add })
 
+const DOCUMENT_MARKER = 'the document the list opened in'
+
 const markDocument = (page) =>
-  page.evaluate(() => {
-    window.documentMarker = 'the document the list opened in'
-  })
+  page.evaluate((marker) => {
+    window.documentMarker = marker
+  }, DOCUMENT_MARKER)
 
 const expectSameDocument = async (page) => {
-  expect(await page.evaluate(() => window.documentMarker)).toBe(
-    'the document the list opened in'
-  )
+  expect(await page.evaluate(() => window.documentMarker)).toBe(DOCUMENT_MARKER)
 }
 
 const searchTransporters = async (page, term) => {
@@ -558,9 +562,7 @@ test.describe('filtering the transporter list as the trader types', () => {
     await searchBox.click()
     await searchBox.pressSequentially('garcia')
 
-    await expect(
-      page.getByRole('row').filter({ has: page.getByRole('radio') })
-    ).toHaveCount(1)
+    await expect(rowsOnThePage(page)).toHaveCount(1)
     await expect(
       transporterRow(page, cannedCommercialTransporter.name)
     ).toHaveCount(1)
@@ -603,7 +605,7 @@ test.describe('filtering the transporter list as the trader types', () => {
     await expect(transporterRow(page, approvedRecord.name)).toHaveCount(0)
   })
 
-  test('shows a row hidden by the previous term when a different term is typed after the search button is pressed', async ({
+  test('shows a transporter the previous term left off when a different term is typed after the search button is pressed', async ({
     page
   }) => {
     await openTransporterList(page)
@@ -638,7 +640,9 @@ test.describe('filtering the transporter list as the trader types', () => {
     ).toHaveCount(0)
   })
 
-  test('says so and hides the table when nothing matches', async ({ page }) => {
+  test('says so in place of the table when nothing matches', async ({
+    page
+  }) => {
     await openTransporterList(page)
 
     await searchBoxOf(page).fill(NO_MATCH_TERM)
@@ -665,7 +669,7 @@ test.describe('filtering the transporter list as the trader types', () => {
     )
   })
 
-  test('saves the transporter ticked before the list was filtered to hide it', async ({
+  test('saves the transporter ticked before a search left it off the list', async ({
     page
   }) => {
     await openTransporterList(page)
@@ -681,16 +685,12 @@ test.describe('filtering the transporter list as the trader types', () => {
   })
 })
 
-const PAGED_TRANSPORTER_NAMES = [
+const ADDED_TRANSPORTER_NAMES = [
   'Zeta Haulage 1',
   'Zeta Haulage 2',
   'Zeta Haulage 3'
 ]
-const TRANSPORTERS_A_PAGE = 8
 const MATCHES_EVERY_TRANSPORTER = 'e'
-
-const rowsOnThePage = (page) =>
-  page.getByRole('row').filter({ has: page.getByRole('radio') })
 
 const nextPageLinkOf = (page) =>
   page.getByRole('link', {
@@ -702,10 +702,10 @@ const previousPageLinkOf = (page) =>
     name: new RegExp(`^${copy.transporters.pagination.previous}`)
   })
 
-const addPagedPrivateTransporters = async (page) => {
+const signInWithTransportersPastOnePage = async (page) => {
   await signInWithOwnTransporterStore(page)
   await answerTransporterType(page, PRIVATE)
-  for (const [index, name] of PAGED_TRANSPORTER_NAMES.entries()) {
+  for (const [index, name] of ADDED_TRANSPORTER_NAMES.entries()) {
     if (index > 0) {
       await addTransporterOfTypeFromList(page, PRIVATE)
     }
@@ -719,7 +719,7 @@ const addPagedPrivateTransporters = async (page) => {
 
 test.describe('paging the transporter list', () => {
   test.beforeEach(async ({ page }) => {
-    await addPagedPrivateTransporters(page)
+    await signInWithTransportersPastOnePage(page)
   })
 
   test('shows eight transporters a page with the paging links, and the rest on the next page, in the same document', async ({
@@ -732,7 +732,7 @@ test.describe('paging the transporter list', () => {
     await nextPageLinkOf(page).click()
 
     await expect(rowsOnThePage(page)).toHaveCount(
-      PAGED_TRANSPORTER_NAMES.length + parties().length - TRANSPORTERS_A_PAGE
+      ADDED_TRANSPORTER_NAMES.length + parties().length - TRANSPORTERS_A_PAGE
     )
     await expect(nextPageLinkOf(page)).toHaveCount(0)
     await expectSameDocument(page)
@@ -748,7 +748,7 @@ test.describe('paging the transporter list', () => {
     await searchBoxOf(page).fill('Zeta')
 
     await expect(rowsOnThePage(page)).toHaveCount(
-      PAGED_TRANSPORTER_NAMES.length
+      ADDED_TRANSPORTER_NAMES.length
     )
     await expect(nextPageLinkOf(page)).toHaveCount(0)
   })
@@ -782,11 +782,11 @@ test.describe('paging the transporter list', () => {
     page
   }) => {
     await nextPageLinkOf(page).click()
-    const onSecondPage = rowsOnThePage(page).first().getByRole('radio')
-    await onSecondPage.check()
-    const chosenName = await onSecondPage.evaluate((radio) =>
-      radio.closest('tr').cells[1].textContent.trim()
-    )
+    const rowOnSecondPage = rowsOnThePage(page).first()
+    const chosenName = (
+      await rowOnSecondPage.getByRole('cell').nth(1).textContent()
+    ).trim()
+    await rowOnSecondPage.getByRole('radio').check()
 
     await saveAndExpectTransporterChosen(page, { name: chosenName })
 
@@ -806,7 +806,7 @@ test.describe('paging the transporter list without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
 
   test.beforeEach(async ({ page }) => {
-    await addPagedPrivateTransporters(page)
+    await signInWithTransportersPastOnePage(page)
   })
 
   test('moves to the next page on the server, keeping the search term in its links', async ({

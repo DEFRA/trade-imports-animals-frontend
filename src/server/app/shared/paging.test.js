@@ -210,7 +210,7 @@ describe('#pageHoldingFirst', () => {
     expect(pageHoldingFirst(items(20), isItem('item-17'), PAGE_SIZE)).toBe(3)
   })
 
-  it('Should name the first page when no item is wanted', () => {
+  it('Should name the first page when no item matches', () => {
     expect(pageHoldingFirst(items(20), isItem('item-99'), PAGE_SIZE)).toBe(1)
   })
 })
@@ -252,7 +252,7 @@ describe('#paginationLinks', () => {
     expect(links.next).toBeUndefined()
   })
 
-  it('Should word the paging links in the language the page is in', () => {
+  it('Should word the previous and next links with the labels it is given', () => {
     const links = linksFor({
       page: 2,
       labels: { previous: 'Blaenorol', next: 'Nesaf' }
@@ -290,7 +290,7 @@ describe('#paginationLinks', () => {
     expect(shapeOf(3, 5)).toEqual([1, 2, 3, 4, 5])
   })
 
-  it('Should stand an ellipsis in for a gap of a single page, as the address book list does', () => {
+  it('Should stand an ellipsis in for a gap of a single page', () => {
     expect(shapeOf(4, 5)).toEqual([1, '…', 3, 4, 5])
   })
 })
