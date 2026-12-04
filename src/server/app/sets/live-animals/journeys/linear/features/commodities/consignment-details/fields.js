@@ -1,17 +1,17 @@
+import { appliesForGateValue } from '../../../../../../../bridge/applicability.js'
 import {
   integerInRange,
   requiredIntegerInRange
 } from '../../../../../../../lib/validate/index.js'
 import { copyFor } from '../../../../../../../shared/copy.js'
-import { lineFieldOf } from '../../../../../../../shared/consignment-details-page/view-model/values.js'
-import {
-  BACKEND_QUANTITY_MAX,
-  numberOfPackagesQuestion
-} from '../../../../../../../shared/consignment-details-page/questions/number-of-packages.js'
 import { copy as en } from '../copy/copy.en.js'
 import { copy as cy } from '../copy/copy.cy.js'
 
 const copy = copyFor({ en, cy }).consignmentDetails
+
+export const LARGEST_NUMBER_OF_PACKAGES = 2147483647
+
+export const lineFieldOf = (question, index) => `${question.name}-${index}`
 
 const animalsQuestion = {
   name: 'numberOfAnimalsQuantity',
@@ -31,14 +31,25 @@ const animalsQuestion = {
   view: { label: copy.animals.label, inputmode: 'numeric' }
 }
 
-const packagesQuestion = numberOfPackagesQuestion({
-  label: copy.packages.label,
-  hint: copy.packages.hint,
-  messages: {
-    invalid: copy.errors.packagesWholeNumber,
-    max: copy.errors.packagesAboveMax(BACKEND_QUANTITY_MAX)
+const packagesQuestion = {
+  name: 'numberOfPackages',
+  appliesTo: (entry) =>
+    appliesForGateValue('numberOfPackages', entry.commodityCode),
+  check: (field) =>
+    integerInRange(field, {
+      min: 1,
+      max: LARGEST_NUMBER_OF_PACKAGES,
+      messages: {
+        invalid: copy.errors.packagesWholeNumber,
+        max: copy.errors.packagesAboveMax(LARGEST_NUMBER_OF_PACKAGES)
+      }
+    }),
+  view: {
+    label: copy.packages.label,
+    hint: copy.packages.hint,
+    inputmode: 'numeric'
   }
-})
+}
 
 export const lineQuestions = [animalsQuestion, packagesQuestion]
 

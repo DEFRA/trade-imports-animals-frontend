@@ -16,8 +16,8 @@ import {
 } from '../../../../../../engine/test-support.js'
 import { pagePath } from '../../../../../../shared/paths.js'
 import { withTrail } from '../../../../../../shared/kit.js'
-import { lineKey } from '../../../../../../shared/commodity-search-page/selection/line-key.js'
-import { STORED_SEARCH_ROWS } from '../../../../../../shared/commodity-search-page/selection/rows.js'
+import { lineKey } from './search/selection/line-key.js'
+import { STORED_SEARCH_ROWS } from './search/selection/rows.js'
 import { dispatchPages } from '../index.js'
 
 import * as search from './search.controller.js'
@@ -79,7 +79,9 @@ describe('POST commodities — the germinal search', () => {
       payload: { action: 'search', commoditySearch: 'cattle' }
     })
 
-    expect(result.view.view).toBe('shared/commodity-search-page/search-results')
+    expect(result.view.view).toBe(
+      'germinal-products/journeys/linear/features/commodities/search/search-results'
+    )
   })
 })
 

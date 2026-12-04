@@ -21,7 +21,7 @@ import {
   withTrail
 } from '../../../../../../shared/kit.js'
 import { copyFor } from '../../../../../../shared/copy.js'
-import { linesOf } from '../../../../../../shared/consignment-details-page/lines.js'
+import { linesOf } from '../commodities/lines.js'
 import { TEMPLATES } from '../../config.js'
 import { notificationViewPage } from '../check-answers/page.js'
 import { totalOfLineField } from '../commodities/summary-figures.js'

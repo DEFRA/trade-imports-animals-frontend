@@ -1,4 +1,4 @@
-import { hasAnyCommodityLine } from '../../../../../shared/consignment-details-page/lines.js'
+import { hasAnyCommodityLine } from '../features/commodities/lines.js'
 import { addressesPage } from '../features/addresses/page.js'
 import {
   commoditiesPage,

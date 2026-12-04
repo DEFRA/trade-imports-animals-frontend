@@ -5,10 +5,8 @@ import {
   pageValidation
 } from '../../../../../../lib/validate/index.js'
 import { copyFor } from '../../../../../../shared/copy.js'
-import {
-  lineFieldOf,
-  postedText
-} from '../../../../../../shared/consignment-details-page/view-model/values.js'
+import { lineFieldOf } from './consignment-details/fields.js'
+import { postedText } from './consignment-details/view-model/values.js'
 import { dateTextOf, readDateAnswer } from '../../../../../../shared/kit.js'
 import {
   IDENTIFIER_FIELDS,

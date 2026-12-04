@@ -13,11 +13,8 @@ import { copy as cy } from '../copy/copy.cy.js'
 import { HTTP_STATUS_BAD_REQUEST } from '../../../../../../../lib/http-status.js'
 import { summaryOf } from './card/error-summary.js'
 import { buildSections } from './card/view-model.js'
-import {
-  hasAnyCommodityLine,
-  linesOf
-} from '../../../../../../../shared/consignment-details-page/lines.js'
-import { buildChangeableCommoditiesTable } from '../../../../../../../shared/consignment-details-page/view-model/selected-commodity-rows.js'
+import { hasAnyCommodityLine, linesOf } from '../lines.js'
+import { buildChangeableCommoditiesTable } from '../view-model/selected-commodity-rows.js'
 import { capAllowsEntry, identifierCapOf } from './line-cap.js'
 import {
   buildLineForms,

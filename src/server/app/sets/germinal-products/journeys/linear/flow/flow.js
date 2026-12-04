@@ -1,4 +1,4 @@
-import { STORED_SEARCH_ROWS } from '../../../../../shared/commodity-search-page/selection/rows.js'
+import { STORED_SEARCH_ROWS } from '../features/commodities/search/selection/rows.js'
 import {
   JUST_ADDED_TRANSPORTER_NAME,
   TRANSPORTER_ADD_IN_PROGRESS,

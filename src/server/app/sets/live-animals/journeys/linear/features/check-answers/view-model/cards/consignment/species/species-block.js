@@ -5,7 +5,7 @@ import {
   animalIdentificationPage,
   consignmentDetailsPage
 } from '../../../../../commodities/page.js'
-import { speciesDisplayName } from '../../../../../../../../../../shared/commodity-search-page/species-label.js'
+import { speciesDisplayName } from '../../../../../commodities/species-label.js'
 import { packagesApply } from '../../../applicability.js'
 import { changeAction, editableActions } from '../../../rows/change-link.js'
 import { row } from '../../../rows/summary-row.js'

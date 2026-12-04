@@ -1,5 +1,5 @@
 import { isBlank } from '../../../../../../lib/answered.js'
-import { linesOf } from '../../../../../../shared/consignment-details-page/lines.js'
+import { linesOf } from './lines.js'
 
 export const IDENTIFIER_FIELD_KINDS = {
   donorNameOrId: 'text',

@@ -6,7 +6,7 @@ import { copy as en } from '../../copy/copy.en.js'
 import { copy as cy } from '../../copy/copy.cy.js'
 import { identificationCardAnchor } from '../../animal-identification/card/error-summary.js'
 import { animalsField } from '../fields.js'
-import { speciesLabel } from '../../../../../../../../shared/commodity-search-page/species-label.js'
+import { speciesLabel } from '../../species-label.js'
 
 const copy = copyFor({ en, cy }).consignmentDetails
 

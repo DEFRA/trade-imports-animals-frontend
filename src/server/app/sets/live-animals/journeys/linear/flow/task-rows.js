@@ -4,8 +4,10 @@ import {
   commoditiesPage,
   consignmentDetailsPage
 } from '../features/commodities/page.js'
-import { everyIdentifyingLineHasAnimalCount } from '../features/commodities/lines.js'
-import { hasAnyCommodityLine } from '../../../../../shared/consignment-details-page/lines.js'
+import {
+  everyIdentifyingLineHasAnimalCount,
+  hasAnyCommodityLine
+} from '../features/commodities/lines.js'
 import { everyAddressableAnimalHasPermanentAddress } from '../features/permanent-address/cards.js'
 import { importReasonPage } from '../features/import-reason/page.js'
 import { additionalDetailsPage } from '../features/additional-details/page.js'

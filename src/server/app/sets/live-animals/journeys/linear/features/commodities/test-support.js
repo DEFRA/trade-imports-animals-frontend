@@ -1,1 +1,5 @@
-export { commodityLinesFixture } from '../../../../../../shared/consignment-details-page/test-support.js'
+export const commodityLinesFixture = (...rowAndCounts) =>
+  rowAndCounts.map(([row, numberOfAnimalsQuantity], index) => ({
+    index,
+    entry: { ...row, numberOfAnimalsQuantity }
+  }))

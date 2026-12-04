@@ -21,10 +21,9 @@ import {
   withTrail
 } from '../../../../../../shared/kit.js'
 import { copyFor } from '../../../../../../shared/copy.js'
-import { linesOf } from '../../../../../../shared/consignment-details-page/lines.js'
 import { TEMPLATES } from '../../config.js'
 import { notificationViewPage } from '../check-answers/page.js'
-import { groupedTotalOfLines } from '../commodities/lines.js'
+import { groupedTotalOfLines, linesOf } from '../commodities/lines.js'
 import { hubPage } from './page.js'
 import { copy as en } from './copy/copy.en.js'
 import { copy as cy } from './copy/copy.cy.js'

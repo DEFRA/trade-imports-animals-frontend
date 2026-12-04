@@ -7,7 +7,7 @@ import {
 } from '../../src/server/app/shared/paths.js'
 import { registerSetMount } from '../../src/server/app/shared/set-context.js'
 import { SET_BASE, SET_ID } from '../../src/server/app/sets/live-animals/set.js'
-import { lineKey } from '../../src/server/app/shared/commodity-search-page/selection/line-key.js'
+import { lineKey } from '../../src/server/app/sets/live-animals/journeys/linear/features/commodities/search/selection/line-key.js'
 import { parties } from '../../src/server/app/services/transporters/index.js'
 
 registerSetMount(SET_ID, SET_BASE)

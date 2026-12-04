@@ -18,12 +18,12 @@ import {
 import { HTTP_STATUS_BAD_REQUEST } from '../../../../../../lib/http-status.js'
 import { pagePath } from '../../../../../../shared/paths.js'
 import { withTrail } from '../../../../../../shared/kit.js'
-import { lineKey } from '../../../../../../shared/commodity-search-page/selection/line-key.js'
+import { lineKey } from './search/selection/line-key.js'
 import {
   fieldsRenderedFor,
   questionRenderedFor,
   valueRenderedFor
-} from '../../../../../../shared/consignment-details-page/test-support.js'
+} from './consignment-details/test-support.js'
 import { dispatchPages } from '../index.js'
 
 import * as consignmentDetails from './consignment-details.controller.js'
@@ -118,7 +118,7 @@ describe('GET consignment-details — what the germinal page asks', () => {
       seed: seedTwoSpeciesOfOneCommodity()
     })
 
-    expect(result.view.context.pageQuestions).toEqual([
+    expect(result.view.context.temperature).toEqual(
       expect.objectContaining({
         name: 'temperature',
         legend: 'Temperature',
@@ -129,7 +129,7 @@ describe('GET consignment-details — what the germinal page asks', () => {
           { value: 'frozen', text: 'Frozen', checked: false }
         ]
       })
-    ])
+    )
   })
 
   it('Should show one Selected commodities row for a commodity, listing both chosen species', async () => {
@@ -168,8 +168,7 @@ describe('GET consignment-details — what the germinal page asks', () => {
     expect(valueRenderedFor(line, numberOfPackagesQuestion)).toBe('2')
     expect(valueRenderedFor(line, totalGrossWeightQuestion)).toBe('24.50')
     expect(
-      result.view.context.pageQuestions[0].items.find(({ checked }) => checked)
-        .value
+      result.view.context.temperature.items.find(({ checked }) => checked).value
     ).toBe('chilled')
   })
 

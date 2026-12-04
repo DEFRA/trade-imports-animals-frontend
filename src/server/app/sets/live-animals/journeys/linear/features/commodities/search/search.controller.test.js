@@ -37,9 +37,9 @@ import {
 } from '../page.js'
 
 import * as search from './search.controller.js'
-import { lineKey } from '../../../../../../../shared/commodity-search-page/selection/line-key.js'
-import { removeActionFor } from '../../../../../../../shared/commodity-search-page/selection/remove-action.js'
-import { STORED_SEARCH_ROWS } from '../../../../../../../shared/commodity-search-page/selection/rows.js'
+import { lineKey } from './selection/line-key.js'
+import { removeActionFor } from './selection/remove-action.js'
+import { STORED_SEARCH_ROWS } from './selection/rows.js'
 import {
   BISON_BISON_ROW,
   BOS_TAURUS_ROW,
@@ -480,7 +480,8 @@ describe('commodity search — results refreshed in place', () => {
   const refreshResults = (payload, startingFrom = []) =>
     driveHandler(postResults, { payload, startingFrom })
 
-  const RESULTS_TEMPLATE = 'shared/commodity-search-page/search-results'
+  const RESULTS_TEMPLATE =
+    'live-animals/journeys/linear/features/commodities/search/search-results'
 
   it('Should point the page at its results route', async () => {
     const result = await driveHandler(get)

@@ -29,12 +29,9 @@ import { dispatchPages } from '../../index.js'
 import { itSendsBackToWhereTheTraderCameFrom } from '../../../test-support.js'
 import { importReasonPage } from '../../import-reason/page.js'
 import { commoditiesPage, consignmentDetailsPage } from '../page.js'
-import { lineKey } from '../../../../../../../shared/commodity-search-page/selection/line-key.js'
+import { lineKey } from '../search/selection/line-key.js'
 
-import {
-  fieldsRenderedFor,
-  valueRenderedFor
-} from '../../../../../../../shared/consignment-details-page/test-support.js'
+import { fieldsRenderedFor, valueRenderedFor } from './test-support.js'
 import * as consignmentDetails from './consignment-details.controller.js'
 import { animalsField, lineQuestions } from './fields.js'
 import {

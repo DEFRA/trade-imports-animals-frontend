@@ -6,20 +6,16 @@ import {
 import { exactTotalOf } from '../../../../../../lib/count-total.js'
 import { hasErrors } from '../../../../../../lib/validate/index.js'
 import { copyFor } from '../../../../../../shared/copy.js'
-import { speciesLabel } from '../../../../../../shared/commodity-search-page/species-label.js'
-import {
-  hasAnyCommodityLine,
-  linesOf
-} from '../../../../../../shared/consignment-details-page/lines.js'
+import * as kit from '../../../../../../shared/kit.js'
+import { pagePath } from '../../../../../../shared/paths.js'
+import { TEMPLATES } from '../../config.js'
+import { speciesLabel } from './species-label.js'
+import { hasAnyCommodityLine, linesOf } from './lines.js'
 import {
   buildChangeableCommoditiesTable,
   buildSelectedCommodityRows
-} from '../../../../../../shared/consignment-details-page/view-model/selected-commodity-rows.js'
-import { buildCommodityGroups } from '../../../../../../shared/consignment-details-page/view-model/commodity-groups.js'
-import * as kit from '../../../../../../shared/kit.js'
-import { pagePath } from '../../../../../../shared/paths.js'
-import { listsSpeciesIndividually } from '../../../../services/commodities/index.js'
-import { TEMPLATES } from '../../config.js'
+} from './view-model/selected-commodity-rows.js'
+import { buildCommodityGroups } from './view-model/commodity-groups.js'
 import { commodityQuestionHref } from './commodity-question-detour.js'
 import {
   IDENTIFIER_FIELDS,
@@ -100,9 +96,7 @@ const withQuantityTotal = (row) => ({
 
 const selectedTableOf = (lines, addHref) =>
   buildChangeableCommoditiesTable(
-    buildSelectedCommodityRows(lines, listsSpeciesIndividually).map(
-      withQuantityTotal
-    ),
+    buildSelectedCommodityRows(lines).map(withQuantityTotal),
     selectedCommoditiesCopy,
     selectedCommoditiesCopy.quantity,
     copy.summary,

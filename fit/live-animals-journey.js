@@ -26,9 +26,8 @@ import {
   SUS_SCROFA_DOMESTICUS_ROW,
   labelFor
 } from '../src/server/app/sets/live-animals/journeys/linear/features/commodities/search/test-support.js'
-import { commodityLabelOf } from '../src/server/app/shared/commodity-search-page/commodity-label.js'
+import { commodityLabel } from '../src/server/app/sets/live-animals/journeys/linear/features/commodities/commodity-label.js'
 import { commoditySearchBox, searchCommodities } from './commodity-search.js'
-import { commodityNameFor } from '../src/server/app/sets/live-animals/services/commodities/index.js'
 import { SET_BASE } from '../src/server/app/sets/live-animals/set.js'
 import {
   addDocumentWithCopy,
@@ -912,12 +911,9 @@ export const expectSpeciesSelected = async (
   page,
   { commodityCode, speciesLatinName }
 ) => {
-  const commodityLine = page.getByText(
-    `${commodityLabelOf(commodityCode, commodityNameFor(commodityCode))}:`,
-    {
-      exact: true
-    }
-  )
+  const commodityLine = page.getByText(`${commodityLabel(commodityCode)}:`, {
+    exact: true
+  })
   const group = selectedSummary(page)
     .getByRole('listitem')
     .filter({ has: commodityLine })
@@ -933,7 +929,7 @@ const speciesRemoveButton = (page, { commodityCode, speciesLatinName }) =>
   selectedSummary(page).getByRole('button', {
     name: commoditiesCopy.search.selected.remove(
       speciesLatinName,
-      commodityLabelOf(commodityCode, commodityNameFor(commodityCode))
+      commodityLabel(commodityCode)
     ),
     exact: true
   })

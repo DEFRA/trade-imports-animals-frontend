@@ -14,7 +14,7 @@ import {
   signIn,
   withoutJavaScript
 } from '../../../../../../../../../../fit/germinal-products-journey.js'
-import { speciesLabel } from '../../../../../../../shared/commodity-search-page/species-label.js'
+import { speciesLabel } from '../species-label.js'
 import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
 import { copy as captionCopy } from '../../../flow/section-captions/copy/copy.en.js'
 import { copy as searchCopy } from '../copy/copy.en.js'

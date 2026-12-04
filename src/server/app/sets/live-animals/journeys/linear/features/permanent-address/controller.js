@@ -9,9 +9,9 @@ import * as kit from '../../../../../../shared/kit.js'
 import { copyFor } from '../../../../../../shared/copy.js'
 import {
   commodityCodesOf,
+  hasAnimalCount,
   linesOf
-} from '../../../../../../shared/consignment-details-page/lines.js'
-import { hasAnimalCount } from '../commodities/lines.js'
+} from '../commodities/lines.js'
 import {
   animalIdentificationPage,
   consignmentDetailsPage

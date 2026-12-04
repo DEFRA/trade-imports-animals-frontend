@@ -1,6 +1,6 @@
 import { copyFor } from '../../../../../../../../shared/copy.js'
 import { isBlank } from '../../../../../../../../lib/answered.js'
-import { speciesDisplayName } from '../../../../../../../../shared/commodity-search-page/species-label.js'
+import { speciesDisplayName } from '../../../commodities/species-label.js'
 import { dateTextOf } from '../../../../../../../../shared/kit.js'
 import { changeAction, editableActions } from '../rows/change-link.js'
 import { row } from '../rows/summary-row.js'

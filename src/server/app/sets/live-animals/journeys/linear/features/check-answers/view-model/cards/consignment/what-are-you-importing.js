@@ -1,10 +1,10 @@
 import { copyFor } from '../../../../../../../../../shared/copy.js'
 import { copy as en } from '../../../copy/copy.en.js'
 import { copy as cy } from '../../../copy/copy.cy.js'
-import { linesOf } from '../../../../../../../../../shared/consignment-details-page/lines.js'
+import { linesOf } from '../../../../commodities/lines.js'
 import { commoditiesPage } from '../../../../commodities/page.js'
-import { speciesDisplayName } from '../../../../../../../../../shared/commodity-search-page/species-label.js'
-import { buildLiveAnimalsCommodityRows } from '../../../../commodities/view-model/selected-commodity-rows.js'
+import { speciesDisplayName } from '../../../../commodities/species-label.js'
+import { buildSelectedCommodityRows } from '../../../../commodities/view-model/selected-commodity-rows.js'
 import { changeAction, editableActions } from '../../rows/change-link.js'
 import { row } from '../../rows/summary-row.js'
 
@@ -19,7 +19,7 @@ export const whatAreYouImportingCard = ({
   evaluation,
   readOnly
 }) => {
-  const selected = buildLiveAnimalsCommodityRows(linesOf(answers, evaluation))
+  const selected = buildSelectedCommodityRows(linesOf(answers, evaluation))
   const entries = selected.flatMap(({ lines }) =>
     lines.map(({ entry }) => entry)
   )

@@ -24,7 +24,7 @@ import {
   PURPOSE_IN_INTERNAL_MARKET_LABEL,
   REASON_FOR_IMPORT_LABEL
 } from '../src/server/app/services/import-reason-purpose/stub.js'
-import { speciesLabel } from '../src/server/app/shared/commodity-search-page/species-label.js'
+import { speciesLabel } from '../src/server/app/sets/germinal-products/journeys/linear/features/commodities/species-label.js'
 import { searchCommodities } from './commodity-search.js'
 import {
   addTransitCountry,

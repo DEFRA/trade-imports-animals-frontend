@@ -1,13 +1,9 @@
 import { exactTotalOf } from '../../../../../../lib/count-total.js'
 import { isBlank } from '../../../../../../lib/answered.js'
 import { sharedCopy } from '../../../../../../shared/kit.js'
-import { linesOf } from '../../../../../../shared/consignment-details-page/lines.js'
-import { commoditySummaryLabelOf } from '../../../../../../shared/consignment-details-page/view-model/selected-commodity-rows.js'
 import * as countries from '../../../../../../services/countries/index.js'
-import * as commodities from '../../../../services/commodities/index.js'
-
-export const commoditySummaryLabel = (lines) =>
-  commoditySummaryLabelOf(commodities, lines)
+import { linesOf } from './lines.js'
+import { commoditySummaryLabel } from './view-model/selected-commodity-rows.js'
 
 /**
  * The exact total of one field across a notification's commodity lines.
