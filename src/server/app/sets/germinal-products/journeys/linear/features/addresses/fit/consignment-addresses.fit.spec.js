@@ -62,8 +62,8 @@ const hrefsAndActionOfForm = async (page) => {
   const hrefs = await form
     .locator('a[href]')
     .evaluateAll((links) => links.map((link) => link.getAttribute('href')))
-  const action = await form.getAttribute('action')
-  return [...hrefs, ...(action ? [action] : [])]
+  const action = await form.evaluate((element) => element.action)
+  return [...hrefs, action]
 }
 
 const expectEveryLinkUnderThisNotification = async (page) => {
@@ -229,6 +229,24 @@ test.describe('germinal consignment addresses page, remove', () => {
       await expect(removeButtonFor(page, party)).toHaveAccessibleName(
         `${copy.page.remove} ${party.title.toLowerCase()}`
       )
+    }
+  })
+
+  test('offers Change, Edit details and Remove for its party in each section holding an address', async ({
+    page
+  }) => {
+    for (const party of PARTIES) {
+      const partyName = party.title.toLowerCase()
+
+      await expect(
+        addressesSection(page, party.title).getByRole('link')
+      ).toHaveText([
+        `${copy.page.change} ${partyName}`,
+        `${copy.page.editDetails} ${partyName}`
+      ])
+      await expect(
+        addressesSection(page, party.title).getByRole('button')
+      ).toHaveText([`${copy.page.remove} ${partyName}`])
     }
   })
 
