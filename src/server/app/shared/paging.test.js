@@ -1,12 +1,18 @@
 import { describe, expect, it } from 'vitest'
 
+import { journeyEventFields } from '../../common/helpers/logging/log-fields.js'
+import { messageNaming } from '../../common/helpers/logging/message-naming.js'
+import { recordingLogger } from '../../common/test-helpers/ecs-log-lines.js'
+
 import {
   itemsOnPage,
   pageAskedFor,
+  pageAskedForLoggingInvalid,
   pageCountOf,
   pageHoldingFirst,
   paginationLinks,
   previousAndNextLinks,
+  servedPageLoggingClamp,
   servedPageOf
 } from './paging.js'
 
@@ -40,6 +46,104 @@ describe('#pageAskedFor', () => {
       expect(pageAskedFor(value)).toBeUndefined()
     }
   )
+})
+
+const NOT_A_PAGE_MESSAGE = 'The page is not a page number, serving the first'
+const PAST_THE_LAST_MESSAGE = 'The page is past the last, serving the last'
+
+const loggingFor = (logger, message) => ({
+  logger,
+  journeyId: 'abc',
+  details: { partyId: 'consignor' },
+  message
+})
+
+describe('#pageAskedForLoggingInvalid', () => {
+  it('Should give the page asked for and log nothing when it is a page number', () => {
+    const logger = recordingLogger()
+
+    const asked = pageAskedForLoggingInvalid(
+      '2',
+      loggingFor(logger, NOT_A_PAGE_MESSAGE)
+    )
+
+    expect(asked).toBe(2)
+    expect(logger.entries).toEqual([])
+  })
+
+  it('Should give no page and log nothing when none was asked for', () => {
+    const logger = recordingLogger()
+
+    const asked = pageAskedForLoggingInvalid(
+      undefined,
+      loggingFor(logger, NOT_A_PAGE_MESSAGE)
+    )
+
+    expect(asked).toBeUndefined()
+    expect(logger.entries).toEqual([])
+  })
+
+  it('Should give no page and log the value asked for, at info and once, when it is not a page number', () => {
+    const logger = recordingLogger()
+
+    const asked = pageAskedForLoggingInvalid(
+      '3abc',
+      loggingFor(logger, NOT_A_PAGE_MESSAGE)
+    )
+
+    expect(asked).toBeUndefined()
+    expect(logger.entries).toEqual([
+      expect.objectContaining({
+        'log.level': 'info',
+        ...journeyEventFields({ journeyId: 'abc' }),
+        message: messageNaming(NOT_A_PAGE_MESSAGE, {
+          partyId: 'consignor',
+          requestedPage: '3abc',
+          servedPage: 1
+        })
+      })
+    ])
+  })
+})
+
+describe('#servedPageLoggingClamp', () => {
+  it('Should serve the page asked for and log nothing while the list reaches it', () => {
+    const logger = recordingLogger()
+
+    const served = servedPageLoggingClamp(
+      2,
+      9,
+      PAGE_SIZE,
+      loggingFor(logger, PAST_THE_LAST_MESSAGE)
+    )
+
+    expect(served).toBe(2)
+    expect(logger.entries).toEqual([])
+  })
+
+  it('Should serve the last page and log the page asked for, at info and once, when the list stops short of it', () => {
+    const logger = recordingLogger()
+
+    const served = servedPageLoggingClamp(
+      9,
+      9,
+      PAGE_SIZE,
+      loggingFor(logger, PAST_THE_LAST_MESSAGE)
+    )
+
+    expect(served).toBe(2)
+    expect(logger.entries).toEqual([
+      expect.objectContaining({
+        'log.level': 'info',
+        ...journeyEventFields({ journeyId: 'abc' }),
+        message: messageNaming(PAST_THE_LAST_MESSAGE, {
+          partyId: 'consignor',
+          requestedPage: 9,
+          servedPage: 2
+        })
+      })
+    ])
+  })
 })
 
 describe('#pageCountOf', () => {

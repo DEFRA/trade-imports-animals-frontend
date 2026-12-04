@@ -5,8 +5,7 @@ import {
   itemsOnPage,
   pageCountOf,
   pageHoldingFirst,
-  paginationLinks,
-  servedPageOf
+  paginationLinks
 } from '../../../../../../../shared/paging.js'
 import { copyFor } from '../../../../../../../shared/copy.js'
 import { copy as en } from '../copy/copy.en.js'
@@ -17,9 +16,6 @@ import { transportersPage } from '../page.js'
 export const TRANSPORTERS_A_PAGE = 8
 
 const copy = copyFor({ en, cy }).transporters
-
-export const servedPage = (requestedPage, foundCount) =>
-  servedPageOf(requestedPage, foundCount, TRANSPORTERS_A_PAGE)
 
 /** The page a list opens on when the request names none: the first page of a
  * search, otherwise the page holding the chosen transporter. */

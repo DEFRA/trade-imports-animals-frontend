@@ -23,12 +23,16 @@ import {
   transporterTypeRestartPatch
 } from '../transporter-add-session.js'
 import { transporterAnswer } from './transporter-record.js'
-import { FIRST_PAGE, pageAskedFor } from '../../../../../../../shared/paging.js'
+import {
+  FIRST_PAGE,
+  pageAskedForLoggingInvalid,
+  servedPageLoggingClamp
+} from '../../../../../../../shared/paging.js'
 import {
   listHref,
   listViewModel,
   pageToOpen,
-  servedPage
+  TRANSPORTERS_A_PAGE
 } from './list-view-model.js'
 import { matchingTransporters } from './rows.js'
 import { validation } from './validate.js'
@@ -50,20 +54,13 @@ const isSearchAction = (payload) => payload.action === 'search'
 const firstValueOf = (queryValue) =>
   Array.isArray(queryValue) ? queryValue[0] : queryValue
 
-const askedPageOf = (request, requestedPage) => {
-  const asked = pageAskedFor(requestedPage)
-  if (asked === undefined && requestedPage !== undefined) {
-    request.logger.info(
-      {
-        journeyId: request.params.journeyId,
-        requestedPage,
-        servedPage: FIRST_PAGE
-      },
+const askedPageOf = (request, requestedPage) =>
+  pageAskedForLoggingInvalid(requestedPage, {
+    logger: request.logger,
+    journeyId: request.params.journeyId,
+    message:
       'Transporter list page is not a page number, serving the first page'
-    )
-  }
-  return asked
-}
+  })
 
 const render = async (
   request,
@@ -84,17 +81,17 @@ const render = async (
       selectedId: values.selectedId,
       searched: narrowBy.trim() !== ''
     })
-  const servedPageNumber = servedPage(requestedPage, found.length)
-  if (servedPageNumber !== requestedPage) {
-    request.logger.info(
-      {
-        journeyId: journey.journeyId,
-        requestedPage,
-        servedPage: servedPageNumber
-      },
-      'Transporter list page is past the last page, serving the last page'
-    )
-  }
+  const servedPageNumber = servedPageLoggingClamp(
+    requestedPage,
+    found.length,
+    TRANSPORTERS_A_PAGE,
+    {
+      logger: request.logger,
+      journeyId: journey.journeyId,
+      message:
+        'Transporter list page is past the last page, serving the last page'
+    }
+  )
   const trail = kit.requestTrail(request)
   const list = listViewModel({
     found,
