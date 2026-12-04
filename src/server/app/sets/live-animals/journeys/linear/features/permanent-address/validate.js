@@ -2,7 +2,7 @@ import { compose, validate } from '../../../../../../lib/validate/index.js'
 import {
   optionalTextRule,
   requiredTextRule
-} from '../../../../../../shared/consignment-addresses/party-edit/address-rules.js'
+} from '../addresses/party-edit/address-rules.js'
 import {
   ADDRESS_FIELDS,
   NEW_ADDRESS,

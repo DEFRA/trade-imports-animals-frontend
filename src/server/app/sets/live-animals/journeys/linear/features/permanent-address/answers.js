@@ -1,5 +1,5 @@
 import { UNITED_KINGDOM_CODE } from '../../../../../../services/countries/index.js'
-import { partyFrom } from '../../../../../../shared/consignment-addresses/party-edit/address-rules.js'
+import { partyFrom } from '../addresses/party-edit/address-rules.js'
 import {
   NEW_ADDRESS,
   PLACE_OF_DESTINATION,

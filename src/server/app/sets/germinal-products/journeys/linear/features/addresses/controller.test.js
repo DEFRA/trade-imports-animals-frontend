@@ -19,13 +19,10 @@ import {
 } from '../../../../../../engine/address-book-test-support.js'
 import { useInsFrontendBaseUrl } from '../../../../../../../common/test-helpers/use-ins-frontend-base-url.js'
 import { hubPath, pagePath } from '../../../../../../shared/paths.js'
-import { REMOVE_REFUSAL } from '../../../../../../shared/consignment-addresses/page-controller.js'
-import {
-  removeActionFor,
-  sameAsActionFor
-} from '../../../../../../shared/consignment-addresses/page-actions.js'
-import { ADDRESS_LANDING } from '../../../../../../shared/consignment-addresses/ins-handshake.js'
-import { addedAddressBannerState } from '../../../../../../shared/consignment-addresses/test-support.js'
+import { REMOVE_REFUSAL } from './controller.js'
+import { removeActionFor, sameAsActionFor } from './page-actions.js'
+import { ADDRESS_LANDING } from '../../../../../../shared/party-addresses/ins-handshake.js'
+import { addedAddressBannerState } from '../../../../../../shared/party-addresses/test-support.js'
 import { consignor } from '../../../../obligations/index.js'
 import { dispatchPages } from '../index.js'
 import * as addressReturn from './address-return/controller.js'

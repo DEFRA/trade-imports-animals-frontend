@@ -44,7 +44,7 @@ import { copy as documentsCopy } from '../src/server/app/sets/live-animals/journ
 import { copy as hubCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/hub/copy/copy.en.js'
 import { copy as importReasonCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/import-reason/copy/copy.en.js'
 import { copy as originCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/origin/copy/copy.en.js'
-import { copy as pickerCopy } from '../src/server/app/shared/consignment-addresses/party-picker/copy/copy.en.js'
+import { copy as pickerCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/addresses/party-picker/copy/copy.en.js'
 import { copy as transportCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/transport/copy/copy.en.js'
 import {
   COMMERCIAL,

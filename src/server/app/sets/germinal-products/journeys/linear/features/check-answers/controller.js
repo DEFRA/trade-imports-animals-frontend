@@ -12,7 +12,7 @@ import {
 } from '../../../../../../shared/kit.js'
 import { dashboardPath, pagePath } from '../../../../../../shared/paths.js'
 import { copyFor } from '../../../../../../shared/copy.js'
-import { partiesFromStoredAnswers } from '../../../../../../shared/consignment-addresses/frozen-parties.js'
+import { partiesFromStoredAnswers } from '../../../../../../shared/party-addresses/frozen-parties.js'
 import { PARTIES } from '../addresses/parties.js'
 import { declarationPage } from '../declaration/page.js'
 import { documentScanCardErrors } from './document-scan-errors.js'

@@ -1,7 +1,7 @@
 import { copyFor } from '../../../../../../../shared/copy.js'
 import { addressBookCountries } from '../../../../../../../services/countries/index.js'
 import { PARTIES } from '../../addresses/parties.js'
-import { isValidParty } from '../../../../../../../shared/consignment-addresses/party-edit/address-rules.js'
+import { isValidParty } from '../../addresses/party-edit/address-rules.js'
 import { copy as en } from '../copy/copy.en.js'
 import { copy as cy } from '../copy/copy.cy.js'
 

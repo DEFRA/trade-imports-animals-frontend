@@ -39,12 +39,9 @@ import {
 
 import * as addresses from './controller.js'
 import { PARTIES } from './parties.js'
-import {
-  removeActionFor,
-  sameAsActionFor
-} from '../../../../../../shared/consignment-addresses/page-actions.js'
-import { REMOVE_REFUSAL } from '../../../../../../shared/consignment-addresses/page-controller.js'
-import { expectAddedAddressBannerShownOnce } from '../../../../../../shared/consignment-addresses/test-support.js'
+import { removeActionFor, sameAsActionFor } from './page-actions.js'
+import { REMOVE_REFUSAL } from './controller.js'
+import { expectAddedAddressBannerShownOnce } from '../../../../../../shared/party-addresses/test-support.js'
 
 const getAddresses = addresses.routes.find(
   (route) => route.method === 'GET'

@@ -32,10 +32,10 @@ import {
   withCardErrors
 } from './view-model/incomplete-cards.js'
 import { cardStoredErrors } from '../../../../../../flow/stored-answers.js'
-import { partiesFromStoredAnswers } from '../../../../../../shared/consignment-addresses/frozen-parties.js'
+import { partiesFromStoredAnswers } from '../../../../../../shared/party-addresses/frozen-parties.js'
 import { permanentAddressesFromStoredAnswers } from '../permanent-address/saved-addresses.js'
 import { PARTIES, partyOf } from '../addresses/parties.js'
-import { partyEditHref } from '../../../../../../shared/consignment-addresses/party-edit/edit-href.js'
+import { partyEditHref } from '../addresses/party-edit/edit-href.js'
 import { documentScanCardErrors, unlistedSpeciesErrors } from './refusal.js'
 import { recordReviewed } from './reviewed.js'
 import { declarationPage } from '../declaration/page.js'

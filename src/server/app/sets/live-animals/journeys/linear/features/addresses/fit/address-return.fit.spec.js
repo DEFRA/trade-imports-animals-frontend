@@ -11,7 +11,7 @@ import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
 import { STUB_BOOK } from '../../../../../../../services/address-book/stub/index.js'
 import { SESSION_COOKIE_NAMES } from '../../../config.js'
 import { consignor } from '../../../../../obligations/index.js'
-import { ADDRESS_LANDING } from '../../../../../../../shared/consignment-addresses/ins-handshake.js'
+import { ADDRESS_LANDING } from '../../../../../../../shared/party-addresses/ins-handshake.js'
 import { copy } from '../copy/copy.en.js'
 
 const HANDSHAKE_TOKEN = 'fit-handshake-token'

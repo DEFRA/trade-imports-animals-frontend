@@ -9,8 +9,8 @@ import {
   withinFullWidthColumn
 } from '../../../../../../../../../../fit/germinal-products-journey.js'
 import { recordsHoldingRole } from '../../../../../../../services/address-book/stub/test-support.js'
-import { ADDRESSES_A_PAGE } from '../../../../../../../shared/consignment-addresses/party-picker/view-model/pagination.js'
-import { copy as pickerCopy } from '../../../../../../../shared/consignment-addresses/party-picker/copy/copy.en.js'
+import { ADDRESSES_A_PAGE } from '../party-picker/view-model/pagination.js'
+import { copy as pickerCopy } from '../party-picker/copy/copy.en.js'
 import { PARTIES, partyOf } from '../parties.js'
 
 const NO_MATCH_QUERY = 'no such address'

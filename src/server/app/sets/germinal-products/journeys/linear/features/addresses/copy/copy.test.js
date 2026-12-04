@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
 import { itHoldsCopyAtEveryLeaf } from '../../../../../../../engine/copy-test-support.js'
-import { itNamesEachPartyInItsAddLinkAndFeedsItFromItsCopy } from '../../../../../../../shared/consignment-addresses/test-support.js'
 import { PARTIES } from '../parties.js'
 import { copy } from './copy.en.js'
 import { copy as copyCy } from './copy.cy.js'
@@ -48,7 +47,23 @@ describe('germinal addresses #copy', () => {
     )
   })
 
-  itNamesEachPartyInItsAddLinkAndFeedsItFromItsCopy({ parties: PARTIES, copy })
+  it('Should name each party in its add link', () => {
+    expect(PARTIES.map(({ id }) => copy.parties[id].add)).toEqual([
+      'Add a place of origin',
+      'Add a consignor',
+      'Add a consignee',
+      'Add an importer',
+      'Add a place of destination'
+    ])
+  })
+
+  it('Should feed each party its title, hint and error from the copy', () => {
+    for (const party of PARTIES) {
+      expect(party.title).toBe(copy.parties[party.id].title)
+      expect(party.hint).toBe(copy.parties[party.id].hint)
+      expect(party.error).toBe(copy.parties[party.id].error)
+    }
+  })
 
   it('Should hold no county parish holding or permanent address wording', () => {
     expect(Object.keys(copy.page)).toEqual([

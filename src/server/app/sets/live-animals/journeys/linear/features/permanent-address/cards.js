@@ -2,13 +2,13 @@ import { appliesForGateValue } from '../../../../../../bridge/applicability.js'
 import { linesOf } from '../commodities/lines.js'
 import { scopedFields } from '../commodities/animal-identification/identifier/fields.js'
 import { animalLabelOf } from '../commodities/animal-identification/animal-label.js'
-import { insetAddressLines } from '../../../../../../shared/consignment-addresses/party-picker/view-model/address-lines.js'
-import { isPartyHeld } from '../../../../../../shared/consignment-addresses/party-held.js'
+import { insetAddressLines } from '../../../../../../shared/party-addresses/address-lines.js'
+import { isPartyHeld } from '../../../../../../shared/party-addresses/party-held.js'
 import {
   AUTOCOMPLETE_TOKENS,
   FIELD_CLASSES,
   formValuesOf
-} from '../../../../../../shared/consignment-addresses/party-edit/address-rules.js'
+} from '../addresses/party-edit/address-rules.js'
 
 export const PLACE_OF_DESTINATION = 'placeOfDestination'
 export const NEW_ADDRESS = 'newAddress'

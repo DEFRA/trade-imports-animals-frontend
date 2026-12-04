@@ -50,7 +50,7 @@ The reusable code lives in these directories:
 - `flow/` — dispatch, gates, prerequisites, navigation, the entry guard, the task row status rule, the stored-answer row and card validity, the section caption lookup and injected journey policy
 - `services/` — IO adapters and reference-data services
 - `lib/` — small generic helpers, including validation
-- `shared/` — set-neutral controller and template support: the layout, error summary, save actions and section caption templates, the kit, copy loading, paging, paths, the trail and set context
+- `shared/` — set-neutral controller and template support: the layout, error summary, save actions and section caption templates, the kit, copy loading, paging, paths, the trail, set context, and the party address helpers in `party-addresses/` (address lines, stored-party display and the INS address book hand-off)
 - `analysis/` — journey simulation and reachability tooling
 
 Pages belong to their set. Each set keeps its own full copy of every page it
