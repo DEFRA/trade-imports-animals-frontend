@@ -11,6 +11,7 @@ import {
   expectThreeSaveControls,
   journeyIdFromPage,
   saveAndContinue,
+  saveAndReturnToHub,
   signIn,
   startNotificationFromList
 } from '../../../../../../../../../fit/germinal-products-journey.js'
@@ -44,6 +45,11 @@ const PURPOSE_LABELS = [
 const reasonRadio = (page, name) =>
   page.getByRole('radio', { name, exact: true })
 
+const importReasonTask = (page) =>
+  page.getByRole('listitem').filter({
+    has: page.getByText(hubCopy.rows.importReason.title, { exact: true })
+  })
+
 const purposeHints = [
   copy.purpose.hints['transfer-of-ownership-sale-gift'],
   copy.purpose.hints.breeding,
@@ -67,15 +73,15 @@ const chooseTransitCountry = (page) =>
     inputId: 'transitDestinationCountry'
   })
 
-test.describe('germinal main import reason', () => {
-  test.beforeEach(async ({ page }) => {
-    await signIn(page)
-    await startNotificationFromList(page)
-    await answerOrigin(page, france.name)
-    await answerCommodities(page)
-  })
+test.beforeEach(async ({ page }) => {
+  await signIn(page)
+  await startNotificationFromList(page)
+  await answerOrigin(page, france.name)
+  await answerCommodities(page)
+})
 
-  test('is headed Main import reason under the About the consignment caption with the legend visually hidden', async ({
+test.describe('germinal main import reason — the page and its refusals', () => {
+  test('is headed Main import reason under the About the consignment caption with the legend visually hidden and the three save controls', async ({
     page
   }) => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(copy.title)
@@ -86,6 +92,10 @@ test.describe('germinal main import reason', () => {
       page.getByText(captionCopy.sections.aboutTheConsignment, { exact: true })
     ).toBeVisible()
     await expect(page.getByRole('group', { name: copy.legend })).toBeAttached()
+    await expect(page.locator('legend.govuk-visually-hidden')).toHaveText(
+      copy.legend
+    )
+    await expectThreeSaveControls(page)
   })
 
   test('shows the germinal products label beside the reference in the status strip', async ({
@@ -211,7 +221,26 @@ test.describe('germinal main import reason', () => {
     ).toContainText(copy.errors.countryRequired)
   })
 
-  test('saves Internal market with a purpose, opens Commodity details and shows the answers again', async ({
+  test('has no serious or critical axe violations on first load and with its error', async ({
+    page
+  }) => {
+    await expectNoSeriousOrCriticalViolations(page, 'Germinal import reason')
+    await reasonRadio(page, INTERNAL_MARKET).check()
+    await expectNoSeriousOrCriticalViolations(
+      page,
+      'Germinal import reason with the purposes open'
+    )
+    await saveAndContinue(page).click()
+    await expect(errorSummary(page)).toBeVisible()
+    await expectNoSeriousOrCriticalViolations(
+      page,
+      'Germinal import reason with its error'
+    )
+  })
+})
+
+test.describe('germinal main import reason — saving', () => {
+  test('saves Internal market with a purpose, opens Commodity details, shows the answers again and marks the task Complete', async ({
     page
   }) => {
     const importReasonUrl = page.url()
@@ -224,6 +253,51 @@ test.describe('germinal main import reason', () => {
 
     await expect(reasonRadio(page, INTERNAL_MARKET)).toBeChecked()
     await expect(reasonRadio(page, 'Breeding')).toBeChecked()
+
+    await cancelAndReturnToHub(page).click()
+
+    await expect(importReasonTask(page)).toContainText(
+      hubCopy.statuses.complete
+    )
+  })
+
+  test('saves no reason when none is chosen, opens Commodity details and leaves the task To do', async ({
+    page
+  }) => {
+    const importReasonUrl = page.url()
+    await saveAndContinue(page).click()
+    await expectCommodityDetailsOpen(page)
+
+    await page.goto(importReasonUrl)
+
+    await expect(page.getByRole('radio', { checked: true })).toHaveCount(0)
+
+    await cancelAndReturnToHub(page).click()
+
+    await expect(importReasonTask(page)).toContainText(hubCopy.statuses.toDo)
+  })
+
+  test('refuses Save and return to overview with Internal market and no purpose, keeps Internal market chosen and saves nothing', async ({
+    page
+  }) => {
+    const importReasonUrl = page.url()
+    await reasonRadio(page, INTERNAL_MARKET).check()
+    await saveAndReturnToHub(page).click()
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(copy.title)
+    await expect(errorSummary(page).getByRole('link')).toHaveText([
+      copy.errors.purposeRequired
+    ])
+    await expect(
+      page
+        .getByRole('group', { name: copy.purpose.legend })
+        .getByText(copy.errors.purposeRequired)
+    ).toBeVisible()
+    await expect(reasonRadio(page, INTERNAL_MARKET)).toBeChecked()
+
+    await page.goto(importReasonUrl)
+
+    await expect(page.getByRole('radio', { checked: true })).toHaveCount(0)
   })
 
   test('saves Transit with a port of exit and a destination country and opens Commodity details', async ({
@@ -242,34 +316,10 @@ test.describe('germinal main import reason', () => {
   }) => {
     await reasonRadio(page, INTERNAL_MARKET).check()
     await reasonRadio(page, 'Production').check()
-    await page
-      .getByRole('button', {
-        name: sharedCopy.saveActions.saveAndReturnToHub,
-        exact: true
-      })
-      .click()
+    await saveAndReturnToHub(page).click()
 
-    await expect(
-      page.getByRole('listitem').filter({
-        has: page.getByText(hubCopy.rows.importReason.title, { exact: true })
-      })
-    ).toContainText(hubCopy.statuses.complete)
-  })
-
-  test('has no serious or critical axe violations on first load and with its error', async ({
-    page
-  }) => {
-    await expectNoSeriousOrCriticalViolations(page, 'Germinal import reason')
-    await reasonRadio(page, INTERNAL_MARKET).check()
-    await expectNoSeriousOrCriticalViolations(
-      page,
-      'Germinal import reason with the purposes open'
-    )
-    await saveAndContinue(page).click()
-    await expect(errorSummary(page)).toBeVisible()
-    await expectNoSeriousOrCriticalViolations(
-      page,
-      'Germinal import reason with its error'
+    await expect(importReasonTask(page)).toContainText(
+      hubCopy.statuses.complete
     )
   })
 })

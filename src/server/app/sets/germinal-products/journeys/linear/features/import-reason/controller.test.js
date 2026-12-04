@@ -183,6 +183,41 @@ describe('POST import-reason — the trader leaves a question unanswered', () =>
 })
 
 describe('POST import-reason — a choice the page does not offer', () => {
+  const revealedChoicesNotOffered = [
+    {
+      name: 'a purpose outside the four',
+      payload: {
+        reasonForImport: 'internalMarket',
+        purposeInInternalMarket: 'slaughter'
+      },
+      errorCodes: ['purposeInInternalMarket'],
+      refusedChoices: { purposeInInternalMarket: 'slaughter' },
+      errors: { purposeInInternalMarket: copy.errors.purposeRequired }
+    },
+    {
+      name: 'a port of exit the select does not offer',
+      payload: {
+        reasonForImport: 'transit',
+        transitPortOfExit: 'ZZ NOPE',
+        transitDestinationCountry: 'IE'
+      },
+      errorCodes: ['transitPortOfExit'],
+      refusedChoices: { transitPortOfExit: 'ZZ NOPE' },
+      errors: { transitPortOfExit: copy.errors.portRequired }
+    },
+    {
+      name: 'a destination country the select does not offer',
+      payload: {
+        reasonForImport: 'transit',
+        transitPortOfExit: 'GB DVR',
+        transitDestinationCountry: 'XX'
+      },
+      errorCodes: ['transitDestinationCountry'],
+      refusedChoices: { transitDestinationCountry: 'XX' },
+      errors: { transitDestinationCountry: copy.errors.countryRequired }
+    }
+  ]
+
   const tampered = [
     {
       name: 'the Re-entry reason',
@@ -200,35 +235,7 @@ describe('POST import-reason — a choice the page does not offer', () => {
       errorCodes: ['reasonForImport'],
       refusedChoices: { reasonForImport: 'temporaryAdmissionHorses' }
     },
-    {
-      name: 'a purpose outside the four',
-      payload: {
-        reasonForImport: 'internalMarket',
-        purposeInInternalMarket: 'slaughter'
-      },
-      errorCodes: ['purposeInInternalMarket'],
-      refusedChoices: { purposeInInternalMarket: 'slaughter' }
-    },
-    {
-      name: 'a port of exit the select does not offer',
-      payload: {
-        reasonForImport: 'transit',
-        transitPortOfExit: 'ZZ NOPE',
-        transitDestinationCountry: 'IE'
-      },
-      errorCodes: ['transitPortOfExit'],
-      refusedChoices: { transitPortOfExit: 'ZZ NOPE' }
-    },
-    {
-      name: 'a destination country the select does not offer',
-      payload: {
-        reasonForImport: 'transit',
-        transitPortOfExit: 'GB DVR',
-        transitDestinationCountry: 'XX'
-      },
-      errorCodes: ['transitDestinationCountry'],
-      refusedChoices: { transitDestinationCountry: 'XX' }
-    }
+    ...revealedChoicesNotOffered
   ]
 
   it.each(tampered)(
@@ -237,6 +244,17 @@ describe('POST import-reason — a choice the page does not offer', () => {
       const result = await driveHandler(post, { payload })
 
       expect(result.response.statusCode).toBe(400)
+      expect(result.after).toEqual(result.before)
+    }
+  )
+
+  it.each(revealedChoicesNotOffered)(
+    'Should refuse $name with a 400, show the message for its field and commit nothing',
+    async ({ payload, errors }) => {
+      const result = await driveHandler(post, { payload })
+
+      expect(result.response.statusCode).toBe(400)
+      expect(result.view.context.errors).toEqual(errors)
       expect(result.after).toEqual(result.before)
     }
   )
