@@ -72,6 +72,56 @@ test.describe('germinal arrival details', () => {
     })
   })
 
+  test('hints the arrival date, port, transport identification and document reference, and sets the five question labels in the medium size', async ({
+    page
+  }) => {
+    await openArrivalDetails(page)
+
+    await expect(page.locator('form label.govuk-label--m')).toHaveText([
+      'Arrival date at port of entry',
+      'Port of entry',
+      'Means of transport to the port of entry',
+      'Transport identification',
+      'Transport document reference'
+    ])
+    await expect(page.locator('#arrivalDateAtPort-hint')).toHaveText(
+      'The expected date of arrival at the port of entry. For example, 27/3/2026'
+    )
+    await expect(page.locator('#portOfEntry-hint')).toHaveText(
+      'Select where the transporter will enter with the consignment. Start typing to search by port or airport name or code.'
+    )
+    const identificationHint = page.locator('#transportIdentification-hint')
+    await expect(identificationHint.locator('p')).toHaveText(
+      'Enter one of the following:'
+    )
+    await expect(identificationHint.locator('li')).toHaveText([
+      'flight number',
+      'train number',
+      'road vehicle registration number',
+      'vessel name (for ferries, also the road vehicle registration number)'
+    ])
+    await expect(page.locator('#transportDocumentReference-hint')).toHaveText(
+      'Enter the reference number on the air waybill, bill of lading, sea waybill, road consignment note (CMR) or other transport document.'
+    )
+  })
+
+  test('offers Select one, Air, Rail, Road and Sea as the means of transport, shows Select a port in the empty port search and No ports found for text matching no port', async ({
+    page
+  }) => {
+    await openArrivalDetails(page)
+
+    await expect(
+      page.getByLabel(copy.portOfEntry.means.label).locator('option')
+    ).toHaveText(['Select one', 'Air', 'Rail', 'Road', 'Sea'])
+    const portSearch = page.locator('input#portOfEntry')
+    await expect(portSearch).toHaveValue('')
+    await expect(portSearch).toHaveAttribute('placeholder', 'Select a port')
+    await portSearch.fill('Qzxq')
+    await expect(
+      page.getByRole('option', { name: 'No ports found', exact: true })
+    ).toBeVisible()
+  })
+
   test.describe('where Save and continue goes', () => {
     for (const [name, means] of [
       ['Rail', RAIL],
