@@ -226,7 +226,7 @@ describe('transport copy module', () => {
 })
 
 describe('transport copy module — transporter pages', () => {
-  test('Should head every column of the transporter list in English and Welsh', () => {
+  test('Should word the transporter list column heads, row select prefix and view details link in English and Welsh', () => {
     expect(copy.transporters.table).toEqual({
       selectHidden: 'Select',
       name: 'Name',
@@ -251,7 +251,7 @@ describe('transport copy module — transporter pages', () => {
     expect(copyCy.transporters.viewDetails).toBe('Gweld manylion')
   })
 
-  test('Should head the transporter list with the same words the fieldset legend carries, in both languages', () => {
+  test('Should word the transporter list heading in both languages', () => {
     expect(copy.transporters.resultsHeading).toBe('Select a transporter')
     expect(copyCy.transporters.resultsHeading).toBe('Dewiswch gludwr')
   })
@@ -313,7 +313,7 @@ describe('transport copy module — transporter pages', () => {
     expect(copyCy.transporterAdd.continueButton).toBe('Parhau')
   })
 
-  test('Should refuse a blank or unoffered transporter type with the same message', () => {
+  test('Should word the transporter type required error in both languages', () => {
     expect(copy.transporterAdd.errors.transporterTypeRequired).toBe(
       'Select a transporter type'
     )
