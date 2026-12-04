@@ -216,6 +216,25 @@ describe('real records adapter — canonical fulfilment boundary', () => {
     ])
   })
 
+  it('Should log no line beside the external call when the fulfilment GET returns 404', async () => {
+    fetchMocker.mockResponse('Not Found', { status: 404 })
+
+    const loaded = await asDefaultOrganisation(() =>
+      records.load({ journeyId })
+    )
+
+    expect(loaded).toBeUndefined()
+    expect(ecsLog.linesBesideExternalCalls()).toEqual([])
+  })
+})
+
+describe('real records adapter — set category', () => {
+  const ecsLog = recordEcsLogLines()
+
+  beforeEach(() => {
+    fetchMocker.resetMocks()
+  })
+
   it('Should answer another set notification as not found and log one warn line with the stored category and the requesting set', async () => {
     fetchMocker.mockResponse(
       JSON.stringify(canonical({ category: GERMINAL_PRODUCTS_CATEGORY }))
@@ -235,6 +254,30 @@ describe('real records adapter — canonical fulfilment boundary', () => {
         organisationId: DEFAULT_TEST_ORG,
         category: GERMINAL_PRODUCTS_CATEGORY,
         setId: LIVE_ANIMALS_CATEGORY,
+        event: { reference: journeyId }
+      }
+    ])
+  })
+
+  it('Should answer a live animals notification as not found inside the germinal products set and log one warn line with the stored category and the requesting set', async () => {
+    fetchMocker.mockResponse(
+      JSON.stringify(canonical({ category: LIVE_ANIMALS_CATEGORY }))
+    )
+
+    const loaded = await withSetContext(GERMINAL_PRODUCTS, () =>
+      asDefaultOrganisation(() => records.load({ journeyId }))
+    )
+
+    expect(loaded).toBeUndefined()
+    expect(ecsLog.linesBesideExternalCalls()).toEqual([
+      {
+        ...ECS_PLATFORM_FIELDS,
+        'log.level': 'warn',
+        message:
+          'Backend returned a notification of another set, answered as not found',
+        organisationId: DEFAULT_TEST_ORG,
+        category: LIVE_ANIMALS_CATEGORY,
+        setId: GERMINAL_PRODUCTS_CATEGORY,
         event: { reference: journeyId }
       }
     ])
@@ -283,17 +326,6 @@ describe('real records adapter — canonical fulfilment boundary', () => {
     expect(await jsonOf(fetchMocker.requests()[0])).toEqual({
       notification: { category: GERMINAL_PRODUCTS_CATEGORY, fulfilments: [] }
     })
-  })
-
-  it('Should log no line beside the external call when the fulfilment GET returns 404', async () => {
-    fetchMocker.mockResponse('Not Found', { status: 404 })
-
-    const loaded = await asDefaultOrganisation(() =>
-      records.load({ journeyId })
-    )
-
-    expect(loaded).toBeUndefined()
-    expect(ecsLog.linesBesideExternalCalls()).toEqual([])
   })
 })
 
