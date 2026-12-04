@@ -110,6 +110,16 @@ describe('POST commodities — saving', () => {
     expect(result.after).toEqual(result.before)
   })
 
+  it('Should refuse Save and return to overview with nothing chosen, say Select a commodity and save nothing', async () => {
+    const result = await driveHandler(post, { payload: { exit: 'hub' } })
+
+    expect(result.response.statusCode).toBe(400)
+    expect(result.view.context.errors.commoditySearch).toBe(
+      'Select a commodity'
+    )
+    expect(result.after).toEqual(result.before)
+  })
+
   it('Should save a chosen germinal row as a line of its code, Latin name and common name alone', async () => {
     const result = await driveHandler(post, {
       payload: { species: BOS_TAURUS_KEY },
