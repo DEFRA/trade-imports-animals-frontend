@@ -1,3 +1,4 @@
+import { journeyLogArguments } from '../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import { pagePath } from '../../../../../../shared/paths.js'
 import { TEMPLATES } from '../../config.js'
 import * as state from '../../../../../../engine/index.js'
@@ -67,16 +68,18 @@ const postedConcurrencyToken = (payload) =>
     ? undefined
     : Number(payload.concurrencyToken)
 
-const logRefusalAndRedirect = (request, h, { journey, refusal, target }) => {
+const logRefusalAndRedirect = (request, h, { journey, reason, target }) => {
   request.logger.info(
-    {
-      journeyId: journey.journeyId,
-      status: journey.status,
-      refusal,
-      concurrencyToken: journey.concurrencyToken,
-      postedConcurrencyToken: postedConcurrencyToken(request.payload ?? {})
-    },
-    'Declaration refused'
+    ...journeyLogArguments(
+      {
+        journeyId: journey.journeyId,
+        reason,
+        status: journey.status,
+        concurrencyToken: journey.concurrencyToken,
+        postedConcurrencyToken: postedConcurrencyToken(request.payload ?? {})
+      },
+      'Declaration refused'
+    )
   )
   return h.redirect(target)
 }
@@ -86,13 +89,13 @@ const get = async (request, h) => {
   if (journey.status === state.SUBMITTED) {
     return logRefusalAndRedirect(request, h, {
       journey,
-      refusal: DECLARATION_REFUSAL.alreadySubmitted,
+      reason: DECLARATION_REFUSAL.alreadySubmitted,
       target: pagePath(journey.journeyId, confirmationPage.slug)
     })
   }
   return logRefusalAndRedirect(request, h, {
     journey,
-    refusal: DECLARATION_REFUSAL.openedBeforeReview,
+    reason: DECLARATION_REFUSAL.openedBeforeReview,
     target: reviewHref(journey.journeyId)
   })
 }
@@ -123,7 +126,7 @@ const submitDeclaration = async (
       return {
         failure: logRefusalAndRedirect(request, h, {
           journey,
-          refusal: DECLARATION_REFUSAL.changedSinceReview,
+          reason: DECLARATION_REFUSAL.changedSinceReview,
           target: reviewHref(journey.journeyId, { changed: true })
         })
       }
@@ -156,7 +159,7 @@ const declare = async (request, h, journey, reviewedConcurrencyToken) => {
   if (!result.ok) {
     return logRefusalAndRedirect(request, h, {
       journey,
-      refusal: DECLARATION_REFUSAL.notReadyToSubmit,
+      reason: DECLARATION_REFUSAL.notReadyToSubmit,
       target: reviewHref(journey.journeyId, { refused: true })
     })
   }
@@ -170,7 +173,7 @@ const post = async (request, h) => {
   if (journey.status === state.SUBMITTED) {
     return logRefusalAndRedirect(request, h, {
       journey,
-      refusal: DECLARATION_REFUSAL.alreadySubmitted,
+      reason: DECLARATION_REFUSAL.alreadySubmitted,
       target: pagePath(journey.journeyId, confirmationPage.slug)
     })
   }
@@ -179,7 +182,7 @@ const post = async (request, h) => {
   if (payload.step !== reviewStep && payload.step !== declareStep) {
     return logRefusalAndRedirect(request, h, {
       journey,
-      refusal: DECLARATION_REFUSAL.unknownStep,
+      reason: DECLARATION_REFUSAL.unknownStep,
       target: reviewHref(journey.journeyId)
     })
   }
@@ -188,7 +191,7 @@ const post = async (request, h) => {
   if (reviewedConcurrencyToken !== journey.concurrencyToken) {
     return logRefusalAndRedirect(request, h, {
       journey,
-      refusal: DECLARATION_REFUSAL.changedSinceReview,
+      reason: DECLARATION_REFUSAL.changedSinceReview,
       target: reviewHref(journey.journeyId, { changed: true })
     })
   }
@@ -198,7 +201,7 @@ const post = async (request, h) => {
   ) {
     return logRefusalAndRedirect(request, h, {
       journey,
-      refusal: DECLARATION_REFUSAL.reviewNotRecorded,
+      reason: DECLARATION_REFUSAL.reviewNotRecorded,
       target: reviewHref(journey.journeyId)
     })
   }
@@ -206,7 +209,7 @@ const post = async (request, h) => {
   if (await isReviewRefused(request, h)) {
     return logRefusalAndRedirect(request, h, {
       journey,
-      refusal: DECLARATION_REFUSAL.reviewRefused,
+      reason: DECLARATION_REFUSAL.reviewRefused,
       target: reviewHref(journey.journeyId, { refused: true })
     })
   }

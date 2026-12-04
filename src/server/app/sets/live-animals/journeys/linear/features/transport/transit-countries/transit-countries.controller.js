@@ -1,3 +1,4 @@
+import { journeyLogArguments } from '../../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import { TEMPLATES } from '../../../config.js'
 import * as state from '../../../../../../../engine/index.js'
 import {
@@ -130,12 +131,14 @@ const redirectUnlessPageOpens = (request, h, current) => {
   const { journeyId } = current.journey
   if (!pageAppliesTo(page, current.scope)) {
     request.logger.info(
-      {
-        journeyId,
-        reason: 'out-of-scope-for-means-of-transport',
-        meansOfTransport: current.answers.meansOfTransport ?? 'none'
-      },
-      'Redirected to the overview: transit countries is out of scope for the means of transport'
+      ...journeyLogArguments(
+        {
+          journeyId,
+          reason: 'out-of-scope-for-means-of-transport',
+          meansOfTransport: current.answers.meansOfTransport ?? 'none'
+        },
+        'Redirected to the overview: transit countries is out of scope for the means of transport'
+      )
     )
     return h.redirect(hubPath(journeyId))
   }
@@ -144,12 +147,14 @@ const redirectUnlessPageOpens = (request, h, current) => {
     return null
   }
   request.logger.info(
-    {
-      journeyId,
-      reason: 'required-earlier-answer-missing',
-      missingAnswerIds: missing.missingAnswerIds
-    },
-    'Redirected to the page that asks for a missing earlier answer: transit countries needs it'
+    ...journeyLogArguments(
+      {
+        journeyId,
+        reason: 'required-earlier-answer-missing',
+        missingAnswerIds: missing.missingAnswerIds
+      },
+      'Redirected to the page that asks for a missing earlier answer: transit countries needs it'
+    )
   )
   return h.redirect(kit.carryTrail(request, askingPagePath(missing, journeyId)))
 }
@@ -218,9 +223,12 @@ const get = async (request, h) => {
   }
   const { values, errors, refusal } = await validation.onStored(current.answers)
   if (hasErrors(errors)) {
+    const { reason, ...refusalDetails } = refusal ?? {}
     request.logger.info(
-      { journeyId: current.journey.journeyId, ...refusal },
-      'Stored transit countries refused: banner shown'
+      ...journeyLogArguments(
+        { journeyId: current.journey.journeyId, reason, ...refusalDetails },
+        'Stored transit countries refused: banner shown'
+      )
     )
   }
   return render(request, h, current, values.transitedCountries, { errors })

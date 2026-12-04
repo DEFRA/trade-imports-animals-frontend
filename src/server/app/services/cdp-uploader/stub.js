@@ -15,6 +15,8 @@ import {
   UPLOAD_SCANNING,
   awaitsItsFile
 } from './upload-statuses.js'
+import { uploadFields } from '../../../common/helpers/logging/log-fields.js'
+import { messageNaming } from '../../../common/helpers/logging/message-naming.js'
 
 // A rule a stub run cannot reach honestly, so a test asks for it by name: the
 // browser's own check refuses an oversize file before it is ever posted, and a
@@ -159,7 +161,7 @@ const takeUpload = (request, h) => {
   const session = sessions.get(request.params.uploadId)
   if (!session) {
     request.logger.info(
-      { uploadId: request.params.uploadId },
+      uploadFields({ uploadId: request.params.uploadId }),
       'Upload posted to a session that was never opened'
     )
     return h
@@ -168,12 +170,16 @@ const takeUpload = (request, h) => {
   }
   if (!awaitsItsFile(session.uploadStatus)) {
     request.logger.info(
-      {
+      uploadFields({
         uploadId: request.params.uploadId,
-        correlationId: session.correlationId,
         uploadStatus: session.uploadStatus
-      },
-      'Upload posted to a session that has already taken a file'
+      }),
+      messageNaming(
+        'Upload posted to a session that has already taken a file',
+        {
+          correlationId: session.correlationId
+        }
+      )
     )
     return h
       .response({
@@ -184,12 +190,11 @@ const takeUpload = (request, h) => {
   recordSubmittedUpload(request.params.uploadId, request.payload ?? {})
   if (session.form.file?.hasError) {
     request.logger.info(
-      {
-        uploadId: request.params.uploadId,
+      uploadFields({ uploadId: request.params.uploadId }),
+      messageNaming('Upload refused by the stand-in upload service', {
         correlationId: session.correlationId,
         errorCode: session.form.file.errorCode
-      },
-      'Upload refused by the stand-in upload service'
+      })
     )
   }
   return h.redirect(session.returnPath)

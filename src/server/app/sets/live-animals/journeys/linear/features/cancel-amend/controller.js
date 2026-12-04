@@ -1,3 +1,5 @@
+import { journeyEventFields } from '../../../../../../../common/helpers/logging/log-fields.js'
+import { messageNaming } from '../../../../../../../common/helpers/logging/message-naming.js'
 import {
   dashboardPath,
   pagePath,
@@ -40,12 +42,11 @@ const render = (h, journey, { recoverableError = false } = {}) =>
 
 const redirectNotInAmend = (request, h, journey) => {
   request.logger.info(
-    {
+    journeyEventFields({
       journeyId: journey.journeyId,
-      status: journey.status,
-      refusal: CANCEL_AMEND_REFUSAL.notInAmend
-    },
-    'Cancel amend refused'
+      reason: CANCEL_AMEND_REFUSAL.notInAmend
+    }),
+    messageNaming('Cancel amend refused', { status: journey.status })
   )
   return h.redirect(dashboardPath())
 }

@@ -39,9 +39,15 @@ describe('scanStatusOf', () => {
     expectOneLogged(request.logger, {
       level: 'warn',
       fields: {
-        journeyId: 'journey-1',
-        uploadId: 'up-1',
-        err: failure
+        event: { reference: 'journey-1' },
+        'cdp-uploader': { uploadId: 'up-1' },
+        error: {
+          type: 'Error',
+          message: 'upload service unavailable',
+          stack_trace: expect.stringMatching(
+            /^Error: upload service unavailable\n/
+          )
+        }
       },
       message: 'Could not read the document scan status, treating it as pending'
     })

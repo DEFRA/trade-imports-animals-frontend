@@ -17,18 +17,20 @@ import { createLogger } from '../../common/helpers/logging/logger.js'
 import { withOrganisationId } from '../../common/helpers/organisation-id.js'
 import {
   backendRefusalLine,
-  recordEcsLogLines
+  ecsLine,
+  recordEcsLogLines,
+  recordingLogger
 } from '../../common/test-helpers/ecs-log-lines.js'
 import { SET_ID } from '../sets/live-animals/set.js'
 import { dispatchPages } from '../sets/live-animals/journeys/linear/features/index.js'
 import { buildDispatch } from '../flow/dispatch.js'
 import { pagePath } from './paths.js'
 import {
+  saveFallbackLogLine,
   expectOneLogged,
   expectOneRefusalLogged,
   expectOneSaveFallbackLogged,
   journeyRequest,
-  recordingLogger,
   loggedBackendRefusal
 } from '../engine/test-support.js'
 import {
@@ -38,14 +40,16 @@ import {
   logRefusal,
   nextTarget,
   pageRoutes,
-  REFUSAL_LOG_MESSAGE,
   recoverableSave,
   SAVE_FALLBACK_LOG_MESSAGE,
+  STALE_SAVE_LOG_MESSAGE,
+  UNOPENED_PAGE_LOG_MESSAGE,
   requestSaveChoice,
   returnedSaveChoice,
   setlessBase,
   withTrail
 } from './kit.js'
+import { messageNaming } from '../../common/helpers/logging/message-naming.js'
 
 describe('#requestSaveChoice — what a request says about how it was saved', () => {
   const params = { journeyId: 'journey-1' }
@@ -223,14 +227,13 @@ describe('#pageRoutes — a save refused as stale', () => {
       redirect:
         '/notifications/journey-1/origin?from=notification-view&staleAction=1'
     })
-    expect(logger.entries).toEqual([
-      {
-        level: 'info',
-        fields: { journeyId: 'journey-1', postedConcurrencyToken: '3' },
-        message:
-          'Save refused: the notification changed since the page was shown'
-      }
-    ])
+    expectOneLogged(logger, {
+      level: 'info',
+      fields: { event: { reference: 'journey-1' } },
+      message: messageNaming(STALE_SAVE_LOG_MESSAGE, {
+        postedConcurrencyToken: '3'
+      })
+    })
   })
 })
 
@@ -318,7 +321,16 @@ describe('#recoverableSave', () => {
     expectOneLogged(request.logger, {
       level: 'info',
       message: SAVE_FALLBACK_LOG_MESSAGE,
-      fields: { journeyId: 'journey-1', err: failure }
+      fields: {
+        event: { reference: 'journey-1' },
+        http: { response: { status_code: 503 } },
+        error: {
+          type: 'BackendRequestError',
+          message:
+            'address-book refused to list addresses: 503 Service Unavailable',
+          stack_trace: expect.stringMatching(/^BackendRequestError: /)
+        }
+      }
     })
   })
 
@@ -329,7 +341,6 @@ describe('#recoverableSave', () => {
     })
     const request = {
       params: { journeyId: 'journey-1' },
-      route: { path: '/notifications/{journeyId}/origin' },
       logger: createLogger()
     }
 
@@ -368,11 +379,8 @@ describe('#recoverableSave', () => {
       })
     ])
     expect(ecsLog.linesWithMessage(SAVE_FALLBACK_LOG_MESSAGE)).toEqual([
-      expect.objectContaining({ 'log.level': 'info', journeyId: 'journey-1' })
+      ecsLine(saveFallbackLogLine({ journeyId: 'journey-1' }))
     ])
-    expect(
-      ecsLog.linesWithMessage(SAVE_FALLBACK_LOG_MESSAGE)[0]
-    ).not.toHaveProperty('error')
   })
 
   it('Should rethrow a stale concurrency token without logging it', async () => {
@@ -421,10 +429,9 @@ describe('#logRefusal', () => {
       }
     })
 
-    expectOneLogged(request.logger, {
-      level: 'info',
-      fields: { journeyId: 'journey-1', errorCodes: ['postcode', 'email'] },
-      message: REFUSAL_LOG_MESSAGE
+    expectOneRefusalLogged(request.logger, {
+      journeyId: 'journey-1',
+      errorCodes: ['postcode', 'email']
     })
   })
 
@@ -481,9 +488,7 @@ describe('#nextTarget — Save and continue when a required earlier answer is mi
   })
 
   it('Should land on What are you importing? with the page saved on the trail, logging the unopened page', () => {
-    const request = journeyRequest('j-1', {
-      route: { path: `/notifications/{journeyId}/${PORT_OF_ENTRY}` }
-    })
+    const request = journeyRequest('j-1')
 
     const target = nextTarget(
       request,
@@ -496,15 +501,12 @@ describe('#nextTarget — Save and continue when a required earlier answer is mi
     )
     expectOneLogged(request.logger, {
       level: 'info',
-      fields: {
-        journeyId: 'j-1',
-        route: `/notifications/{journeyId}/${PORT_OF_ENTRY}`,
+      fields: { event: { reference: 'j-1' } },
+      message: messageNaming(UNOPENED_PAGE_LOG_MESSAGE, {
         savedPageId: PORT_OF_ENTRY,
         unopenedPageId: 'transit-countries',
         missingAnswerIds: ['commodityCode']
-      },
-      message:
-        'Save and continue opened the page that asks for a missing earlier answer'
+      })
     })
   })
 

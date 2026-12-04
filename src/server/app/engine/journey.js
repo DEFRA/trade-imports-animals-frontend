@@ -9,6 +9,8 @@ import { records, SUBMITTED } from './persistence/records.js'
 import { buildActor } from '../../common/helpers/actor-helpers.js'
 import { carriedFulfilmentsFrom } from '../bridge/carried-answers.js'
 import { errFieldUnlessLogged } from '../../common/helpers/logging/logged-error.js'
+import { journeyEventFields } from '../../common/helpers/logging/log-fields.js'
+import { messageNaming } from '../../common/helpers/logging/message-naming.js'
 
 /**
  * Registers the active set's journey cookies on the server, scoped to the
@@ -49,9 +51,12 @@ const JOURNEY_REFUSAL = Object.freeze({
 
 const logJourneyActionRefused = (
   request,
-  { action, journeyId, reason, ...fields }
+  { action, journeyId, reason, ...details }
 ) => {
-  request.logger.info({ journeyId, reason, ...fields }, `${action} refused`)
+  request.logger.info(
+    journeyEventFields({ journeyId, reason }),
+    messageNaming(`${action} refused`, details)
+  )
 }
 
 const JOURNEY_MEMO = Symbol('currentJourney')
@@ -76,7 +81,7 @@ const loadAndRememberJourney = async (request, h, journeyId) => {
   const loaded = await records.load({ journeyId })
   if (loaded && !(await isKnownJourney(request, journeyId))) {
     request.logger.info(
-      { journeyId },
+      journeyEventFields({ journeyId }),
       'Notification added to the known journeys of this session'
     )
     await session.addKnownJourney(request, h, journeyId)
@@ -179,8 +184,14 @@ const logCopyCarryFailed = (
   { sourceJourneyId, copyJourneyId, err }
 ) => {
   request.logger.warn(
-    { sourceJourneyId, copyJourneyId, ...errFieldUnlessLogged(err) },
-    'Copying notification failed to carry its answers — removing the copy'
+    {
+      ...journeyEventFields({ journeyId: sourceJourneyId }),
+      ...errFieldUnlessLogged(err)
+    },
+    messageNaming(
+      'Copying notification failed to carry its answers — removing the copy',
+      { copyJourneyId }
+    )
   )
 }
 
@@ -189,8 +200,14 @@ const logCopyRemovalFailed = (
   { sourceJourneyId, copyJourneyId, err }
 ) => {
   request.logger.warn(
-    { sourceJourneyId, copyJourneyId, ...errFieldUnlessLogged(err) },
-    'Removing a copy whose carried-answers write failed also failed'
+    {
+      ...journeyEventFields({ journeyId: copyJourneyId }),
+      ...errFieldUnlessLogged(err)
+    },
+    messageNaming(
+      'Removing a copy whose carried-answers write failed also failed',
+      { sourceJourneyId }
+    )
   )
 }
 

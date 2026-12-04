@@ -302,12 +302,8 @@ describe('#stubUploadRoutes', () => {
 
       expectOneLogged(logger, {
         level: 'info',
-        fields: {
-          uploadId,
-          correlationId: CORRELATION_ID,
-          errorCode: 'FILE_TOO_LARGE'
-        },
-        message: 'Upload refused by the stand-in upload service'
+        fields: { 'cdp-uploader': { uploadId } },
+        message: `Upload refused by the stand-in upload service for correlationId ${CORRELATION_ID}, errorCode FILE_TOO_LARGE`
       })
     })
 
@@ -325,7 +321,7 @@ describe('#stubUploadRoutes', () => {
     })
 
     it('Should answer a not-found saying the upload id does not exist, for a session that was never opened', async () => {
-      const { server } = await buildServer()
+      const { server, logger } = await buildServer()
 
       const response = await postFile(
         server,
@@ -337,6 +333,11 @@ describe('#stubUploadRoutes', () => {
       expect(response.result.message).toBe(
         'Failed to upload - uploadId does not exist'
       )
+      expectOneLogged(logger, {
+        level: 'info',
+        fields: { 'cdp-uploader': { uploadId: 'never-opened' } },
+        message: 'Upload posted to a session that was never opened'
+      })
     })
 
     it('Should refuse a second file to one session, naming the upload already used, and keep the file it already holds', async () => {
@@ -375,11 +376,9 @@ describe('#stubUploadRoutes', () => {
       expectOneLogged(logger, {
         level: 'info',
         fields: {
-          uploadId,
-          correlationId: CORRELATION_ID,
-          uploadStatus: UPLOAD_SCANNING
+          'cdp-uploader': { uploadId, uploadStatus: UPLOAD_SCANNING }
         },
-        message: 'Upload posted to a session that has already taken a file'
+        message: `Upload posted to a session that has already taken a file for correlationId ${CORRELATION_ID}`
       })
     })
   })
