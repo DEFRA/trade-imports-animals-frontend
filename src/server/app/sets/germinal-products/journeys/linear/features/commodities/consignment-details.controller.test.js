@@ -17,6 +17,7 @@ import {
 } from '../../../../../../engine/test-support.js'
 import { HTTP_STATUS_BAD_REQUEST } from '../../../../../../lib/http-status.js'
 import { pagePath } from '../../../../../../shared/paths.js'
+import { copy as sharedCopy } from '../../../../../../shared/copy.en.js'
 import { withTrail } from '../../../../../../shared/kit.js'
 import { lineKey } from './search/selection/line-key.js'
 import {
@@ -146,6 +147,24 @@ describe('GET consignment-details — what the germinal page asks', () => {
         ],
         removeAction: 'remove:05111000'
       })
+    ])
+  })
+
+  it('Should head the commodity group with its code and each chosen species with its own heading', async () => {
+    const result = await driveHandler(get, {
+      seed: seedTwoSpeciesOfOneCommodity()
+    })
+
+    expect(
+      result.view.context.groups.map(({ heading, lines }) => [
+        heading,
+        lines.map(({ label }) => label)
+      ])
+    ).toEqual([
+      [
+        '05111000',
+        ['Bos taurus (Domestic Cattle)', 'Bubalus bubalis (Water Buffalo)']
+      ]
     ])
   })
 
@@ -338,6 +357,43 @@ describe('POST consignment-details — the error summary', () => {
       expect(Object.keys(result.view.context.errors).toSorted()).toEqual(
         Object.keys(everyQuestionWrongOnBothSpecies).toSorted()
       )
+    }
+  )
+})
+
+describe('POST consignment-details — a refused answer against its field', () => {
+  const errors = copy.consignmentDetails.errors
+
+  it.each([
+    ['quantity', 1, '', errors.quantityRequired],
+    ['quantity', 1, 'x', errors.quantityWholeNumber],
+    ['quantity', 1, '0', errors.quantityWholeNumber],
+    ['quantity', 1, '1001', errors.quantityAboveMax],
+    ['numberOfPackages', 0, 'x', errors.packagesWholeNumber],
+    ['numberOfPackages', 0, '0', errors.packagesWholeNumber],
+    ['numberOfPackages', 0, '2147483648', errors.packagesAboveMax],
+    ['totalGrossWeight', 1, 'abc', errors.totalGrossWeightInvalid],
+    ['totalGrossWeight', 1, '0', errors.totalGrossWeightInvalid],
+    ['totalGrossWeight', 1, '1000.01', errors.totalGrossWeightAboveMax],
+    ['totalGrossWeight', 1, '1.555', errors.totalGrossWeightDecimalPlaces]
+  ])(
+    'Should refuse a %s on line %i of %j under There is a problem, linking to that field and showing the message on it with what was typed',
+    async (name, lineIndex, typed, message) => {
+      const field = `${name}-${lineIndex}`
+      const result = await driveHandler(post, {
+        seed: seedTwoSpeciesOfOneCommodity(),
+        payload: { ...validPayload, [field]: typed }
+      })
+
+      const question = questionRenderedFor(linesOf(result)[lineIndex], {
+        name
+      })
+      expect(result.view.context.errorSummary.titleText).toBe(
+        sharedCopy.errorSummary.title
+      )
+      expect(summaryOf(result)).toEqual([[message, `#${field}`]])
+      expect(question.error).toBe(message)
+      expect(question.value).toBe(typed)
     }
   )
 })

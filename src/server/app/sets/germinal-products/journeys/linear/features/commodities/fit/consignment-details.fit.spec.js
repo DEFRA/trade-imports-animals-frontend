@@ -60,6 +60,60 @@ test.describe('germinal Commodity details', () => {
     )
   })
 
+  test('asks the species questions, then the Temperature question behind a section break offering Ambient, Chilled and Frozen in that order', async ({
+    page
+  }) => {
+    await expect(
+      page.locator('form').locator('.govuk-label, .govuk-fieldset__legend')
+    ).toHaveText([
+      copy.quantity.label,
+      copy.packages.label,
+      copy.totalGrossWeight.label,
+      copy.temperature.legend,
+      copy.temperature.options.ambient,
+      copy.temperature.options.chilled,
+      copy.temperature.options.frozen
+    ])
+    await expect(
+      page
+        .locator('hr.govuk-section-break--visible + .govuk-form-group')
+        .getByRole('group', { name: copy.temperature.legend })
+    ).toBeVisible()
+  })
+
+  test('shows each refused answer under There is a problem and after the Error: prefix directly above its field', async ({
+    page
+  }) => {
+    await packages(page).fill('x')
+    await weight(page).fill('0')
+    await saveAndContinue(page).click()
+
+    await expect(
+      errorSummary(page).getByRole('heading', {
+        name: sharedCopy.errorSummary.title
+      })
+    ).toBeVisible()
+    await expect(page.locator('#quantity-0-error')).toHaveText(
+      `Error: ${copy.errors.quantityRequired}`
+    )
+    await expect(page.locator('#numberOfPackages-0-error')).toHaveText(
+      `Error: ${copy.errors.packagesWholeNumber}`
+    )
+    await expect(page.locator('#totalGrossWeight-0-error')).toHaveText(
+      `Error: ${copy.errors.totalGrossWeightInvalid}`
+    )
+    await expect(page.locator('#quantity-0-error + #quantity-0')).toBeVisible()
+    await expect(
+      page.locator('#numberOfPackages-0-error + #numberOfPackages-0')
+    ).toBeVisible()
+    await expect(
+      page.locator(
+        '#totalGrossWeight-0-error + .govuk-input__wrapper #totalGrossWeight-0'
+      )
+    ).toBeVisible()
+    await expect(weight(page)).toHaveValue('0')
+  })
+
   test('goes back to Main import reason', async ({ page }) => {
     await backLink(page).click()
 
