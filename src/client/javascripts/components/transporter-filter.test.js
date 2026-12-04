@@ -93,8 +93,11 @@ const mountFilter = ({ term = '', selectedId } = {}) => {
   }
   document.body.innerHTML = `<form>${moduleHtmlOf(listPageHtml(url))}</form>`
   document.body.classList.add('govuk-frontend-supported')
-  createAll(TransporterFilter, undefined, { scope: document.body })
+  const [filter] = createAll(TransporterFilter, undefined, {
+    scope: document.body
+  })
   return {
+    filter,
     searchBox: document.querySelector('input[name="search"]'),
     searchButton: document.querySelector('button[name="action"]'),
     liveRegion: document.querySelector('[data-transporter-shown]')
@@ -308,6 +311,54 @@ describe('TransporterFilter', () => {
     expect(
       firstRow.cells[0].querySelector('input[type="radio"]')
     ).not.toBeNull()
+  })
+
+  it('Should ask for the first page, with no search term, when the box is emptied', async () => {
+    const { searchBox } = mountFilter({ term: 'alpha' })
+
+    type(searchBox, '')
+
+    await vi.waitFor(() => expect(fetchedUrls).toHaveLength(1))
+    expect(fetchedUrls[0].searchParams.get('page')).toBe('1')
+    expect(fetchedUrls[0].searchParams.has('search')).toBe(false)
+  })
+
+  it('Should hand the trader to the server when a request fails', async () => {
+    const { filter, searchBox } = mountFilter()
+    const leaveForServer = vi
+      .spyOn(filter, 'leaveForServer')
+      .mockImplementation(() => {})
+    fetch.mockRejectedValueOnce(new Error('network down'))
+
+    type(searchBox, 'alpha')
+
+    await vi.waitFor(() => expect(leaveForServer).toHaveBeenCalledTimes(1))
+    expect(leaveForServer.mock.calls[0][0].searchParams.get('search')).toBe(
+      'alpha'
+    )
+  })
+
+  it('Should leave the trader where they are when an older request fails after a newer one has started', async () => {
+    const { filter, searchBox, searchButton } = mountFilter()
+    const leaveForServer = vi
+      .spyOn(filter, 'leaveForServer')
+      .mockImplementation(() => {})
+    fetch.mockImplementationOnce(
+      () =>
+        new Promise((_resolve, reject) => {
+          setTimeout(() => reject(new Error('network down')), 100)
+        })
+    )
+    searchBox.value = 'beta'
+    searchButton.click()
+    searchBox.value = 'alpha'
+    searchButton.click()
+
+    await vi.waitFor(() => expect(shownNames()[0]).toBe(alphaHaulage[0].name))
+    await new Promise((resolve) => {
+      setTimeout(resolve, 200)
+    })
+    expect(leaveForServer).not.toHaveBeenCalled()
   })
 
   it('Should bold the term already in the box when the page loads', () => {

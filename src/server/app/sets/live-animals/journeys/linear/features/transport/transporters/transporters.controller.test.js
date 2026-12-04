@@ -801,6 +801,15 @@ describe('/transporters — paging and the chosen transporter', () => {
     expect(checkedRowIdsOf(result.view.context)).toEqual([])
   })
 
+  it('Should hold the first of a repeated selected parameter as the transporter chosen', async () => {
+    const result = await driveHandler(getHandler, {
+      query: { selected: [ABERDEEN_ID, GARCIA_ID] }
+    })
+
+    expect(result.view.context.selectedId).toBe(ABERDEEN_ID)
+    expect(checkedRowIdsOf(result.view.context)).toEqual([ABERDEEN_ID])
+  })
+
   it('Should save the transporter carried in the form when its row is on another page', async () => {
     await seedAddedTransporters(ADDED_COUNT)
 
