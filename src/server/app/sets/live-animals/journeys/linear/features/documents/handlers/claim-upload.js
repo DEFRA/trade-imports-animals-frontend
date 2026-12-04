@@ -64,6 +64,27 @@ const takeOn = async (request, ids, form, upload) => {
     : { entry }
 }
 
+const findRegisteredUpload = async (request, journeyId, correlationId) => {
+  const lookup = await callOrRefuse(
+    request,
+    { journeyId, uploadId: null, correlationId },
+    () => documentUploads.findByCorrelationId({ journeyId, correlationId })
+  )
+  if (!lookup.takeOnFailed && !lookup.value) {
+    request.logger.info(
+      ...documentsLogArguments(
+        {
+          journeyId,
+          correlationId,
+          reason: DOCUMENTS_REFUSAL.uploadNotRegistered
+        },
+        'Returned upload is not registered against this notification'
+      )
+    )
+  }
+  return lookup
+}
+
 /**
  * Takes on the document a returning browser just uploaded, or reports why not.
  *
@@ -78,26 +99,12 @@ const takeOn = async (request, ids, form, upload) => {
  */
 export const claimUpload = async (request, correlationId, pageState) => {
   const journeyId = pageState.journey.journeyId
-  const lookup = await callOrRefuse(
-    request,
-    { journeyId, uploadId: null, correlationId },
-    () => documentUploads.findByCorrelationId({ journeyId, correlationId })
-  )
+  const lookup = await findRegisteredUpload(request, journeyId, correlationId)
   if (lookup.takeOnFailed) {
     return lookup
   }
   const registered = lookup.value
   if (!registered) {
-    request.logger.info(
-      ...documentsLogArguments(
-        {
-          journeyId,
-          correlationId,
-          reason: DOCUMENTS_REFUSAL.uploadNotRegistered
-        },
-        'Returned upload is not registered against this notification'
-      )
-    )
     return null
   }
 
