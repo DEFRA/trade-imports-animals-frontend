@@ -54,7 +54,7 @@ const isSearchAction = (payload) => payload.action === 'search'
 const firstValueOf = (queryValue) =>
   Array.isArray(queryValue) ? queryValue[0] : queryValue
 
-const askedPageOf = (request, requestedPage) =>
+const askedPageLoggingInvalid = (request, requestedPage) =>
   pageAskedForLoggingInvalid(requestedPage, {
     logger: request.logger,
     journeyId: request.params.journeyId,
@@ -215,7 +215,7 @@ const get = async (request, h) => {
     {
       query: search,
       narrowBy: search,
-      page: askedPageOf(request, request.query.page),
+      page: askedPageLoggingInvalid(request, request.query.page),
       selectedId:
         firstValueOf(request.query.selected) ??
         (await selectedIdFor(request, answers))
@@ -241,7 +241,7 @@ const post = async (request, h) => {
     })
   }
 
-  const postedPage = askedPageOf(request, payload.page)
+  const postedPage = askedPageLoggingInvalid(request, payload.page)
   const records = await availableTransporters(request)
   const { values, errors } = await validation.onSubmit(
     { ...payload, transporter: payload.transporter || payload.selected },

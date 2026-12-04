@@ -25,10 +25,11 @@ const logPageServed = (
 
 export const pageAskedForLoggingInvalid = (requestedValue, logging) => {
   const asked = pageAskedFor(requestedValue)
-  if (asked === undefined && requestedValue !== undefined) {
-    logPageServed(logging, requestedValue, FIRST_PAGE)
+  if (asked !== undefined || requestedValue === undefined) {
+    return asked
   }
-  return asked
+  logPageServed(logging, requestedValue, FIRST_PAGE)
+  return FIRST_PAGE
 }
 
 export const pageCountOf = (foundCount, pageSize) =>
