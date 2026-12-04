@@ -17,7 +17,7 @@ import {
   PRIVATE
 } from '../../../../../../../services/transporters/index.js'
 import { privateAddress } from '../../../../../../../services/transporters/test-support.js'
-import { TRANSPORTER_ADD_IN_PROGRESS } from '../../../../../../../shared/transport-pages/transporter-add-session.js'
+import { TRANSPORTER_ADD_IN_PROGRESS } from '../transporter-add-session.js'
 import {
   addedTransportersOf,
   expectRecoverableSaveFailureKeepingValues,

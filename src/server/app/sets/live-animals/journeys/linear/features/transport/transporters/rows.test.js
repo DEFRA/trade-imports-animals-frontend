@@ -10,15 +10,12 @@ import {
   commercialAddress,
   privateAddress
 } from '../../../../../../../services/transporters/test-support.js'
-import { transporterListRows } from '../../../../../../../shared/transport-pages/transporters/rows.js'
-import { copy } from '../copy/copy.en.js'
-
-const {
+import {
   matchingTransporters,
   shownCountMessages,
   transporterRows,
   transporterTableRows
-} = transporterListRows(copy.transporters)
+} from './rows.js'
 
 const COMMERCIAL_APPROVAL_NUMBER = 'ES-T2-45001294'
 const NOT_APPLICABLE = 'Not applicable'

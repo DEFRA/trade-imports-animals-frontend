@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { transportersValidation } from '../../../../../../../shared/transport-pages/transporters/validate.js'
 import { copy } from '../copy/copy.en.js'
-
-const validation = transportersValidation(copy.transporters)
+import { validation } from './validate.js'
 
 const CAMPBELL_ID = 'j-and-g-campbell'
 const CAMPBELL_NAME = 'J & G Campbell LTD'

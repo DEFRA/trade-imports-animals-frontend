@@ -1,0 +1,10 @@
+{% from "govuk/components/table/macro.njk" import govukTable %}
+
+{% macro addedCountriesTable(table, copy) %}
+  {{ govukTable({
+    caption: copy.table.caption,
+    captionClasses: "govuk-visually-hidden",
+    head: table.head,
+    rows: table.rows
+  }) }}
+{% endmacro %}

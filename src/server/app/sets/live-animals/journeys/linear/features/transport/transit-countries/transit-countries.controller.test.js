@@ -32,8 +32,8 @@ import {
   COUNTRY_FIELD,
   MAX_TRANSITED_COUNTRIES
 } from './transit-countries.controller.js'
-import { REMOVE_ACTION_PREFIX } from '../../../../../../../shared/transport-pages/transit-countries/remove-action.js'
-import { TRANSIT_REFUSAL } from '../../../../../../../shared/transport-pages/transit-countries/validate.js'
+import { REMOVE_ACTION_PREFIX } from './remove-action.js'
+import { TRANSIT_REFUSAL } from './validate.js'
 
 const get = transitCountries.routes.find(
   (route) => route.method === 'GET'

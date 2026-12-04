@@ -11,18 +11,16 @@ import {
   commercialAddress,
   privateAddress
 } from '../../../server/app/services/transporters/test-support.js'
-import { transporterListRows } from '../../../server/app/shared/transport-pages/transporters/rows.js'
-import { nunjucksConfig } from '../../../config/nunjucks/nunjucks.js'
-import { copy as sharedCopy } from '../../../server/app/shared/copy.en.js'
-import { copy } from '../../../server/app/sets/live-animals/journeys/linear/features/transport/copy/copy.en.js'
-import TransporterFilter from './transporter-filter.js'
-
-const {
+import {
   matchingTransporters,
   shownCountMessages,
   transporterRows,
   transporterTableRows
-} = transporterListRows(copy.transporters)
+} from '../../../server/app/sets/live-animals/journeys/linear/features/transport/transporters/rows.js'
+import { nunjucksConfig } from '../../../config/nunjucks/nunjucks.js'
+import { copy as sharedCopy } from '../../../server/app/shared/copy.en.js'
+import { copy } from '../../../server/app/sets/live-animals/journeys/linear/features/transport/copy/copy.en.js'
+import TransporterFilter from './transporter-filter.js'
 
 const BOLD_CLASS = 'govuk-\\!-font-weight-bold'
 
@@ -59,7 +57,7 @@ const records = [
 ]
 
 const TRANSPORTERS_TEMPLATE =
-  'shared/transport-pages/transporters/transporters.njk'
+  'live-animals/journeys/linear/features/transport/transporters/transporters.njk'
 
 const RETURN_PATH = '/live-animals/notifications/abc/transporters'
 

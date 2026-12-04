@@ -18,7 +18,7 @@ import {
 } from '../../../../../../../../../../fit/germinal-products-journey.js'
 import { countryAndSubdivisionEntriesNamedWithCountry } from '../../../../../../../services/_capture/fixtures.js'
 import { copy as captionCopy } from '../../../flow/section-captions/copy/copy.en.js'
-import { MAX_TRANSITED_COUNTRIES } from '../../../../../../../shared/transport-pages/transit-countries/validate.js'
+import { MAX_TRANSITED_COUNTRIES } from '../transit-countries/validate.js'
 import { copy } from '../copy/copy.en.js'
 
 const ROAD = 'ROAD_VEHICLE'

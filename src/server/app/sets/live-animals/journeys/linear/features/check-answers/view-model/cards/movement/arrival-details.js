@@ -1,13 +1,11 @@
 import * as countries from '../../../../../../../../../services/countries/index.js'
 import * as ports from '../../../../../../../../../services/ports/index.js'
 import { copyFor } from '../../../../../../../../../shared/copy.js'
-import { meansOfTransportLabel } from '../../../../../../../../../shared/transport-pages/means-of-transport-label.js'
 import {
   portOfEntryPage,
   transitCountriesPage
 } from '../../../../transport/page.js'
-import { copy as transportEn } from '../../../../transport/copy/copy.en.js'
-import { copy as transportCy } from '../../../../transport/copy/copy.cy.js'
+import { meansOfTransportLabel } from '../../../../transport/means-of-transport-label.js'
 import { copy as en } from '../../../copy/copy.en.js'
 import { copy as cy } from '../../../copy/copy.cy.js'
 import { changeAction, editableActions } from '../../rows/change-link.js'
@@ -16,7 +14,6 @@ import { dateText } from '../../rows/value-text.js'
 import { toArray } from '../../../../../../../../../lib/to-array.js'
 
 const copy = copyFor({ en, cy })
-const transportCopy = copyFor({ en: transportEn, cy: transportCy })
 
 const transitCountriesApply = (scope) => scope.has('transitedCountries')
 
@@ -85,10 +82,7 @@ export const arrivalDetailsCard = async ({
     row(copy.rows.arrivalDate, dateText(answers.arrivalDateAtPort)),
     row(
       copy.rows.meansOfTransport,
-      meansOfTransportLabel(
-        transportCopy.portOfEntry.means.options,
-        answers.meansOfTransport
-      )
+      meansOfTransportLabel(answers.meansOfTransport)
     ),
     row(copy.rows.transportIdentification, answers.transportIdentification),
     row(

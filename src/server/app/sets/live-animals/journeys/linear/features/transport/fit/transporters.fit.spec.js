@@ -41,7 +41,7 @@ import {
 } from '../../../../../../../../../../fit/live-animals-journey.js'
 import { copy as checkAnswersCopy } from '../../check-answers/copy/copy.en.js'
 import { copy as hubCopy } from '../../hub/copy/copy.en.js'
-import { sentenceCasedTransporterName } from '../../../../../../../shared/transport-pages/transporter-add-session.js'
+import { sentenceCasedTransporterName } from '../transporter-add-session.js'
 import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
 import { countriesOriginEntries } from '../../../../../../../services/_capture/fixtures.js'
 import { compareLabels } from '../../../../../../../services/countries/country-labels.js'

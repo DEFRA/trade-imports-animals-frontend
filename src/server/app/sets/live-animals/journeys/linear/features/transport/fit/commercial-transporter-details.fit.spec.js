@@ -21,7 +21,7 @@ import { COMMERCIAL } from '../../../../../../../services/transporters/index.js'
 import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
 import { copy as sectionCaptionsCopy } from '../../../flow/section-captions/copy/copy.en.js'
 import { copy } from '../copy/copy.en.js'
-import { sentenceCasedTransporterName } from '../../../../../../../shared/transport-pages/transporter-add-session.js'
+import { sentenceCasedTransporterName } from '../transporter-add-session.js'
 import {
   addressOverLengthValidations,
   contactOverLengthValidations

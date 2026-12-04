@@ -11,7 +11,7 @@ import {
 import { configureObligationSet } from '../../model/obligations/manifest.js'
 import { configureCommodityReference } from '../../services/persistence/records/notification-mapper/commodity-reference.js'
 import { enterSetContext, registerSetMount } from '../../shared/set-context.js'
-import { transportSaved } from '../../shared/transport-pages/test-support.js'
+import { commercialAddress } from '../../services/transporters/test-support.js'
 import { featureEvaluationBindings } from './journeys/linear/features/evaluation.js'
 import { originPage } from './journeys/linear/features/origin/page.js'
 import { LAYOUT } from './journeys/linear/config.js'
@@ -79,10 +79,24 @@ export const germinalBovineLine = {
   speciesCommonName: 'Domestic Cattle'
 }
 
+const germinalTransportSaved = {
+  portOfEntry: 'GB ABD',
+  arrivalDateAtPort: { day: '12', month: '12', year: '2026' },
+  meansOfTransport: 'AIRPLANE',
+  transportIdentification: 'FR-892-LK',
+  transportDocumentReference: 'CMR-2026-884721',
+  transporterType: 'Commercial',
+  commercialTransporter: {
+    name: 'García Livestock Transport SL',
+    address: commercialAddress,
+    approvalNumber: 'ES-T2-45001294'
+  }
+}
+
 export const completeGerminalNotification = (commodityLines) => ({
   ...germinalOriginSaved,
   ...germinalPartiesSaved,
-  ...transportSaved,
+  ...germinalTransportSaved,
   animalsCertifiedFor: 'germinal-products',
   reasonForImport: 'internalMarket',
   purposeInInternalMarket: 'breeding',

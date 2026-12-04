@@ -4,7 +4,7 @@ import {
   TRANSPORTER_ADD_IN_PROGRESS,
   TRANSPORTER_TYPE_CHOSEN,
   TRANSPORTER_TYPE_RESTART
-} from '../../../../../shared/transport-pages/transporter-add-session.js'
+} from '../features/transport/transporter-add-session.js'
 import { addressesPage } from '../features/addresses/page.js'
 import { notificationViewPage } from '../features/check-answers/page.js'
 import { confirmationPage } from '../features/confirmation/page.js'

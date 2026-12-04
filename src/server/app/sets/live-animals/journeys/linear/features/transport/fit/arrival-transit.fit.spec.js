@@ -49,7 +49,7 @@ import { copy } from '../copy/copy.en.js'
 import {
   arrivalWindow,
   DAYS_BEFORE
-} from '../../../../../../../shared/transport-pages/port-of-entry/arrival-window.js'
+} from '../../../../../../../shared/arrival-window.js'
 import { MAX_TRANSITED_COUNTRIES } from '../transit-countries/transit-countries.controller.js'
 
 const portInput = 'input#portOfEntry'

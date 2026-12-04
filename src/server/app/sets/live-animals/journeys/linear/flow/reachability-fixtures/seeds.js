@@ -5,7 +5,7 @@ import {
   STRUTHIO_ROW,
   lineOf
 } from '../../features/commodities/search/test-support.js'
-import { transportSaved } from '../../../../../../shared/transport-pages/test-support.js'
+import { commercialAddress } from '../../../../../../services/transporters/test-support.js'
 
 const UNITED_KINGDOM = 'United Kingdom'
 
@@ -50,7 +50,17 @@ export const submitReadySeed = {
     name: 'Import Co UK',
     address: { addressLine1: '20 Trade Road', country: UNITED_KINGDOM }
   },
-  ...transportSaved,
+  portOfEntry: 'GB ABD',
+  arrivalDateAtPort: { day: '12', month: '12', year: '2026' },
+  meansOfTransport: 'AIRPLANE',
+  transportIdentification: 'FR-892-LK',
+  transportDocumentReference: 'CMR-2026-884721',
+  transporterType: 'Commercial',
+  commercialTransporter: {
+    name: 'García Livestock Transport SL',
+    address: commercialAddress,
+    approvalNumber: 'ES-T2-45001294'
+  },
   declaration: 'confirmed'
 }
 

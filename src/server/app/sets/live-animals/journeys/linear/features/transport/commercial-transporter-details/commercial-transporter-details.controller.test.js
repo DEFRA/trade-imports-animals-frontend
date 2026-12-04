@@ -15,7 +15,7 @@ import {
   COMMERCIAL,
   NEW
 } from '../../../../../../../services/transporters/index.js'
-import { TRANSPORTER_ADD_IN_PROGRESS } from '../../../../../../../shared/transport-pages/transporter-add-session.js'
+import { TRANSPORTER_ADD_IN_PROGRESS } from '../transporter-add-session.js'
 import { routes as transportersListRoutes } from '../transporters/transporters.controller.js'
 import {
   addedTransportersOf,
