@@ -46,7 +46,23 @@ const UPLOAD_DOCUMENTS_ROW_TITLE = copy.rows.documents.title
 
 const ADDRESSES_ROW_TITLE = copy.rows.addresses.title
 
+const ABOUT_THE_CONSIGNMENT_SECTION = '1. About the consignment'
+
+const DESCRIPTION_OF_THE_GOODS_SECTION = '2. Description of the goods'
+
+const TRANSPORT_AND_ARRIVAL_SECTION = '3. Transport and arrival'
+
+const DOCUMENTS_SECTION = '4. Documents'
+
+const ADDRESSES_SECTION = '5. Addresses'
+
 const rowsOf = (groups) => groups.flatMap((group) => group.items)
+
+const sectionsOf = (groups) =>
+  groups.map((group) => ({
+    caption: group.caption,
+    tasks: group.items.map((item) => item.title.text)
+  }))
 
 const partyAnswer = (name) => ({ name, address: { countryCode: 'FR' } })
 
@@ -71,11 +87,11 @@ describe('germinal overview', () => {
     const { view } = await driveHandler(getHandler)
 
     expect(view.context.groups.map((group) => group.caption)).toEqual([
-      '1. About the consignment',
-      '2. Description of the goods',
-      '3. Transport and arrival',
-      '4. Documents',
-      '5. Addresses'
+      ABOUT_THE_CONSIGNMENT_SECTION,
+      DESCRIPTION_OF_THE_GOODS_SECTION,
+      TRANSPORT_AND_ARRIVAL_SECTION,
+      DOCUMENTS_SECTION,
+      ADDRESSES_SECTION
     ])
     expect(rowsOf(view.context.groups).map((item) => item.title.text)).toEqual([
       ORIGIN_ROW_TITLE,
@@ -178,7 +194,7 @@ describe('germinal overview', () => {
     )
   })
 
-  it('Should list the Identification details task after Commodity details once the notification holds a commodity line, linking to its page', async () => {
+  it('Should list Commodity details then Identification details under 2. Description of the goods once the notification holds a commodity line, every task in its numbered section, linking Identification details to its page', async () => {
     const result = await driveHandler(getHandler, {
       seed: withGerminalOriginSaved({
         reasonForImport: 'internalMarket',
@@ -199,9 +215,48 @@ describe('germinal overview', () => {
       UPLOAD_DOCUMENTS_ROW_TITLE,
       ADDRESSES_ROW_TITLE
     ])
+    expect(sectionsOf(result.view.context.groups)).toEqual([
+      {
+        caption: ABOUT_THE_CONSIGNMENT_SECTION,
+        tasks: [
+          ORIGIN_ROW_TITLE,
+          COMMODITIES_ROW_TITLE,
+          IMPORT_REASON_ROW_TITLE
+        ]
+      },
+      {
+        caption: DESCRIPTION_OF_THE_GOODS_SECTION,
+        tasks: [COMMODITY_DETAILS_ROW_TITLE, IDENTIFICATION_ROW_TITLE]
+      },
+      {
+        caption: TRANSPORT_AND_ARRIVAL_SECTION,
+        tasks: [ARRIVAL_DETAILS_ROW_TITLE, TRANSPORT_DETAILS_ROW_TITLE]
+      },
+      { caption: DOCUMENTS_SECTION, tasks: [UPLOAD_DOCUMENTS_ROW_TITLE] },
+      { caption: ADDRESSES_SECTION, tasks: [ADDRESSES_ROW_TITLE] }
+    ])
     expect(rows[4].href).toBe(
       pagePathFrom('overview', result.journeyId, 'commodities/identification')
     )
+  })
+
+  it('Should list origin, What are you importing? and Main import reason in that order under 1. About the consignment once origin is answered, the last two To do', async () => {
+    const { view } = await driveHandler(getHandler, {
+      seed: withGerminalOriginSaved({})
+    })
+
+    const [aboutTheConsignment] = view.context.groups
+    expect(aboutTheConsignment.caption).toBe(ABOUT_THE_CONSIGNMENT_SECTION)
+    expect(
+      aboutTheConsignment.items.map((item) => [
+        item.title.text,
+        item.status.tag.text
+      ])
+    ).toEqual([
+      [ORIGIN_ROW_TITLE, 'Complete'],
+      [COMMODITIES_ROW_TITLE, 'To do'],
+      [IMPORT_REASON_ROW_TITLE, 'To do']
+    ])
   })
 
   it('Should link the origin task to the origin page carrying the overview trail', async () => {
@@ -379,6 +434,10 @@ describe('germinal overview Transit countries task', () => {
       expect(
         rowsOf(result.view.context.groups).map((item) => item.title.text)
       ).not.toContain(TRANSIT_COUNTRIES_ROW_TITLE)
+      expect(sectionsOf(result.view.context.groups)[2]).toEqual({
+        caption: TRANSPORT_AND_ARRIVAL_SECTION,
+        tasks: [ARRIVAL_DETAILS_ROW_TITLE, TRANSPORT_DETAILS_ROW_TITLE]
+      })
     }
   )
 })

@@ -7,6 +7,7 @@ import {
   backLink,
   expectIdentificationOpen,
   expectNoSeriousOrCriticalViolations,
+  expectNotificationListOpen,
   openOverview,
   pickEveryParty,
   quantityField,
@@ -26,14 +27,16 @@ const TOTAL_VALUE = '.app-commodity-total__value'
 
 const france = countriesOrigin.find(({ code }) => code === 'FR')
 
-test.describe('germinal overview', () => {
-  test.beforeEach(async ({ page }) => {
-    await signIn(page)
-    await startNotificationFromList(page)
-    await answerOrigin(page, france.name)
-  })
+const startWithOriginAnswered = async ({ page }) => {
+  await signIn(page)
+  await startNotificationFromList(page)
+  await answerOrigin(page, france.name)
+}
 
-  test('is headed Overview over the five numbered sections', async ({
+test.describe('germinal overview', () => {
+  test.beforeEach(startWithOriginAnswered)
+
+  test('is headed Overview over the five numbered sections, with origin Complete, and returns to the dashboard from its button', async ({
     page
   }) => {
     await openOverview(page)
@@ -51,6 +54,9 @@ test.describe('germinal overview', () => {
     await expect(taskRow(page, copy.rows.origin.title)).toContainText(
       copy.statuses.complete
     )
+
+    await page.getByRole('button', { name: copy.returnToDashboard }).click()
+    await expectNotificationListOpen(page)
   })
 
   test('lists the origin, commodities, import reason, Commodity details, arrival, transport, documents and addresses tasks in that order', async ({
@@ -119,10 +125,15 @@ test.describe('germinal overview', () => {
     )
   })
 
-  test('shows the Consignment addresses task with its hint, To do until all five addresses are given and Complete after', async ({
+  test('shows the Consignment addresses task under 5. Addresses with its hint, To do until all five addresses are given and Complete after', async ({
     page
   }) => {
     await openOverview(page)
+    await expect(
+      page
+        .getByRole('region', { name: copy.groups['consignment-parties'] })
+        .getByRole('link', { name: copy.rows.addresses.title })
+    ).toBeVisible()
     const addressesRow = taskRow(page, copy.rows.addresses.title)
     await expect(addressesRow).toContainText(copy.rows.addresses.hint)
     await expect(addressesRow).toContainText(copy.statuses.toDo)
@@ -161,6 +172,10 @@ test.describe('germinal overview', () => {
       page.getByRole('heading', { level: 1, name: addressesCopy.page.title })
     ).toBeVisible()
   })
+})
+
+test.describe('germinal overview totals, regions, buttons and accessibility', () => {
+  test.beforeEach(startWithOriginAnswered)
 
   test('has no serious or critical axe violations', async ({ page }) => {
     await openOverview(page)
@@ -168,15 +183,18 @@ test.describe('germinal overview', () => {
     await expectNoSeriousOrCriticalViolations(page, 'Germinal overview')
   })
 
-  test('shows Your commodities with the Quantity summary and Packages summary regions both reading 0 before any quantity is given', async ({
+  test('shows Your commodities with only the Quantity summary then Packages summary regions, both reading 0 before any quantity is given', async ({
     page
   }) => {
     await openOverview(page)
 
     const totals = copy.commodityTotals
-    await expect(
-      page.getByRole('region', { name: totals.heading })
-    ).toBeVisible()
+    const yourCommodities = page.getByRole('region', { name: totals.heading })
+    await expect(yourCommodities).toBeVisible()
+    const cards = yourCommodities.getByRole('region')
+    await expect(cards).toHaveCount(2)
+    await expect(cards.first()).toHaveAccessibleName(totals.quantityRegionLabel)
+    await expect(cards.last()).toHaveAccessibleName(totals.packagesRegionLabel)
     const quantityCard = page.getByRole('region', {
       name: totals.quantityRegionLabel
     })
@@ -191,11 +209,14 @@ test.describe('germinal overview', () => {
     await expect(packagesCard.locator(TOTAL_VALUE)).toHaveText('0')
   })
 
-  test('names the task list and each numbered section as regions by their headings', async ({
+  test('names Your commodities, the task list and each numbered section as regions by their headings', async ({
     page
   }) => {
     await openOverview(page)
 
+    await expect(
+      page.getByRole('region', { name: copy.commodityTotals.heading })
+    ).toBeVisible()
     await expect(
       page.getByRole('region', { name: copy.taskListHeading })
     ).toBeVisible()
@@ -204,7 +225,7 @@ test.describe('germinal overview', () => {
     }
   })
 
-  test('offers Review and submit then Return to dashboard', async ({
+  test('offers Review and submit then Return to dashboard, under the browser title Overview - Import notification service - GOV.UK', async ({
     page
   }) => {
     await openOverview(page)
@@ -213,6 +234,9 @@ test.describe('germinal overview', () => {
       copy.reviewAndSubmit,
       copy.returnToDashboard
     ])
+    await expect(page).toHaveTitle(
+      'Overview - Import notification service - GOV.UK'
+    )
   })
 
   test('has the browser title Overview - Import notification service - GOV.UK', async ({
@@ -225,9 +249,15 @@ test.describe('germinal overview', () => {
     )
   })
 
-  test('totals the quantity and packages entered on Commodity details, and has no serious or critical axe violations', async ({
+  test('has no serious or critical axe violations with the totals at zero, then totals the quantity and packages entered on Commodity details with none either', async ({
     page
   }) => {
+    await openOverview(page)
+    await expectNoSeriousOrCriticalViolations(
+      page,
+      'Germinal overview with the totals at zero'
+    )
+    await page.getByRole('link', { name: copy.rows.commodities.title }).click()
     await answerCommodities(page)
     await answerImportReason(page)
     await quantityField(page).first().fill('12')
