@@ -325,6 +325,7 @@ const postIdentificationAnswers = (answers, extra = {}) =>
 const errors = copy.identification.errors
 const WRONG_SHAPE_DATE = '2026-09-01'
 const UNREAL_DATE = '31/02/2026'
+const NO_SUCH_DAY_OR_MONTH_DATE = '99/99/2026'
 const LONG_TEXT = 'x'.repeat(59)
 const SAVING_TEXT = 'Ab 1-/.,é'.padEnd(58, 'z')
 
@@ -335,6 +336,7 @@ describe('POST Identification details checks', () => {
     [COLLECTION_FIELD, WRONG_SHAPE_DATE, errors.collectionDateFormat],
     [PRODUCTION_FIELD, WRONG_SHAPE_DATE, errors.productionDateFormat],
     [COLLECTION_FIELD, UNREAL_DATE, errors.collectionDateInvalid],
+    [COLLECTION_FIELD, NO_SUCH_DAY_OR_MONTH_DATE, errors.collectionDateInvalid],
     [PRODUCTION_FIELD, UNREAL_DATE, errors.productionDateInvalid]
   ])(
     'Should refuse %s of %s at 400 with %s on the summary and on the field, keeping what was typed',
