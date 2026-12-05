@@ -81,8 +81,11 @@ describe('amend routes', () => {
 
     expectOneLogged(request.logger, {
       level: 'info',
-      fields: { event: { reference: journeyId } },
-      message: `Amendment started for organisationId ${authenticatedCredentials.organisationId}`
+      fields: {
+        event: { reference: journeyId },
+        tenant: { id: authenticatedCredentials.organisationId }
+      },
+      message: 'Amendment started'
     })
   })
 

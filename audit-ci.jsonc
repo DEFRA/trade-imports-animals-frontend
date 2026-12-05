@@ -16,6 +16,13 @@
         "notes": "cross-spawn argument injection on Windows via backslashes before a double quote; fix inside the npm cooldown. Fix blocked upstream: npm min-release-age (7 days): cross-spawn 6.0.7 cannot be installed until 2026-12-05 18:50 UTC. Owner: Sam Farrington",
         "expiry": "2026-12-09"
       }
+    },
+    {
+      "GHSA-w3gc-668g-rf8f": {
+        "active": true,
+        "notes": "cross-spawn advisory; fix inside the npm cooldown. Fix blocked upstream: npm min-release-age (7 days): cross-spawn 7.1.1 cannot be installed until 2026-12-05 23:09 UTC. Owner: Amir Naveed",
+        "expiry": "2026-12-06"
+      }
     }
   ]
 }

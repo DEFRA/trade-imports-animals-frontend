@@ -1,5 +1,5 @@
 import { createLogger } from '../logging/logger.js'
-import { responseStatusFields } from '../logging/log-fields.js'
+import { responseStatusFields, tenantFields } from '../logging/log-fields.js'
 import { countExternalCall } from '../call-counts/call-counts.js'
 import {
   COUNT,
@@ -32,12 +32,10 @@ const logExternalCall = (
       duration: Math.round(durationMs * nanosecondsPerMillisecond)
     },
     ...responseStatusFields(statusCode),
+    ...tenantFields({ interfaceId: externalCall.interfaceId }),
     ...(error ? { err: error } : {})
   }
-  const callName = externalCall.interfaceId
-    ? `${action} (${externalCall.interfaceId})`
-    : action
-  const message = `External call ${callName} ${outcome} in ${Math.round(durationMs)} ms`
+  const message = 'External call completed'
   if (failed) {
     logger.warn(fields, message)
   } else {

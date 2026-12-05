@@ -7,9 +7,9 @@ import { BackendRequestError } from '../../errors.js'
 import { HTTP_CONFLICT } from '../config.js'
 import {
   journeyEventFields,
+  tenantFields,
   responseStatusFields
 } from '../../../../../../common/helpers/logging/log-fields.js'
-import { messageNaming } from '../../../../../../common/helpers/logging/message-naming.js'
 import { logger } from '../logger.js'
 
 export const requestBackend = (operation, url, { method, body }) =>
@@ -59,8 +59,12 @@ export const refuseUnlessOk = async (
       journeyId
     )
     logger.warn(
-      { err: error, ...journeyEventFields({ journeyId }) },
-      messageNaming('Backend refused request', otherIds)
+      {
+        err: error,
+        ...journeyEventFields({ journeyId }),
+        ...tenantFields(otherIds)
+      },
+      'Backend refused request'
     )
     throw markErrorLogged(error)
   }

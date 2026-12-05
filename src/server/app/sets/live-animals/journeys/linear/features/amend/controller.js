@@ -1,5 +1,4 @@
-import { journeyEventFields } from '../../../../../../../common/helpers/logging/log-fields.js'
-import { messageNaming } from '../../../../../../../common/helpers/logging/message-naming.js'
+import { journeyLogArguments } from '../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import {
   dashboardPath,
   pagePath,
@@ -66,10 +65,13 @@ const post = async (request, h) => {
   }
 
   request.logger.info(
-    journeyEventFields({ journeyId: started.journeyId }),
-    messageNaming('Amendment started', {
-      organisationId: organisationIdOf(request)
-    })
+    ...journeyLogArguments(
+      {
+        journeyId: started.journeyId,
+        organisationId: organisationIdOf(request)
+      },
+      'Amendment started'
+    )
   )
   return h.redirect(
     kit.withTrail(pagePath(started.journeyId, kit.CYA_SLUG), [

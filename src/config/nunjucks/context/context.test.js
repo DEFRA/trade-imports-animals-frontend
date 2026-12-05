@@ -195,8 +195,11 @@ describe('context and cache', () => {
 
       test('Should log that the Webpack Manifest file is not available', () => {
         expect(mockLoggerError).toHaveBeenCalledWith(
-          { err: expect.any(Error) },
-          'Webpack assets-manifest.json not found'
+          {
+            err: expect.any(Error),
+            tenant: { message: 'manifestName assets-manifest.json' }
+          },
+          'Webpack manifest not found'
         )
       })
     })

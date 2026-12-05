@@ -55,7 +55,7 @@ describe('external call metrics', () => {
     })
   })
 
-  test('a successful call taking 41.6 ms writes one info line with the nested event fields, a duration of 41,600,000 ns and 42 ms in the message, and publishes 41.6 ms', async () => {
+  test('a successful call taking 41.6 ms writes one info line with the nested event fields, a duration of 41,600,000 ns, a fixed message with the interface id in the tenant message, and publishes 41.6 ms', async () => {
     const now = vi
       .spyOn(performance, 'now')
       .mockReturnValueOnce(1000)
@@ -72,9 +72,8 @@ describe('external call metrics', () => {
       outcome: 'success',
       duration: 41_600_000
     })
-    expect(line.message).toBe(
-      'External call defra-id/jwks (SYN-12) success in 42 ms'
-    )
+    expect(line.message).toBe('External call completed')
+    expect(line.tenant).toEqual({ message: 'interfaceId SYN-12' })
     expect((await emf.onlyDocument())['external.call.duration']).toBeCloseTo(
       41.6
     )

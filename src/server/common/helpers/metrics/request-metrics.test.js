@@ -324,7 +324,8 @@ describe('request metrics registration', () => {
         {
           ...ECS_PLATFORM_FIELDS,
           'log.level': 'info',
-          message: `Request metrics registered, call-count metrics ${state}`
+          message: 'Request metrics registered',
+          tenant: { message: `callCountMetrics ${state}` }
         }
       ])
     }

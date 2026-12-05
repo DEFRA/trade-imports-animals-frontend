@@ -16,7 +16,7 @@ import {
 import { atDocumentCapacity } from '../contracts/max-documents.js'
 import { DOCUMENTS_REFUSAL } from '../contracts/documents-refusal.js'
 import { attachmentTypeFor } from '../upload-config.js'
-import { documentsLogArguments } from '../documents-log-arguments.js'
+import { journeyLogArguments } from '../../../../../../../../common/helpers/logging/journey-log-arguments.js'
 
 const submittedForm = async (uploadId) => {
   const { form } = await documentUploadSessions.read(uploadId)
@@ -35,7 +35,7 @@ const callOrRefuse = async (request, ids, call) => {
     return { value: await call() }
   } catch (err) {
     request.logger.error(
-      ...documentsLogArguments(
+      ...journeyLogArguments(
         { ...ids, err },
         'Could not take on the returned upload'
       )
@@ -72,7 +72,7 @@ const findRegisteredUpload = async (request, journeyId, correlationId) => {
   )
   if (!lookup.takeOnFailed && !lookup.value) {
     request.logger.info(
-      ...documentsLogArguments(
+      ...journeyLogArguments(
         {
           journeyId,
           correlationId,
@@ -121,7 +121,7 @@ export const claimUpload = async (request, correlationId, pageState) => {
 
   if (!startsADocument(form) && !addsAnother) {
     request.logger.info(
-      ...documentsLogArguments(
+      ...journeyLogArguments(
         { ...ids, saveChoice },
         'Returned upload left unclaimed: no document was started'
       )
@@ -132,7 +132,7 @@ export const claimUpload = async (request, correlationId, pageState) => {
   const values = documentFromPayload(form)
   if (atDocumentCapacity(pageState.documents)) {
     request.logger.info(
-      ...documentsLogArguments(
+      ...journeyLogArguments(
         { ...ids, reason: DOCUMENTS_REFUSAL.atDocumentCapacity },
         'Returned upload refused: the notification is at its document capacity'
       )
@@ -160,7 +160,7 @@ export const claimUpload = async (request, correlationId, pageState) => {
     return taken
   }
   request.logger.info(
-    ...documentsLogArguments(
+    ...journeyLogArguments(
       { ...ids, saveChoice },
       'Took on the returned upload'
     )

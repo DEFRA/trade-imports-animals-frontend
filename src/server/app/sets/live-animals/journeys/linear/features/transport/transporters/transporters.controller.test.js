@@ -706,8 +706,11 @@ describe('GET /transporters — an unfinished add', () => {
     expect(restartFlagOf(first)).toBe(true)
     expectOneLogged(first.logger, {
       level: 'info',
-      message: `${RESTART_LOG_MESSAGE} for transporterType ${PRIVATE}`,
-      fields: { event: { reference: first.journeyId } }
+      message: RESTART_LOG_MESSAGE,
+      fields: {
+        event: { reference: first.journeyId },
+        tenant: { message: `transporterType ${PRIVATE}` }
+      }
     })
 
     const second = await driveHandler(getHandler, {
@@ -749,8 +752,10 @@ describe('/transporters — the address book unavailable while a stored pick is 
     ).toEqual([
       ecsLine({
         level: 'warn',
-        message: `Address book unavailable while checking a stored transporter pick is still on the list; falling back to the shipped list for organisationId ${authenticatedCredentials.organisationId}`,
+        message:
+          'Address book unavailable while checking a stored transporter pick is still on the list; falling back to the shipped list',
         fields: {
+          tenant: { id: authenticatedCredentials.organisationId },
           error: {
             type: 'BackendRequestError',
             message:

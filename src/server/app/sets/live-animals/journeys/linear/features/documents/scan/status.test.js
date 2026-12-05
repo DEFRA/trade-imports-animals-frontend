@@ -40,7 +40,7 @@ describe('scanStatusOf', () => {
       level: 'warn',
       fields: {
         event: { reference: 'journey-1' },
-        'cdp-uploader': { uploadId: 'up-1' },
+        tenant: { message: 'uploadId up-1' },
         error: {
           type: 'Error',
           message: 'upload service unavailable',
