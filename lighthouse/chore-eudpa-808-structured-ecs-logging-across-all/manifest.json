@@ -5,7 +5,7 @@
     "htmlPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/home.report.html",
     "jsonPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/home.report.json",
     "summary": {
-      "performance": 1,
+      "performance": 0.99,
       "accessibility": 1,
       "best-practices": 1,
       "seo": 0.9,
@@ -13,7 +13,7 @@
     }
   },
   {
-    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-ACRB4P",
+    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-ME11MN",
     "isRepresentativeRun": true,
     "htmlPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications.report.html",
     "jsonPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications.report.json",
@@ -26,7 +26,7 @@
     }
   },
   {
-    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-ACRB4P/origin",
+    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-ME11MN/origin",
     "isRepresentativeRun": true,
     "htmlPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_origin.report.html",
     "jsonPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_origin.report.json",
@@ -39,7 +39,7 @@
     }
   },
   {
-    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-ACRB4P/commodities",
+    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-ME11MN/commodities",
     "isRepresentativeRun": true,
     "htmlPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_commodities.report.html",
     "jsonPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_commodities.report.json",
@@ -52,7 +52,7 @@
     }
   },
   {
-    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-ACRB4P/consignment-details",
+    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-ME11MN/consignment-details",
     "isRepresentativeRun": true,
     "htmlPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_consignment_details.report.html",
     "jsonPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_consignment_details.report.json",
@@ -65,7 +65,7 @@
     }
   },
   {
-    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-ACRB4P/commodities/identification",
+    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-ME11MN/commodities/identification",
     "isRepresentativeRun": true,
     "htmlPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_commodities_identification.report.html",
     "jsonPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_commodities_identification.report.json",
@@ -78,7 +78,7 @@
     }
   },
   {
-    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-ACRB4P/import-reason",
+    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-ME11MN/import-reason",
     "isRepresentativeRun": true,
     "htmlPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_import_reason.report.html",
     "jsonPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_import_reason.report.json",
@@ -91,7 +91,7 @@
     }
   },
   {
-    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-ACRB4P/additional-details",
+    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-ME11MN/additional-details",
     "isRepresentativeRun": true,
     "htmlPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_additional_details.report.html",
     "jsonPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_additional_details.report.json",
@@ -104,7 +104,7 @@
     }
   },
   {
-    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-ACRB4P/accompanying-documents",
+    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-ME11MN/accompanying-documents",
     "isRepresentativeRun": true,
     "htmlPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_accompanying_documents.report.html",
     "jsonPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_accompanying_documents.report.json",
@@ -117,7 +117,7 @@
     }
   },
   {
-    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-ACRB4P/addresses",
+    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-ME11MN/addresses",
     "isRepresentativeRun": true,
     "htmlPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_addresses.report.html",
     "jsonPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_addresses.report.json",
@@ -130,7 +130,7 @@
     }
   },
   {
-    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-ACRB4P/place-of-origin/select",
+    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-ME11MN/place-of-origin/select",
     "isRepresentativeRun": true,
     "htmlPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_place_of_origin_select.report.html",
     "jsonPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_place_of_origin_select.report.json",
@@ -143,7 +143,7 @@
     }
   },
   {
-    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-ACRB4P/consignors/select",
+    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-ME11MN/consignors/select",
     "isRepresentativeRun": true,
     "htmlPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_consignors_select.report.html",
     "jsonPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_consignors_select.report.json",
@@ -156,7 +156,7 @@
     }
   },
   {
-    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-ACRB4P/consignees/select",
+    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-ME11MN/consignees/select",
     "isRepresentativeRun": true,
     "htmlPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_consignees_select.report.html",
     "jsonPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_consignees_select.report.json",
@@ -169,7 +169,7 @@
     }
   },
   {
-    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-ACRB4P/importers/select",
+    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-ME11MN/importers/select",
     "isRepresentativeRun": true,
     "htmlPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_importers_select.report.html",
     "jsonPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_importers_select.report.json",
@@ -182,7 +182,7 @@
     }
   },
   {
-    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-ACRB4P/destinations/select",
+    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-ME11MN/destinations/select",
     "isRepresentativeRun": true,
     "htmlPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_destinations_select.report.html",
     "jsonPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_destinations_select.report.json",
@@ -195,7 +195,7 @@
     }
   },
   {
-    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-M5NAG8/place-of-origin/edit",
+    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-W6E3XF/place-of-origin/edit",
     "isRepresentativeRun": true,
     "htmlPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_place_of_origin_edit.report.html",
     "jsonPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_place_of_origin_edit.report.json",
@@ -208,7 +208,7 @@
     }
   },
   {
-    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-M5NAG8/consignors/edit",
+    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-W6E3XF/consignors/edit",
     "isRepresentativeRun": true,
     "htmlPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_consignors_edit.report.html",
     "jsonPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_consignors_edit.report.json",
@@ -221,7 +221,7 @@
     }
   },
   {
-    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-M5NAG8/consignees/edit",
+    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-W6E3XF/consignees/edit",
     "isRepresentativeRun": true,
     "htmlPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_consignees_edit.report.html",
     "jsonPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_consignees_edit.report.json",
@@ -234,7 +234,7 @@
     }
   },
   {
-    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-M5NAG8/importers/edit",
+    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-W6E3XF/importers/edit",
     "isRepresentativeRun": true,
     "htmlPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_importers_edit.report.html",
     "jsonPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_importers_edit.report.json",
@@ -247,7 +247,7 @@
     }
   },
   {
-    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-M5NAG8/destinations/edit",
+    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-W6E3XF/destinations/edit",
     "isRepresentativeRun": true,
     "htmlPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_destinations_edit.report.html",
     "jsonPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_destinations_edit.report.json",
@@ -260,7 +260,7 @@
     }
   },
   {
-    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-M5NAG8/cph-number",
+    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-W6E3XF/cph-number",
     "isRepresentativeRun": true,
     "htmlPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_cph_number.report.html",
     "jsonPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_cph_number.report.json",
@@ -273,7 +273,7 @@
     }
   },
   {
-    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-M5NAG8/port-of-entry",
+    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-W6E3XF/port-of-entry",
     "isRepresentativeRun": true,
     "htmlPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_port_of_entry.report.html",
     "jsonPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_port_of_entry.report.json",
@@ -286,7 +286,7 @@
     }
   },
   {
-    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-M5NAG8/transit-countries",
+    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-W6E3XF/transit-countries",
     "isRepresentativeRun": true,
     "htmlPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_transit_countries.report.html",
     "jsonPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_transit_countries.report.json",
@@ -299,7 +299,7 @@
     }
   },
   {
-    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-M5NAG8/transporters",
+    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-W6E3XF/transporters",
     "isRepresentativeRun": true,
     "htmlPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_transporters.report.html",
     "jsonPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_transporters.report.json",
@@ -312,7 +312,7 @@
     }
   },
   {
-    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-M5NAG8/transporters/add",
+    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-W6E3XF/transporters/add",
     "isRepresentativeRun": true,
     "htmlPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_transporters_add.report.html",
     "jsonPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_transporters_add.report.json",
@@ -325,7 +325,7 @@
     }
   },
   {
-    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-M5NAG8/transporters/add/commercial",
+    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-W6E3XF/transporters/add/commercial",
     "isRepresentativeRun": true,
     "htmlPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_transporters_add_commercial.report.html",
     "jsonPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_transporters_add_commercial.report.json",
@@ -338,7 +338,7 @@
     }
   },
   {
-    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-XGWXVX/transporters/add/private",
+    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-AQ5NYZ/transporters/add/private",
     "isRepresentativeRun": true,
     "htmlPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_transporters_add_private.report.html",
     "jsonPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_transporters_add_private.report.json",
@@ -351,7 +351,7 @@
     }
   },
   {
-    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-M5NAG8/notification-view",
+    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-W6E3XF/notification-view",
     "isRepresentativeRun": true,
     "htmlPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_notification_view.report.html",
     "jsonPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_notification_view.report.json",
@@ -364,7 +364,7 @@
     }
   },
   {
-    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-WC761N/amend",
+    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-R7NM1A/amend",
     "isRepresentativeRun": true,
     "htmlPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_amend.report.html",
     "jsonPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_amend.report.json",
@@ -377,7 +377,7 @@
     }
   },
   {
-    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-WC761N/confirmation",
+    "url": "http://localhost:3000/live-animals/notifications/GBN-AG-26-R7NM1A/confirmation",
     "isRepresentativeRun": true,
     "htmlPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_confirmation.report.html",
     "jsonPath": "/home/runner/work/trade-imports-animals-frontend/trade-imports-animals-frontend/frontend/lighthouse-report/notifications_confirmation.report.json",
