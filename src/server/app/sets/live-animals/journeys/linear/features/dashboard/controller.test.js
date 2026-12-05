@@ -438,8 +438,14 @@ describe('opening a new notification logs it once', () => {
       const newJourneyId = h.cookies[knownJourneysCookie()].at(-1)
       expectOneLogged(request.logger, {
         level: 'info',
-        fields: { event: { reference: newJourneyId } },
-        message: `New notification opened for startPlace ${startPlace}, organisationId ${authenticatedActor.organisationId}`
+        fields: {
+          event: { reference: newJourneyId },
+          tenant: {
+            id: authenticatedActor.organisationId,
+            message: `startPlace ${startPlace}`
+          }
+        },
+        message: 'New notification opened'
       })
     }
   )

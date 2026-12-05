@@ -16,10 +16,9 @@ import { documentsPage as page } from './page.js'
 import { ALLOWED_MIME_TYPES, MAX_FILE_SIZE_BYTES } from './upload-config.js'
 import {
   journeyEventFields,
-  responseStatusFields,
-  uploadFields
+  responseStatusFields
 } from '../../../../../../../common/helpers/logging/log-fields.js'
-import { messageNaming } from '../../../../../../../common/helpers/logging/message-naming.js'
+import { namedValuesText } from '../../../../../../../common/helpers/logging/named-values-text.js'
 
 export const documentsPageHandler = getHandlerEndingWith(documents, page.slug)
 
@@ -79,17 +78,29 @@ export const loggedErrorOf = (err) => ({
 const escapeRegExp = (text) =>
   text.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)
 
-export const ANY_CORRELATION_ID = Symbol('any correlation id')
+const ANY_VALUE = Symbol('any value')
 
-export const messageForAnyCorrelationId = (message, details = {}) => {
-  const named = escapeRegExp(
-    messageNaming(message, { correlationId: ANY_CORRELATION_ID, ...details })
+export const ANY_CORRELATION_ID = ANY_VALUE
+
+const isAsymmetricMatcher = (value) =>
+  typeof value?.asymmetricMatch === 'function'
+
+const placeholderForMatchers = (values) =>
+  Object.fromEntries(
+    Object.entries(values).map(([name, value]) => [
+      name,
+      isAsymmetricMatcher(value) ? ANY_VALUE : value
+    ])
   )
-  const anyId = named.replace(
-    escapeRegExp(String(ANY_CORRELATION_ID)),
-    String.raw`\S+`
-  )
-  return expect.stringMatching(new RegExp(`^${anyId}$`))
+
+const tenantMessageMatching = (values) => {
+  const text = namedValuesText(placeholderForMatchers(values))
+  if (text === undefined || !text.includes(String(ANY_VALUE))) {
+    return text
+  }
+  const anyValue = escapeRegExp(String(ANY_VALUE))
+  const pattern = escapeRegExp(text).replaceAll(anyValue, String.raw`\S+`)
+  return expect.stringMatching(new RegExp(`^${pattern}$`))
 }
 
 export const documentsLineFields = ({
@@ -103,18 +114,25 @@ export const documentsLineFields = ({
   status,
   correlationId,
   ...details
-}) => ({
-  level,
-  message:
-    correlationId === ANY_CORRELATION_ID
-      ? messageForAnyCorrelationId(message, details)
-      : messageNaming(message, { correlationId, ...details }),
-  fields: {
-    ...(err === undefined ? {} : { error: loggedErrorOf(err) }),
-    ...responseStatusFields(status),
-    ...journeyEventFields({ journeyId, reason }),
-    ...uploadFields({ uploadId, uploadStatus })
+}) => {
+  const tenantMessage = tenantMessageMatching({
+    uploadId,
+    uploadStatus,
+    correlationId,
+    ...details
+  })
+  return {
+    level,
+    message,
+    fields: {
+      ...(err === undefined ? {} : { error: loggedErrorOf(err) }),
+      ...responseStatusFields(status),
+      ...journeyEventFields({ journeyId, reason }),
+      ...(tenantMessage === undefined
+        ? {}
+        : { tenant: { message: tenantMessage } })
+    }
   }
-})
+}
 
 export const documentsLine = (upload) => ecsLine(documentsLineFields(upload))

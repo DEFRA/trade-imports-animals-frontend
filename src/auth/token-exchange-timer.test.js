@@ -47,9 +47,9 @@ describe('token exchange timer', () => {
     const line = ecsLog.onlyExternalCallLine()
     expect(line['log.level']).toBe('info')
     expect(line.event.duration).toBe(250_000_000)
-    expect(line.message).toBe(
-      'External call defra-id/token-exchange (SYN-11) success in 250 ms'
-    )
+    expect(line.message).toBe('External call completed')
+    expect(line.event.outcome).toBe('success')
+    expect(line.tenant).toEqual({ message: 'interfaceId SYN-11' })
   })
 
   test('recordTokenExchange records an exchange that did not authenticate as a failed defra-id token-exchange call, logged as SYN-11 at warn', async () => {
@@ -61,9 +61,9 @@ describe('token exchange timer', () => {
     })
     const line = ecsLog.onlyExternalCallLine()
     expect(line['log.level']).toBe('warn')
-    expect(line.message).toBe(
-      'External call defra-id/token-exchange (SYN-11) failure in 250 ms'
-    )
+    expect(line.message).toBe('External call completed')
+    expect(line.event.outcome).toBe('failure')
+    expect(line.tenant).toEqual({ message: 'interfaceId SYN-11' })
   })
 
   test('recordTokenExchange publishes and logs no external call when Bell never reached the token call', async () => {

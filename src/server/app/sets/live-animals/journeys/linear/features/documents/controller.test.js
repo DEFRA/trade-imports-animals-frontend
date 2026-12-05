@@ -70,7 +70,6 @@ import { transportersPage } from '../transport/page.js'
 import {
   addDocumentSubmission,
   driveReturnFromUpload,
-  messageForAnyCorrelationId,
   documentsLine,
   documentsLineFields,
   ANY_CORRELATION_ID
@@ -396,7 +395,7 @@ describe('documents — taking on an upload the browser returns with', () => {
     expect(Object.keys(result.view.context.errors)).toEqual(fieldOrder)
     expect(result.view.context.errors.file).toBe(oversizeMessage(copy))
     expect(result.logger.entries.map(({ message }) => message)).toEqual([
-      messageForAnyCorrelationId(UPLOAD_SESSION_OPENED_LINE)
+      UPLOAD_SESSION_OPENED_LINE
     ])
   })
 
@@ -1342,7 +1341,7 @@ describe('documents — every save button finishes or refuses a part-filled docu
     })
     expect(result.after).toEqual(result.before)
     expect(result.logger.entries.map(({ message }) => message)).toEqual([
-      messageForAnyCorrelationId(UPLOAD_SESSION_OPENED_LINE)
+      UPLOAD_SESSION_OPENED_LINE
     ])
   })
 

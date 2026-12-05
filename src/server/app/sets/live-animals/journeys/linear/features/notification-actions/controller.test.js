@@ -66,9 +66,12 @@ const expectCopyRefusedAsStaleLogged = (request, copyOrigin) =>
       event: {
         reference: backendJourneyId,
         reason: 'stale-concurrency-token'
+      },
+      tenant: {
+        message: `copyOrigin ${copyOrigin}, postedConcurrencyToken 0`
       }
     },
-    message: `Copy refused as stale for copyOrigin ${copyOrigin}, postedConcurrencyToken 0`
+    message: 'Copy refused as stale'
   })
 
 describe('copy notification action', () => {

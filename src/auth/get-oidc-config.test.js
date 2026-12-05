@@ -49,9 +49,8 @@ describe('getOidcConfig', () => {
     })
     const line = ecsLog.onlyExternalCallLine()
     expect(line['log.level']).toBe('info')
-    expect(line.message).toMatch(
-      /^External call defra-id\/openid-configuration success in \d+ ms$/
-    )
+    expect(line.message).toBe('External call completed')
+    expect(line.event.outcome).toBe('success')
   })
 
   test('sends an empty tracing header when the request has no trace id', async () => {
@@ -93,9 +92,8 @@ describe('getOidcConfig', () => {
     const line = ecsLog.onlyExternalCallLine()
     expect(line['log.level']).toBe('warn')
     expect(line.http).toEqual({ response: { status_code: 503 } })
-    expect(line.message).toMatch(
-      /^External call defra-id\/openid-configuration failure in \d+ ms$/
-    )
+    expect(line.message).toBe('External call completed')
+    expect(line.event.outcome).toBe('failure')
   })
 
   test('gives up on a discovery fetch Defra ID has not answered within the document timeout, and records it as a failed defra-id openid-configuration call', async () => {

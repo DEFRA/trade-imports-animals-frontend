@@ -1,6 +1,6 @@
 import { SET_ID } from '../../../../set.js'
 import { recordingLogger } from '../../../../../../../common/test-helpers/ecs-log-lines.js'
-import { messageNaming } from '../../../../../../../common/helpers/logging/message-naming.js'
+import { tenantFields } from '../../../../../../../common/helpers/logging/log-fields.js'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import { pagePath } from '../../../../../../shared/paths.js'
@@ -96,13 +96,14 @@ const expectRefusalLogged = async (result, expectedRefusal) => {
   expectOneLogged(result.logger, {
     level: 'info',
     fields: {
-      event: { reference: result.journeyId, reason: expectedRefusal }
+      event: { reference: result.journeyId, reason: expectedRefusal },
+      ...tenantFields({
+        status,
+        concurrencyToken,
+        postedConcurrencyToken: result.reviewedConcurrencyToken
+      })
     },
-    message: messageNaming('Declaration refused', {
-      status,
-      concurrencyToken,
-      postedConcurrencyToken: result.reviewedConcurrencyToken
-    })
+    message: 'Declaration refused'
   })
 }
 

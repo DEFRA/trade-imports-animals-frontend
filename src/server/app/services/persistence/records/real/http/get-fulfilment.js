@@ -3,9 +3,9 @@ import { currentOrganisationId } from '../../../../../../common/helpers/organisa
 import { notificationsUrl } from '../config.js'
 import {
   journeyEventFields,
+  tenantFields,
   responseStatusFields
 } from '../../../../../../common/helpers/logging/log-fields.js'
-import { messageNaming } from '../../../../../../common/helpers/logging/message-naming.js'
 import { refuseUnlessOk, requestBackend } from './send.js'
 import { logger } from '../logger.js'
 
@@ -23,11 +23,10 @@ export const getFulfilment = async (journeyId) => {
     logger.warn(
       {
         ...responseStatusFields(response.status),
-        ...journeyEventFields({ journeyId })
+        ...journeyEventFields({ journeyId }),
+        ...tenantFields({ organisationId: currentOrganisationId() })
       },
-      messageNaming('Backend refused fulfilment read', {
-        organisationId: currentOrganisationId()
-      })
+      'Backend refused fulfilment read'
     )
     return undefined
   }

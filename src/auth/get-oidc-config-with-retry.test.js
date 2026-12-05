@@ -87,7 +87,8 @@ describe('getOidcConfigWithRetry', () => {
       {
         ...ECS_PLATFORM_FIELDS,
         'log.level': 'warn',
-        message: 'OIDC discovery failed on attempt 1, retrying',
+        message: 'OIDC discovery failed, retrying',
+        tenant: { message: 'attempt 1' },
         url: { full: discoveryUrl },
         error: {
           type: 'AggregateError',
@@ -126,10 +127,12 @@ describe('getOidcConfigWithRetry', () => {
     )
     expect(error.cause.code).toBe('ETIMEDOUT')
     expect(wreckGetMock).toHaveBeenCalledTimes(4)
-    expect(logger.entries.map(({ message }) => message)).toEqual([
-      'OIDC discovery failed on attempt 1, retrying',
-      'OIDC discovery failed on attempt 2, retrying',
-      'OIDC discovery failed on attempt 3, retrying'
+    expect(
+      logger.entries.map(({ message, tenant }) => [message, tenant])
+    ).toEqual([
+      ['OIDC discovery failed, retrying', { message: 'attempt 1' }],
+      ['OIDC discovery failed, retrying', { message: 'attempt 2' }],
+      ['OIDC discovery failed, retrying', { message: 'attempt 3' }]
     ])
     await vi.waitFor(() =>
       expect(emf.externalCalls()).toEqual(Array(4).fill(failedDiscoveryCall))

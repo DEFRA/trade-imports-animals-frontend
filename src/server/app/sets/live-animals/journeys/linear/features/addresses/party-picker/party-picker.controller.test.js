@@ -182,8 +182,11 @@ describe('GET /consignors/select', () => {
     expectOneLogged(result.logger, {
       level: 'info',
       message:
-        'Address picker page is past the last page, serving the last page for partyId consignor, requestedPage 40, servedPage 2',
-      fields: { event: { reference: result.journeyId } }
+        'Address picker page is past the last page, serving the last page',
+      fields: {
+        event: { reference: result.journeyId },
+        tenant: { message: 'partyId consignor, requestedPage 40, servedPage 2' }
+      }
     })
   })
 
@@ -199,8 +202,14 @@ describe('GET /consignors/select', () => {
       )
       expectOneLogged(result.logger, {
         level: 'info',
-        message: `Address picker page is not a page number, serving the first page for partyId consignor, requestedPage ${asked}, servedPage 1`,
-        fields: { event: { reference: result.journeyId } }
+        message:
+          'Address picker page is not a page number, serving the first page',
+        fields: {
+          event: { reference: result.journeyId },
+          tenant: {
+            message: `partyId consignor, requestedPage ${asked}, servedPage 1`
+          }
+        }
       })
     }
   )
@@ -400,9 +409,11 @@ describe('POST /consignors/select', () => {
     expect(result.after.consignor).toBeUndefined()
     expectOneLogged(result.logger, {
       level: 'info',
-      fields: { event: { reference: result.journeyId } },
-      message:
-        'Address picker saved with no address chosen, nothing committed for partyId consignor'
+      fields: {
+        event: { reference: result.journeyId },
+        tenant: { message: 'partyId consignor' }
+      },
+      message: 'Address picker saved with no address chosen, nothing committed'
     })
   })
 

@@ -1,5 +1,4 @@
-import { journeyEventFields } from '../../../../../../../common/helpers/logging/log-fields.js'
-import { messageNaming } from '../../../../../../../common/helpers/logging/message-naming.js'
+import { journeyLogArguments } from '../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import * as state from '../../../../../../engine/index.js'
 import {
   HTTP_STATUS_BAD_REQUEST,
@@ -27,8 +26,10 @@ const cancelTransporterAdd = async (request, h, transporterType) => {
   const { journey, flowOnlyAnswers } = await state.get(request, h)
   await clearEnteredTransporter(request, h, flowOnlyAnswers, transporterType)
   request.logger.info(
-    journeyEventFields({ journeyId: journey.journeyId, reason: 'cancelled' }),
-    messageNaming(CANCEL_LOG_MESSAGE, { transporterType })
+    ...journeyLogArguments(
+      { journeyId: journey.journeyId, reason: 'cancelled', transporterType },
+      CANCEL_LOG_MESSAGE
+    )
   )
   return h.redirect(dashboardPath())
 }

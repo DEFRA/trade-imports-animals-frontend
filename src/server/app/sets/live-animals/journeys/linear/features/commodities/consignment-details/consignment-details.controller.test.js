@@ -22,7 +22,7 @@ import {
   useStubbedJourney
 } from '../../../../../../../engine/test-support.js'
 import { HTTP_STATUS_BAD_REQUEST } from '../../../../../../../lib/http-status.js'
-import { messageNaming } from '../../../../../../../../common/helpers/logging/message-naming.js'
+import { tenantFields } from '../../../../../../../../common/helpers/logging/log-fields.js'
 import { dispatchPages } from '../../index.js'
 import { itSendsBackToWhereTheTraderCameFrom } from '../../../test-support.js'
 import { importReasonPage } from '../../import-reason/page.js'
@@ -125,18 +125,22 @@ const expectRedirectedToCommodityQuestionLogged = (
 ) =>
   expectOneLogged(result.logger, {
     level: 'info',
-    fields: { event: { reference: result.journeyId, reason } },
-    message: messageNaming('Redirected to the commodity question', details)
+    fields: {
+      event: { reference: result.journeyId, reason },
+      ...tenantFields(details)
+    },
+    message: 'Redirected to the commodity question'
   })
 
 const expectSettledRemovalLogged = ({ logger, journeyId }, details) =>
   expectOneLogged(logger, {
     level: 'warn',
-    fields: { event: { reference: journeyId } },
-    message: messageNaming(
-      'A removal named an entry the selection no longer holds: the page is shown as it now stands',
-      details
-    )
+    fields: {
+      event: { reference: journeyId },
+      ...tenantFields(details)
+    },
+    message:
+      'A removal named an entry the selection no longer holds: the page is shown as it now stands'
   })
 
 const expectStoredCountShownLogged = (
@@ -145,14 +149,15 @@ const expectStoredCountShownLogged = (
 ) =>
   expectOneLogged(logger, {
     level: 'warn',
-    fields: { event: { reference: journeyId } },
-    message: messageNaming(
-      'A removal post named no count the page renders for a surviving line: its stored value is shown',
-      {
+    fields: {
+      event: { reference: journeyId },
+      ...tenantFields({
         action: `remove-species:${lineKey(removedLine)}`,
         lineKeys: [lineKey(survivingLine)]
-      }
-    )
+      })
+    },
+    message:
+      'A removal post named no count the page renders for a surviving line: its stored value is shown'
   })
 
 const SPECIES_REMOVAL_REFUSED = {

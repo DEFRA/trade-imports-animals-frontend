@@ -71,9 +71,9 @@ describe('verifyToken', () => {
       ])
     )
     expect(jwksLine()['log.level']).toBe('info')
-    expect(jwksLine().message).toMatch(
-      /^External call defra-id\/jwks \(SYN-12\) success in \d+ ms$/
-    )
+    expect(jwksLine().message).toBe('External call completed')
+    expect(jwksLine().event.outcome).toBe('success')
+    expect(jwksLine().tenant).toEqual({ message: 'interfaceId SYN-12' })
   })
 
   test('sends an empty tracing header when the request has no trace id', async () => {
@@ -120,8 +120,8 @@ describe('verifyToken', () => {
     )
     expect(jwksLine()['log.level']).toBe('warn')
     expect(jwksLine().http).toEqual({ response: { status_code: 503 } })
-    expect(jwksLine().message).toMatch(
-      /^External call defra-id\/jwks \(SYN-12\) failure in \d+ ms$/
-    )
+    expect(jwksLine().message).toBe('External call completed')
+    expect(jwksLine().event.outcome).toBe('failure')
+    expect(jwksLine().tenant).toEqual({ message: 'interfaceId SYN-12' })
   })
 })

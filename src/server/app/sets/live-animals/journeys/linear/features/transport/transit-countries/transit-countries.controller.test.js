@@ -478,9 +478,10 @@ describe('GET transit-countries — a stored list containing a code the page no 
         event: {
           reference: result.journeyId,
           reason: TRANSIT_REFUSAL.noLongerAvailable
-        }
+        },
+        tenant: { message: 'codes ZZ' }
       },
-      message: 'Stored transit countries refused: banner shown for codes ZZ'
+      message: 'Stored transit countries refused: banner shown'
     })
   })
 
@@ -609,9 +610,10 @@ describe('transit-countries — when the page is out of scope for the means of t
         event: {
           reference: result.journeyId,
           reason: 'out-of-scope-for-means-of-transport'
-        }
+        },
+        tenant: { message: `meansOfTransport ${means}` }
       },
-      message: `${OUT_OF_SCOPE_REDIRECT_MESSAGE} for meansOfTransport ${means}`
+      message: OUT_OF_SCOPE_REDIRECT_MESSAGE
     })
 
   const outOfScopeSeeds = [
@@ -795,9 +797,12 @@ describe('transit-countries — when a required earlier answer is missing', () =
           event: {
             reference: result.journeyId,
             reason: 'required-earlier-answer-missing'
+          },
+          tenant: {
+            message: `missingAnswerIds ${missingAnswerIds.join(',')}`
           }
         },
-        message: `${MISSING_ANSWER_REDIRECT_MESSAGE} for missingAnswerIds ${missingAnswerIds.join(',')}`
+        message: MISSING_ANSWER_REDIRECT_MESSAGE
       })
     }
   )

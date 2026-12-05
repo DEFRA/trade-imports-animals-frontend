@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { tenantFields } from '../../../../../../../common/helpers/logging/log-fields.js'
 
 import { SET_ID } from '../../../../set.js'
 import {
@@ -93,8 +94,11 @@ const noAnimalIdentifiedSeed = () => ({
 const expectNoAddressableAnimalLogged = (result, { reason, message }) =>
   expectOneLogged(result.logger, {
     level: 'info',
-    message: `${message} for commodityCodes ${FELIS_CATUS_ROW.commodityCode}`,
-    fields: { event: { reference: result.journeyId, reason } }
+    message,
+    fields: {
+      event: { reference: result.journeyId, reason },
+      ...tenantFields({ commodityCodes: FELIS_CATUS_ROW.commodityCode })
+    }
   })
 
 const NO_ANIMAL_COUNTED_SHOWN_LOG = {
@@ -137,12 +141,14 @@ const expectSkippedToAddressesWithOneLog = (result) => {
   expect(result.after.commodityLines).toEqual([BOS_TAURUS_ROW])
   expectOneLogged(result.logger, {
     level: 'info',
-    message: `Permanent address skipped: no animal on this consignment needs a permanent address for commodityCodes ${BOS_TAURUS_ROW.commodityCode}`,
+    message:
+      'Permanent address skipped: no animal on this consignment needs a permanent address',
     fields: {
       event: {
         reference: result.journeyId,
         reason: 'no-animal-needs-permanent-address'
-      }
+      },
+      ...tenantFields({ commodityCodes: BOS_TAURUS_ROW.commodityCode })
     }
   })
 }

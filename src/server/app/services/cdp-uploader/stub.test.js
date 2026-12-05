@@ -302,8 +302,12 @@ describe('#stubUploadRoutes', () => {
 
       expectOneLogged(logger, {
         level: 'info',
-        fields: { 'cdp-uploader': { uploadId } },
-        message: `Upload refused by the stand-in upload service for correlationId ${CORRELATION_ID}, errorCode FILE_TOO_LARGE`
+        fields: {
+          tenant: {
+            message: `uploadId ${uploadId}, correlationId ${CORRELATION_ID}, errorCode FILE_TOO_LARGE`
+          }
+        },
+        message: 'Upload refused by the stand-in upload service'
       })
     })
 
@@ -335,7 +339,7 @@ describe('#stubUploadRoutes', () => {
       )
       expectOneLogged(logger, {
         level: 'info',
-        fields: { 'cdp-uploader': { uploadId: 'never-opened' } },
+        fields: { tenant: { message: 'uploadId never-opened' } },
         message: 'Upload posted to a session that was never opened'
       })
     })
@@ -376,9 +380,11 @@ describe('#stubUploadRoutes', () => {
       expectOneLogged(logger, {
         level: 'info',
         fields: {
-          'cdp-uploader': { uploadId, uploadStatus: UPLOAD_SCANNING }
+          tenant: {
+            message: `uploadId ${uploadId}, uploadStatus ${UPLOAD_SCANNING}, correlationId ${CORRELATION_ID}`
+          }
         },
-        message: `Upload posted to a session that has already taken a file for correlationId ${CORRELATION_ID}`
+        message: 'Upload posted to a session that has already taken a file'
       })
     })
   })

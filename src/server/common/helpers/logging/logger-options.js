@@ -2,19 +2,22 @@ import { ecsFormat } from '@elastic/ecs-pino-format'
 import { getTraceId } from '@defra/hapi-tracing'
 import { stdSerializers } from 'pino'
 
-import { responseStatusFields } from './log-fields.js'
+import { mergeLineFields, responseStatusFields } from './log-fields.js'
+import { requestLogFieldsOf } from './request-log-fields.js'
 import { config } from '../../../../config/config.js'
 
 const logConfig = config.get('log')
 
-const traceMixin = () => {
-  const mixinValues = {}
+const requestScopeMixin = (_line, _level, logger) => {
   const traceId = getTraceId()
-  if (traceId) {
-    mixinValues.trace = { id: traceId }
+  return {
+    ...(traceId ? { trace: { id: traceId } } : {}),
+    ...requestLogFieldsOf(logger)
   }
-  return mixinValues
 }
+
+const mixinMergeStrategy = (lineFields, mixinFields) =>
+  mergeLineFields(mixinFields, lineFields)
 
 const errorFieldsOf = (err, ecsError) => {
   const code = err.code ?? err.cause?.code
@@ -39,11 +42,11 @@ const ecsOptions = () => {
     serviceName: config.get('serviceName')
   })
   const formatEcsFields = options.formatters.log
-  const formatFields = ({ res, responseTime, tags: _tags, ...fields }) => {
-    const ecsFields = {
-      ...formatEcsFields(fields),
-      ...responseStatusFields(res?.statusCode, responseTime)
-    }
+  const formatFields = ({ res, tags: _tags, ...fields }) => {
+    const ecsFields = mergeLineFields(
+      formatEcsFields(fields),
+      responseStatusFields(res?.statusCode)
+    )
     return fields.err === undefined
       ? ecsFields
       : withErrorFields(ecsFields, fields.err)
@@ -67,6 +70,7 @@ export const loggerOptions = {
   },
   level: logConfig.level,
   ...optionsForFormat[logConfig.format](),
-  mixin: traceMixin,
+  mixin: requestScopeMixin,
+  mixinMergeStrategy,
   nesting: true
 }
