@@ -95,7 +95,7 @@ const placeholderForMatchers = (values) =>
 
 const tenantMessageMatching = (values) => {
   const text = namedValuesText(placeholderForMatchers(values))
-  if (text === undefined || !text.includes(String(ANY_VALUE))) {
+  if (!text?.includes(String(ANY_VALUE))) {
     return text
   }
   const anyValue = escapeRegExp(String(ANY_VALUE))

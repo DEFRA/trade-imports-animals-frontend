@@ -49,9 +49,9 @@ export const ecsError = (message) => ({
   stack_trace: expect.stringContaining(`Error: ${message}\n`)
 })
 
-const FIELDS_THE_FORMATTER_WRITES_AND_THE_SERVICE_CANNOT_STOP = [
+const FIELDS_THE_FORMATTER_WRITES_AND_THE_SERVICE_CANNOT_STOP = new Set([
   'event.dataset'
-]
+])
 
 const cdpLogPipeline = createPipeline({
   serviceName: config.get('serviceName'),
@@ -99,9 +99,7 @@ export const reasonsCdpWouldNotKeepTheLine = (text) => {
     ...(report?.dropped ?? [])
       .filter(
         (path) =>
-          !FIELDS_THE_FORMATTER_WRITES_AND_THE_SERVICE_CANNOT_STOP.includes(
-            path
-          )
+          !FIELDS_THE_FORMATTER_WRITES_AND_THE_SERVICE_CANNOT_STOP.has(path)
       )
       .map((path) => `dropped ${path}`),
     ...repeatedTopLevelKeysOf(text).map(
