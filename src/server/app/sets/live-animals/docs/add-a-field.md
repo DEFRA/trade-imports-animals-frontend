@@ -208,7 +208,7 @@ holds the steps for the component route.
 For the feature entry route:
 
 1. Put its entry module under the feature, following
-   [`shared/document-upload/client/index.js`](../../../shared/document-upload/client/index.js).
+   [`journeys/linear/features/documents/client/index.js`](../journeys/linear/features/documents/client/index.js).
 2. Add a named `entry` in the repo-root `webpack.config.js`.
 3. Load that entry from the template with `getAssetPath('<entry>.js')`, following
    [`journeys/linear/features/documents/template.njk`](../journeys/linear/features/documents/template.njk).

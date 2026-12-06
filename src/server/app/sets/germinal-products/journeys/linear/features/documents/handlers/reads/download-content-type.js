@@ -1,4 +1,4 @@
-import { ALLOWED_MIME_TYPES } from './upload-config.js'
+import { ALLOWED_MIME_TYPES } from '../../upload-config.js'
 
 export const DEFAULT_CONTENT_TYPE = 'application/octet-stream'
 const DEFAULT_CONTENT_DISPOSITION = 'attachment'

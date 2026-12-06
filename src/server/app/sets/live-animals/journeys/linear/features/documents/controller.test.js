@@ -85,7 +85,7 @@ import {
   fileTypeMessage,
   MAX_FILE_SIZE_BYTES,
   oversizeMessage
-} from '../../../../../../shared/document-upload/upload-config.js'
+} from './upload-config.js'
 
 const serverWithDocumentRoutes = async ({
   cookies = false,

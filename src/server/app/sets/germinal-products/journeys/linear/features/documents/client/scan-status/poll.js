@@ -1,4 +1,8 @@
-import { POLL_ACTION, POLL_INTERVAL_MS, pollDecision } from '../../scan-poll.js'
+import {
+  POLL_ACTION,
+  POLL_INTERVAL_MS,
+  pollDecision
+} from '../../scan/scan-poll.js'
 import { announcer, readScanCopy } from './announce.js'
 import { STATUS_ENDPOINT } from './page.js'
 import { applyStatusUpdates, pendingCells } from './status-cell.js'

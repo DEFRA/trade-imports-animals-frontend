@@ -1,6 +1,6 @@
 import { copyFor } from '../../../../../../shared/copy.js'
 import { toArray } from '../../../../../../lib/to-array.js'
-import { SCAN_STATUS } from '../../../../../../shared/document-upload/scan-poll.js'
+import { SCAN_STATUS } from '../documents/scan/scan-poll.js'
 import {
   hasRejectedDocuments,
   withScanStatus

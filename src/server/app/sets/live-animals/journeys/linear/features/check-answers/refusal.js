@@ -7,7 +7,7 @@ import {
   hasRejectedDocuments,
   withScanStatus
 } from '../documents/scan/status.js'
-import { SCAN_STATUS } from '../../../../../../shared/document-upload/scan-poll.js'
+import { SCAN_STATUS } from '../documents/scan/scan-poll.js'
 import { logRefusal } from '../../../../../../shared/kit.js'
 import { copyFor } from '../../../../../../shared/copy.js'
 import { copy as en } from '../documents/copy/copy.en.js'

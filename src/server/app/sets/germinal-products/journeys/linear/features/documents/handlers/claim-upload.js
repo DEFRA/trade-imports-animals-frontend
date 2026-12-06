@@ -15,7 +15,7 @@ import {
 } from '../form/payload.js'
 import { atDocumentCapacity } from '../contracts/max-documents.js'
 import { DOCUMENTS_REFUSAL } from '../contracts/documents-refusal.js'
-import { attachmentTypeFor } from '../../../../../../../shared/document-upload/upload-config.js'
+import { attachmentTypeFor } from '../upload-config.js'
 import { documentsLogArguments } from '../documents-log-arguments.js'
 
 const submittedForm = async (uploadId) => {

@@ -1,4 +1,4 @@
-import { SCAN_STATUS } from '../../scan-poll.js'
+import { SCAN_STATUS } from '../../scan/scan-poll.js'
 import { createEl } from '../dom.js'
 import { announce } from './announce.js'
 import { pagePath } from './page.js'

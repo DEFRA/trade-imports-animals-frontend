@@ -15,13 +15,13 @@ import {
   expectOneLogged,
   registerSharedTestRequestLogger
 } from '../../engine/test-support.js'
-import { ALLOWED_MIME_TYPES } from '../../shared/document-upload/upload-config.js'
 
 const HTTP_STATUS_FOUND = 302
 const HTTP_STATUS_NOT_FOUND = 404
 const HTTP_STATUS_UNPROCESSABLE_CONTENT = 422
 const PDF = 'application/pdf'
 const ZIP = 'application/zip'
+const ACCEPTED_MIME_TYPES = [PDF, 'image/jpeg', 'image/png']
 const CORRELATION_ID = 'correlation-1'
 const JOURNEY_ID = 'GBN-AG-26-000001'
 const RETURN_PATH = `/live-animals/notifications/${JOURNEY_ID}/accompanying-documents?upload=${CORRELATION_ID}`
@@ -35,7 +35,7 @@ const openSession = (maxFileSize = SESSION_CAP_BYTES) =>
     correlationId: CORRELATION_ID,
     returnPath: RETURN_PATH,
     maxFileSize,
-    mimeTypes: ALLOWED_MIME_TYPES
+    mimeTypes: ACCEPTED_MIME_TYPES
   })
 
 const buildServer = async () => {

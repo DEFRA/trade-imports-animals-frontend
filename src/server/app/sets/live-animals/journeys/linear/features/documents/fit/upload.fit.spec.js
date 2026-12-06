@@ -34,7 +34,7 @@ import {
   MAX_FILE_SIZE_LABEL,
   oversizeMessage,
   allowedFileTypesHint
-} from '../../../../../../../shared/document-upload/upload-config.js'
+} from '../upload-config.js'
 
 const HTTP_OK = 200
 const DATE_OF_ISSUE_TEXT = '03/01/2026'

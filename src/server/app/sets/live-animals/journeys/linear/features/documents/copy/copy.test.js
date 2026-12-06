@@ -14,7 +14,7 @@ import {
   oversizeMessage,
   MAX_FILE_SIZE_LABEL,
   allowedFileTypesHint
-} from '../../../../../../../shared/document-upload/upload-config.js'
+} from '../upload-config.js'
 import { REFERENCE_MAX_LENGTH } from '../../../../../../../services/document-uploads/claim-contract.js'
 import { copy } from './copy.en.js'
 import { copy as copyCy } from './copy.cy.js'

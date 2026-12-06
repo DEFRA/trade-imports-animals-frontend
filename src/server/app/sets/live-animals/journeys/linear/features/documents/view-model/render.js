@@ -1,15 +1,12 @@
 import * as kit from '../../../../../../../shared/kit.js'
-import {
-  MAX_POLL_ATTEMPTS,
-  SCAN_STATUS
-} from '../../../../../../../shared/document-upload/scan-poll.js'
+import { MAX_POLL_ATTEMPTS, SCAN_STATUS } from '../scan/scan-poll.js'
 import {
   ACCEPT_ATTRIBUTE,
   MAX_FILE_SIZE_BYTES,
   MAX_FILE_SIZE_LABEL,
   oversizeMessage,
   allowedFileTypesHint
-} from '../../../../../../../shared/document-upload/upload-config.js'
+} from '../upload-config.js'
 import { MAX_DOCUMENTS } from '../contracts/max-documents.js'
 import { uploadUnavailableError } from '../form/errors.js'
 import { documentsPage as page } from '../page.js'

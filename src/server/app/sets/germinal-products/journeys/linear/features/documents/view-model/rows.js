@@ -5,7 +5,7 @@ import { copy as en } from '../copy/copy.en.js'
 import { copy as cy } from '../copy/copy.cy.js'
 import { removeButton } from '../contracts/remove-action.js'
 import { documentsPage as page } from '../page.js'
-import { SCAN_STATUS } from '../../../../../../../shared/document-upload/scan-poll.js'
+import { SCAN_STATUS } from '../scan/scan-poll.js'
 import { statusTagHtml, tagKeyFor } from './fragments/status.js'
 import { cellText, dateText } from './fragments/text.js'
 

@@ -28,7 +28,7 @@ import {
   MAX_FILE_SIZE_LABEL,
   fileTypeMessage,
   oversizeMessage
-} from '../../../../../../../shared/document-upload/upload-config.js'
+} from '../upload-config.js'
 import { copy as captionCopy } from '../../../flow/section-captions/copy/copy.en.js'
 import { copy as hubCopy } from '../../hub/copy/copy.en.js'
 import { copy as reviewCopy } from '../../check-answers/copy/copy.en.js'

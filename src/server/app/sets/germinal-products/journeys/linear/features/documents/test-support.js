@@ -13,10 +13,7 @@ import { documentUploads } from '../../../../../../services/document-uploads/ind
 import * as documents from './controller.js'
 import { RETURNED_HANDLE_QUERY } from './contracts/upload-session.js'
 import { documentsPage as page } from './page.js'
-import {
-  ALLOWED_MIME_TYPES,
-  MAX_FILE_SIZE_BYTES
-} from '../../../../../../shared/document-upload/upload-config.js'
+import { ALLOWED_MIME_TYPES, MAX_FILE_SIZE_BYTES } from './upload-config.js'
 import {
   journeyEventFields,
   responseStatusFields,

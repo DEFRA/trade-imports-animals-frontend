@@ -23,8 +23,13 @@ export default {
     application: {
       import: ['./javascripts/application.js', './stylesheets/application.scss']
     },
-    documents: {
-      import: '../server/app/shared/document-upload/client/index.js'
+    'live-animals-documents': {
+      import:
+        '../server/app/sets/live-animals/journeys/linear/features/documents/client/index.js'
+    },
+    'germinal-products-documents': {
+      import:
+        '../server/app/sets/germinal-products/journeys/linear/features/documents/client/index.js'
     }
   },
   experiments: {
