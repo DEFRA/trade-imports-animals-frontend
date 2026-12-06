@@ -7,17 +7,15 @@ import {
 } from '../shared/paths.js'
 import { isAnswered } from '../lib/answered.js'
 import { get } from '../engine/index.js'
-import { notificationActionSlugs } from '../shared/notification-action-slugs.js'
 import { currentSetId } from '../shared/set-context.js'
 import { SYSTEM_POPULATED } from '../bridge/obligation-source.js'
 import { obligationByName } from '../model/obligations/manifest.js'
-import { journeyEntryPage } from './journey-flow.js'
+import { journeyActionSlugs, journeyEntryPage } from './journey-flow.js'
 import { buildInsFrontendUrl } from '../../common/helpers/frontend-url.js'
 import { countEventInBackground } from '../../common/helpers/metrics/publish-metrics.js'
 import { journeyLogArguments } from '../../common/helpers/logging/journey-log-arguments.js'
 
 const journeyPrefix = () => `${setBase()}/notifications/`
-const ACTION_SLUGS = new Set(Object.values(notificationActionSlugs))
 
 export const guardedJourneyPath = (path) => {
   const prefix = journeyPrefix()
@@ -26,7 +24,7 @@ export const guardedJourneyPath = (path) => {
   }
   const [journeyId, ...slugParts] = path.slice(prefix.length).split('/')
   const slug = slugParts.join('/')
-  if (ACTION_SLUGS.has(slug)) {
+  if (Object.values(journeyActionSlugs()).includes(slug)) {
     return false
   }
   const entrySlug = journeyEntryPage().slug

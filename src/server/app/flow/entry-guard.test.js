@@ -149,7 +149,8 @@ describe('entry guard in another set', () => {
     configureJourneyFlow(OTHER_SET_ID, {
       sections: [],
       taskRows: [],
-      entryPage: { slug: OTHER_ENTRY_SLUG }
+      entryPage: { slug: OTHER_ENTRY_SLUG },
+      actionSlugs: {}
     })
   })
 

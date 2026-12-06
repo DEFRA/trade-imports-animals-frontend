@@ -254,7 +254,9 @@ This set's gateway,
 [`configureJourneyFlow()`](../../../flow/journey-flow.js). It also passes the
 journey's `LAYOUT` from
 [`config.js`](../journeys/linear/config.js) and its `sectionCaptionOf` from
-[`flow/section-captions/index.js`](../journeys/linear/flow/section-captions/index.js).
+[`flow/section-captions/index.js`](../journeys/linear/flow/section-captions/index.js),
+and its notification action slugs as `actionSlugs` from
+[`features/notification-actions/notification-action-slugs.js`](../journeys/linear/features/notification-actions/notification-action-slugs.js).
 
 Adding an entry to the existing `sections` or `taskRows` arrays needs no extra L1
 registration: `routes-live-animals.js` already injects the whole arrays. A new feature still

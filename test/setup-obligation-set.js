@@ -21,6 +21,7 @@ import {
 import { taskRows } from '../src/server/app/sets/live-animals/journeys/linear/flow/task-rows.js'
 import { sectionCaptionOf } from '../src/server/app/sets/live-animals/journeys/linear/flow/section-captions/index.js'
 import { originPage } from '../src/server/app/sets/live-animals/journeys/linear/features/origin/page.js'
+import { notificationActionSlugs } from '../src/server/app/sets/live-animals/journeys/linear/features/notification-actions/notification-action-slugs.js'
 import { LAYOUT } from '../src/server/app/sets/live-animals/journeys/linear/config.js'
 import { registerSetMount } from '../src/server/app/shared/set-context.js'
 import { SET_BASE, SET_ID } from '../src/server/app/sets/live-animals/set.js'
@@ -39,6 +40,7 @@ configureJourneyFlow(SET_ID, {
   flowOnlyKeys: FLOW_ONLY_KEYS,
   entryGuardTarget,
   entryPage: originPage,
+  actionSlugs: notificationActionSlugs,
   layout: LAYOUT,
   sectionCaption: sectionCaptionOf
 })

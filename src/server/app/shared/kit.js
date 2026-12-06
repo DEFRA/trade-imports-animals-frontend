@@ -10,9 +10,9 @@ import { nextStepLanding } from '../flow/navigation.js'
 import {
   journeyLayout,
   journeySectionCaption,
-  journeyStripLabel
+  journeyStripLabel,
+  journeyActionSlugs
 } from '../flow/journey-flow.js'
-import { notificationActionSlugs } from './notification-action-slugs.js'
 import { copyFor } from './copy.js'
 import { copy as sharedEn } from './copy.en.js'
 import { copy as sharedCy } from './copy.cy.js'
@@ -80,12 +80,10 @@ const STRIP_STATUS = {
 
 export const CYA_SLUG = 'notification-view'
 
-export const CANCEL_AMEND_SLUG = notificationActionSlugs.cancelAmend
-
 export const cancelAmendControl = (journey) =>
   journey.status === AMEND
     ? {
-        href: pagePath(journey.journeyId, CANCEL_AMEND_SLUG),
+        href: pagePath(journey.journeyId, journeyActionSlugs().cancelAmend),
         text: sharedCopy.journeyStrip.cancelAmend
       }
     : undefined

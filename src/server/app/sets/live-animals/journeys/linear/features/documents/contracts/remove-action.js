@@ -2,7 +2,7 @@ import { copyFor } from '../../../../../../../shared/copy.js'
 import { copy as en } from '../copy/copy.en.js'
 import { copy as cy } from '../copy/copy.cy.js'
 import { linkActionButton } from '../../../../../../../../common/components/link-action-button.js'
-import { actionsPrefixed } from '../../../../../../../shared/action-prefix.js'
+import { actionsPrefixed } from '../../action-prefix.js'
 
 const copy = copyFor({ en, cy })
 

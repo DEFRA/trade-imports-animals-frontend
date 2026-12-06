@@ -10,7 +10,7 @@ import {
   TRAIL_START,
   withTrail
 } from '../../../../../../../../shared/kit.js'
-import { notificationActionSlugs } from '../../../../../../../../shared/notification-action-slugs.js'
+import { notificationActionSlugs } from '../../../notification-actions/notification-action-slugs.js'
 
 export const rowActions = (journey) => {
   const labels = sharedCopy.notificationActions

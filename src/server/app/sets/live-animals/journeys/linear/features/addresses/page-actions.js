@@ -1,4 +1,4 @@
-import { actionsPrefixed } from '../../../../../../shared/action-prefix.js'
+import { actionsPrefixed } from '../action-prefix.js'
 
 const SOURCE_PARTY_ID_BY_TARGET_ID = {
   consignor: 'placeOfOrigin',
