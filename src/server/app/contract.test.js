@@ -22,7 +22,10 @@ import {
 } from './sets/live-animals/journeys/linear/features/transport/test-support.js'
 import { isAnswered } from './lib/answered.js'
 import { addUtcDays, formatDateText } from './lib/validate/calendar.js'
-import { arrivalWindow, DAYS_BEFORE } from './shared/arrival-window.js'
+import {
+  arrivalWindow,
+  DAYS_BEFORE
+} from './sets/live-animals/journeys/linear/features/transport/port-of-entry/arrival-window.js'
 import {
   seedFromFranceWithCommodityLineOfAnimals,
   withOriginSaved

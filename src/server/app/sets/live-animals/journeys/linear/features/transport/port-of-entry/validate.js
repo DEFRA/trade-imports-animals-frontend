@@ -12,7 +12,7 @@ import * as ports from '../../../../../../../services/ports/index.js'
 import * as transportReference from '../../../../../../../services/transport-reference/index.js'
 import { copy as en } from '../copy/copy.en.js'
 import { copy as cy } from '../copy/copy.cy.js'
-import { arrivalWindow } from '../../../../../../../shared/arrival-window.js'
+import { arrivalWindow } from './arrival-window.js'
 
 const copy = copyFor({ en, cy }).portOfEntry
 

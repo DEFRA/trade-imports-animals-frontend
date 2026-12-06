@@ -4,7 +4,7 @@ import {
   formatDateText,
   SERVICE_TIME_ZONE,
   startOfDayInZone
-} from '../lib/validate/index.js'
+} from '../../../../../../../lib/validate/index.js'
 
 export const DAYS_BEFORE = 7
 export const MONTHS_AHEAD = 6

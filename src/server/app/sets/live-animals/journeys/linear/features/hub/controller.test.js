@@ -15,7 +15,7 @@ import {
 import { BOS_TAURUS_ROW, lineOf } from '../commodities/search/test-support.js'
 import { TEMPLATES } from '../../config.js'
 import { notificationViewPage } from '../check-answers/page.js'
-import { arrivalWindow } from '../../../../../../shared/arrival-window.js'
+import { arrivalWindow } from '../transport/port-of-entry/arrival-window.js'
 import { formatDateText } from '../../../../../../lib/validate/calendar.js'
 import { readDateAnswer } from '../../../../../../shared/kit.js'
 import { routes } from './controller.js'
