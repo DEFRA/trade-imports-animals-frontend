@@ -65,7 +65,7 @@ import {
   fillPrivateTransporter,
   validPrivateTransporter
 } from '../../../../../../../../../../fit/transporter-forms.js'
-import { addressSummary } from '../../../../../../../shared/address-summary.js'
+import { addressSummary } from '../transporters/address-summary.js'
 
 const addressLine1Input = '#addressLine1'
 const invalidCountry = 'Invalid country'

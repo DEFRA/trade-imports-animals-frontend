@@ -1,4 +1,4 @@
-import { isBlank } from '../lib/answered.js'
+import { isBlank } from '../../../../../../../lib/answered.js'
 
 const ADDRESS_PARTS = [
   'addressLine1',

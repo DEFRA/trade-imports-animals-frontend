@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   commercialAddress,
   privateAddress
-} from '../services/transporters/test-support.js'
+} from '../../../../../../../services/transporters/test-support.js'
 import { addressSummary } from './address-summary.js'
 
 describe('#addressSummary', () => {

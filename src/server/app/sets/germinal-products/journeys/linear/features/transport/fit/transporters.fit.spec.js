@@ -22,7 +22,7 @@ import {
   PRIVATE,
   parties
 } from '../../../../../../../services/transporters/index.js'
-import { addressSummary } from '../../../../../../../shared/address-summary.js'
+import { addressSummary } from '../transporters/address-summary.js'
 import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
 import {
   fillCommercialTransporter,
