@@ -9,7 +9,7 @@ import {
   submitCompleteNotification,
   urlUnderBase,
   expectDraftReview
-} from '../../../../../../../../../fit/live-animals-journey.js'
+} from '../../../../fit/journey.js'
 import { copy } from './copy/copy.en.js'
 
 const expectPanelCopy = async (page) => {

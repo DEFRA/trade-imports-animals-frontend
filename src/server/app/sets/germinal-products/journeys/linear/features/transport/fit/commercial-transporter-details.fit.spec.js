@@ -19,7 +19,7 @@ import {
   signInWithOwnTransporterStore,
   fillCommercialTransporter,
   validCommercialTransporter
-} from '../../../../../../../../../../fit/germinal-products-journey.js'
+} from '../../../../../fit/journey.js'
 import { COMMERCIAL } from '../../../../../../../services/transporters/index.js'
 import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
 import { copy } from '../copy/copy.en.js'

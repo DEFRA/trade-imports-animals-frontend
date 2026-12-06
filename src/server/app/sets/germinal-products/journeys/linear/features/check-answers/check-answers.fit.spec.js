@@ -12,7 +12,7 @@ import {
   submitCompleteNotification,
   withoutJavaScript,
   formSubmittedBy
-} from '../../../../../../../../../fit/germinal-products-journey.js'
+} from '../../../../fit/journey.js'
 import { CHED_TYPE_CODE } from './view-model/view-header.js'
 import { copy as commoditiesCopy } from '../commodities/copy/copy.en.js'
 import { copy as declarationCopy } from '../declaration/copy/copy.en.js'

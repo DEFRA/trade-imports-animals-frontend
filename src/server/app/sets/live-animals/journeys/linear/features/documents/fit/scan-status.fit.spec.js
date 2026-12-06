@@ -14,7 +14,7 @@ import {
   saveAndReturnToHub,
   signIn,
   openFromOverviewRow
-} from '../../../../../../../../../../fit/live-animals-journey.js'
+} from '../../../../../fit/journey.js'
 import { copy } from '../copy/copy.en.js'
 import { copy as hubCopy } from '../../hub/copy/copy.en.js'
 import { SCAN_STATUS } from '../scan/scan-poll.js'

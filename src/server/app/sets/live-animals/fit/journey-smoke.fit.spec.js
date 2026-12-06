@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test'
-import { copy as additionalDetailsCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/additional-details/copy/copy.en.js'
-import { copy as commoditiesCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/commodities/copy/copy.en.js'
-import { copy as hubCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/hub/copy/copy.en.js'
-import { copy as importReasonCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/import-reason/copy/copy.en.js'
-import { copy as originCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/origin/copy/copy.en.js'
-import { copy as transportCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/transport/copy/copy.en.js'
+import { copy as additionalDetailsCopy } from '../journeys/linear/features/additional-details/copy/copy.en.js'
+import { copy as commoditiesCopy } from '../journeys/linear/features/commodities/copy/copy.en.js'
+import { copy as hubCopy } from '../journeys/linear/features/hub/copy/copy.en.js'
+import { copy as importReasonCopy } from '../journeys/linear/features/import-reason/copy/copy.en.js'
+import { copy as originCopy } from '../journeys/linear/features/origin/copy/copy.en.js'
+import { copy as transportCopy } from '../journeys/linear/features/transport/copy/copy.en.js'
 import {
   addDocument,
   BASE,
@@ -38,13 +38,16 @@ import {
   startNotification,
   urlUnderBase,
   values
-} from './live-animals-journey.js'
+} from './journey.js'
 
 const exactHeading = (page, name) =>
   page.getByRole('heading', { name, exact: true })
 
 const followBack = (page) =>
   page.getByRole('link', { name: 'Back', exact: true }).click()
+
+const pressSaveAndContinue = (page) =>
+  page.getByRole('button', { name: 'Save and continue' }).click()
 
 const saveAndContinueToAdditionalDetails = async (page) => {
   await saveAndContinueToImportReason(page)
@@ -54,17 +57,15 @@ const saveAndContinueToAdditionalDetails = async (page) => {
   await expect(exactHeading(page, additionalDetailsCopy.title)).toBeVisible()
 }
 
-test.describe('live-animals journey glue', () => {
-  test.beforeEach(async ({ page }) => {
-    await signIn(page)
-  })
+test.beforeEach(async ({ page }) => {
+  await signIn(page)
+})
 
+test.describe('live-animals journey glue', () => {
   test('Save and continue carries a fresh notification through the entry guard on past the additional details', async ({
     page
   }) => {
     const heading = (name) => page.getByRole('heading', { name })
-    const save = () =>
-      page.getByRole('button', { name: 'Save and continue' }).click()
 
     await page.goto(BASE)
     await page.getByRole('button', { name: 'Start a new notification' }).click()
@@ -75,11 +76,11 @@ test.describe('live-animals journey glue', () => {
 
     await chooseCountryOfOrigin(page)
     await page.getByRole('radio', { name: 'No' }).check()
-    await save()
+    await pressSaveAndContinue(page)
     await expect(heading(commoditiesCopy.search.title)).toBeVisible()
 
     await selectSpecies(page, [FELIS_CATUS_ROW])
-    await save()
+    await pressSaveAndContinue(page)
     await expect(heading(importReasonCopy.title)).toBeVisible()
 
     await page.getByRole('radio', { name: 'Internal market' }).check()
@@ -88,13 +89,13 @@ test.describe('live-animals journey glue', () => {
     ).toBeVisible()
 
     await page.getByRole('radio', { name: 'Breeding' }).check()
-    await save()
+    await pressSaveAndContinue(page)
     await expect(
       heading(commoditiesCopy.consignmentDetails.title)
     ).toBeVisible()
 
     await page.getByLabel('Number of animals').fill('2')
-    await save()
+    await pressSaveAndContinue(page)
     await expect(
       page.getByRole('heading', {
         name: commoditiesCopy.identification.title,
@@ -102,7 +103,7 @@ test.describe('live-animals journey glue', () => {
       })
     ).toBeVisible()
 
-    await save()
+    await pressSaveAndContinue(page)
     await expect(
       page.getByRole('heading', {
         name: additionalDetailsCopy.title,
@@ -111,7 +112,7 @@ test.describe('live-animals journey glue', () => {
     ).toBeVisible()
 
     await page.getByRole('radio', { name: 'Slaughter' }).check()
-    await save()
+    await pressSaveAndContinue(page)
     await expect(heading(transportCopy.portOfEntry.title)).toBeVisible()
 
     await page.goto(journeyUrl(page))
@@ -119,7 +120,7 @@ test.describe('live-animals journey glue', () => {
 
     await page.goto(journeyUrl(page, 'origin'))
     await expect(heading(originCopy.title)).toBeVisible()
-    await save()
+    await pressSaveAndContinue(page)
     await expect(heading(commoditiesCopy.search.title)).toBeVisible()
   })
 
@@ -144,7 +145,7 @@ test.describe('live-animals journey glue', () => {
     await expect(page).toHaveURL(
       urlUnderBase('/notifications/[^/]+/accompanying-documents')
     )
-    await page.getByRole('button', { name: 'Save and continue' }).click()
+    await pressSaveAndContinue(page)
 
     await answerConsignmentAddresses(page)
   })
@@ -152,23 +153,20 @@ test.describe('live-animals journey glue', () => {
   test('following Back and choosing Save and continue carries on to the next step', async ({
     page
   }) => {
-    const saveAndContinue = () =>
-      page.getByRole('button', { name: 'Save and continue' }).click()
-
     await saveAndContinueToImportReason(page)
 
     await followBack(page)
     await expect(exactHeading(page, commoditiesCopy.search.title)).toBeVisible()
     await expectSpeciesSelected(page, BOS_TAURUS_ROW)
 
-    await saveAndContinue()
+    await pressSaveAndContinue(page)
     await expect(exactHeading(page, importReasonCopy.title)).toBeVisible()
 
     await followBack(page)
     await followBack(page)
     await expect(exactHeading(page, originCopy.title)).toBeVisible()
 
-    await saveAndContinue()
+    await pressSaveAndContinue(page)
     await expect(exactHeading(page, commoditiesCopy.search.title)).toBeVisible()
   })
 
@@ -213,14 +211,16 @@ test.describe('live-animals journey glue', () => {
       exactHeading(page, transportCopy.portOfEntry.title)
     ).toBeVisible()
   })
+})
 
+test.describe('live-animals journey glue', () => {
   test('Save and continue ends on the review page, naming what is outstanding, when the notification is incomplete', async ({
     page
   }) => {
     await saveAndContinueToImportReason(page)
 
     await page.goto(journeyUrl(page, 'addresses'))
-    await page.getByRole('button', { name: 'Save and continue' }).click()
+    await pressSaveAndContinue(page)
 
     await expect(page).toHaveURL(
       urlUnderBase('/notifications/[^/]+/notification-view')
@@ -309,7 +309,7 @@ test.describe('live-animals journey glue', () => {
     await expect(
       documentRowFor(page, document.accompanyingDocumentReference)
     ).toContainText('Check completed')
-    await page.getByRole('button', { name: 'Save and continue' }).click()
+    await pressSaveAndContinue(page)
 
     await openOverview(page)
     await openReviewFromHub(page)
@@ -326,7 +326,7 @@ test.describe('live-animals journey glue', () => {
     await expect(
       page.getByRole('button', { name: 'Save and add another' })
     ).toHaveCount(0)
-    await page.getByRole('button', { name: 'Save and continue' }).click()
+    await pressSaveAndContinue(page)
     await expect(exactHeading(page, additionalDetailsCopy.title)).toBeVisible()
     await openNotificationView(page)
     await expect(page.getByText('UK000000000002')).toBeVisible()
@@ -345,7 +345,7 @@ test.describe('live-animals journey glue', () => {
       documentRowFor(page, secondDocument.accompanyingDocumentReference)
     ).toContainText('Check completed')
     await expect(page).toHaveURL(documentsOnTheReviewTrail)
-    await page.getByRole('button', { name: 'Save and continue' }).click()
+    await pressSaveAndContinue(page)
     await expect(exactHeading(page, 'Consignment addresses')).toBeVisible()
     await openNotificationView(page)
     await expect(

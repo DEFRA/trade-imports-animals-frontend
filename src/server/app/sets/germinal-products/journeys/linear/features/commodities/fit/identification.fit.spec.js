@@ -13,7 +13,7 @@ import {
   saveAndReturnToHub,
   signIn,
   withoutJavaScript
-} from '../../../../../../../../../../fit/germinal-products-journey.js'
+} from '../../../../../fit/journey.js'
 import { speciesLabel } from '../species-label.js'
 import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
 import { copy as captionCopy } from '../../../flow/section-captions/copy/copy.en.js'

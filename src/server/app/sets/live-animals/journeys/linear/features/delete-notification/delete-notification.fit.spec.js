@@ -12,7 +12,7 @@ import {
   startNotification,
   startNotificationAtOrigin,
   submitCompleteNotification
-} from '../../../../../../../../../fit/live-animals-journey.js'
+} from '../../../../fit/journey.js'
 import { copy as dashboardCopy } from '../dashboard/copy/copy.en.js'
 import { copy as originCopy } from '../origin/copy/copy.en.js'
 import { copy as sharedCopy } from '../../../../../../shared/copy.en.js'

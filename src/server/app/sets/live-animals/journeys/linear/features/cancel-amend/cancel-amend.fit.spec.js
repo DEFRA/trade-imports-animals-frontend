@@ -15,7 +15,7 @@ import {
   values,
   viewHeaderTag,
   withoutJavaScript
-} from '../../../../../../../../../fit/live-animals-journey.js'
+} from '../../../../fit/journey.js'
 import { copy as checkAnswersCopy } from '../check-answers/copy/copy.en.js'
 import { copy as dashboardCopy } from '../dashboard/copy/copy.en.js'
 import { copy as sharedCopy } from '../../../../../../shared/copy.en.js'

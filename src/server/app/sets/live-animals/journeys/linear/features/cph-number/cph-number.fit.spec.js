@@ -16,7 +16,7 @@ import {
   followErrorLinkToField,
   govukColourOf,
   saveAndContinue
-} from '../../../../../../../../../fit/live-animals-journey.js'
+} from '../../../../fit/journey.js'
 import { copy as sectionCaptionsCopy } from '../../flow/section-captions/copy/copy.en.js'
 import { copy } from './copy/copy.en.js'
 import { copy as addressesCopy } from '../addresses/copy/copy.en.js'

@@ -1,45 +1,51 @@
 import { expect } from '@playwright/test'
 
-import { SET_BASE } from '../src/server/app/sets/germinal-products/set.js'
-import { copy as dashboardCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/dashboard/copy/copy.en.js'
-import { countriesOrigin } from '../src/server/app/services/_capture/fixtures.js'
-import { copy as addressesCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/addresses/copy/copy.en.js'
-import { copy as originCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/origin/copy/copy.en.js'
-import { copy as commoditiesCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/commodities/copy/copy.en.js'
-import { copy as importReasonCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/import-reason/copy/copy.en.js'
-import { copy as transportCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/transport/copy/copy.en.js'
-import { copy as documentsCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/documents/copy/copy.en.js'
-import { copy as overviewCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/hub/copy/copy.en.js'
-import { copy as reviewCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/check-answers/copy/copy.en.js'
-import { copy as amendCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/amend/copy/copy.en.js'
-import { copy as declarationCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/declaration/copy/copy.en.js'
-import { copy as sharedAppCopy } from '../src/server/app/shared/copy.en.js'
-import { copy as journeyCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/journey-copy/copy/copy.en.js'
-import { copy as confirmationCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/confirmation/copy/copy.en.js'
-import { PARTIES } from '../src/server/app/sets/germinal-products/journeys/linear/features/addresses/parties.js'
+import { SET_BASE } from '../set.js'
+import { copy as dashboardCopy } from '../journeys/linear/features/dashboard/copy/copy.en.js'
+import { countriesOrigin } from '../../../services/_capture/fixtures.js'
+import { copy as addressesCopy } from '../journeys/linear/features/addresses/copy/copy.en.js'
+import { copy as originCopy } from '../journeys/linear/features/origin/copy/copy.en.js'
+import { copy as commoditiesCopy } from '../journeys/linear/features/commodities/copy/copy.en.js'
+import { copy as importReasonCopy } from '../journeys/linear/features/import-reason/copy/copy.en.js'
+import { copy as transportCopy } from '../journeys/linear/features/transport/copy/copy.en.js'
+import { copy as documentsCopy } from '../journeys/linear/features/documents/copy/copy.en.js'
+import { copy as overviewCopy } from '../journeys/linear/features/hub/copy/copy.en.js'
+import { copy as reviewCopy } from '../journeys/linear/features/check-answers/copy/copy.en.js'
+import { copy as amendCopy } from '../journeys/linear/features/amend/copy/copy.en.js'
+import { copy as declarationCopy } from '../journeys/linear/features/declaration/copy/copy.en.js'
+import { copy as sharedAppCopy } from '../../../shared/copy.en.js'
+import { copy as journeyCopy } from '../journeys/linear/features/journey-copy/copy/copy.en.js'
+import { copy as confirmationCopy } from '../journeys/linear/features/confirmation/copy/copy.en.js'
+import { PARTIES } from '../journeys/linear/features/addresses/parties.js'
 import {
   BOS_TAURUS_ROW,
   GERMINAL_CATTLE_CODE
-} from '../src/server/app/sets/germinal-products/journeys/linear/features/commodities/test-support.js'
+} from '../journeys/linear/features/commodities/test-support.js'
 import {
   PURPOSE_IN_INTERNAL_MARKET_LABEL,
   REASON_FOR_IMPORT_LABEL
-} from '../src/server/app/services/import-reason-purpose/stub.js'
-import { speciesLabel } from '../src/server/app/sets/germinal-products/journeys/linear/features/commodities/species-label.js'
-import { copy as pickerCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/addresses/party-picker/copy/copy.en.js'
+} from '../../../services/import-reason-purpose/stub.js'
+import { speciesLabel } from '../journeys/linear/features/commodities/species-label.js'
+import { copy as pickerCopy } from '../journeys/linear/features/addresses/party-picker/copy/copy.en.js'
+import { addUtcMonths, formatDateText } from '../../../lib/validate/calendar.js'
+import { PORTS } from '../../../services/ports/stub.js'
+import { STUB_BOOK } from '../../../services/address-book/stub/index.js'
 import {
-  addUtcMonths,
-  formatDateText
-} from '../src/server/app/lib/validate/calendar.js'
-import { PORTS } from '../src/server/app/services/ports/stub.js'
-import { STUB_BOOK } from '../src/server/app/services/address-book/stub/index.js'
-import { chooseTypeAheadOption, saveAndContinue } from './page-steps.js'
-import { journeyIdFromPageUnder, urlUnderBaseOf } from './set-journey-urls.js'
-import { signIn, signInWithOwnTransporterStore } from './sign-in.js'
+  chooseTypeAheadOption,
+  saveAndContinue
+} from '../../../../../../fit/page-steps.js'
+import {
+  journeyIdFromPageUnder,
+  urlUnderBaseOf
+} from '../../../../../../fit/set-journey-urls.js'
+import {
+  signIn,
+  signInWithOwnTransporterStore
+} from '../../../../../../fit/sign-in.js'
 
 export { signIn, signInWithOwnTransporterStore }
-export * from './accessibility.js'
-export * from './page-steps.js'
+export * from '../../../../../../fit/accessibility.js'
+export * from '../../../../../../fit/page-steps.js'
 
 export const values = {
   placeOfOrigin: { name: 'Origin Farm' },

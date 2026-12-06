@@ -1,14 +1,11 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 
-import {
-  addUtcMonths,
-  formatDateText
-} from '../src/server/app/lib/validate/calendar.js'
-import { COUNTRY_LABELS } from '../src/server/app/services/countries/stub.js'
-import { PORTS } from '../src/server/app/services/ports/stub.js'
-import { copy as sharedAppCopy } from '../src/server/app/shared/copy.en.js'
-import { copy as journeyCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/journey-copy/copy/copy.en.js'
+import { addUtcMonths, formatDateText } from '../../../lib/validate/calendar.js'
+import { COUNTRY_LABELS } from '../../../services/countries/stub.js'
+import { PORTS } from '../../../services/ports/stub.js'
+import { copy as sharedAppCopy } from '../../../shared/copy.en.js'
+import { copy as journeyCopy } from '../journeys/linear/features/journey-copy/copy/copy.en.js'
 import {
   BISON_BISON_ROW,
   BOS_TAURUS_ROW,
@@ -23,10 +20,10 @@ import {
   STRUTHIO_ROW,
   SUS_SCROFA_DOMESTICUS_ROW,
   labelFor
-} from '../src/server/app/sets/live-animals/journeys/linear/features/commodities/search/test-support.js'
-import { commodityLabel } from '../src/server/app/sets/live-animals/journeys/linear/features/commodities/commodity-label.js'
-import { SET_BASE } from '../src/server/app/sets/live-animals/set.js'
-import { STUB_BOOK } from '../src/server/app/services/address-book/stub/index.js'
+} from '../journeys/linear/features/commodities/search/test-support.js'
+import { commodityLabel } from '../journeys/linear/features/commodities/commodity-label.js'
+import { SET_BASE } from '../set.js'
+import { STUB_BOOK } from '../../../services/address-book/stub/index.js'
 import {
   chooseTypeAheadOption,
   errorSummary,
@@ -35,32 +32,42 @@ import {
   openDatePicker,
   saveAndContinue,
   saveAndReturnToHub
-} from './page-steps.js'
-import { journeyIdFromPageUnder, urlUnderBaseOf } from './set-journey-urls.js'
-import { copy as additionalDetailsCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/additional-details/copy/copy.en.js'
-import { copy as addressesCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/addresses/copy/copy.en.js'
-import { copy as amendCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/amend/copy/copy.en.js'
-import { copy as checkAnswersCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/check-answers/copy/copy.en.js'
-import { copy as commoditiesCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/commodities/copy/copy.en.js'
-import { copy as dashboardCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/dashboard/copy/copy.en.js'
-import { copy as documentsCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/documents/copy/copy.en.js'
-import { copy as hubCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/hub/copy/copy.en.js'
-import { copy as importReasonCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/import-reason/copy/copy.en.js'
-import { copy as originCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/origin/copy/copy.en.js'
-import { copy as pickerCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/addresses/party-picker/copy/copy.en.js'
-import { copy as transportCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/transport/copy/copy.en.js'
+} from '../../../../../../fit/page-steps.js'
+import {
+  journeyIdFromPageUnder,
+  urlUnderBaseOf
+} from '../../../../../../fit/set-journey-urls.js'
+import { copy as additionalDetailsCopy } from '../journeys/linear/features/additional-details/copy/copy.en.js'
+import { copy as addressesCopy } from '../journeys/linear/features/addresses/copy/copy.en.js'
+import { copy as amendCopy } from '../journeys/linear/features/amend/copy/copy.en.js'
+import { copy as checkAnswersCopy } from '../journeys/linear/features/check-answers/copy/copy.en.js'
+import { copy as commoditiesCopy } from '../journeys/linear/features/commodities/copy/copy.en.js'
+import { copy as dashboardCopy } from '../journeys/linear/features/dashboard/copy/copy.en.js'
+import { copy as documentsCopy } from '../journeys/linear/features/documents/copy/copy.en.js'
+import { copy as hubCopy } from '../journeys/linear/features/hub/copy/copy.en.js'
+import { copy as importReasonCopy } from '../journeys/linear/features/import-reason/copy/copy.en.js'
+import { copy as originCopy } from '../journeys/linear/features/origin/copy/copy.en.js'
+import { copy as pickerCopy } from '../journeys/linear/features/addresses/party-picker/copy/copy.en.js'
+import { copy as transportCopy } from '../journeys/linear/features/transport/copy/copy.en.js'
 import {
   COMMERCIAL,
   PRIVATE,
   parties
-} from '../src/server/app/services/transporters/index.js'
-import { signIn, signInWithOwnTransporterStore } from './sign-in.js'
+} from '../../../services/transporters/index.js'
+import {
+  signIn,
+  signInWithOwnTransporterStore
+} from '../../../../../../fit/sign-in.js'
 
 export { signIn, signInWithOwnTransporterStore }
-export * from './accessibility.js'
-export * from './page-steps.js'
+export * from '../../../../../../fit/accessibility.js'
+export * from '../../../../../../fit/page-steps.js'
 
 export const BASE = SET_BASE
+
+const COMMODITY_SEARCH = 'What are you importing?'
+const COMMODITY_DETAILS = 'Commodity details'
+const NUMBER_OF_ANIMALS = 'Number of animals'
 
 const stubNameById = new Map(STUB_BOOK.map(({ id, name }) => [id, name]))
 
@@ -241,15 +248,17 @@ export {
 export const expectNoHorizontalOverflow = async (element, subject) => {
   const { overflowsBy, offenders } = await element.evaluate((el) => {
     const rightEdge = el.getBoundingClientRect().left + el.clientWidth
+    const longestSnippet = 30
+    const mostOffenders = 10
     const textSnippetOf = (descendant) =>
-      (descendant.textContent ?? '').trim().slice(0, 30)
+      (descendant.textContent ?? '').trim().slice(0, longestSnippet)
     return {
       overflowsBy: el.scrollWidth - el.clientWidth,
       offenders: [...el.querySelectorAll('*')]
         .filter(
           (descendant) => descendant.getBoundingClientRect().right > rightEdge
         )
-        .slice(0, 10)
+        .slice(0, mostOffenders)
         .map(
           (descendant) =>
             `${descendant.tagName.toLowerCase()}.${descendant.className || '(no class)'} "${textSnippetOf(descendant)}"`
@@ -389,8 +398,10 @@ export const urlUnderBase = urlUnderBaseOf(BASE)
 
 export const journeyIdFromPage = journeyIdFromPageUnder(BASE)
 
-const notificationUrl = (reference, slug = '') =>
-  `${BASE}/notifications/${reference}${slug ? `/${slug}` : ''}`
+const notificationUrl = (reference, slug = '') => {
+  const slugPath = slug ? `/${slug}` : ''
+  return `${BASE}/notifications/${reference}${slugPath}`
+}
 
 export const journeyUrl = (page, slug = '') =>
   notificationUrl(journeyIdFromPage(page), slug)
@@ -589,7 +600,7 @@ export const describeCalendarPosition = ({
 export const { values } = JSON.parse(
   readFileSync(
     new URL(
-      '../src/server/app/sets/live-animals/journeys/linear/flow/fixtures/happy-path.json',
+      '../journeys/linear/flow/fixtures/happy-path.json',
       import.meta.url
     ),
     'utf8'
@@ -812,16 +823,16 @@ export const numberOfAnimalsFor = async (page, { speciesLatinName }) => {
     )
   }
   return page
-    .getByRole('textbox', { name: 'Number of animals', exact: true })
+    .getByRole('textbox', { name: NUMBER_OF_ANIMALS, exact: true })
     .nth(position)
 }
 
 export const openCommoditySearch = async (page) => {
   await startNotification(page)
   await answerCountryOfOrigin(page)
-  await page.getByRole('link', { name: 'What are you importing?' }).click()
+  await page.getByRole('link', { name: COMMODITY_SEARCH }).click()
   await expect(
-    page.getByRole('heading', { name: 'What are you importing?' })
+    page.getByRole('heading', { name: COMMODITY_SEARCH })
   ).toBeVisible()
 }
 
@@ -830,11 +841,9 @@ export const openCommodityDetails = async (page, speciesToSelect) => {
   await selectSpecies(page, speciesToSelect)
   await saveAndReturnToHub(page).click()
   await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible()
-  await page
-    .getByRole('link', { name: 'Commodity details', exact: true })
-    .click()
+  await page.getByRole('link', { name: COMMODITY_DETAILS, exact: true }).click()
   await expect(
-    page.getByRole('heading', { name: 'Commodity details' })
+    page.getByRole('heading', { name: COMMODITY_DETAILS })
   ).toBeVisible()
 }
 
@@ -878,11 +887,11 @@ export const pressClearAll = (page) =>
 export const unlockSections = async (page, chosen = FELIS_CATUS_ROW) => {
   await answerCountryOfOrigin(page)
   await answerWhatYouAreImportingFromOverview(page, chosen)
-  await page.getByRole('link', { name: 'Commodity details' }).click()
+  await page.getByRole('link', { name: COMMODITY_DETAILS }).click()
   await expect(
-    page.getByRole('heading', { name: 'Commodity details' })
+    page.getByRole('heading', { name: COMMODITY_DETAILS })
   ).toBeVisible()
-  await page.getByLabel('Number of animals').fill('1')
+  await page.getByLabel(NUMBER_OF_ANIMALS).fill('1')
   await saveAndExpectLanding(page, LANDINGS.animalIdentification)
   await openOverview(page)
 }
@@ -1026,9 +1035,9 @@ export const answerWhatYouAreImportingFromOverview = async (page, chosen) => {
 export const answerCommodityCounts = async (page) => {
   const [line] = values.commodityLines
   await expect(
-    page.getByRole('heading', { name: 'Commodity details' })
+    page.getByRole('heading', { name: COMMODITY_DETAILS })
   ).toBeVisible()
-  await page.getByLabel('Number of animals').fill(line.numberOfAnimalsQuantity)
+  await page.getByLabel(NUMBER_OF_ANIMALS).fill(line.numberOfAnimalsQuantity)
   await page
     .getByLabel('Number of packages (when required)')
     .fill(line.numberOfPackages)
@@ -1190,8 +1199,8 @@ export const pickParty = async (page, party) => {
   await saveAndContinue(page).click()
 }
 
-export const pickEveryParty = async (page, parties) => {
-  for (const party of parties) {
+export const pickEveryParty = async (page, partiesToPick) => {
+  for (const party of partiesToPick) {
     await pickParty(page, party)
   }
 }
@@ -1207,13 +1216,13 @@ export const addPlaceOfDestination = async (page) => {
 }
 
 export const answerConsignmentAddresses = async (page) => {
-  const parties = [
+  const partyLinks = [
     ['Add a consignor', partyPickerName(values.consignor)],
     ['Add a place of origin', partyPickerName(values.placeOfOrigin)],
     ['Add a consignee', partyPickerName(values.consignee)],
     ['Add an importer', partyPickerName(values.importer)]
   ]
-  for (const [addLink, name] of parties) {
+  for (const [addLink, name] of partyLinks) {
     await page.getByRole('link', { name: addLink, exact: true }).click()
     await page.getByRole('radio', { name }).check()
     await saveAndExpectLanding(page, LANDINGS.addresses)
@@ -1538,7 +1547,7 @@ export const completeAnswerSections = async (
   await openOverview(page)
 
   await answerWhatYouAreImportingFromOverview(page)
-  await task('Commodity details')
+  await task(COMMODITY_DETAILS)
   await answerCommodityCounts(page)
   await openOverview(page)
 
@@ -1662,7 +1671,7 @@ export const changeOriginOnAmendment = async (page, internalReference) => {
     .fill(internalReference)
   await page.getByRole('button', { name: 'Save and continue' }).click()
   await expect(
-    page.getByRole('heading', { name: 'What are you importing?' })
+    page.getByRole('heading', { name: COMMODITY_SEARCH })
   ).toBeVisible()
   await openNotificationView(page)
 }

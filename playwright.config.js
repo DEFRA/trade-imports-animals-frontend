@@ -9,8 +9,6 @@ import { defineConfig, devices } from '@playwright/test'
 const port = Number(process.env.PORT ?? 3000)
 
 export default defineConfig({
-  testDir: './fit',
-  testMatch: '**/*.spec.js',
   // Journeys are independent (each owns its own quote id) and the JSON store is
   // synchronous, so they can run in parallel even though each is slow.
   fullyParallel: true,
@@ -25,6 +23,7 @@ export default defineConfig({
   projects: [
     {
       name: 'journeys',
+      testDir: './src/server/app/sets/live-animals/fit',
       testMatch: '**/journey-smoke.fit.spec.js',
       use: {
         ...devices['Desktop Chrome'],

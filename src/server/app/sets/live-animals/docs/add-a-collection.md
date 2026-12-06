@@ -466,7 +466,7 @@ set-up in the test file.
 The controller-test helpers are listed in [Test support](add-a-page.md#test-support), with `useStubbedJourney` as the set-up.
 
 - browser tests:
-  [`fit/live-animals-journey.js`](../../../../../../fit/live-animals-journey.js)
+  [`fit/journey.js`](../fit/journey.js)
   — journey steps such as `startNotification`, `selectSpecies`,
   `addDocument` and `addTransitCountry`. A step that adds one instance to the
   collection belongs here once two specs need it

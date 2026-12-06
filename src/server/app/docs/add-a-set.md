@@ -319,9 +319,8 @@ A new set does not move existing URLs, but adding the FIRST prefix to a set did
 repository builds journey URLs from `page-objects/shared/sets.ts`. Add your set's
 base there and use it; do not spell the prefix out in a spec.
 
-The frontend's own FIT specs build URLs from `BASE` in
-`fit/live-animals-journey.js` and `fit/germinal-products-journey.js`, which each
-re-export their set's `SET_BASE`. Give your set the same single seam rather than
+The frontend's own FIT specs build URLs from `BASE` in each set's journey
+helper, `sets/<set>/fit/journey.js`, which re-exports that set's `SET_BASE`. Give your set the same single seam rather than
 literals in specs.
 
 Each set's journey helper drives only its own pages, with its own copy and
@@ -329,8 +328,9 @@ answers, and imports nothing from another set's helper. A step that drives one
 page, such as the file upload, the address picker or the task list, is in each
 set's helper, even when two sets' steps match. Steps that drive the framework
 every page runs on (save controls, type-ahead, the date picker, error summary,
-the accessibility check) live in `fit/page-steps.js` and
-`fit/accessibility.js`, and each journey helper re-exports them.
+the accessibility check) live in the repository's `fit/page-steps.js` and
+`fit/accessibility.js`, and each journey helper re-exports them. A set's own
+whole-journey specs sit beside its helper in `sets/<set>/fit/`.
 
 Cross-repo changes share one branch name across every affected repository, and
 the frontend and tests changes land together — a split landing breaks the E2E

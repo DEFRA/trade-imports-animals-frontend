@@ -238,7 +238,7 @@ set-up in the test file.
 The controller-test helpers are listed in [Test support](add-a-page.md#test-support), with `useStubbedJourney` as the set-up.
 
 - browser tests:
-  [`fit/live-animals-journey.js`](../../../../../../fit/live-animals-journey.js)
+  [`fit/journey.js`](../fit/journey.js)
   — journey steps such as `startNotification`, `answerOriginEntry`,
   `selectSpecies`, `chooseTypeAheadOption` and `choosePortOfEntry`
 - set-up shared only inside one feature: that feature's `test-support.js`, as in
@@ -284,7 +284,7 @@ Add an axe test for both page states the field changes:
 - validation error state, after the inline error and error summary appear
 
 Call `expectNoSeriousOrCriticalViolations(page, subject)` from
-[`fit/live-animals-journey.js`](../../../../../../fit/live-animals-journey.js).
+[`fit/journey.js`](../fit/journey.js).
 It holds the five WCAG tags, fails on any violation with `impact` equal to
 `serious` or `critical`, and filters the two proved govuk-frontend false positives.
 Do not build `AxeBuilder` in a spec. Use the initial and error-state examples in

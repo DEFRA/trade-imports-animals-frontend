@@ -19,7 +19,7 @@ import {
   errorSummaryLinks,
   followErrorLinkToField,
   backLink
-} from '../../../../../../../../../fit/live-animals-journey.js'
+} from '../../../../fit/journey.js'
 import { expect, test } from '@playwright/test'
 import {
   countriesOrigin,

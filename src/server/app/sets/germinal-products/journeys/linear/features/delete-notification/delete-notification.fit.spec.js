@@ -7,7 +7,7 @@ import {
   openNotificationView,
   signIn,
   submitCompleteNotification
-} from '../../../../../../../../../fit/germinal-products-journey.js'
+} from '../../../../fit/journey.js'
 import { copy as sharedCopy } from '../../../../../../shared/copy.en.js'
 import { copy } from './copy/copy.en.js'
 

@@ -5,7 +5,7 @@ import {
   expectNoSeriousOrCriticalViolations,
   signIn,
   documentNamed
-} from '../../../../../../../../../fit/germinal-products-journey.js'
+} from '../../../../fit/journey.js'
 import { copy } from './copy/copy.en.js'
 
 test.describe('germinal confirmation', () => {

@@ -1,8 +1,5 @@
 import { expect, test } from '@playwright/test'
-import {
-  openDocuments,
-  signIn
-} from '../../../../../../../../../../fit/germinal-products-journey.js'
+import { openDocuments, signIn } from '../../../../../fit/journey.js'
 import { copy } from '../copy/copy.en.js'
 
 const guidance = copy.guidance

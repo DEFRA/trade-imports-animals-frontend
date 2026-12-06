@@ -15,7 +15,7 @@ import {
   signIn,
   values,
   withoutJavaScript
-} from '../../../../../../../../../../fit/germinal-products-journey.js'
+} from '../../../../../fit/journey.js'
 import { copy as sectionCaptionCopy } from '../../../flow/section-captions/copy/copy.en.js'
 import { copy } from '../copy/copy.en.js'
 import { PARTIES, partyOf } from '../parties.js'

@@ -13,7 +13,7 @@ import {
   saveAndContinue,
   signIn,
   AIR
-} from '../../../../../../../../../../fit/germinal-products-journey.js'
+} from '../../../../../fit/journey.js'
 import { countryAndSubdivisionEntriesNamedWithCountry } from '../../../../../../../services/_capture/fixtures.js'
 import { copy as captionCopy } from '../../../flow/section-captions/copy/copy.en.js'
 import { MAX_TRANSITED_COUNTRIES } from '../transit-countries/validate.js'

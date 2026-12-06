@@ -10,7 +10,7 @@ import {
   unlockSections,
   values,
   followErrorLinkToField
-} from '../../../../../../../../../../fit/live-animals-journey.js'
+} from '../../../../../fit/journey.js'
 import { copy } from '../copy/copy.en.js'
 import { copy as hubCopy } from '../../hub/copy/copy.en.js'
 import { copy as editCopy } from '../party-edit/copy/copy.en.js'

@@ -19,7 +19,7 @@ import {
   errorSummary,
   errorSummaryLinks,
   followErrorLinkToField
-} from '../../../../../../../../../fit/live-animals-journey.js'
+} from '../../../../fit/journey.js'
 import {
   countryAndSubdivisionEntriesNamedWithCountry,
   portsOfEntry

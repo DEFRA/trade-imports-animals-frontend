@@ -12,7 +12,7 @@ import {
   submitCompleteNotification,
   summaryRowOf,
   cancelAmendLink
-} from '../../../../../../../../../fit/germinal-products-journey.js'
+} from '../../../../fit/journey.js'
 import { copy as sharedCopy } from '../../../../../../shared/copy.en.js'
 import { copy as reviewCopy } from '../check-answers/copy/copy.en.js'
 import { copy } from './copy/copy.en.js'

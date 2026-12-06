@@ -20,7 +20,7 @@ import {
   signInWithOwnTransporterStore,
   fillPrivateTransporter,
   validPrivateTransporter
-} from '../../../../../../../../../../fit/germinal-products-journey.js'
+} from '../../../../../fit/journey.js'
 import { countriesOriginEntries } from '../../../../../../../services/_capture/fixtures.js'
 import { compareLabels } from '../../../../../../../services/countries/country-labels.js'
 import { UNITED_KINGDOM } from '../../../../../../../services/countries/index.js'

@@ -13,7 +13,7 @@ import {
   summaryRowOf,
   taskRow,
   formSubmittedBy
-} from '../../../../../../../../../fit/germinal-products-journey.js'
+} from '../../../../fit/journey.js'
 import { copy as stripLabelCopy } from '../../flow/strip-label/copy/copy.en.js'
 import { copy as commoditiesCopy } from '../commodities/copy/copy.en.js'
 import { copy as hubCopy } from '../hub/copy/copy.en.js'

@@ -21,7 +21,7 @@ import {
   withinTwoThirdsColumn,
   backLink,
   expectDraftReview
-} from '../../../../../../../../../../fit/live-animals-journey.js'
+} from '../../../../../fit/journey.js'
 import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
 import { CYA_SLUG, withTrail } from '../../../../../../../shared/kit.js'
 import { copy } from '../copy/copy.en.js'

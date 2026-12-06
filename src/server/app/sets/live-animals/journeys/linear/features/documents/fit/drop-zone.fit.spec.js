@@ -3,7 +3,7 @@ import {
   expectNoSeriousOrCriticalViolations,
   openDocuments,
   signIn
-} from '../../../../../../../../../../fit/live-animals-journey.js'
+} from '../../../../../fit/journey.js'
 import { copy } from '../copy/copy.en.js'
 
 const DROPPED_FILENAME = 'dropped-itahc.pdf'

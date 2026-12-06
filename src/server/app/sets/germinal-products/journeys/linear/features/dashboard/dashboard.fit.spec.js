@@ -7,7 +7,7 @@ import {
   startAmendment,
   startNotificationFromList,
   submitCompleteNotification
-} from '../../../../../../../../../fit/germinal-products-journey.js'
+} from '../../../../fit/journey.js'
 import { copy } from './copy/copy.en.js'
 import { copy as sharedCopy } from '../../../../../../shared/copy.en.js'
 import { copy as deleteCopy } from '../delete-notification/copy/copy.en.js'

@@ -428,7 +428,7 @@ set-up in the test file:
   exports `useInsFrontendBaseUrl`, which restores the INS frontend base URL
   after each test and returns the setter a test uses to point it somewhere
 - browser tests:
-  [`fit/live-animals-journey.js`](../../../../../../fit/live-animals-journey.js)
+  [`fit/journey.js`](../fit/journey.js)
   — journey steps such as `startNotification`, `answerOriginEntry`,
   `selectSpecies`, `chooseTypeAheadOption`, `choosePortOfEntry`,
   `openFromOverviewRow`, `openNotificationView` and `documentRowFor`;
@@ -498,7 +498,7 @@ state. Use
 as the example.
 
 Call `expectNoSeriousOrCriticalViolations(page, subject)` from
-[`fit/live-animals-journey.js`](../../../../../../fit/live-animals-journey.js).
+[`fit/journey.js`](../fit/journey.js).
 It holds the five WCAG tags, fails if any result has `impact` equal to
 `serious` or `critical`, and filters the two proved govuk-frontend false positives.
 Do not build `AxeBuilder` in a spec.

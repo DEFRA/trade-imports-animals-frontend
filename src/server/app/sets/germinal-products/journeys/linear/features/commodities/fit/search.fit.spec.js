@@ -15,7 +15,7 @@ import {
   withoutJavaScript,
   commoditySearchBox,
   searchCommodities
-} from '../../../../../../../../../../fit/germinal-products-journey.js'
+} from '../../../../../fit/journey.js'
 import { countriesOrigin } from '../../../../../../../services/_capture/fixtures.js'
 import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
 import { copy as captionCopy } from '../../../flow/section-captions/copy/copy.en.js'

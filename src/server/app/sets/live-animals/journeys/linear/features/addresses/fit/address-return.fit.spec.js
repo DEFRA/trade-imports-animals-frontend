@@ -7,7 +7,7 @@ import {
   signIn,
   startNotification,
   unlockSections
-} from '../../../../../../../../../../fit/live-animals-journey.js'
+} from '../../../../../fit/journey.js'
 import { STUB_BOOK } from '../../../../../../../services/address-book/stub/index.js'
 import { SESSION_COOKIE_NAMES } from '../../../config.js'
 import { consignor } from '../../../../../obligations/index.js'

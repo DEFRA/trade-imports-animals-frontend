@@ -8,7 +8,7 @@ import {
   saveAndContinue,
   signIn,
   documentNamed
-} from '../../../../../../../../../../fit/germinal-products-journey.js'
+} from '../../../../../fit/journey.js'
 import { copy } from '../copy/copy.en.js'
 
 const ANNOUNCER = '#js-scan-status-announcer'

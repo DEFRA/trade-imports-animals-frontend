@@ -62,7 +62,7 @@ import {
   urlUnderBase,
   values,
   withoutJavaScript
-} from '../../../../../../../../../fit/live-animals-journey.js'
+} from '../../../../fit/journey.js'
 import { copy as amendCopy } from '../amend/copy/copy.en.js'
 import { copy as importReasonCopy } from '../import-reason/copy/copy.en.js'
 import { copy as dashboardCopy } from '../dashboard/copy/copy.en.js'

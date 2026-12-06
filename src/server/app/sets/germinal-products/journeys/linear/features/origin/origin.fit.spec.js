@@ -13,7 +13,7 @@ import {
   startNotificationFromList,
   startNotificationFromStart,
   taskRow
-} from '../../../../../../../../../fit/germinal-products-journey.js'
+} from '../../../../fit/journey.js'
 import {
   countriesOrigin,
   countryAndSubdivisionEntriesNamedWithCountry

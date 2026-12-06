@@ -21,7 +21,7 @@ import {
   setUploadFile,
   signIn,
   documentNamed
-} from '../../../../../../../../../../fit/germinal-products-journey.js'
+} from '../../../../../fit/journey.js'
 import { REFERENCE_MAX_LENGTH } from '../../../../../../../services/document-uploads/claim-contract.js'
 import {
   MAX_FILE_SIZE_BYTES,

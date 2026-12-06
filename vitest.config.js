@@ -19,6 +19,7 @@ export default defineConfig({
       ...configDefaults.exclude,
       'dev-tools/**',
       'fit/**',
+      'src/server/app/sets/*/fit/**',
       'src/server/app/sets/live-animals/journeys/linear/features/**/*.fit.spec.js',
       'src/server/app/sets/germinal-products/journeys/linear/features/**/*.fit.spec.js'
     ],
@@ -31,6 +32,7 @@ export default defineConfig({
         ...configDefaults.exclude,
         '.public',
         'coverage',
+        'src/server/app/sets/*/fit/**',
         'postcss.config.js',
         'stylelint.config.js',
         'vitest.config.js',

@@ -35,7 +35,7 @@ import {
   withinFullWidthColumn,
   withinTwoThirdsColumn,
   backLink
-} from '../../../../../../../../../../fit/live-animals-journey.js'
+} from '../../../../../fit/journey.js'
 import { animalIdentificationPage } from '../page.js'
 import { copy } from '../copy/copy.en.js'
 import { copy as hubCopy } from '../../hub/copy/copy.en.js'

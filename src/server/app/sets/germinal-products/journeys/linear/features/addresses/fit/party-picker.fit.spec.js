@@ -7,7 +7,7 @@ import {
   searchAddresses,
   signIn,
   withinFullWidthColumn
-} from '../../../../../../../../../../fit/germinal-products-journey.js'
+} from '../../../../../fit/journey.js'
 import { recordsHoldingRole } from '../../../../../../../services/address-book/stub/test-support.js'
 import { ADDRESSES_A_PAGE } from '../party-picker/view-model/pagination.js'
 import { copy as pickerCopy } from '../party-picker/copy/copy.en.js'

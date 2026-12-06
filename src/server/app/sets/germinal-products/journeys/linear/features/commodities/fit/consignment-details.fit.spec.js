@@ -8,7 +8,7 @@ import {
   openCommodityDetails,
   saveAndContinue,
   signIn
-} from '../../../../../../../../../../fit/germinal-products-journey.js'
+} from '../../../../../fit/journey.js'
 import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
 import { copy as captionCopy } from '../../../flow/section-captions/copy/copy.en.js'
 import { copy as importReasonCopy } from '../../import-reason/copy/copy.en.js'

@@ -5,7 +5,7 @@ import {
   expectNoSeriousOrCriticalViolations,
   signIn,
   startNotification
-} from '../../../../../../../../fit/live-animals-journey.js'
+} from '../../../fit/journey.js'
 import { copy as sharedCopy } from '../../../../../shared/copy.en.js'
 
 const { serviceNavigation } = sharedCopy.layout

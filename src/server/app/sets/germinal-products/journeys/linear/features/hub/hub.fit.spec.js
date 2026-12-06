@@ -15,7 +15,7 @@ import {
   signIn,
   startNotificationFromList,
   taskRow
-} from '../../../../../../../../../fit/germinal-products-journey.js'
+} from '../../../../fit/journey.js'
 import { countriesOrigin } from '../../../../../../services/_capture/fixtures.js'
 import { copy as originCopy } from '../origin/copy/copy.en.js'
 import { copy as commoditiesCopy } from '../commodities/copy/copy.en.js'

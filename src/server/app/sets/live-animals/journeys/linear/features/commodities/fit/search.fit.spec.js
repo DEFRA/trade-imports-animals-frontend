@@ -28,7 +28,7 @@ import {
   typeAndTickSpecies,
   commoditySearchBox,
   searchCommodities
-} from '../../../../../../../../../../fit/live-animals-journey.js'
+} from '../../../../../fit/journey.js'
 import { copy } from '../copy/copy.en.js'
 import { CATTLE_HEADING, labelFor } from '../search/test-support.js'
 import {

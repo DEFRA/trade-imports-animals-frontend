@@ -4,7 +4,7 @@ import {
   BASE,
   signIn,
   startNotificationFromList
-} from '../../../../../../../../fit/germinal-products-journey.js'
+} from '../../../fit/journey.js'
 import { copy as sharedCopy } from '../../../../../shared/copy.en.js'
 import { copy as dashboardCopy } from './dashboard/copy/copy.en.js'
 

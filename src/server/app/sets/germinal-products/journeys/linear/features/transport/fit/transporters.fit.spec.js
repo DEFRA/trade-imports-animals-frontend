@@ -19,7 +19,7 @@ import {
   fillPrivateTransporter,
   validCommercialTransporter,
   validPrivateTransporter
-} from '../../../../../../../../../../fit/germinal-products-journey.js'
+} from '../../../../../fit/journey.js'
 import {
   APPROVED,
   COMMERCIAL,
