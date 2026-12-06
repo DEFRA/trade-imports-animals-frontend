@@ -9,9 +9,9 @@ import {
   SEEDED_QUANTITY,
   signIn,
   submitCompleteNotification,
-  withoutJavaScript
+  withoutJavaScript,
+  formSubmittedBy
 } from '../../../../../../../../../fit/germinal-products-journey.js'
-import { formSubmittedBy } from '../../../../../../../../../fit/notification-actions.js'
 import { copy as sharedCopy } from '../../../../../../shared/copy.en.js'
 import { CHED_TYPE_CODE } from './view-model/view-header.js'
 import { copy as commoditiesCopy } from '../commodities/copy/copy.en.js'

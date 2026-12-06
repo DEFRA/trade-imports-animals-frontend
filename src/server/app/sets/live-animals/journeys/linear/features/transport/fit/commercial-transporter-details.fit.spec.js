@@ -15,7 +15,9 @@ import {
   saveAndReturnToHub,
   signIn,
   signInWithOwnTransporterStore,
-  backLink
+  backLink,
+  fillCommercialTransporter,
+  validCommercialTransporter
 } from '../../../../../../../../../../fit/live-animals-journey.js'
 import { COMMERCIAL } from '../../../../../../../services/transporters/index.js'
 import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
@@ -26,10 +28,6 @@ import {
   addressOverLengthValidations,
   contactOverLengthValidations
 } from './test-support.js'
-import {
-  fillCommercialTransporter,
-  validCommercialTransporter
-} from '../../../../../../../../../../fit/transporter-forms.js'
 
 const form = copy.commercialTransporterDetails
 const COMMERCIAL_SLUG = 'transporters/add/commercial'

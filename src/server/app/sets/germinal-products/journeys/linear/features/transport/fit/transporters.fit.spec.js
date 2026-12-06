@@ -13,7 +13,11 @@ import {
   saveAndContinue,
   saveAndReturnToHub,
   signIn,
-  values
+  values,
+  fillCommercialTransporter,
+  fillPrivateTransporter,
+  validCommercialTransporter,
+  validPrivateTransporter
 } from '../../../../../../../../../../fit/germinal-products-journey.js'
 import {
   APPROVED,
@@ -24,12 +28,6 @@ import {
 } from '../../../../../../../services/transporters/index.js'
 import { addressSummary } from '../transporters/address-summary.js'
 import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
-import {
-  fillCommercialTransporter,
-  fillPrivateTransporter,
-  validCommercialTransporter,
-  validPrivateTransporter
-} from '../../../../../../../../../../fit/transporter-forms.js'
 import { CYA_SLUG } from '../../../../../../../shared/kit.js'
 import { copy as captionCopy } from '../../../flow/section-captions/copy/copy.en.js'
 import { copy } from '../copy/copy.en.js'

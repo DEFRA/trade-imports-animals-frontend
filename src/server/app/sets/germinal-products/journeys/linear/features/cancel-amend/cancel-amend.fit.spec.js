@@ -10,9 +10,9 @@ import {
   startNotificationFromList,
   journeyIdFromPage,
   submitCompleteNotification,
-  summaryRowOf
+  summaryRowOf,
+  cancelAmendLink
 } from '../../../../../../../../../fit/germinal-products-journey.js'
-import { cancelAmendLink } from '../../../../../../../../../fit/notification-actions.js'
 import { copy as sharedCopy } from '../../../../../../shared/copy.en.js'
 import { copy as reviewCopy } from '../check-answers/copy/copy.en.js'
 import { copy } from './copy/copy.en.js'

@@ -17,12 +17,10 @@ import {
   openTransporters,
   saveAndContinue,
   signIn,
-  signInWithOwnTransporterStore
-} from '../../../../../../../../../../fit/germinal-products-journey.js'
-import {
+  signInWithOwnTransporterStore,
   fillPrivateTransporter,
   validPrivateTransporter
-} from '../../../../../../../../../../fit/transporter-forms.js'
+} from '../../../../../../../../../../fit/germinal-products-journey.js'
 import { countriesOriginEntries } from '../../../../../../../services/_capture/fixtures.js'
 import { compareLabels } from '../../../../../../../services/countries/country-labels.js'
 import { UNITED_KINGDOM } from '../../../../../../../services/countries/index.js'

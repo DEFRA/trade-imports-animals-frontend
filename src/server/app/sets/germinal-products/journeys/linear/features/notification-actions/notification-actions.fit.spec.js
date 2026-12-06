@@ -10,9 +10,9 @@ import {
   signIn,
   submitCompleteNotification,
   summaryRowOf,
-  taskRow
+  taskRow,
+  formSubmittedBy
 } from '../../../../../../../../../fit/germinal-products-journey.js'
-import { formSubmittedBy } from '../../../../../../../../../fit/notification-actions.js'
 import { copy as stripLabelCopy } from '../../flow/strip-label/copy/copy.en.js'
 import { copy as sharedCopy } from '../../../../../../shared/copy.en.js'
 import { copy as commoditiesCopy } from '../commodities/copy/copy.en.js'

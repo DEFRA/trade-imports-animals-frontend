@@ -24,7 +24,6 @@ import {
   labelFor
 } from '../src/server/app/sets/live-animals/journeys/linear/features/commodities/search/test-support.js'
 import { commodityLabel } from '../src/server/app/sets/live-animals/journeys/linear/features/commodities/commodity-label.js'
-import { commoditySearchBox, searchCommodities } from './commodity-search.js'
 import { SET_BASE } from '../src/server/app/sets/live-animals/set.js'
 import {
   chooseMeansOfTransport,
@@ -56,10 +55,6 @@ import {
   PRIVATE,
   parties
 } from '../src/server/app/services/transporters/index.js'
-
-import { documentNamed } from './document-entries.js'
-export { documentNamed }
-import { amendFromList, cancelAmendLink } from './notification-actions.js'
 import { signIn, signInWithOwnTransporterStore } from './sign-in.js'
 
 export { signIn, signInWithOwnTransporterStore }
@@ -67,6 +62,112 @@ export * from './accessibility.js'
 export * from './page-steps.js'
 
 export const BASE = SET_BASE
+
+export const commoditySearchBox = (page) =>
+  page.getByLabel(commoditiesCopy.search.searchLabel)
+
+export const searchCommodities = async (page, term) => {
+  await commoditySearchBox(page).fill(term)
+  await page.getByRole('button', { name: 'Search', exact: true }).click()
+}
+
+/**
+ * An ITAHC entry for the documents page, with the reference and file name the
+ * test chooses.
+ *
+ * @param {string} reference
+ * @param {string} filename
+ * @returns {{ accompanyingDocumentReference: string, accompanyingDocumentType: string, accompanyingDocumentDateOfIssue: { day: string, month: string, year: string }, filename: string }}
+ */
+export const documentNamed = (reference, filename) => ({
+  accompanyingDocumentReference: reference,
+  accompanyingDocumentType: 'ITAHC',
+  accompanyingDocumentDateOfIssue: { day: '3', month: '1', year: '2026' },
+  filename
+})
+
+export const validCommercialTransporter = {
+  approvalNumber: 'UK/BELF/T2/00104115',
+  nameOrOrganisationName: 'Lough Neagh Livestock Ltd',
+  addressLine1: '4 Quay Road',
+  addressLine2: 'Unit 3',
+  townOrCity: 'Belfast',
+  county: 'County Antrim',
+  postcode: 'BT1 3LG',
+  email: 'movements@lough-neagh.example.com',
+  phone: '+44 28 9000 0111'
+}
+
+const fillTransporterForm = async (page, fields) => {
+  for (const [field, value] of Object.entries(fields)) {
+    const control = page.locator(`#${field}`)
+    if (field === 'country') {
+      await control.selectOption(value)
+    } else {
+      await control.fill(value)
+    }
+  }
+}
+
+export const fillCommercialTransporter = (
+  page,
+  transporter = validCommercialTransporter
+) => fillTransporterForm(page, transporter)
+
+export const validPrivateTransporter = {
+  nameOrOrganisationName: 'Jean Dupont',
+  addressLine1: '10 Rue de la Ferme',
+  addressLine2: 'Bâtiment 2',
+  townOrCity: 'Calais',
+  county: 'Pas-de-Calais',
+  postcode: '62100',
+  country: 'France',
+  phone: '+33 3 21 00 00 00',
+  email: 'jean.dupont@example.fr'
+}
+
+export const fillPrivateTransporter = (
+  page,
+  transporter = validPrivateTransporter
+) => fillTransporterForm(page, transporter)
+
+export const formSubmittedBy = async (button) => {
+  const formId = await button.getAttribute('form')
+  const page = button.page()
+  return {
+    form: page.locator(`form[id="${formId}"]`),
+    submitButtons: page.locator(`button[form="${formId}"]`)
+  }
+}
+
+export const amendFromList = async (page, reference) => {
+  await page.goto(BASE)
+  await page
+    .getByRole('link', { name: `Amend notification ${reference}` })
+    .click()
+  await expect(
+    page.getByRole('heading', { name: amendCopy.title, level: 1 })
+  ).toBeVisible()
+  await page.getByRole('button', { name: amendCopy.confirmButton }).click()
+}
+
+export const deleteFromReview = async (page, confirmationTitle) => {
+  await page
+    .getByRole('button', {
+      name: sharedAppCopy.notificationActions.delete.text,
+      exact: true
+    })
+    .click()
+  await expect(
+    page.getByRole('heading', { level: 1, name: confirmationTitle })
+  ).toBeVisible()
+}
+
+export const cancelAmendLink = (page) =>
+  page.locator('.app-journey-strip').getByRole('link', {
+    name: sharedAppCopy.journeyStrip.cancelAmend,
+    exact: true
+  })
 
 export {
   BISON_BISON_ROW,
@@ -639,19 +740,13 @@ export const tickSpecies = (page, { commodityCode, speciesLatinName }) =>
 
 export const selectSpecies = async (page, speciesToSelect) => {
   for (const chosen of speciesToSelect) {
-    await searchCommodities(
-      page,
-      commoditiesCopy.search.searchLabel,
-      chosen.speciesLatinName
-    )
+    await searchCommodities(page, chosen.speciesLatinName)
     await tickSpecies(page, chosen)
   }
 }
 
 export const typeAndTickSpecies = async (page, chosen) => {
-  await commoditySearchBox(page, commoditiesCopy.search.searchLabel).fill(
-    chosen.speciesLatinName
-  )
+  await commoditySearchBox(page).fill(chosen.speciesLatinName)
   await tickSpecies(page, chosen)
 }
 
@@ -1525,10 +1620,8 @@ export const changeOriginOnAmendment = async (page, internalReference) => {
   await openNotificationView(page)
 }
 
-export const amendTarget = { base: BASE, copy: amendCopy }
-
 export const amendChangeOriginAndOpenCancel = async (page, reference) => {
-  await amendFromList(page, reference, amendTarget)
+  await amendFromList(page, reference)
   await expect(cancelAmendLink(page)).toBeVisible()
   await changeOriginOnAmendment(page, 'DiscardMe99')
   await cancelAmendLink(page).click()

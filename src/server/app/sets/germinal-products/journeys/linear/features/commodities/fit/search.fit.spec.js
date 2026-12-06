@@ -12,12 +12,10 @@ import {
   saveAndReturnToHub,
   signIn,
   startNotificationFromList,
-  withoutJavaScript
-} from '../../../../../../../../../../fit/germinal-products-journey.js'
-import {
+  withoutJavaScript,
   commoditySearchBox,
   searchCommodities
-} from '../../../../../../../../../../fit/commodity-search.js'
+} from '../../../../../../../../../../fit/germinal-products-journey.js'
 import { countriesOrigin } from '../../../../../../../services/_capture/fixtures.js'
 import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
 import { copy as captionCopy } from '../../../flow/section-captions/copy/copy.en.js'
@@ -64,9 +62,7 @@ test.describe('germinal commodity search', () => {
       `${copy.search.title} - ${sharedCopy.layout.serviceName} - GOV.UK`
     )
     await expect(page.getByText(copy.search.inset)).toBeVisible()
-    await expect(
-      commoditySearchBox(page, copy.search.searchLabel)
-    ).toBeVisible()
+    await expect(commoditySearchBox(page)).toBeVisible()
     await expect(
       page.getByRole('button', { name: copy.search.searchButton, exact: true })
     ).toBeVisible()
@@ -77,9 +73,9 @@ test.describe('germinal commodity search', () => {
   test('hints that semen, ova or embryos can be searched for', async ({
     page
   }) => {
-    await expect(
-      commoditySearchBox(page, copy.search.searchLabel)
-    ).toHaveAccessibleDescription(copy.search.searchHint)
+    await expect(commoditySearchBox(page)).toHaveAccessibleDescription(
+      copy.search.searchHint
+    )
   })
 
   test('opens Help with commodity codes to explain the code and link to the Trade Tariff tool in a new tab, with (opens in a new tab) on its own line', async ({
@@ -124,9 +120,7 @@ test.describe('germinal commodity search', () => {
         name: copy.search.errors.selectCommodity
       })
     ).toBeVisible()
-    await expect(
-      commoditySearchBox(page, copy.search.searchLabel)
-    ).toHaveAccessibleDescription(
+    await expect(commoditySearchBox(page)).toHaveAccessibleDescription(
       `${copy.search.searchHint} Error: ${copy.search.errors.selectCommodity}`
     )
   })
@@ -134,7 +128,7 @@ test.describe('germinal commodity search', () => {
   test('refuses Save and return to overview with nothing selected, keeps the search typed and says Select a commodity in the summary and by the search box', async ({
     page
   }) => {
-    const searchBox = commoditySearchBox(page, copy.search.searchLabel)
+    const searchBox = commoditySearchBox(page)
     await searchBox.fill(BOS_TAURUS_ROW.speciesLatinName)
     await saveAndReturnToHub(page).click()
 
@@ -155,7 +149,7 @@ test.describe('germinal commodity search', () => {
   test('says No results found when Search is pressed for a word no germinal commodity matches', async ({
     page
   }) => {
-    await searchCommodities(page, copy.search.searchLabel, 'zebra')
+    await searchCommodities(page, 'zebra')
 
     await expect(
       page
@@ -167,7 +161,7 @@ test.describe('germinal commodity search', () => {
   test('reports 1 selected with a Remove control for the chosen species under its commodity code, and Clear all leaves nothing chosen', async ({
     page
   }) => {
-    await searchCommodities(page, copy.search.searchLabel, 'cattle')
+    await searchCommodities(page, 'cattle')
     await germinalCattleOption(page).check()
 
     const selection = page.locator('#commodity-selection')
@@ -208,7 +202,7 @@ test.describe('germinal commodity search', () => {
   test('lists the germinal commodities for cattle as the search is typed, without pressing Search', async ({
     page
   }) => {
-    await commoditySearchBox(page, copy.search.searchLabel).fill('cattle')
+    await commoditySearchBox(page).fill('cattle')
 
     await expectGerminalGroupsOnly(page)
   })
@@ -216,7 +210,7 @@ test.describe('germinal commodity search', () => {
   test('lists the germinal commodities for cattle and no live-animal commodity when Search is pressed', async ({
     page
   }) => {
-    await searchCommodities(page, copy.search.searchLabel, 'cattle')
+    await searchCommodities(page, 'cattle')
 
     await expectGerminalGroupsOnly(page)
   })
@@ -226,7 +220,7 @@ test.describe('germinal commodity search', () => {
     browser
   }) => {
     await withoutJavaScript(page, browser, async (plainPage) => {
-      await searchCommodities(plainPage, copy.search.searchLabel, 'cattle')
+      await searchCommodities(plainPage, 'cattle')
 
       await expectGerminalGroupsOnly(plainPage)
     })
@@ -235,7 +229,7 @@ test.describe('germinal commodity search', () => {
   test('opens Main import reason after a germinal commodity is chosen and saved', async ({
     page
   }) => {
-    await searchCommodities(page, copy.search.searchLabel, 'cattle')
+    await searchCommodities(page, 'cattle')
     await germinalCattleOption(page).check()
     await saveAndContinue(page).click()
 
@@ -248,7 +242,7 @@ test.describe('germinal commodity search', () => {
     page
   }) => {
     await expectNoSeriousOrCriticalViolations(page, 'Germinal commodities')
-    await searchCommodities(page, copy.search.searchLabel, 'cattle')
+    await searchCommodities(page, 'cattle')
     await expectNoSeriousOrCriticalViolations(
       page,
       'Germinal commodities with results'

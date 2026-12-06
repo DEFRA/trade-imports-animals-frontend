@@ -37,7 +37,10 @@ import {
   signInWithOwnTransporterStore,
   values,
   backLink,
-  expectDraftReview
+  expectDraftReview,
+  fillCommercialTransporter,
+  fillPrivateTransporter,
+  validPrivateTransporter
 } from '../../../../../../../../../../fit/live-animals-journey.js'
 import { copy as checkAnswersCopy } from '../../check-answers/copy/copy.en.js'
 import { copy as hubCopy } from '../../hub/copy/copy.en.js'
@@ -60,11 +63,6 @@ import {
   addressOverLengthValidations,
   contactOverLengthValidations
 } from './test-support.js'
-import {
-  fillCommercialTransporter,
-  fillPrivateTransporter,
-  validPrivateTransporter
-} from '../../../../../../../../../../fit/transporter-forms.js'
 import { addressSummary } from '../transporters/address-summary.js'
 
 const addressLine1Input = '#addressLine1'

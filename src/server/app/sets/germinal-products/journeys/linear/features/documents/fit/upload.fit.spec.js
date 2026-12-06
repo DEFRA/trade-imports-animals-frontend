@@ -19,9 +19,9 @@ import {
   saveAndContinue,
   saveAndReturnToHub,
   setUploadFile,
-  signIn
+  signIn,
+  documentNamed
 } from '../../../../../../../../../../fit/germinal-products-journey.js'
-import { documentNamed } from '../../../../../../../../../../fit/document-entries.js'
 import { REFERENCE_MAX_LENGTH } from '../../../../../../../services/document-uploads/claim-contract.js'
 import {
   MAX_FILE_SIZE_BYTES,

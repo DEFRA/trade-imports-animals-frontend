@@ -6,9 +6,9 @@ import {
   expectAddressesOpen,
   openDocuments,
   saveAndContinue,
-  signIn
+  signIn,
+  documentNamed
 } from '../../../../../../../../../../fit/germinal-products-journey.js'
-import { documentNamed } from '../../../../../../../../../../fit/document-entries.js'
 import { copy } from '../copy/copy.en.js'
 
 const ANNOUNCER = '#js-scan-status-announcer'

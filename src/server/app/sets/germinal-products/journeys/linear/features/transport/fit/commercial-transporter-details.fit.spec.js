@@ -16,12 +16,10 @@ import {
   openOverview,
   saveAndContinue,
   signIn,
-  signInWithOwnTransporterStore
-} from '../../../../../../../../../../fit/germinal-products-journey.js'
-import {
+  signInWithOwnTransporterStore,
   fillCommercialTransporter,
   validCommercialTransporter
-} from '../../../../../../../../../../fit/transporter-forms.js'
+} from '../../../../../../../../../../fit/germinal-products-journey.js'
 import { COMMERCIAL } from '../../../../../../../services/transporters/index.js'
 import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
 import { copy } from '../copy/copy.en.js'
