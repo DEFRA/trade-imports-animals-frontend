@@ -50,7 +50,8 @@ const defaultCopyBackendBody = (request) =>
   request.url.endsWith('/fulfilments')
     ? backendNotification({
         status: 'SUBMITTED',
-        submittedAt: '2026-07-23T10:00:00Z'
+        submittedAt: '2026-07-23T10:00:00Z',
+        category: SET_ID
       })
     : emptyNotificationList
 
@@ -205,7 +206,9 @@ describe('copy notification action', () => {
           }
         }
         if (request.url.includes('/soft-delete')) {
-          return { body: backendNotification({ status: 'DELETED' }) }
+          return {
+            body: backendNotification({ status: 'DELETED', category: SET_ID })
+          }
         }
         return { body: defaultCopyBackendBody(request) }
       })

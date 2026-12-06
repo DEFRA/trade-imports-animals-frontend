@@ -32,7 +32,7 @@ import {
   authenticatedActor,
   authenticatedCredentials,
   backendJourneyId,
-  backendNotification,
+  backendNotification as backendNotificationOfCategory,
   completeNotification,
   expectOneLogged,
   journeyRequest,
@@ -46,6 +46,9 @@ const fetchMocker = createFetchMock(vi)
 fetchMocker.enableMocks()
 
 const jsonOf = (request) => request.clone().json()
+
+const backendNotification = (fields = {}) =>
+  backendNotificationOfCategory({ category: SET_ID, ...fields })
 
 const submittedJourney = async () => {
   const journey = await store.create()
