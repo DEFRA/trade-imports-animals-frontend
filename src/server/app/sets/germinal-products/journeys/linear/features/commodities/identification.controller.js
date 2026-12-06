@@ -4,7 +4,7 @@ import {
   HTTP_STATUS_BAD_REQUEST,
   HTTP_STATUS_INTERNAL_SERVER_ERROR
 } from '../../../../../../lib/http-status.js'
-import { exactTotalOf } from '../../../../../../lib/count-total.js'
+import { exactTotalOf } from './count-total.js'
 import { hasErrors } from '../../../../../../lib/validate/index.js'
 import { copyFor } from '../../../../../../shared/copy.js'
 import * as kit from '../../../../../../shared/kit.js'

@@ -1,4 +1,4 @@
-import { exactTotalOf } from '../../../../../../lib/count-total.js'
+import { exactTotalOf } from './count-total.js'
 import { isBlank } from '../../../../../../lib/answered.js'
 import { sharedCopy } from '../../../../../../shared/kit.js'
 import * as countries from '../../../../../../services/countries/index.js'

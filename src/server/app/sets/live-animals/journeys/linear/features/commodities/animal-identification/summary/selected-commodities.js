@@ -1,4 +1,4 @@
-import { exactTotalOf } from '../../../../../../../../lib/count-total.js'
+import { exactTotalOf } from '../../count-total.js'
 import { buildSelectedCommodityRows } from '../../view-model/selected-commodity-rows.js'
 
 export const buildSelectedCommodities = (lines) =>

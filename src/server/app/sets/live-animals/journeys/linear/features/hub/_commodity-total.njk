@@ -1,0 +1,9 @@
+{% macro commodityTotalCard(params) %}
+  <section class="app-commodity-total" aria-label="{{ params.regionLabel }}">
+    {% if params.value is defined %}
+      <p class="app-commodity-total__value">{{ params.value }}</p>
+    {% endif %}
+    <h3 class="app-commodity-total__label">{{ params.label }}</h3>
+    <p class="app-commodity-total__caption">{{ params.caption }}</p>
+  </section>
+{% endmacro %}

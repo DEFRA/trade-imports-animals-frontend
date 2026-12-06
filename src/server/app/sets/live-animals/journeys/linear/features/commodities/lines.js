@@ -1,6 +1,6 @@
 import * as state from '../../../../../../engine/index.js'
 import { isBlank } from '../../../../../../lib/answered.js'
-import { exactTotalOf } from '../../../../../../lib/count-total.js'
+import { exactTotalOf } from './count-total.js'
 import { identifiedCommodityCodes } from '../../../../services/commodities/index.js'
 import { withThousandsSeparators } from './copy/thousands-separators.js'
 
