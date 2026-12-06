@@ -1,3 +1,4 @@
+import { copy as journeyEn } from '../journey-copy/copy/copy.en.js'
 import { expect, test } from '@playwright/test'
 import {
   BASE,
@@ -88,7 +89,7 @@ test.describe('germinal amend feature', () => {
     ).toHaveText([
       reviewCopy.submit.button,
       sharedCopy.journeyStrip.cancelAmend,
-      sharedCopy.notificationActions.delete.text
+      journeyEn.notificationActions.delete.text
     ])
   })
 

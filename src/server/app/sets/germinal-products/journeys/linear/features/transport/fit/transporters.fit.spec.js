@@ -1,3 +1,4 @@
+import { copy as journeyEn } from '../../journey-copy/copy/copy.en.js'
 import { expect, test } from '@playwright/test'
 import {
   backLink,
@@ -27,7 +28,6 @@ import {
   parties
 } from '../../../../../../../services/transporters/index.js'
 import { addressSummary } from '../transporters/address-summary.js'
-import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
 import { CYA_SLUG } from '../../../../../../../shared/kit.js'
 import { copy as captionCopy } from '../../../flow/section-captions/copy/copy.en.js'
 import { copy } from '../copy/copy.en.js'
@@ -338,7 +338,7 @@ test.describe('germinal transporter list rows', () => {
         addressSummary(record.address)
       )
       await expect(row.getByRole('cell').nth(3)).toHaveText(
-        record.approvalNumber ?? sharedCopy.notApplicable
+        record.approvalNumber ?? journeyEn.notApplicable
       )
       await expect(row.getByRole('cell').nth(4)).toHaveText(
         copy.transporters.types[record.type]

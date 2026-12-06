@@ -11,13 +11,15 @@ import {
 import { copy } from './copy/copy.en.js'
 import { copy as sharedCopy } from '../../../../../../shared/copy.en.js'
 import { copy as deleteCopy } from '../delete-notification/copy/copy.en.js'
+import { copy as journeyEn } from '../journey-copy/copy/copy.en.js'
 
 const PAGE_SIZE = 20
 const STARTED_NOTIFICATIONS = PAGE_SIZE + 1
 const CREATED_AT_ASCENDING_SORT = 'createdAt,asc'
 const DISPLAY_DAY = /^\d{1,2} \w{3} \d{4}$/
 
-const { notificationActions, journeyStrip } = sharedCopy
+const { journeyStrip } = sharedCopy
+const { notificationActions } = journeyEn
 
 const cardOf = (page, reference) =>
   page.locator('.govuk-summary-card').filter({

@@ -1,3 +1,4 @@
+import { journeyCopy } from '../../../journey-copy/journey-copy.js'
 import { hubPath, pagePath } from '../../../../../../../../shared/paths.js'
 import {
   AMEND,
@@ -6,7 +7,6 @@ import {
 } from '../../../../../../../../engine/index.js'
 import {
   CYA_SLUG,
-  sharedCopy,
   TRAIL_START,
   withTrail
 } from '../../../../../../../../shared/kit.js'
@@ -16,7 +16,7 @@ import { copy as en } from '../../copy/copy.en.js'
 import { copy as cy } from '../../copy/copy.cy.js'
 
 export const rowActions = (journey) => {
-  const labels = sharedCopy.notificationActions
+  const labels = journeyCopy.notificationActions
   const rowLabels = copyFor({ en, cy }).actions
   const copyAction = {
     text: labels.copy.text,

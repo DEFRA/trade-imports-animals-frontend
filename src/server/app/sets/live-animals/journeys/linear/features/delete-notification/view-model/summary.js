@@ -1,7 +1,7 @@
+import { journeyCopy } from '../../journey-copy/journey-copy.js'
 import * as countries from '../../../../../../../services/countries/index.js'
 import { isBlank } from '../../../../../../../lib/answered.js'
 import { copyFor } from '../../../../../../../shared/copy.js'
-import { sharedCopy } from '../../../../../../../shared/kit.js'
 import { groupedTotalOfLines, linesOf } from '../../commodities/lines.js'
 import { commoditySummaryLabel } from '../../commodities/view-model/selected-commodity-rows.js'
 import { copy as en } from '../copy/copy.en.js'
@@ -11,7 +11,7 @@ const copy = copyFor({ en, cy })
 
 const row = (key, value) => ({
   key: { text: key },
-  value: { text: isBlank(value) ? sharedCopy.notApplicable : String(value) }
+  value: { text: isBlank(value) ? journeyCopy.notApplicable : String(value) }
 })
 
 export const deleteSummaryRows = async (journey, answers, evaluation) => {

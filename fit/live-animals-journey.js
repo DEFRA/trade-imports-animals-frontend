@@ -8,6 +8,7 @@ import {
 import { COUNTRY_LABELS } from '../src/server/app/services/countries/stub.js'
 import { PORTS } from '../src/server/app/services/ports/stub.js'
 import { copy as sharedAppCopy } from '../src/server/app/shared/copy.en.js'
+import { copy as journeyCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/journey-copy/copy/copy.en.js'
 import {
   BISON_BISON_ROW,
   BOS_TAURUS_ROW,
@@ -25,17 +26,15 @@ import {
 } from '../src/server/app/sets/live-animals/journeys/linear/features/commodities/search/test-support.js'
 import { commodityLabel } from '../src/server/app/sets/live-animals/journeys/linear/features/commodities/commodity-label.js'
 import { SET_BASE } from '../src/server/app/sets/live-animals/set.js'
+import { STUB_BOOK } from '../src/server/app/services/address-book/stub/index.js'
 import {
-  chooseMeansOfTransport,
   chooseTypeAheadOption,
   errorSummary,
   JOURNEY_FORM_SELECTOR,
   journeyFormOf,
   openDatePicker,
-  partyPickerName,
   saveAndContinue,
-  saveAndReturnToHub,
-  setUploadFile
+  saveAndReturnToHub
 } from './page-steps.js'
 import { journeyIdFromPageUnder, urlUnderBaseOf } from './set-journey-urls.js'
 import { copy as additionalDetailsCopy } from '../src/server/app/sets/live-animals/journeys/linear/features/additional-details/copy/copy.en.js'
@@ -62,6 +61,54 @@ export * from './accessibility.js'
 export * from './page-steps.js'
 
 export const BASE = SET_BASE
+
+const stubNameById = new Map(STUB_BOOK.map(({ id, name }) => [id, name]))
+
+/** The name a party shows in the address-book picker: its own name, else the address book's name for its address id. */
+export const partyPickerName = (party) =>
+  party?.name ?? stubNameById.get(party?.addressId)
+
+export const taskRow = (page, title) =>
+  page.getByRole('listitem').filter({
+    has: page.getByText(title, { exact: true })
+  })
+
+export const setUploadFile = (
+  page,
+  filename,
+  bytes,
+  mimeType = 'application/pdf'
+) => {
+  const setFileTimeoutMs = 60_000
+  return page.locator('input[type="file"]').setInputFiles(
+    {
+      name: filename,
+      mimeType,
+      buffer: bytes ?? Buffer.from('%PDF-1.4 test upload')
+    },
+    { timeout: setFileTimeoutMs }
+  )
+}
+
+export const addressesSection = (page, heading) =>
+  page.getByRole('region', { name: heading, exact: true })
+
+export const fillAddressSectionFromSameAs = async (
+  page,
+  { sectionTitle, sameAsLabel, addressName }
+) => {
+  await addressesSection(page, sectionTitle)
+    .getByRole('button', { name: sameAsLabel })
+    .click()
+  await expect(
+    addressesSection(page, sectionTitle).getByText(addressName, { exact: true })
+  ).toBeVisible()
+}
+
+export const MEANS_OF_TRANSPORT_SELECT = 'select#meansOfTransport'
+
+export const chooseMeansOfTransport = (page, meansOfTransport) =>
+  page.locator(MEANS_OF_TRANSPORT_SELECT).selectOption(meansOfTransport)
 
 export const commoditySearchBox = (page) =>
   page.getByLabel(commoditiesCopy.search.searchLabel)
@@ -154,7 +201,7 @@ export const amendFromList = async (page, reference) => {
 export const deleteFromReview = async (page, confirmationTitle) => {
   await page
     .getByRole('button', {
-      name: sharedAppCopy.notificationActions.delete.text,
+      name: journeyCopy.notificationActions.delete.text,
       exact: true
     })
     .click()
@@ -1543,7 +1590,7 @@ export const createAnsweredNotification = async (page) => {
 export const copyNotification = (page, sourceReference) =>
   page
     .getByRole('button', {
-      name: `${sharedAppCopy.notificationActions.copy.text} ${dashboardCopy.actionHidden(sourceReference)}`
+      name: `${journeyCopy.notificationActions.copy.text} ${dashboardCopy.actionHidden(sourceReference)}`
     })
     .click()
 

@@ -1,3 +1,4 @@
+import { copy as journeyEn } from '../journey-copy/copy/copy.en.js'
 import { SET_BASE, SET_ID } from '../../../../set.js'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
@@ -31,7 +32,6 @@ import {
   TRAIL_START,
   withTrail
 } from '../../../../../../shared/kit.js'
-import { copy as sharedEn } from '../../../../../../shared/copy.en.js'
 import { startStubModeServer } from '../../../../../../../common/test-helpers/stub-mode-server.js'
 import { useDefaultSetContext } from '../../../../../../../common/test-helpers/use-default-set-context.js'
 import { CATTLE_CODE } from '../../../../services/commodities/rules.js'
@@ -308,8 +308,8 @@ describe('live animals notification list, queried and started', () => {
 
       expect(ordinary.successBanner).toBeNull()
       expect(deleted.successBanner).toEqual({
-        titleText: sharedEn.notificationActions.delete.successTitle,
-        text: sharedEn.notificationActions.delete.successBody
+        titleText: journeyEn.notificationActions.delete.successTitle,
+        text: journeyEn.notificationActions.delete.successBody
       })
     })
   })

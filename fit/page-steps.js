@@ -1,6 +1,5 @@
 import { expect } from '@playwright/test'
 
-import { STUB_BOOK } from '../src/server/app/services/address-book/stub/index.js'
 import { copy as sharedAppCopy } from '../src/server/app/shared/copy.en.js'
 
 export const FORM_GROUP_ANCESTOR_XPATH =
@@ -83,12 +82,6 @@ export const followErrorLinkToField = async (page, message, field) => {
   const target = typeof field === 'string' ? page.locator('#' + field) : field
   await expect(target).toBeFocused()
 }
-
-const stubNameById = new Map(STUB_BOOK.map(({ id, name }) => [id, name]))
-
-/** The name a party shows in the address-book picker: its own name, else the address book's name for its address id. */
-export const partyPickerName = (party) =>
-  party?.name ?? stubNameById.get(party?.addressId)
 
 const datePickerOf = (page, label) =>
   page.locator('.moj-datepicker', { has: page.getByLabel(label) })
@@ -179,48 +172,6 @@ export const chooseTypeAheadOption = async (
   await expect(option).toBeVisible()
   await option.click()
 }
-
-export const taskRow = (page, title) =>
-  page.getByRole('listitem').filter({
-    has: page.getByText(title, { exact: true })
-  })
-
-export const setUploadFile = (
-  page,
-  filename,
-  bytes,
-  mimeType = 'application/pdf'
-) => {
-  const setFileTimeoutMs = 60_000
-  return page.locator('input[type="file"]').setInputFiles(
-    {
-      name: filename,
-      mimeType,
-      buffer: bytes ?? Buffer.from('%PDF-1.4 test upload')
-    },
-    { timeout: setFileTimeoutMs }
-  )
-}
-
-export const fillAddressSectionFromSameAs = async (
-  page,
-  { sectionTitle, sameAsLabel, addressName }
-) => {
-  await addressesSection(page, sectionTitle)
-    .getByRole('button', { name: sameAsLabel })
-    .click()
-  await expect(
-    addressesSection(page, sectionTitle).getByText(addressName, { exact: true })
-  ).toBeVisible()
-}
-
-export const addressesSection = (page, heading) =>
-  page.getByRole('region', { name: heading, exact: true })
-
-export const MEANS_OF_TRANSPORT_SELECT = 'select#meansOfTransport'
-
-export const chooseMeansOfTransport = (page, meansOfTransport) =>
-  page.locator(MEANS_OF_TRANSPORT_SELECT).selectOption(meansOfTransport)
 
 /**
  * Opens the page's current URL in a new signed-in context with JavaScript

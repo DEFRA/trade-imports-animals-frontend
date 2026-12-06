@@ -1,4 +1,4 @@
-import { copy as sharedCopy } from '../../../../../../../shared/copy.cy.js'
+import { copy as journeyCopy } from '../../journey-copy/copy/copy.cy.js'
 
 const SELECT_A_COUNTRY = 'Dewiswch wlad'
 
@@ -8,7 +8,7 @@ export const copy = {
     title: 'Manylion cyrraedd',
     arrivalDate: {
       label: 'Dyddiad cyrraedd y porthladd mynediad',
-      hint: `Y dyddiad cyrraedd disgwyliedig yn y porthladd mynediad. ${sharedCopy.dateExample}`
+      hint: `Y dyddiad cyrraedd disgwyliedig yn y porthladd mynediad. ${journeyCopy.dateExample}`
     },
     port: {
       label: 'Porthladd mynediad',

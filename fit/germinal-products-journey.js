@@ -14,6 +14,7 @@ import { copy as reviewCopy } from '../src/server/app/sets/germinal-products/jou
 import { copy as amendCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/amend/copy/copy.en.js'
 import { copy as declarationCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/declaration/copy/copy.en.js'
 import { copy as sharedAppCopy } from '../src/server/app/shared/copy.en.js'
+import { copy as journeyCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/journey-copy/copy/copy.en.js'
 import { copy as confirmationCopy } from '../src/server/app/sets/germinal-products/journeys/linear/features/confirmation/copy/copy.en.js'
 import { PARTIES } from '../src/server/app/sets/germinal-products/journeys/linear/features/addresses/parties.js'
 import {
@@ -31,13 +32,8 @@ import {
   formatDateText
 } from '../src/server/app/lib/validate/calendar.js'
 import { PORTS } from '../src/server/app/services/ports/stub.js'
-import {
-  chooseMeansOfTransport,
-  chooseTypeAheadOption,
-  partyPickerName,
-  saveAndContinue,
-  setUploadFile
-} from './page-steps.js'
+import { STUB_BOOK } from '../src/server/app/services/address-book/stub/index.js'
+import { chooseTypeAheadOption, saveAndContinue } from './page-steps.js'
 import { journeyIdFromPageUnder, urlUnderBaseOf } from './set-journey-urls.js'
 import { signIn, signInWithOwnTransporterStore } from './sign-in.js'
 
@@ -61,6 +57,52 @@ export const values = {
 export const france = countriesOrigin.find(({ code }) => code === 'FR')
 
 export const BASE = SET_BASE
+
+const stubNameById = new Map(STUB_BOOK.map(({ id, name }) => [id, name]))
+
+/** The name a party shows in the address-book picker: its own name, else the address book's name for its address id. */
+export const partyPickerName = (party) =>
+  party?.name ?? stubNameById.get(party?.addressId)
+
+export const taskRow = (page, title) =>
+  page.getByRole('listitem').filter({
+    has: page.getByText(title, { exact: true })
+  })
+
+export const setUploadFile = (
+  page,
+  filename,
+  bytes,
+  mimeType = 'application/pdf'
+) => {
+  const setFileTimeoutMs = 60_000
+  return page.locator('input[type="file"]').setInputFiles(
+    {
+      name: filename,
+      mimeType,
+      buffer: bytes ?? Buffer.from('%PDF-1.4 test upload')
+    },
+    { timeout: setFileTimeoutMs }
+  )
+}
+
+export const addressesSection = (page, heading) =>
+  page.getByRole('region', { name: heading, exact: true })
+
+export const fillAddressSectionFromSameAs = async (
+  page,
+  { sectionTitle, sameAsLabel, addressName }
+) => {
+  await addressesSection(page, sectionTitle)
+    .getByRole('button', { name: sameAsLabel })
+    .click()
+  await expect(
+    addressesSection(page, sectionTitle).getByText(addressName, { exact: true })
+  ).toBeVisible()
+}
+
+export const chooseMeansOfTransport = (page, meansOfTransport) =>
+  page.locator('select#meansOfTransport').selectOption(meansOfTransport)
 
 export const commoditySearchBox = (page) =>
   page.getByLabel(commoditiesCopy.search.searchLabel)
@@ -523,7 +565,7 @@ export const expectNotificationListOpen = async (page) => {
 export const copyFromList = (page, sourceReference) =>
   page
     .getByRole('button', {
-      name: `${sharedAppCopy.notificationActions.copy.text} ${dashboardCopy.actionHidden(sourceReference)}`
+      name: `${journeyCopy.notificationActions.copy.text} ${dashboardCopy.actionHidden(sourceReference)}`
     })
     .click()
 

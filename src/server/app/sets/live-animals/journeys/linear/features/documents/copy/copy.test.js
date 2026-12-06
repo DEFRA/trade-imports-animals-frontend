@@ -1,3 +1,5 @@
+import { copy as journeyCy } from '../../journey-copy/copy/copy.cy.js'
+import { copy as journeyEn } from '../../journey-copy/copy/copy.en.js'
 import { SET_ID } from '../../../../../set.js'
 import { describe, expect, it } from 'vitest'
 
@@ -18,8 +20,6 @@ import {
 import { REFERENCE_MAX_LENGTH } from '../../../../../../../services/document-uploads/claim-contract.js'
 import { copy } from './copy.en.js'
 import { copy as copyCy } from './copy.cy.js'
-import { copy as sharedEn } from '../../../../../../../shared/copy.en.js'
-import { copy as sharedCy } from '../../../../../../../shared/copy.cy.js'
 
 describe('#copy', () => {
   itHoldsCopyAtEveryLeaf(copy, copyCy, ['sample', 'sample'])
@@ -88,8 +88,8 @@ describe('#copy', () => {
   })
 
   it('Should hint the date of issue with the shared date example in both locales', () => {
-    expect(copy.dateOfIssue.hint).toBe(sharedEn.dateExample)
-    expect(copyCy.dateOfIssue.hint).toBe(sharedCy.dateExample)
+    expect(copy.dateOfIssue.hint).toBe(journeyEn.dateExample)
+    expect(copyCy.dateOfIssue.hint).toBe(journeyCy.dateExample)
   })
 
   it('Should state the file size as files smaller than the size it is given', () => {

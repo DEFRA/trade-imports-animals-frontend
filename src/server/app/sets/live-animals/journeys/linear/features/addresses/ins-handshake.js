@@ -1,3 +1,4 @@
+import { journeyCopy } from '../journey-copy/journey-copy.js'
 import crypto from 'node:crypto'
 
 import { insAddAddressUrl } from '../../../../../../../common/helpers/ins-address-book-urls.js'
@@ -6,7 +7,6 @@ import {
   addedAddressBannerCookie,
   addressHandshakeTokensCookie
 } from '../../../../../../engine/persistence/session.js'
-import { sharedCopy } from '../../../../../../shared/kit.js'
 import { fulfilmentIdForParty } from './parties.js'
 
 export const JOURNEY_TYPE = 'gbn-ag'
@@ -68,7 +68,7 @@ export const takeAddedAddressBanner = (request, h) => {
     return null
   }
   h.unstate(addedAddressBannerCookie())
-  const { title, text } = sharedCopy.addressHandshake.addedBanner
+  const { title, text } = journeyCopy.addressHandshake.addedBanner
   return {
     titleText: title,
     text: text(added.name)

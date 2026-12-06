@@ -1,3 +1,4 @@
+import { copy as journeyEn } from '../journey-copy/copy/copy.en.js'
 import { expect, test } from '@playwright/test'
 import {
   DONOR_NAME_OR_ID,
@@ -12,7 +13,6 @@ import {
   withoutJavaScript,
   formSubmittedBy
 } from '../../../../../../../../../fit/germinal-products-journey.js'
-import { copy as sharedCopy } from '../../../../../../shared/copy.en.js'
 import { CHED_TYPE_CODE } from './view-model/view-header.js'
 import { copy as commoditiesCopy } from '../commodities/copy/copy.en.js'
 import { copy as declarationCopy } from '../declaration/copy/copy.en.js'
@@ -122,14 +122,14 @@ test.describe('germinal view of a submitted notification', () => {
       ).toHaveAttribute('href', notificationUrl(reference, 'amend'))
       const { submitButtons } = await formSubmittedBy(
         plainPage.getByRole('button', {
-          name: sharedCopy.notificationActions.copy.text,
+          name: journeyEn.notificationActions.copy.text,
           exact: true
         })
       )
       await expect(submitButtons).toHaveCount(1)
       await expect(
         plainPage.getByRole('button', {
-          name: sharedCopy.notificationActions.delete.text,
+          name: journeyEn.notificationActions.delete.text,
           exact: true
         })
       ).toHaveAttribute('href', notificationUrl(reference, 'delete'))

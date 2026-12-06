@@ -1,3 +1,4 @@
+import { copy as journeyEn } from '../journey-copy/copy/copy.en.js'
 import { expect, test } from '@playwright/test'
 import {
   expectActionSummary,
@@ -14,7 +15,7 @@ const openDeletePage = async (page, reference) => {
   await openNotificationView(page, reference)
   await page
     .getByRole('button', {
-      name: sharedCopy.notificationActions.delete.text,
+      name: journeyEn.notificationActions.delete.text,
       exact: true
     })
     .click()

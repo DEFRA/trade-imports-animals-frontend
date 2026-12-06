@@ -1,3 +1,4 @@
+import { copy as journeyEn } from '../../journey-copy/copy/copy.en.js'
 import { expect, test } from '@playwright/test'
 
 import {
@@ -7,7 +8,6 @@ import {
   startNotification,
   unlockSections
 } from '../../../../../../../../../../fit/live-animals-journey.js'
-import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
 import { STUB_BOOK } from '../../../../../../../services/address-book/stub/index.js'
 import { SESSION_COOKIE_NAMES } from '../../../config.js'
 import { consignor } from '../../../../../obligations/index.js'
@@ -43,7 +43,7 @@ test('the added address banner on the Consignment addresses page is still shown 
   page
 }) => {
   const added = STUB_BOOK.find((record) => record.roles.includes('CONSIGNOR'))
-  const { title, text } = sharedCopy.addressHandshake.addedBanner
+  const { title, text } = journeyEn.addressHandshake.addedBanner
   const addressesHeading = page.getByRole('heading', { name: copy.page.title })
   const addedBanner = page.getByRole('alert', { name: title })
   await page.clock.install()

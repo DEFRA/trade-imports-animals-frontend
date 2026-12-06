@@ -1,3 +1,4 @@
+import { journeyCopy } from '../journey-copy/journey-copy.js'
 import { journeyLogArguments } from '../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import {
   createPath,
@@ -57,7 +58,7 @@ const deletionBannerFor = (query) => {
   if (query?.deleted !== '1') {
     return null
   }
-  const { successTitle, successBody } = sharedCopy.notificationActions.delete
+  const { successTitle, successBody } = journeyCopy.notificationActions.delete
   return { titleText: successTitle, text: successBody }
 }
 

@@ -1,4 +1,4 @@
-import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
+import { copy as journeyCopy } from '../../journey-copy/copy/copy.en.js'
 
 const addAnother = 'Save and add another'
 
@@ -46,7 +46,7 @@ export const copy = {
   },
   dateOfIssue: {
     label: 'Date of issue',
-    hint: sharedCopy.dateExample
+    hint: journeyCopy.dateExample
   },
   file: {
     label: 'Attachment',

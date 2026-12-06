@@ -1,4 +1,4 @@
-import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
+import { copy as journeyCopy } from '../../journey-copy/copy/copy.en.js'
 
 const SELECT_ONE = 'Select one'
 
@@ -55,7 +55,7 @@ export const copy = {
   },
   date: {
     label: 'Exit date',
-    hint: sharedCopy.dateExample
+    hint: journeyCopy.dateExample
   },
   errors: {
     purposeRequired: 'Select a purpose in the internal market',

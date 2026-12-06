@@ -1,3 +1,4 @@
+import { copy as journeyEn } from '../../journey-copy/copy/copy.en.js'
 import { expect, test } from '@playwright/test'
 import {
   BASE,
@@ -332,7 +333,7 @@ test.describe('transporter list page', () => {
         addressSummary(record.address)
       )
       await expect(row.getByRole('cell').nth(3)).toHaveText(
-        record.approvalNumber ?? sharedCopy.notApplicable
+        record.approvalNumber ?? journeyEn.notApplicable
       )
       await expect(row.getByRole('cell').nth(4)).toHaveText(
         copy.transporters.types[record.type]

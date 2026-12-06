@@ -1,4 +1,4 @@
-import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
+import { copy as journeyCopy } from '../../journey-copy/copy/copy.en.js'
 
 const SELECT_A_COUNTRY = 'Select a country'
 
@@ -7,7 +7,7 @@ export const copy = {
     title: 'Arrival details',
     arrivalDate: {
       label: 'Arrival date at port of entry',
-      hint: `The expected date of arrival at the port of entry. ${sharedCopy.dateExample}`
+      hint: `The expected date of arrival at the port of entry. ${journeyCopy.dateExample}`
     },
     port: {
       label: 'Port of entry',

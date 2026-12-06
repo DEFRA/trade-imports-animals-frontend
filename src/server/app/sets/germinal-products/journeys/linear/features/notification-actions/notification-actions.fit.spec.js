@@ -1,3 +1,4 @@
+import { copy as journeyEn } from '../journey-copy/copy/copy.en.js'
 import { expect, test } from '@playwright/test'
 import {
   BASE,
@@ -14,7 +15,6 @@ import {
   formSubmittedBy
 } from '../../../../../../../../../fit/germinal-products-journey.js'
 import { copy as stripLabelCopy } from '../../flow/strip-label/copy/copy.en.js'
-import { copy as sharedCopy } from '../../../../../../shared/copy.en.js'
 import { copy as commoditiesCopy } from '../commodities/copy/copy.en.js'
 import { copy as hubCopy } from '../hub/copy/copy.en.js'
 import { copy as reviewCopy } from '../check-answers/copy/copy.en.js'
@@ -23,7 +23,7 @@ const CHILLED = commoditiesCopy.consignmentDetails.temperature.options.chilled
 
 const copyAsNewButton = (page) =>
   page.getByRole('button', {
-    name: sharedCopy.notificationActions.copy.text,
+    name: journeyEn.notificationActions.copy.text,
     exact: true
   })
 
@@ -106,7 +106,7 @@ test.describe('germinal notification-actions feature', () => {
       exact: true
     })
     const remove = page.getByRole('button', {
-      name: sharedCopy.notificationActions.delete.text,
+      name: journeyEn.notificationActions.delete.text,
       exact: true
     })
 
@@ -134,7 +134,7 @@ test.describe('germinal notification-actions feature', () => {
       .filter({ hasText: 'GBN-AG-' })
       .count()
     const listCopyButton = page
-      .getByRole('button', { name: sharedCopy.notificationActions.copy.text })
+      .getByRole('button', { name: journeyEn.notificationActions.copy.text })
       .first()
     await page
       .locator('form')

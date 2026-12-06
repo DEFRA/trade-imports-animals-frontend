@@ -1,3 +1,4 @@
+import { copy as journeyEn } from '../journey-copy/copy/copy.en.js'
 import { useGerminalProductsSet } from '../../../../test-support.js'
 import { SET_BASE, SET_ID } from '../../../../set.js'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -32,7 +33,6 @@ import {
   TRAIL_START,
   withTrail
 } from '../../../../../../shared/kit.js'
-import { copy as sharedEn } from '../../../../../../shared/copy.en.js'
 
 import { routes } from './controller.js'
 
@@ -306,8 +306,8 @@ describe('germinal products dashboard, queried and started', () => {
 
       expect(ordinary.successBanner).toBeNull()
       expect(deleted.successBanner).toEqual({
-        titleText: sharedEn.notificationActions.delete.successTitle,
-        text: sharedEn.notificationActions.delete.successBody
+        titleText: journeyEn.notificationActions.delete.successTitle,
+        text: journeyEn.notificationActions.delete.successBody
       })
     })
   })

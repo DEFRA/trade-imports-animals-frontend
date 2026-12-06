@@ -1,5 +1,5 @@
+import { copy as journeyCopy } from '../../../journey-copy/copy/copy.cy.js'
 // MACHINE-DRAFT Welsh — not reviewed by a translator. Do not ship user-facing without Welsh Language Standards sign-off.
-import { copy as sharedCopy } from '../../../../../../../../shared/copy.cy.js'
 
 export const copy = {
   caption: 'Cyfeiriadau',
@@ -27,6 +27,6 @@ export const copy = {
   },
   selectRowPrefix: 'Dewis',
   view: 'Gweld',
-  addNewAddress: sharedCopy.addressHandshake.addNewAddress,
-  handshakeErrors: sharedCopy.addressHandshake.errors
+  addNewAddress: journeyCopy.addressHandshake.addNewAddress,
+  handshakeErrors: journeyCopy.addressHandshake.errors
 }

@@ -1,6 +1,7 @@
+import { journeyCopy } from '../../journey-copy/journey-copy.js'
 import { SUBMITTED } from '../../../../../../../engine/index.js'
 import { pagePath } from '../../../../../../../shared/paths.js'
-import { journeyStrip, sharedCopy } from '../../../../../../../shared/kit.js'
+import { journeyStrip } from '../../../../../../../shared/kit.js'
 import { copyFor } from '../../../../../../../shared/copy.js'
 import { notificationActionSlugs } from '../../notification-actions/notification-action-slugs.js'
 import { formatMomentAsLongDay } from '../../../../../../../lib/validate/index.js'
@@ -18,7 +19,7 @@ export const CHED_TYPE_CODE = 'C640'
  * @returns {object} the button's text, delete page and warning style.
  */
 export const deleteButtonFor = (journey) => ({
-  text: sharedCopy.notificationActions.delete.text,
+  text: journeyCopy.notificationActions.delete.text,
   href: pagePath(journey.journeyId, notificationActionSlugs.delete),
   classes: 'govuk-button--warning'
 })
@@ -70,7 +71,7 @@ export const viewHeader = (journey) => {
         href: pagePath(journey.journeyId, notificationActionSlugs.amend)
       },
       copy: {
-        text: sharedCopy.notificationActions.copy.text,
+        text: journeyCopy.notificationActions.copy.text,
         postAction: pagePath(journey.journeyId, notificationActionSlugs.copy),
         classes: 'govuk-button--secondary'
       },

@@ -1,6 +1,6 @@
+import { journeyCopy } from '../journey-copy/journey-copy.js'
 import { exactTotalOf } from './count-total.js'
 import { isBlank } from '../../../../../../lib/answered.js'
-import { sharedCopy } from '../../../../../../shared/kit.js'
 import * as countries from '../../../../../../services/countries/index.js'
 import { linesOf } from './lines.js'
 import { commoditySummaryLabel } from './view-model/selected-commodity-rows.js'
@@ -18,7 +18,7 @@ export const totalOfLineField = (lines, field) =>
 
 const summaryRow = (key, value) => ({
   key: { text: key },
-  value: { text: isBlank(value) ? sharedCopy.notApplicable : String(value) }
+  value: { text: isBlank(value) ? journeyCopy.notApplicable : String(value) }
 })
 
 /**

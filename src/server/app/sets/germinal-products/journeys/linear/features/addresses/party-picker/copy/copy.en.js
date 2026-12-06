@@ -1,4 +1,4 @@
-import { copy as sharedCopy } from '../../../../../../../../shared/copy.en.js'
+import { copy as journeyCopy } from '../../../journey-copy/copy/copy.en.js'
 
 export const copy = {
   caption: 'Addresses',
@@ -25,6 +25,6 @@ export const copy = {
   },
   selectRowPrefix: 'Select',
   view: 'View',
-  addNewAddress: sharedCopy.addressHandshake.addNewAddress,
-  handshakeErrors: sharedCopy.addressHandshake.errors
+  addNewAddress: journeyCopy.addressHandshake.addNewAddress,
+  handshakeErrors: journeyCopy.addressHandshake.errors
 }

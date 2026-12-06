@@ -1,3 +1,4 @@
+import { copy as journeyEn } from '../journey-copy/copy/copy.en.js'
 import {
   BASE,
   answerOriginDetails,
@@ -327,7 +328,7 @@ test.describe('origin region of origin code and internal reference', () => {
 
     await openNotificationView(page)
     await expect(regionCodeOnReview(page)).toContainText(
-      sharedCopy.notApplicable
+      journeyEn.notApplicable
     )
 
     await page.goto(originUrl)
