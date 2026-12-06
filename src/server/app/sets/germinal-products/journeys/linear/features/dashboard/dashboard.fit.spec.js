@@ -157,7 +157,7 @@ test.describe('germinal products list cards', () => {
     await expectCard(page, reference, {
       status: journeyStrip.draft,
       actions: [
-        notificationActions.resume.text,
+        copy.actions.resume,
         notificationActions.copy.text,
         notificationActions.delete.text
       ]
@@ -174,8 +174,8 @@ test.describe('germinal products list cards', () => {
     await expectCard(page, reference, {
       status: journeyStrip.submitted,
       actions: [
-        notificationActions.view.text,
-        notificationActions.amend.text,
+        copy.actions.view,
+        copy.actions.amend,
         notificationActions.copy.text,
         notificationActions.delete.text
       ]
@@ -196,9 +196,9 @@ test.describe('germinal products list cards', () => {
     await expectCard(page, reference, {
       status: journeyStrip.amend,
       actions: [
-        notificationActions.resume.text,
+        copy.actions.resume,
         notificationActions.copy.text,
-        notificationActions.cancelAmend.text,
+        copy.actions.cancelAmend,
         notificationActions.delete.text
       ]
     })

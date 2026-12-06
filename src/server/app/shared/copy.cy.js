@@ -50,18 +50,6 @@ export const copy = {
     body: 'Cafodd yr hysbysiad hwn ei ddiweddaru ers i chi ei agor. Adolygwch y manylion a rhowch gynnig arall arni.'
   },
   notificationActions: {
-    view: {
-      text: 'Gweld'
-    },
-    amend: {
-      text: 'Diwygio'
-    },
-    resume: {
-      text: 'Ailddechrau'
-    },
-    cancelAmend: {
-      text: 'Canslo diwygiad'
-    },
     copy: {
       text: 'Copïo fel un newydd'
     },
@@ -70,12 +58,6 @@ export const copy = {
       successTitle: "Hysbysiad wedi'i ddileu",
       successBody: "Mae'r hysbysiad wedi cael ei ddileu."
     }
-  },
-  notificationSort: {
-    arrivalNewest: 'Cyrraedd (mwyaf newydd i’r hynaf)',
-    arrivalOldest: 'Cyrraedd (hynaf i’r mwyaf newydd)',
-    createdNewest: 'Dyddiad creu (mwyaf newydd i’r hynaf)',
-    createdOldest: 'Dyddiad creu (hynaf i’r mwyaf newydd)'
   },
   saveActions: {
     saveAndContinue: 'Cadw a pharhau',

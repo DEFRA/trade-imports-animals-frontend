@@ -10,10 +10,14 @@ import {
   TRAIL_START,
   withTrail
 } from '../../../../../../../../shared/kit.js'
+import { copyFor } from '../../../../../../../../shared/copy.js'
 import { notificationActionSlugs } from '../../../notification-actions/notification-action-slugs.js'
+import { copy as en } from '../../copy/copy.en.js'
+import { copy as cy } from '../../copy/copy.cy.js'
 
 export const rowActions = (journey) => {
   const labels = sharedCopy.notificationActions
+  const rowLabels = copyFor({ en, cy }).actions
   const copyAction = {
     text: labels.copy.text,
     postAction: pagePath(journey.journeyId, notificationActionSlugs.copy),
@@ -27,13 +31,13 @@ export const rowActions = (journey) => {
   if (journey.status === SUBMITTED) {
     return [
       {
-        text: labels.view.text,
+        text: rowLabels.view,
         href: withTrail(pagePath(journey.journeyId, CYA_SLUG), [
           TRAIL_START.dashboard
         ])
       },
       {
-        text: labels.amend.text,
+        text: rowLabels.amend,
         href: pagePath(journey.journeyId, notificationActionSlugs.amend)
       },
       copyAction,
@@ -43,7 +47,7 @@ export const rowActions = (journey) => {
   if (journey.status === DRAFT) {
     return [
       {
-        text: labels.resume.text,
+        text: rowLabels.resume,
         href: hubPath(journey.journeyId)
       },
       copyAction,
@@ -53,12 +57,12 @@ export const rowActions = (journey) => {
   if (journey.status === AMEND) {
     return [
       {
-        text: labels.resume.text,
+        text: rowLabels.resume,
         href: hubPath(journey.journeyId)
       },
       copyAction,
       {
-        text: labels.cancelAmend.text,
+        text: rowLabels.cancelAmend,
         href: pagePath(journey.journeyId, notificationActionSlugs.cancelAmend)
       },
       deleteAction

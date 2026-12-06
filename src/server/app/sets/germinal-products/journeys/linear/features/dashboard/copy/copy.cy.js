@@ -26,7 +26,13 @@ export const copy = {
   },
   sort: {
     label: 'Trefnu yn ôl',
-    update: 'Diweddaru’r drefn'
+    update: 'Diweddaru’r drefn',
+    options: {
+      arrivalNewest: 'Cyrraedd (mwyaf newydd i’r hynaf)',
+      arrivalOldest: 'Cyrraedd (hynaf i’r mwyaf newydd)',
+      createdNewest: 'Dyddiad creu (mwyaf newydd i’r hynaf)',
+      createdOldest: 'Dyddiad creu (hynaf i’r mwyaf newydd)'
+    }
   },
   pagination: {
     previous: 'Blaenorol',
@@ -40,6 +46,12 @@ export const copy = {
     }
   },
   notSubmitted: 'Heb ei gyflwyno',
+  actions: {
+    view: 'Gweld',
+    amend: 'Diwygio',
+    resume: 'Ailddechrau',
+    cancelAmend: 'Canslo diwygiad'
+  },
   actionHidden: (reference) => `hysbysiad ${reference}`,
   emptyText: 'Nid ydych wedi dechrau unrhyw hysbysiadau yn y sesiwn hon.'
 }
