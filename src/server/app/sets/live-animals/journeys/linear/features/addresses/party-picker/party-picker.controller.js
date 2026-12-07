@@ -21,7 +21,7 @@ import { copy as cy } from '../copy/copy.cy.js'
 import { isSearchAction } from './request-params.js'
 import { answerFor, chosenPartyFor } from './selection.js'
 import { pickerViewModel } from './view-model/index.js'
-import { ADDRESSES_A_PAGE } from './view-model/pagination.js'
+import { ADDRESSES_A_PAGE } from './view-model/page-size.js'
 import {
   FIRST_PAGE,
   pageAskedForLoggingInvalid,

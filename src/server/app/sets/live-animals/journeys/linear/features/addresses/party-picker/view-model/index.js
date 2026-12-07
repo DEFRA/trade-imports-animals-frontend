@@ -5,7 +5,7 @@ import {
   pageCountOf,
   paginationLinks
 } from '../../../../../../../../shared/paging.js'
-import { ADDRESSES_A_PAGE } from './pagination.js'
+import { ADDRESSES_A_PAGE } from './page-size.js'
 import { resultsHref } from './results-href.js'
 import { pickerTableRows } from './table-rows.js'
 
