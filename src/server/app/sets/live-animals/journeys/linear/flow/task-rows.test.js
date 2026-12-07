@@ -3,7 +3,7 @@ import { SET_ID } from '../../../set.js'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import { dispatchPages } from '../features/index.js'
-import { completeNotification } from '../../../../../engine/test-support.js'
+import { completeNotification } from '../../../test-support.js'
 import { makeScope } from '../../../../../engine/index.js'
 import { evaluateAnswers } from '../../../../../bridge/evaluation.js'
 import {

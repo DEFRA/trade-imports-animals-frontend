@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs'
 import Crumb from '@hapi/crumb'
 import Hapi from '@hapi/hapi'
 import { afterEach, beforeAll, beforeEach, expect, vi } from 'vitest'
@@ -372,42 +371,6 @@ export const driveHandler = async (handler, options = {}) => {
     logger: request.logger
   }
 }
-
-const happyPathValues = JSON.parse(
-  readFileSync(
-    new URL(
-      '../sets/live-animals/journeys/linear/flow/fixtures/happy-path.json',
-      import.meta.url
-    )
-  )
-).values
-
-/** A complete notification, a fresh copy of the happy-path fixture. */
-export const completeNotification = () => structuredClone(happyPathValues)
-
-export const itahcAnswers = () => ({
-  documents: [
-    {
-      accompanyingDocumentType: 'ITAHC',
-      accompanyingDocumentAttachmentType: 'PDF',
-      accompanyingDocumentReference: 'GBHC1234567890',
-      accompanyingDocumentDateOfIssue: { day: '12', month: '12', year: '2025' }
-    }
-  ]
-})
-
-/** A commodity line with commodityCode and speciesLatinName, plus any further fields. */
-export const commodityLine = ({
-  commodityCode = '0102',
-  speciesLatinName = 'Bos taurus',
-  ...fields
-} = {}) => ({ commodityCode, speciesLatinName, ...fields })
-
-/** A commodity line with every required field answered. */
-export const completeCommodityLine = (overrides = {}) => ({
-  ...completeNotification().commodityLines[0],
-  ...overrides
-})
 
 /** Configures the records and session stubs, creates a journey and returns what
  * the purge tests drive it with: `seed` stores answers, `durable` reads them

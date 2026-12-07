@@ -20,11 +20,11 @@ import { session as sessionStub } from '../../../../../../services/persistence/s
 import {
   amendmentOpened,
   driveHandler,
-  itahcAnswers,
   journeyRequest,
   postHandlerOf,
   stubH
 } from '../../../../../../engine/test-support.js'
+import { itahcAnswers } from '../../../../test-support.js'
 import * as declaration from '../declaration/controller.js'
 import * as cancelAmend from '../cancel-amend/controller.js'
 import {

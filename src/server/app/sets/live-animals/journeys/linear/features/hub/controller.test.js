@@ -2,12 +2,12 @@ import { SET_BASE, SET_ID } from '../../../../set.js'
 import { describe, expect, it } from 'vitest'
 
 import {
-  completeNotification,
   driveHandler,
   useStubbedJourney
 } from '../../../../../../engine/test-support.js'
 import { dispatchPages } from '../index.js'
 import {
+  completeNotification,
   seedFromFranceWithCommodityLineOfAnimals,
   seedFromFranceWithOneEarTaggedCattle,
   withOriginSaved

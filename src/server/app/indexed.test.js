@@ -4,7 +4,7 @@ import { makeScope } from './engine/index.js'
 import {
   completeCommodityLine,
   completeNotification
-} from './engine/test-support.js'
+} from './sets/live-animals/test-support.js'
 import { evaluateAnswers } from './bridge/evaluation.js'
 import { FULFILLED, IN_PROGRESS, OPTIONAL } from './bridge/status/index.js'
 import {

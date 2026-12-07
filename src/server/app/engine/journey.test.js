@@ -33,11 +33,11 @@ import {
   authenticatedCredentials,
   backendJourneyId,
   backendNotification as backendNotificationOfCategory,
-  completeNotification,
   expectOneLogged,
   journeyRequest,
   recordingH
 } from './test-support.js'
+import { completeNotification } from '../sets/live-animals/test-support.js'
 import { obligationSet } from '../model/obligations/manifest.js'
 
 const { countryOfOrigin, carriedOnCopy } = obligationSet()

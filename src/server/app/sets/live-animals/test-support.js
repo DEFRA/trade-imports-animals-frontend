@@ -1,9 +1,39 @@
-import { commodityLine } from '../../engine/test-support.js'
+import { readFileSync } from 'node:fs'
 import {
   BOS_TAURUS_ROW,
   FELIS_CATUS_ROW,
   lineOf
 } from './journeys/linear/features/commodities/search/test-support.js'
+
+const happyPathValues = JSON.parse(
+  readFileSync(
+    new URL('./journeys/linear/flow/fixtures/happy-path.json', import.meta.url)
+  )
+).values
+
+export const completeNotification = () => structuredClone(happyPathValues)
+
+export const itahcAnswers = () => ({
+  documents: [
+    {
+      accompanyingDocumentType: 'ITAHC',
+      accompanyingDocumentAttachmentType: 'PDF',
+      accompanyingDocumentReference: 'GBHC1234567890',
+      accompanyingDocumentDateOfIssue: { day: '12', month: '12', year: '2025' }
+    }
+  ]
+})
+
+export const commodityLine = ({
+  commodityCode = '0102',
+  speciesLatinName = 'Bos taurus',
+  ...fields
+} = {}) => ({ commodityCode, speciesLatinName, ...fields })
+
+export const completeCommodityLine = (overrides = {}) => ({
+  ...completeNotification().commodityLines[0],
+  ...overrides
+})
 
 export const originSaved = { countryOfOrigin: 'FR' }
 

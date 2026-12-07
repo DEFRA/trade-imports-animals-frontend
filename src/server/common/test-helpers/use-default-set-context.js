@@ -1,7 +1,7 @@
 import { beforeEach } from 'vitest'
 
 import { enterSetContext } from '../../app/shared/set-context.js'
-import { SET_ID } from '../../app/sets/live-animals/set.js'
+import { SET_ID } from '../../../../test/fixtures/index.js'
 
 export const useDefaultSetContext = () => {
   beforeEach(() => {
