@@ -1,9 +1,9 @@
+import { REVIEW_SLUG } from '../check-answers/page.js'
 import { useGerminalProductsSet } from '../../../../test-support.js'
 import { SET_ID } from '../../../../set.js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { dashboardPath, pagePath } from '../../../../../../shared/paths.js'
-import { CYA_SLUG } from '../../../../../../shared/kit.js'
 import {
   AMEND,
   configureRecords,
@@ -56,9 +56,9 @@ describe('amend routes', () => {
     expect(response.context).toMatchObject({
       pageTitle: 'Amend this notification?',
       heading: 'Amend this notification?',
-      backLink: pagePath(journeyId, CYA_SLUG),
+      backLink: pagePath(journeyId, REVIEW_SLUG),
       confirmAction: pagePath(journeyId, 'amend'),
-      goBackHref: pagePath(journeyId, CYA_SLUG)
+      goBackHref: pagePath(journeyId, REVIEW_SLUG)
     })
     expect(response.context.copy.question).toBe(
       'Confirm that you want to amend this notification.'
@@ -72,7 +72,7 @@ describe('amend routes', () => {
     const response = await post(journeyRequest(journeyId), stubH())
 
     expect(response).toEqual({
-      redirect: `${pagePath(journeyId, CYA_SLUG)}?from=dashboard`
+      redirect: `${pagePath(journeyId, REVIEW_SLUG)}?from=dashboard`
     })
     expect((await records.load({ journeyId })).status).toBe(AMEND)
   })

@@ -38,6 +38,7 @@ export const journeyLayout = () => configured().layout
 export const journeyEntryPage = () => configured().entryPage ?? unconfigured()
 export const journeyActionSlugs = () =>
   configured().actionSlugs ?? unconfigured()
+export const journeyReviewSlug = () => configured().reviewSlug ?? unconfigured()
 export const journeyStripLabel = () => configured().stripLabel?.()
 export const journeySectionCaption = (pageId) =>
   configured().sectionCaption?.(pageId)

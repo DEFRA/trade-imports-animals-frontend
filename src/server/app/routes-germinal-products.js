@@ -5,6 +5,7 @@ import {
 import { featureEvaluationBindings } from './sets/germinal-products/journeys/linear/features/evaluation.js'
 import { originPage } from './sets/germinal-products/journeys/linear/features/origin/page.js'
 import { notificationActionSlugs } from './sets/germinal-products/journeys/linear/features/notification-actions/notification-action-slugs.js'
+import { REVIEW_SLUG } from './sets/germinal-products/journeys/linear/features/check-answers/page.js'
 import {
   FLOW_ONLY_KEYS,
   sections
@@ -37,6 +38,7 @@ export const germinalProducts = buildSetPlugin({
     flowOnlyKeys: FLOW_ONLY_KEYS,
     entryPage: originPage,
     actionSlugs: notificationActionSlugs,
+    reviewSlug: REVIEW_SLUG,
     layout: LAYOUT,
     sectionCaption: sectionCaptionOf
   },

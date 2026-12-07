@@ -1,3 +1,4 @@
+import { REVIEW_SLUG } from '../check-answers/page.js'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -12,7 +13,7 @@ import {
 import { SET_ID } from '../../../../set.js'
 import { dispatchPages } from '../index.js'
 import { pagePath } from '../../../../../../shared/paths.js'
-import { CYA_SLUG, withTrail } from '../../../../../../shared/kit.js'
+import { withTrail } from '../../../../../../shared/kit.js'
 import { TRAIL_START } from '../../../../../../shared/trail.js'
 
 import { addressesPage } from '../addresses/page.js'
@@ -178,7 +179,7 @@ describe('GET cph-number — the stored number back in its parts', () => {
 describe('cph-number — Back and Save and continue always answer the consignment addresses page', () => {
   useStubbedJourney(SET_ID, dispatchPages)
 
-  const fromReview = { from: CYA_SLUG }
+  const fromReview = { from: REVIEW_SLUG }
 
   describe('Back', () => {
     it('Should go to the consignment addresses page with no trail, reached from the section add link', async () => {
@@ -205,7 +206,7 @@ describe('cph-number — Back and Save and continue always answer the consignmen
       const result = await driveWithQuery(getCph, { query: fromReview })
       expectBackLinkIsPath(
         result,
-        withTrail(pagePath(result.journeyId, addressesPage.slug), [CYA_SLUG])
+        withTrail(pagePath(result.journeyId, addressesPage.slug), [REVIEW_SLUG])
       )
     })
   })
@@ -237,7 +238,7 @@ describe('cph-number — Back and Save and continue always answer the consignmen
       })
       expect(result.response).toEqual({
         redirect: withTrail(pagePath(result.journeyId, addressesPage.slug), [
-          CYA_SLUG
+          REVIEW_SLUG
         ])
       })
     })

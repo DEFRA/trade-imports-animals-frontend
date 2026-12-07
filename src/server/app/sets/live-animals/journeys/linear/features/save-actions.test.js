@@ -1,3 +1,4 @@
+import { REVIEW_SLUG } from './check-answers/page.js'
 import { SET_ID } from '../../../set.js'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
@@ -16,12 +17,7 @@ import { records as recordsStub } from '../../../../../services/persistence/reco
 import { session as sessionStub } from '../../../../../services/persistence/session/stub.js'
 import { seedFromFranceWithCommodityLineOfAnimals } from '../../../test-support.js'
 import { dispatchPages } from './index.js'
-import {
-  base,
-  CYA_SLUG,
-  hubExitTarget,
-  withTrail
-} from '../../../../../shared/kit.js'
+import { base, hubExitTarget, withTrail } from '../../../../../shared/kit.js'
 
 import * as importReason from './import-reason/controller.js'
 import * as consignmentDetails from './commodities/consignment-details/consignment-details.controller.js'
@@ -154,7 +150,7 @@ describe('save actions — hub exit semantics', () => {
       }
     )
     expect(response).toEqual({
-      redirect: detailsAfterImportReason(journeyId, CYA_SLUG)
+      redirect: detailsAfterImportReason(journeyId, REVIEW_SLUG)
     })
   })
 
@@ -264,7 +260,7 @@ describe('save actions — while amending', () => {
     const fromOverview = await postAmending([])
 
     expect(fromChangeLink.response).toEqual({
-      redirect: detailsAfterImportReason(fromChangeLink.journeyId, CYA_SLUG)
+      redirect: detailsAfterImportReason(fromChangeLink.journeyId, REVIEW_SLUG)
     })
     expect(fromOverview.response).toEqual({
       redirect: detailsAfterImportReason(fromOverview.journeyId)

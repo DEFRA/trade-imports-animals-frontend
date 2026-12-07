@@ -1,3 +1,4 @@
+import { REVIEW_SLUG } from '../../check-answers/page.js'
 import { ecsLine } from '../../../../../../../../common/test-helpers/ecs-log-lines.js'
 import { SET_BASE, SET_ID } from '../../../../../set.js'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -28,11 +29,7 @@ import {
   seedFromFranceWithOneEarTaggedCattle,
   withOriginSaved
 } from '../../../../../test-support.js'
-import {
-  CYA_SLUG,
-  TRAIL_START,
-  withTrail
-} from '../../../../../../../shared/kit.js'
+import { TRAIL_START, withTrail } from '../../../../../../../shared/kit.js'
 import { animalIdentificationPage, consignmentDetailsPage } from '../page.js'
 import { lineKey } from '../search/selection/line-key.js'
 
@@ -421,7 +418,7 @@ describe(`${SUITE} — the Selected commodities summary`, () => {
     })
     const h = stubH()
     await getHandler(
-      journeyRequest(journey.journeyId, { query: { from: CYA_SLUG } }),
+      journeyRequest(journey.journeyId, { query: { from: REVIEW_SLUG } }),
       h
     )
     const cards = h.captured.view.context.sections.flatMap(
@@ -430,7 +427,7 @@ describe(`${SUITE} — the Selected commodities summary`, () => {
 
     const expected = withTrail(
       pagePath(journey.journeyId, consignmentDetailsPage.slug),
-      [CYA_SLUG, animalIdentificationPage.slug]
+      [REVIEW_SLUG, animalIdentificationPage.slug]
     )
     expect(cards.map((card) => card.changeCountHref)).toEqual([
       expected,

@@ -1,3 +1,4 @@
+import { REVIEW_SLUG } from '../check-answers/page.js'
 import { SET_ID } from '../../../../set.js'
 import {
   afterEach,
@@ -10,7 +11,6 @@ import {
 } from 'vitest'
 
 import { dashboardPath, pagePath } from '../../../../../../shared/paths.js'
-import { CYA_SLUG } from '../../../../../../shared/kit.js'
 import { assembleFulfilments } from '../../../../../../bridge/assemble-fulfilments.js'
 import { projectAnswers } from '../../../../../../bridge/fulfilments/index.js'
 import { buildDispatch } from '../../../../../../flow/dispatch.js'
@@ -86,7 +86,7 @@ describe('cancel amendment routes', () => {
       pageTitle: 'Are you sure you want to cancel this amendment?',
       heading: 'Are you sure you want to cancel this amendment?',
       cancelAction: pagePath(journeyId, 'cancel-amend'),
-      goBackHref: pagePath(journeyId, CYA_SLUG)
+      goBackHref: pagePath(journeyId, REVIEW_SLUG)
     })
   })
 
@@ -105,7 +105,7 @@ describe('cancel amendment routes', () => {
     const response = await post(journeyRequest(journeyId), stubH())
 
     expect(response).toEqual({
-      redirect: `${pagePath(journeyId, CYA_SLUG)}?cancelled=1`
+      redirect: `${pagePath(journeyId, REVIEW_SLUG)}?cancelled=1`
     })
     const restored = await records.load({ journeyId })
     expect(restored.status).toBe(SUBMITTED)

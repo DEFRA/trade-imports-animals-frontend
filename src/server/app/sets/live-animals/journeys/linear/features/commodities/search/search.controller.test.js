@@ -1,3 +1,4 @@
+import { REVIEW_SLUG } from '../../check-answers/page.js'
 import { ecsLine } from '../../../../../../../../common/test-helpers/ecs-log-lines.js'
 import { SET_ID } from '../../../../../set.js'
 import { describe, expect, it } from 'vitest'
@@ -25,11 +26,7 @@ import { originPage } from '../../origin/page.js'
 import { importReasonPage } from '../../import-reason/page.js'
 import { dispatchPages } from '../../index.js'
 import { hubPath, pagePath } from '../../../../../../../shared/paths.js'
-import {
-  CYA_SLUG,
-  TRAIL_START,
-  withTrail
-} from '../../../../../../../shared/kit.js'
+import { TRAIL_START, withTrail } from '../../../../../../../shared/kit.js'
 import { HTTP_STATUS_BAD_REQUEST } from '../../../../../../../lib/http-status.js'
 
 import {
@@ -789,7 +786,7 @@ describe('commodity search — saving when another page opened the question', ()
     })
     expect(result.response.redirect).toBe(
       withTrail(pagePath(result.journeyId, consignmentDetailsPage.slug), [
-        CYA_SLUG
+        REVIEW_SLUG
       ])
     )
   })

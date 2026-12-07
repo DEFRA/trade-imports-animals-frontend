@@ -1,3 +1,4 @@
+import { REVIEW_SLUG } from '../check-answers/page.js'
 import { journeyLogArguments } from '../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import { pagePath } from '../../../../../../shared/paths.js'
 import { TEMPLATES } from '../../config.js'
@@ -67,7 +68,7 @@ const render = (
 ) =>
   h.view(view, {
     ...kit.base(copy.title, {
-      backLink: pagePath(journey.journeyId, kit.CYA_SLUG),
+      backLink: pagePath(journey.journeyId, REVIEW_SLUG),
       journey,
       showJourneyStrip: false,
       recoverableError

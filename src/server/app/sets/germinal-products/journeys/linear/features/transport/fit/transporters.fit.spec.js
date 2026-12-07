@@ -1,3 +1,4 @@
+import { REVIEW_SLUG } from '../../check-answers/page.js'
 import { copy as journeyEn } from '../../journey-copy/copy/copy.en.js'
 import { expect, test } from '@playwright/test'
 import {
@@ -28,7 +29,6 @@ import {
   parties
 } from '../../../../../../../services/transporters/index.js'
 import { addressSummary } from '../transporters/address-summary.js'
-import { CYA_SLUG } from '../../../../../../../shared/kit.js'
 import { copy as captionCopy } from '../../../flow/section-captions/copy/copy.en.js'
 import { copy } from '../copy/copy.en.js'
 import { sentenceCasedTransporterName } from '../transporter-add-session.js'
@@ -299,7 +299,7 @@ test.describe('germinal transporters', () => {
   }) => {
     await openTransporters(page)
     const listUrl = new URL(page.url())
-    listUrl.search = `?from=${CYA_SLUG}`
+    listUrl.search = `?from=${REVIEW_SLUG}`
     await page.goto(listUrl.toString())
     await expectTransportersOpen(page)
     const listBackHref = await backLink(page).getAttribute('href')
@@ -308,7 +308,7 @@ test.describe('germinal transporters', () => {
     await backLink(page).click()
 
     await expectTransportersOpen(page)
-    await expect(page).toHaveURL(new RegExp(`\\?from=${CYA_SLUG}$`))
+    await expect(page).toHaveURL(new RegExp(`\\?from=${REVIEW_SLUG}$`))
     await expect(backLink(page)).toHaveAttribute('href', listBackHref)
   })
 })

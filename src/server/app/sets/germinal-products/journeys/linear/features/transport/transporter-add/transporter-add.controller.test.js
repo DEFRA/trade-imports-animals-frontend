@@ -1,3 +1,4 @@
+import { REVIEW_SLUG } from '../../check-answers/page.js'
 import { describe, expect, it } from 'vitest'
 
 import { useGerminalProductsSet } from '../../../../../test-support.js'
@@ -17,7 +18,7 @@ import {
 } from '../../../../../../../services/transporters/index.js'
 import { HTTP_STATUS_BAD_REQUEST } from '../../../../../../../lib/http-status.js'
 import { pagePath } from '../../../../../../../shared/paths.js'
-import { CYA_SLUG, withTrail } from '../../../../../../../shared/kit.js'
+import { withTrail } from '../../../../../../../shared/kit.js'
 import { dispatchPages } from '../../index.js'
 import {
   commercialTransporterDetailsPage,
@@ -71,7 +72,9 @@ describe('germinal /transporters/add', () => {
     })
 
     expect(result.view.context.backLink).toBe(
-      withTrail(pagePath(result.journeyId, transportersPage.slug), [CYA_SLUG])
+      withTrail(pagePath(result.journeyId, transportersPage.slug), [
+        REVIEW_SLUG
+      ])
     )
   })
 

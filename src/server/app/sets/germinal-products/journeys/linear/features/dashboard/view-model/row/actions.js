@@ -1,3 +1,4 @@
+import { REVIEW_SLUG } from '../../../check-answers/page.js'
 import { journeyCopy } from '../../../journey-copy/journey-copy.js'
 import { hubPath, pagePath } from '../../../../../../../../shared/paths.js'
 import {
@@ -5,11 +6,7 @@ import {
   DRAFT,
   SUBMITTED
 } from '../../../../../../../../engine/index.js'
-import {
-  CYA_SLUG,
-  TRAIL_START,
-  withTrail
-} from '../../../../../../../../shared/kit.js'
+import { TRAIL_START, withTrail } from '../../../../../../../../shared/kit.js'
 import { copyFor } from '../../../../../../../../shared/copy.js'
 import { notificationActionSlugs } from '../../../notification-actions/notification-action-slugs.js'
 import { copy as en } from '../../copy/copy.en.js'
@@ -32,7 +29,7 @@ export const rowActions = (journey) => {
     return [
       {
         text: rowLabels.view,
-        href: withTrail(pagePath(journey.journeyId, CYA_SLUG), [
+        href: withTrail(pagePath(journey.journeyId, REVIEW_SLUG), [
           TRAIL_START.dashboard
         ])
       },

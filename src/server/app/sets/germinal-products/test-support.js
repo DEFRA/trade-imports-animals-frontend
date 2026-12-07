@@ -15,6 +15,7 @@ import { commercialAddress } from '../../services/transporters/test-support.js'
 import { featureEvaluationBindings } from './journeys/linear/features/evaluation.js'
 import { originPage } from './journeys/linear/features/origin/page.js'
 import { notificationActionSlugs } from './journeys/linear/features/notification-actions/notification-action-slugs.js'
+import { REVIEW_SLUG } from './journeys/linear/features/check-answers/page.js'
 import { LAYOUT } from './journeys/linear/config.js'
 import { FLOW_ONLY_KEYS, sections } from './journeys/linear/flow/flow.js'
 import { sectionCaptionOf } from './journeys/linear/flow/section-captions/index.js'
@@ -45,6 +46,7 @@ export const useGerminalProductsSet = () => {
       entryGuardTarget,
       entryPage: originPage,
       actionSlugs: notificationActionSlugs,
+      reviewSlug: REVIEW_SLUG,
       layout: LAYOUT,
       stripLabel,
       sectionCaption: sectionCaptionOf

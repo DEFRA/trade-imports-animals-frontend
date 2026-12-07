@@ -1,3 +1,4 @@
+import { REVIEW_SLUG } from '../check-answers/page.js'
 import { SET_ID } from '../../../../set.js'
 import { describe, expect, it } from 'vitest'
 
@@ -6,7 +7,6 @@ import {
   hubPath,
   pagePath
 } from '../../../../../../shared/paths.js'
-import { CYA_SLUG } from '../../../../../../shared/kit.js'
 import { records } from '../../../../../../engine/persistence/records.js'
 import { knownJourneysCookie } from '../../../../../../engine/persistence/session.js'
 import {
@@ -141,7 +141,7 @@ describe('copy notification action', () => {
       )
 
       expect(response.redirect).toBe(
-        `${pagePath(source.journeyId, CYA_SLUG)}?staleAction=1`
+        `${pagePath(source.journeyId, REVIEW_SLUG)}?staleAction=1`
       )
       expect(h.cookies).toEqual({})
       expect(await records.load({ journeyId: source.journeyId })).toMatchObject(
@@ -239,7 +239,7 @@ describe('copy notification action', () => {
       const response = await copyWithOrganisation(request, stubH())
 
       expect(response.redirect).toBe(
-        `${pagePath(backendJourneyId, CYA_SLUG)}?staleAction=1`
+        `${pagePath(backendJourneyId, REVIEW_SLUG)}?staleAction=1`
       )
       expectCopyRefusedAsStaleLogged(request, 'notification-view')
     })

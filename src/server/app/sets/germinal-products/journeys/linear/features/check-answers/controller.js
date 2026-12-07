@@ -2,7 +2,6 @@ import { TEMPLATES } from '../../config.js'
 import * as state from '../../../../../../engine/index.js'
 import {
   cancelAmendControl,
-  CYA_SLUG,
   errorSummary,
   journeyStrip,
   pageRoutes,
@@ -16,7 +15,7 @@ import { partiesFromStoredAnswers } from '../addresses/frozen-parties.js'
 import { PARTIES } from '../addresses/parties.js'
 import { declarationPage } from '../declaration/page.js'
 import { documentScanCardErrors } from './document-scan-errors.js'
-import { notificationViewPage as page } from './page.js'
+import { notificationViewPage as page, REVIEW_SLUG } from './page.js'
 import { copy as en } from './copy/copy.en.js'
 import { copy as cy } from './copy/copy.cy.js'
 import { recordReviewed } from './reviewed.js'
@@ -100,7 +99,7 @@ const renderReview = async (
       scope,
       evaluation,
       journeyId: journey.journeyId,
-      changeLinkTrail: trailPlus(request, CYA_SLUG),
+      changeLinkTrail: trailPlus(request, REVIEW_SLUG),
       readOnly,
       parties: await partiesFromStoredAnswers(PARTIES, answers)
     }),

@@ -1,3 +1,4 @@
+import { REVIEW_SLUG } from '../check-answers/page.js'
 import { journeyLogArguments } from '../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import {
   dashboardPath,
@@ -77,7 +78,7 @@ const redirectStarted = (request, h, started) => {
     )
   )
   return h.redirect(
-    kit.withTrail(pagePath(started.journeyId, kit.CYA_SLUG), [
+    kit.withTrail(pagePath(started.journeyId, REVIEW_SLUG), [
       kit.TRAIL_START.dashboard
     ])
   )

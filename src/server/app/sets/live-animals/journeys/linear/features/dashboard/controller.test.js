@@ -1,3 +1,4 @@
+import { REVIEW_SLUG } from '../check-answers/page.js'
 import { copy as journeyEn } from '../journey-copy/copy/copy.en.js'
 import { SET_BASE, SET_ID } from '../../../../set.js'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -27,7 +28,6 @@ import {
   startRoutePath
 } from '../../../../../../shared/paths.js'
 import {
-  CYA_SLUG,
   SURFACES,
   TRAIL_START,
   withTrail
@@ -125,7 +125,7 @@ describe('live animals notification list', () => {
         'Delete'
       ])
       expect(row.actions[0].href).toBe(
-        pagePathFrom('dashboard', submitted.journeyId, CYA_SLUG)
+        pagePathFrom('dashboard', submitted.journeyId, REVIEW_SLUG)
       )
       expect(row.actions[1].href).toBe(pageUrl(submitted.journeyId, 'amend'))
     })

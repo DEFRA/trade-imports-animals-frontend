@@ -22,8 +22,8 @@ import {
   recordingLogger
 } from '../../common/test-helpers/ecs-log-lines.js'
 import { BACKEND_DEPENDENCY } from '../../common/helpers/backend-client/backend-dependency.js'
+import { journeyReviewSlug } from '../flow/journey-flow.js'
 import {
-  CYA_SLUG,
   TRAIL_START,
   withTrail,
   REFUSAL_LOG_MESSAGE,
@@ -255,7 +255,7 @@ export const withFlowOnlyAnswers = (answers) => ({
 
 export const trailQuery = (...entries) => ({ from: entries.join(',') })
 
-export const reviewChangeLinkQuery = () => trailQuery(CYA_SLUG)
+export const reviewChangeLinkQuery = () => trailQuery(journeyReviewSlug())
 
 export const pagePathFrom = (startPlace, journeyId, slug) =>
   withTrail(pagePath(journeyId, slug), [TRAIL_START[startPlace]])

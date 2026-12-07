@@ -1,3 +1,4 @@
+import { REVIEW_SLUG } from '../../check-answers/page.js'
 import { expect, test } from '@playwright/test'
 import {
   describeCalendarPosition,
@@ -23,7 +24,7 @@ import {
   expectDraftReview
 } from '../../../../../fit/journey.js'
 import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
-import { CYA_SLUG, withTrail } from '../../../../../../../shared/kit.js'
+import { withTrail } from '../../../../../../../shared/kit.js'
 import { copy } from '../copy/copy.en.js'
 import { MAX_DOCUMENTS } from '../contracts/max-documents.js'
 import { REFERENCE_MAX_LENGTH } from '../../../../../../../services/document-uploads/claim-contract.js'
@@ -309,7 +310,7 @@ test.describe('document upload page', () => {
     page
   }) => {
     await page.goto(
-      withTrail(journeyUrl(page, 'accompanying-documents'), [CYA_SLUG])
+      withTrail(journeyUrl(page, 'accompanying-documents'), [REVIEW_SLUG])
     )
     await backLink(page).click()
 

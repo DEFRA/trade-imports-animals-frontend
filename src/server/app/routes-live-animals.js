@@ -11,6 +11,7 @@ import { taskRows } from './sets/live-animals/journeys/linear/flow/task-rows.js'
 import { sectionCaptionOf } from './sets/live-animals/journeys/linear/flow/section-captions/index.js'
 import { originPage } from './sets/live-animals/journeys/linear/features/origin/page.js'
 import { notificationActionSlugs } from './sets/live-animals/journeys/linear/features/notification-actions/notification-action-slugs.js'
+import { REVIEW_SLUG } from './sets/live-animals/journeys/linear/features/check-answers/page.js'
 import {
   LAYOUT,
   SESSION_COOKIE_NAMES
@@ -35,6 +36,7 @@ export const liveAnimals = buildSetPlugin({
     flowOnlyKeys: FLOW_ONLY_KEYS,
     entryPage: originPage,
     actionSlugs: notificationActionSlugs,
+    reviewSlug: REVIEW_SLUG,
     layout: LAYOUT,
     sectionCaption: sectionCaptionOf
   },

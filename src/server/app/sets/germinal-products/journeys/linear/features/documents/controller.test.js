@@ -1,3 +1,4 @@
+import { REVIEW_SLUG } from '../check-answers/page.js'
 import { ecsLine } from '../../../../../../../common/test-helpers/ecs-log-lines.js'
 import { randomUUID } from 'node:crypto'
 import { SET_BASE, SET_ID } from '../../../../set.js'
@@ -22,7 +23,7 @@ import { buildDispatch } from '../../../../../../flow/dispatch.js'
 import { hubPath, pagePath } from '../../../../../../shared/paths.js'
 import { addressesPage } from '../addresses/page.js'
 import { documentsPage } from './page.js'
-import { CYA_SLUG, SURFACES, withTrail } from '../../../../../../shared/kit.js'
+import { SURFACES, withTrail } from '../../../../../../shared/kit.js'
 import { store } from '../../../../../../engine/store.js'
 import { registerJourneyCookie } from '../../../../../../engine/journey.js'
 import { configureRecords } from '../../../../../../engine/persistence/records.js'
@@ -469,7 +470,7 @@ describe('germinal documents — leaving the page by the save choice a returned 
       `${SAVE_AND_CONTINUE_LABEL} while amending`,
       SAVE_AND_CONTINUE,
       { startingFrom: amendmentOpenedFromChangeLink() },
-      (journeyId) => addressesPath(journeyId, CYA_SLUG)
+      (journeyId) => addressesPath(journeyId, REVIEW_SLUG)
     ]
   ])(
     'Should append the returned document once and redirect to where %s leads',
@@ -572,7 +573,7 @@ describe('germinal documents — leaving the page by the save choice a returned 
     })
 
     expect(result.response).toEqual({
-      redirect: addressesPath(result.journeyId, CYA_SLUG)
+      redirect: addressesPath(result.journeyId, REVIEW_SLUG)
     })
   })
 
@@ -582,7 +583,7 @@ describe('germinal documents — leaving the page by the save choice a returned 
     })
 
     expect(result.response).toEqual({
-      redirect: addressesPath(result.journeyId, CYA_SLUG)
+      redirect: addressesPath(result.journeyId, REVIEW_SLUG)
     })
   })
 
@@ -633,7 +634,7 @@ describe('germinal documents — the Back link', () => {
       startingFrom: [{ query: reviewChangeLinkQuery() }]
     })
 
-    expectBackLinkIsPage(result, CYA_SLUG)
+    expectBackLinkIsPage(result, REVIEW_SLUG)
   })
 
   itSendsBackToWhereTheTraderCameFrom(get, {
@@ -648,7 +649,7 @@ describe('germinal documents — the Back link', () => {
 
     expect(result.response.statusCode).toBe(HTTP_STATUS_BAD_REQUEST)
     expect(result.view.context.errors.file).toBe(FILE_REQUIRED_MESSAGE)
-    expectBackLinkIsPage(result, CYA_SLUG)
+    expectBackLinkIsPage(result, REVIEW_SLUG)
   })
 })
 

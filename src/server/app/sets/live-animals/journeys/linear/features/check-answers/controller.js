@@ -7,7 +7,6 @@ import { TEMPLATES } from '../../config.js'
 import * as state from '../../../../../../engine/index.js'
 import {
   cancelAmendControl,
-  CYA_SLUG,
   errorSummary,
   journeyStrip,
   pageRoutes,
@@ -17,7 +16,7 @@ import {
   sharedCopy
 } from '../../../../../../shared/kit.js'
 import { copyFor } from '../../../../../../shared/copy.js'
-import { notificationViewPage as page } from './page.js'
+import { notificationViewPage as page, REVIEW_SLUG } from './page.js'
 import { copy as en } from './copy/copy.en.js'
 import { copy as cy } from './copy/copy.cy.js'
 import { buildSections } from './view-model/index.js'
@@ -81,7 +80,7 @@ const reviewErrorSummary = (
           ? partyEditHref(
               journeyId,
               partyOf(key.slice(PARTY_KEY_PREFIX.length)),
-              CYA_SLUG,
+              REVIEW_SLUG,
               reviewPageTrail
             )
           : (reviewErrorAnchorHref(key, pageAnchors) ??
@@ -127,7 +126,7 @@ const renderCya = async (
     disableAutoFocus = true
   }
 ) => {
-  const changeLinkTrail = trailPlus(request, CYA_SLUG)
+  const changeLinkTrail = trailPlus(request, REVIEW_SLUG)
   const reviewPageTrail = requestTrail(request)
   const sections = withCardErrors(
     await buildSections({

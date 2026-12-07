@@ -1,3 +1,4 @@
+import { REVIEW_SLUG } from '../../check-answers/page.js'
 import { pagePath } from '../../../../../../../shared/paths.js'
 import * as state from '../../../../../../../engine/index.js'
 import {
@@ -35,7 +36,7 @@ const valuesFrom = (payload = {}) =>
 const returnHref = (request) => {
   const { honouredSlug } = kit.readReturnMarker(request, [
     addressesPage.slug,
-    kit.CYA_SLUG
+    REVIEW_SLUG
   ])
   return kit.carryTrail(
     request,

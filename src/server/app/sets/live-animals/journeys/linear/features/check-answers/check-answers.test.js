@@ -1,3 +1,4 @@
+import { REVIEW_SLUG } from './page.js'
 import { SET_ID } from '../../../../set.js'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -40,11 +41,7 @@ import {
   hubPath,
   pagePath
 } from '../../../../../../shared/paths.js'
-import {
-  CYA_SLUG,
-  TRAIL_START,
-  withTrail
-} from '../../../../../../shared/kit.js'
+import { TRAIL_START, withTrail } from '../../../../../../shared/kit.js'
 import { copy as documentsCopy } from '../documents/copy/copy.en.js'
 import { answerForInlineParty } from '../addresses/party-inline.js'
 import { taskRows } from '../../flow/task-rows.js'
@@ -219,7 +216,7 @@ const changeHrefsOf = (sections) => [
   ...cardChangeHrefsOf(sections),
   ...actionsOfRows(sections).map((action) => action.href)
 ]
-const FROM_REVIEW = `?from=${CYA_SLUG}`
+const FROM_REVIEW = `?from=${REVIEW_SLUG}`
 const hrefEndingWithFromReview = (path) =>
   new RegExp(`${RegExp.escape(['/', path, FROM_REVIEW].join(''))}$`)
 const actionsOfRows = (sections) =>
@@ -608,7 +605,7 @@ describe(`${SUITE} — journey lifecycle editability`, () => {
       for (const href of hrefs) {
         expect(
           new URL(href, 'http://review.test').searchParams.get('from')
-        ).toBe(`${TRAIL_START.dashboard},${CYA_SLUG}`)
+        ).toBe(`${TRAIL_START.dashboard},${REVIEW_SLUG}`)
       }
     }
   )

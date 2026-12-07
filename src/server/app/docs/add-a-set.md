@@ -220,10 +220,21 @@ context, installs the sandboxed `onPreAuth`, configures every seam with `SET_ID`
 first, registers the journey cookies, installs the sandboxed entry guard and
 wraps every route. A seam only this set uses goes in `configureSet`.
 
-Pass the set's entry page to `configureJourneyFlow()`, with the platform's row
-status rule from `flow/section-status.js` and the entry guard target and Import
-Notification Service address from `flow/entry-guard.js`. Pass a strip label only
-when the status strip should name the set's category beside the reference.
+Pass `configureJourneyFlow()`:
+
+- the set's entry page, as `entryPage`
+- the set's notification action slugs (amend, cancel amend, copy, delete), as
+  `actionSlugs`, from the set's own `notification-actions/notification-action-slugs.js`
+- the slug of the set's review page, as `reviewSlug`, from the set's own
+  `check-answers/page.js`
+- the platform's row status rule from `flow/section-status.js`
+- the entry guard target and Import Notification Service address from
+  `flow/entry-guard.js`
+- a strip label, only when the status strip should name the set's category
+  beside the reference
+
+The set's own files import its review slug from its `check-answers/page.js`,
+never from the framework.
 
 Then re-export it from [`../routes.js`](../routes.js), which is only a barrel.
 

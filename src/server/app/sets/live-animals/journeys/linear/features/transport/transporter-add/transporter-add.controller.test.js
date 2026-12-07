@@ -1,3 +1,4 @@
+import { REVIEW_SLUG } from '../../check-answers/page.js'
 import { SET_ID } from '../../../../../set.js'
 import { describe, expect, it } from 'vitest'
 
@@ -20,7 +21,7 @@ import {
 } from '../../../../../../../services/transporters/index.js'
 import { HTTP_STATUS_BAD_REQUEST } from '../../../../../../../lib/http-status.js'
 import { pagePath } from '../../../../../../../shared/paths.js'
-import { CYA_SLUG, withTrail } from '../../../../../../../shared/kit.js'
+import { withTrail } from '../../../../../../../shared/kit.js'
 import { dispatchPages } from '../../index.js'
 import { itCarriesTheTrailOnBack } from '../test-support.js'
 import { copy } from '../copy/copy.en.js'
@@ -156,7 +157,7 @@ describe('/transporters/add', () => {
 
     expect(result.response).toEqual({
       redirect: withTrail(pagePath(result.journeyId, COMMERCIAL_SLUG), [
-        CYA_SLUG
+        REVIEW_SLUG
       ])
     })
   })

@@ -1,8 +1,9 @@
+import { REVIEW_SLUG } from '../check-answers/page.js'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { HTTP_STATUS_INTERNAL_SERVER_ERROR } from '../../../../../../lib/http-status.js'
 import { dashboardPath, pagePath } from '../../../../../../shared/paths.js'
-import { CYA_SLUG, withTrail } from '../../../../../../shared/kit.js'
+import { withTrail } from '../../../../../../shared/kit.js'
 import {
   authenticatedCredentials,
   driveHandler,
@@ -234,7 +235,7 @@ export const itCarriesTheTrailOnASaveFromAChangeLink = ({
 
       expect(result.response).toEqual({
         redirect: withTrail(pagePath(result.journeyId, 'transporters'), [
-          CYA_SLUG
+          REVIEW_SLUG
         ])
       })
     })
@@ -284,6 +285,6 @@ export const itCarriesTheTrailOnBack = (getHandler, { seed = {}, backSlug }) =>
     })
 
     expect(result.view.context.backLink).toBe(
-      withTrail(pagePath(result.journeyId, backSlug), [CYA_SLUG])
+      withTrail(pagePath(result.journeyId, backSlug), [REVIEW_SLUG])
     )
   })

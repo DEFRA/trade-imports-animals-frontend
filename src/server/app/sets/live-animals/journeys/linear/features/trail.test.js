@@ -1,3 +1,4 @@
+import { REVIEW_SLUG } from './check-answers/page.js'
 import { SET_ID } from '../../../set.js'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
@@ -22,7 +23,7 @@ import {
   withOriginSaved
 } from '../../../test-support.js'
 import { dispatchPages } from './index.js'
-import { CYA_SLUG, withTrail } from '../../../../../shared/kit.js'
+import { withTrail } from '../../../../../shared/kit.js'
 
 import * as commoditiesSearch from './commodities/search/search.controller.js'
 import * as consignmentDetails from './commodities/consignment-details/consignment-details.controller.js'
@@ -43,7 +44,7 @@ const lineSeed = withOriginSaved({
 
 const savableLineCountPayload = { 'numberOfAnimalsQuantity-0': '1' }
 
-const fromReview = (path) => withTrail(path, [CYA_SLUG])
+const fromReview = (path) => withTrail(path, [REVIEW_SLUG])
 
 beforeAll(() => {
   configureRecords(SET_ID, recordsStub)
@@ -67,7 +68,7 @@ describe('trail — the trail survives the internal loop navigation', () => {
     )
     expect(response).toEqual({
       redirect: withTrail(pagePath(journeyId, 'import-reason'), [
-        CYA_SLUG,
+        REVIEW_SLUG,
         'commodities'
       ])
     })
@@ -83,7 +84,7 @@ describe('trail — the trail survives the internal loop navigation', () => {
     )
     const { addHref, groups } = view.context
     expect(addHref).toBe(
-      `${pagePath(journeyId, 'commodities')}?return=consignment-details&from=${CYA_SLUG}`
+      `${pagePath(journeyId, 'commodities')}?return=consignment-details&from=${REVIEW_SLUG}`
     )
     expect(groups[0].index).toBe(0)
   })
@@ -191,7 +192,7 @@ describe('trail — Save and continue goes on to the next page that applies', ()
 
       expect(fromReviewLink.response).toEqual({
         redirect: withTrail(pagePath(fromReviewLink.journeyId, nextSlug), [
-          CYA_SLUG,
+          REVIEW_SLUG,
           savedSlug
         ])
       })

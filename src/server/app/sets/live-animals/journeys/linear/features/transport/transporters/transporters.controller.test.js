@@ -1,3 +1,4 @@
+import { REVIEW_SLUG } from '../../check-answers/page.js'
 import { ecsLine } from '../../../../../../../../common/test-helpers/ecs-log-lines.js'
 import { SET_ID } from '../../../../../set.js'
 import { describe, expect, it } from 'vitest'
@@ -25,7 +26,7 @@ import {
   HTTP_STATUS_INTERNAL_SERVER_ERROR
 } from '../../../../../../../lib/http-status.js'
 import { hubPath, pagePath } from '../../../../../../../shared/paths.js'
-import { CYA_SLUG, withTrail } from '../../../../../../../shared/kit.js'
+import { withTrail } from '../../../../../../../shared/kit.js'
 import {
   COMMERCIAL,
   PRIVATE,
@@ -563,7 +564,9 @@ describe('GET /transporters — the Add a transporter link', () => {
     })
 
     expect(result.view.context.addHref).toBe(
-      withTrail(pagePath(result.journeyId, transporterAddPage.slug), [CYA_SLUG])
+      withTrail(pagePath(result.journeyId, transporterAddPage.slug), [
+        REVIEW_SLUG
+      ])
     )
   })
 })

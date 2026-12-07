@@ -11,7 +11,8 @@ import {
   journeyLayout,
   journeySectionCaption,
   journeyStripLabel,
-  journeyActionSlugs
+  journeyActionSlugs,
+  journeyReviewSlug
 } from '../flow/journey-flow.js'
 import { copyFor } from './copy.js'
 import { copy as sharedEn } from './copy.en.js'
@@ -77,8 +78,6 @@ const STRIP_STATUS = {
     classes: 'govuk-tag--grey'
   }
 }
-
-export const CYA_SLUG = 'notification-view'
 
 export const cancelAmendControl = (journey) =>
   journey.status === AMEND
@@ -232,7 +231,7 @@ const nextPagePath = (request, page, scope) => {
   const { journeyId } = request.params
   const landing = nextStepLanding(page.id, scope, journeyId)
   if (!landing) {
-    return pagePath(journeyId, CYA_SLUG)
+    return pagePath(journeyId, journeyReviewSlug())
   }
   if (landing.unopened) {
     request.logger.info(

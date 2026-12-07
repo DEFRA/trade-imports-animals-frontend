@@ -20,16 +20,12 @@ import { requiredEarlierAnswers } from '../../../../test-support.js'
 import { dispatchPages } from '../index.js'
 import { itSendsBackToWhereTheTraderCameFrom } from '../../../../../../engine/back-link-test-support.js'
 import { petConsignmentSeed } from '../../test-support.js'
-import {
-  CYA_SLUG,
-  TRAIL_START,
-  withTrail
-} from '../../../../../../shared/kit.js'
+import { TRAIL_START, withTrail } from '../../../../../../shared/kit.js'
 import { addressesPage } from './page.js'
 import { cphNumberPage } from '../cph-number/page.js'
 import { permanentAddressPage } from '../permanent-address/page.js'
 import { pagePath } from '../../../../../../shared/paths.js'
-import { notificationViewPage } from '../check-answers/page.js'
+import { notificationViewPage, REVIEW_SLUG } from '../check-answers/page.js'
 import {
   BOS_TAURUS_ROW,
   FELIS_CATUS_ROW
@@ -505,7 +501,7 @@ describe('GET addresses — the trail', () => {
 
     for (const party of PARTIES) {
       expect(sectionTitled(sectionsOf(result), party.title).addLink.href).toBe(
-        `${pagePath(result.journeyId, party.slug)}?from=${CYA_SLUG}`
+        `${pagePath(result.journeyId, party.slug)}?from=${REVIEW_SLUG}`
       )
     }
   })
@@ -518,8 +514,8 @@ describe('GET addresses — the trail', () => {
     expect(
       sectionTitled(sectionsOf(result), CONSIGNOR_TITLE).chosen
     ).toMatchObject({
-      changeHref: `${pagePath(result.journeyId, CONSIGNOR_SELECT_SLUG)}?from=${CYA_SLUG}`,
-      editDetailsHref: `${pagePath(result.journeyId, 'consignors/edit')}?return=addresses&from=${CYA_SLUG}`
+      changeHref: `${pagePath(result.journeyId, CONSIGNOR_SELECT_SLUG)}?from=${REVIEW_SLUG}`,
+      editDetailsHref: `${pagePath(result.journeyId, 'consignors/edit')}?return=addresses&from=${REVIEW_SLUG}`
     })
   })
 
@@ -529,7 +525,7 @@ describe('GET addresses — the trail', () => {
     ])
 
     expect(sectionTitled(sectionsOf(result), CPH_TITLE).addLink.href).toBe(
-      withTrail(pagePath(result.journeyId, cphNumberPage.slug), [CYA_SLUG])
+      withTrail(pagePath(result.journeyId, cphNumberPage.slug), [REVIEW_SLUG])
     )
   })
 
@@ -553,7 +549,7 @@ describe('POST addresses — where Save and continue goes', () => {
     [
       'opened from a Change link',
       [{ query: reviewChangeLinkQuery() }],
-      [CYA_SLUG]
+      [REVIEW_SLUG]
     ],
     [
       'opened from the overview',
@@ -602,7 +598,7 @@ describe('POST addresses — the same-as shortcut', () => {
     })
 
     expect(result.response.redirect).toBe(
-      `${pagePath(result.journeyId, addressesPage.slug)}?from=${CYA_SLUG}`
+      `${pagePath(result.journeyId, addressesPage.slug)}?from=${REVIEW_SLUG}`
     )
     expect(result.after.consignor).not.toHaveProperty('pickedFromId')
     expect(result.after.consignor).toMatchObject({

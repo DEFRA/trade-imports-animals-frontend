@@ -22,6 +22,7 @@ import { taskRows } from '../src/server/app/sets/live-animals/journeys/linear/fl
 import { sectionCaptionOf } from '../src/server/app/sets/live-animals/journeys/linear/flow/section-captions/index.js'
 import { originPage } from '../src/server/app/sets/live-animals/journeys/linear/features/origin/page.js'
 import { notificationActionSlugs } from '../src/server/app/sets/live-animals/journeys/linear/features/notification-actions/notification-action-slugs.js'
+import { REVIEW_SLUG } from '../src/server/app/sets/live-animals/journeys/linear/features/check-answers/page.js'
 import { LAYOUT } from '../src/server/app/sets/live-animals/journeys/linear/config.js'
 import { registerSetMount } from '../src/server/app/shared/set-context.js'
 import { SET_BASE, SET_ID } from '../src/server/app/sets/live-animals/set.js'
@@ -41,6 +42,7 @@ configureJourneyFlow(SET_ID, {
   entryGuardTarget,
   entryPage: originPage,
   actionSlugs: notificationActionSlugs,
+  reviewSlug: REVIEW_SLUG,
   layout: LAYOUT,
   sectionCaption: sectionCaptionOf
 })

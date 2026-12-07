@@ -1,12 +1,9 @@
+import { REVIEW_SLUG } from '../../check-answers/page.js'
 import { SET_BASE, SET_ID } from '../../../../../set.js'
 import { describe, expect, it } from 'vitest'
 
 import { pagePath } from '../../../../../../../shared/paths.js'
-import {
-  CYA_SLUG,
-  TRAIL_START,
-  withTrail
-} from '../../../../../../../shared/kit.js'
+import { TRAIL_START, withTrail } from '../../../../../../../shared/kit.js'
 import { store } from '../../../../../../../engine/store.js'
 import {
   crumbProtectedServerMounting,
@@ -695,7 +692,7 @@ describe('#consignmentDetailsController — removal and empty-selection redirect
     })
     expect(result.response).toEqual({
       redirect: withTrail(pagePath(result.journeyId, commoditiesPage.slug), [
-        CYA_SLUG
+        REVIEW_SLUG
       ])
     })
     expectRedirectedToCommodityQuestionLogged(result, {
