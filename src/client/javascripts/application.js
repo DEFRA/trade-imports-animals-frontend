@@ -13,6 +13,7 @@ import MultiSelectSearch from './components/multi-select-search.js'
 import RegionCodePrefix from './components/region-code-prefix.js'
 import StatusAnnouncer from './components/status-announcer.js'
 import TransporterFilter from './components/transporter-filter.js'
+import GerminalTransporterFilter from './components/germinal-transporter-filter.js'
 
 createAll(Button)
 createAll(Checkboxes)
@@ -26,3 +27,4 @@ createAll(MultiSelectSearch)
 createAll(RegionCodePrefix)
 createAll(StatusAnnouncer)
 createAll(TransporterFilter)
+createAll(GerminalTransporterFilter)
