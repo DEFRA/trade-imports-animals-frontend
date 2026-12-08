@@ -21,8 +21,12 @@ import { copy as cy } from '../copy/copy.cy.js'
 import { isSearchAction } from './request-params.js'
 import { answerFor, chosenPartyFor } from './selection.js'
 import { pickerViewModel } from './view-model/index.js'
-import { servedPageOf } from './view-model/pagination.js'
-import { FIRST_PAGE, pageAskedFor } from '../../../../../../../shared/paging.js'
+import { ADDRESSES_A_PAGE } from './view-model/page-size.js'
+import {
+  FIRST_PAGE,
+  pageAskedForLoggingInvalid,
+  servedPageLoggingClamp
+} from '../../../../../../../shared/paging.js'
 import { errorSummary } from './view-model/error-summary.js'
 import { isStubMode } from '../../../../../../../../common/services/mode.js'
 import {
@@ -38,22 +42,13 @@ const sharedCopy = copyFor({ en: sharedEn, cy: sharedCy })
 
 const linksToInsAddressBook = () => !isStubMode()
 
-const resultsPageToOpen = (request, party, requestedPage) => {
-  const asked = pageAskedFor(requestedPage)
-  if (asked !== undefined) {
-    return asked
-  }
-  if (requestedPage !== undefined) {
-    request.logger.info(
-      journeyEventFields({ journeyId: request.params.journeyId }),
-      messageNaming(
-        'Address picker page is not a page number, serving the first page',
-        { partyId: party.id, requestedPage, servedPage: FIRST_PAGE }
-      )
-    )
-  }
-  return FIRST_PAGE
-}
+const resultsPageToOpen = (request, party, requestedPage) =>
+  pageAskedForLoggingInvalid(requestedPage, {
+    logger: request.logger,
+    journeyId: request.params.journeyId,
+    details: { partyId: party.id },
+    message: 'Address picker page is not a page number, serving the first page'
+  }) ?? FIRST_PAGE
 
 const render = async (
   request,
@@ -75,16 +70,18 @@ const render = async (
     query,
     role: party.addressBookRole
   })
-  const page = servedPageOf(requestedPage, found.length)
-  if (page !== requestedPage) {
-    request.logger.info(
-      journeyEventFields({ journeyId: journey.journeyId }),
-      messageNaming(
-        'Address picker page is past the last page, serving the last page',
-        { partyId: party.id, requestedPage, servedPage: page }
-      )
-    )
-  }
+  const page = servedPageLoggingClamp(
+    requestedPage,
+    found.length,
+    ADDRESSES_A_PAGE,
+    {
+      logger: request.logger,
+      journeyId: journey.journeyId,
+      details: { partyId: party.id },
+      message:
+        'Address picker page is past the last page, serving the last page'
+    }
+  )
   const selected = await chosenPartyFor(
     orgId,
     selectedId,
