@@ -101,18 +101,11 @@ const expectTotalBoxes = async (page, animals, packages) => {
   await expect(boxes.nth(1)).toHaveAccessibleName(
     copy.commodityTotals.packagesRegionLabel
   )
-  await expect(boxes.nth(1).locator('> *')).toHaveText(
-    packages === null
-      ? [
-          copy.commodityTotals.packagesLabel,
-          copy.commodityTotals.packagesCaption
-        ]
-      : [
-          packages,
-          copy.commodityTotals.packagesLabel,
-          copy.commodityTotals.packagesCaption
-        ]
-  )
+  await expect(boxes.nth(1).locator('> *')).toHaveText([
+    packages,
+    copy.commodityTotals.packagesLabel,
+    copy.commodityTotals.packagesCaption
+  ])
 }
 
 test.describe('hub feature', () => {
@@ -538,11 +531,11 @@ test.describe('hub feature — commodity totals', () => {
     await expectNoSeriousOrCriticalViolations(page, 'Hub with commodity totals')
   })
 
-  test('the Packages/boxes region shows no figure, and Animals reads 0, on a notification whose line holds no number of packages', async ({
+  test('the Packages/boxes and Animals regions both read 0 on a notification whose line holds no number of packages', async ({
     page
   }) => {
     await openHubOwingTheCommodityNumbers(page)
 
-    await expectTotalBoxes(page, '0', null)
+    await expectTotalBoxes(page, '0', '0')
   })
 })

@@ -77,7 +77,7 @@ test.describe('notification-actions feature', () => {
     ).toHaveCount(0)
   })
 
-  test('copy reads 0 animals and shows no packages figure on the overview, with no commodity line answered', async ({
+  test('copy reads 0 animals and 0 packages on the overview, with no commodity line answered', async ({
     page
   }) => {
     const sourceReference = await createAnsweredNotification(page)
@@ -89,13 +89,13 @@ test.describe('notification-actions feature', () => {
         name: hubCopy.commodityTotals.animalsRegionLabel
       })
     ).toContainText('0')
-    const packagesRegion = page.getByRole('region', {
-      name: hubCopy.commodityTotals.packagesRegionLabel
-    })
-    await expect(packagesRegion).toContainText(
-      hubCopy.commodityTotals.packagesLabel
-    )
-    await expect(packagesRegion).not.toContainText(/^\d/)
+    await expect(
+      page
+        .getByRole('region', {
+          name: hubCopy.commodityTotals.packagesRegionLabel
+        })
+        .getByText('0', { exact: true })
+    ).toBeVisible()
   })
 
   test("copy's origin page shows the source's internal reference number", async ({
