@@ -1,4 +1,4 @@
-import { journeyEventFields } from '../../../../../../../../common/helpers/logging/log-fields.js'
+import { eventFields } from '../../../../../../../../common/helpers/logging/log-fields.js'
 import { journeyLogArguments } from '../../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import { TEMPLATES } from '../../../config.js'
 import { HTTP_STATUS_BAD_REQUEST } from '../../../../../../../lib/http-status.js'
@@ -89,7 +89,7 @@ const get = async (request, h) => {
   const lines = linesOf(answers, evaluation)
   if (lines.length === 0) {
     request.logger.info(
-      journeyEventFields({
+      eventFields({
         journeyId: request.params.journeyId,
         reason: 'no-commodities-on-load'
       }),

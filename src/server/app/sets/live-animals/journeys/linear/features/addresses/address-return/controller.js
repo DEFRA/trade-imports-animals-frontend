@@ -12,7 +12,7 @@ import { addressesPage } from '../page.js'
 import { isRecoverableBackendError } from '../../../../../../../services/persistence/records/errors.js'
 import { organisationIdOf } from '../../../../../../../../common/helpers/organisation-id.js'
 import {
-  journeyEventFields,
+  eventFields,
   tenantFields
 } from '../../../../../../../../common/helpers/logging/log-fields.js'
 import { journeyLogArguments } from '../../../../../../../../common/helpers/logging/journey-log-arguments.js'
@@ -118,7 +118,7 @@ const readReturnedAddress = async (
     request.logger.warn(
       {
         err: error,
-        ...journeyEventFields({ journeyId }),
+        ...eventFields({ journeyId }),
         ...tenantFields(tenantValues)
       },
       'Returned address could not be read, party page shown again'

@@ -1,6 +1,6 @@
 import { ecsFormat } from '@elastic/ecs-pino-format'
 import { getTraceId } from '@defra/hapi-tracing'
-import { stdSerializers } from 'pino'
+import { pino, stdSerializers } from 'pino'
 
 import { mergeLineFields, responseStatusFields } from './log-fields.js'
 import { requestLogFieldsOf } from './request-log-fields.js'
@@ -59,7 +59,7 @@ const ecsOptions = () => {
 
 const optionsForFormat = {
   ecs: ecsOptions,
-  'pino-pretty': () => ({ transport: { target: 'pino-pretty' } })
+  'pino-pretty': () => ({})
 }
 
 export const loggerOptions = {
@@ -74,3 +74,8 @@ export const loggerOptions = {
   mixinMergeStrategy,
   nesting: true
 }
+
+export const logDestination =
+  logConfig.format === 'ecs'
+    ? pino.destination(1)
+    : pino.transport({ target: 'pino-pretty' })

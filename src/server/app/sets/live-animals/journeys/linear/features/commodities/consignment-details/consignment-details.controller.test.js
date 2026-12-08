@@ -22,7 +22,6 @@ import {
   useStubbedJourney
 } from '../../../../../../../engine/test-support.js'
 import { HTTP_STATUS_BAD_REQUEST } from '../../../../../../../lib/http-status.js'
-import { tenantFields } from '../../../../../../../../common/helpers/logging/log-fields.js'
 import { dispatchPages } from '../../index.js'
 import { itSendsBackToWhereTheTraderCameFrom } from '../../../test-support.js'
 import { importReasonPage } from '../../import-reason/page.js'
@@ -121,23 +120,23 @@ const seedTwoSpeciesOfOneCommodity = () => ({
 
 const expectRedirectedToCommodityQuestionLogged = (
   result,
-  { reason, ...details }
+  { reason, ...otherFields }
 ) =>
   expectOneLogged(result.logger, {
     level: 'info',
     fields: {
       event: { reference: result.journeyId, reason },
-      ...tenantFields(details)
+      ...otherFields
     },
     message: 'Redirected to the commodity question'
   })
 
-const expectSettledRemovalLogged = ({ logger, journeyId }, details) =>
+const expectSettledRemovalLogged = ({ logger, journeyId }, tenantMessage) =>
   expectOneLogged(logger, {
     level: 'warn',
     fields: {
       event: { reference: journeyId },
-      ...tenantFields(details)
+      tenant: { message: tenantMessage }
     },
     message:
       'A removal named an entry the selection no longer holds: the page is shown as it now stands'
@@ -151,10 +150,9 @@ const expectStoredCountShownLogged = (
     level: 'warn',
     fields: {
       event: { reference: journeyId },
-      ...tenantFields({
-        action: `remove-species:${lineKey(removedLine)}`,
-        lineKeys: [lineKey(survivingLine)]
-      })
+      tenant: {
+        message: `action remove-species:${lineKey(removedLine)}, lineKeys ${lineKey(survivingLine)}`
+      }
     },
     message:
       'A removal post named no count the page renders for a surviving line: its stored value is shown'
@@ -563,7 +561,7 @@ describe('#consignmentDetailsController — a removal naming an entry already re
     ])
     expectSettledRemovalLogged(
       { logger: second.logger, journeyId: journey.journeyId },
-      { commodityCode: BOS_TAURUS_ROW.commodityCode }
+      `commodityCode ${BOS_TAURUS_ROW.commodityCode}`
     )
   })
 
@@ -604,7 +602,7 @@ describe('#consignmentDetailsController — a removal naming an entry already re
     ])
     expectSettledRemovalLogged(
       { logger: second.logger, journeyId: journey.journeyId },
-      { key: lineKey(seed.commodityLines[2]) }
+      `key ${lineKey(seed.commodityLines[2])}`
     )
   })
 })
@@ -644,7 +642,7 @@ describe('#consignmentDetailsController — removal and empty-selection redirect
     expect(result.after.commodityLines ?? []).toEqual([])
     expectRedirectedToCommodityQuestionLogged(result, {
       reason: 'last-commodity-removed',
-      commodityCode: '01063300'
+      tenant: { message: 'commodityCode 01063300' }
     })
   })
 
@@ -690,7 +688,7 @@ describe('#consignmentDetailsController — removal and empty-selection redirect
       }
     })
     expect(result.response.statusCode).toBe(200)
-    expectSettledRemovalLogged(result, { commodityCode: '9999' })
+    expectSettledRemovalLogged(result, 'commodityCode 9999')
     expect(result.after).toEqual(seed)
   })
 
@@ -807,7 +805,7 @@ describe('#consignmentDetailsController — commodities on code 01061900 are lis
     expect(result.after.commodityLines ?? []).toEqual([])
     expectRedirectedToCommodityQuestionLogged(result, {
       reason: 'last-commodity-removed',
-      commodityCode: '01061900'
+      tenant: { message: 'commodityCode 01061900' }
     })
   })
 
@@ -845,7 +843,7 @@ describe('#consignmentDetailsController — commodities on code 01061900 are lis
       }
     })
     expect(result.response.statusCode).toBe(200)
-    expectSettledRemovalLogged(result, { key: '9999|Not a line' })
+    expectSettledRemovalLogged(result, 'key 9999|Not a line')
     expect(result.after).toEqual(seed)
   })
 })

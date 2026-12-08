@@ -11,7 +11,7 @@ import { carriedFulfilmentsFrom } from '../bridge/carried-answers.js'
 import { errFieldUnlessLogged } from '../../common/helpers/logging/logged-error.js'
 import { journeyLogArguments } from '../../common/helpers/logging/journey-log-arguments.js'
 import {
-  journeyEventFields,
+  eventFields,
   tenantFields
 } from '../../common/helpers/logging/log-fields.js'
 
@@ -86,7 +86,7 @@ const loadAndRememberJourney = async (request, h, journeyId) => {
   const loaded = await records.load({ journeyId })
   if (loaded && !(await isKnownJourney(request, journeyId))) {
     request.logger.info(
-      journeyEventFields({ journeyId }),
+      eventFields({ journeyId }),
       'Notification added to the known journeys of this session'
     )
     await session.addKnownJourney(request, h, journeyId)
@@ -190,7 +190,7 @@ const logCopyCarryFailed = (
 ) => {
   request.logger.warn(
     {
-      ...journeyEventFields({ journeyId: sourceJourneyId }),
+      ...eventFields({ journeyId: sourceJourneyId }),
       ...tenantFields({ copyJourneyId }),
       ...errFieldUnlessLogged(err)
     },
@@ -204,7 +204,7 @@ const logCopyRemovalFailed = (
 ) => {
   request.logger.warn(
     {
-      ...journeyEventFields({ journeyId: copyJourneyId }),
+      ...eventFields({ journeyId: copyJourneyId }),
       ...tenantFields({ sourceJourneyId }),
       ...errFieldUnlessLogged(err)
     },

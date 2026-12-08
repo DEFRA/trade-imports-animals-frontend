@@ -15,7 +15,7 @@ import { RETURNED_HANDLE_QUERY } from './contracts/upload-session.js'
 import { documentsPage as page } from './page.js'
 import { ALLOWED_MIME_TYPES, MAX_FILE_SIZE_BYTES } from './upload-config.js'
 import {
-  journeyEventFields,
+  eventFields,
   responseStatusFields
 } from '../../../../../../../common/helpers/logging/log-fields.js'
 import { namedValuesText } from '../../../../../../../common/helpers/logging/named-values-text.js'
@@ -127,7 +127,7 @@ export const documentsLineFields = ({
     fields: {
       ...(err === undefined ? {} : { error: loggedErrorOf(err) }),
       ...responseStatusFields(status),
-      ...journeyEventFields({ journeyId, reason }),
+      ...eventFields({ journeyId, reason }),
       ...(tenantMessage === undefined
         ? {}
         : { tenant: { message: tenantMessage } })

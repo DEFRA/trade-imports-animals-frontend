@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { journeyEventFields } from '../../common/helpers/logging/log-fields.js'
+import { eventFields } from '../../common/helpers/logging/log-fields.js'
 import { recordingLogger } from '../../common/test-helpers/ecs-log-lines.js'
 
 import {
@@ -94,7 +94,7 @@ describe('#pageAskedForLoggingInvalid', () => {
     expect(logger.entries).toEqual([
       expect.objectContaining({
         'log.level': 'info',
-        ...journeyEventFields({ journeyId: 'abc' }),
+        ...eventFields({ journeyId: 'abc' }),
         tenant: {
           message: 'partyId consignor, requestedPage 3abc, servedPage 1'
         },
@@ -133,7 +133,7 @@ describe('#servedPageLoggingClamp', () => {
     expect(logger.entries).toEqual([
       expect.objectContaining({
         'log.level': 'info',
-        ...journeyEventFields({ journeyId: 'abc' }),
+        ...eventFields({ journeyId: 'abc' }),
         tenant: {
           message: 'partyId consignor, requestedPage 9, servedPage 2'
         },

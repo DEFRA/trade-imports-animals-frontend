@@ -1,4 +1,4 @@
-import { journeyEventFields } from '../../../../../../../../common/helpers/logging/log-fields.js'
+import { eventFields } from '../../../../../../../../common/helpers/logging/log-fields.js'
 import { pagePath } from '../../../../../../../shared/paths.js'
 import { TEMPLATES } from '../../../config.js'
 import * as state from '../../../../../../../engine/index.js'
@@ -108,7 +108,7 @@ const noCommodityLineTarget = async (request, answers, evaluation, scope) => {
     return null
   }
   request.logger.info(
-    journeyEventFields({ journeyId: request.params.journeyId }),
+    eventFields({ journeyId: request.params.journeyId }),
     'Animal identification skipped: the notification holds no commodity line to identify'
   )
   return kit.nextTargetKeepingTrail(request, page, scope)

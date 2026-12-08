@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { tenantFields } from '../../../../../../../common/helpers/logging/log-fields.js'
 
 import { SET_ID } from '../../../../set.js'
 import {
@@ -97,7 +96,7 @@ const expectNoAddressableAnimalLogged = (result, { reason, message }) =>
     message,
     fields: {
       event: { reference: result.journeyId, reason },
-      ...tenantFields({ commodityCodes: FELIS_CATUS_ROW.commodityCode })
+      tenant: { message: `commodityCodes ${FELIS_CATUS_ROW.commodityCode}` }
     }
   })
 
@@ -148,7 +147,7 @@ const expectSkippedToAddressesWithOneLog = (result) => {
         reference: result.journeyId,
         reason: 'no-animal-needs-permanent-address'
       },
-      ...tenantFields({ commodityCodes: BOS_TAURUS_ROW.commodityCode })
+      tenant: { message: `commodityCodes ${BOS_TAURUS_ROW.commodityCode}` }
     }
   })
 }

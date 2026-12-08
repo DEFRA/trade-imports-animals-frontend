@@ -6,7 +6,7 @@ import { markErrorLogged } from '../../../../../../common/helpers/logging/logged
 import { BackendRequestError } from '../../errors.js'
 import { HTTP_CONFLICT } from '../config.js'
 import {
-  journeyEventFields,
+  eventFields,
   tenantFields,
   responseStatusFields
 } from '../../../../../../common/helpers/logging/log-fields.js'
@@ -24,7 +24,7 @@ const logUnreadRefusalCode = (err, response, journeyId) =>
     {
       err,
       ...responseStatusFields(response.status),
-      ...journeyEventFields({ journeyId })
+      ...eventFields({ journeyId })
     },
     'Backend refusal code could not be read'
   )
@@ -61,7 +61,7 @@ export const refuseUnlessOk = async (
     logger.warn(
       {
         err: error,
-        ...journeyEventFields({ journeyId }),
+        ...eventFields({ journeyId }),
         ...tenantFields(otherIds)
       },
       'Backend refused request'

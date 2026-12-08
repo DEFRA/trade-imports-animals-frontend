@@ -1,5 +1,5 @@
 import { ecsLine } from '../../../../../../../../common/test-helpers/ecs-log-lines.js'
-import { journeyEventFields } from '../../../../../../../../common/helpers/logging/log-fields.js'
+import { eventFields } from '../../../../../../../../common/helpers/logging/log-fields.js'
 import { SET_ID } from '../../../../../set.js'
 import { describe, expect, it } from 'vitest'
 
@@ -708,7 +708,7 @@ describe('/transporters — paging the list', () => {
       ecsLine({
         level: 'info',
         fields: {
-          ...journeyEventFields({ journeyId: result.journeyId }),
+          ...eventFields({ journeyId: result.journeyId }),
           tenant: { message: `requestedPage 99, servedPage ${lastPage}` }
         },
         message:
@@ -729,7 +729,7 @@ describe('/transporters — paging the list', () => {
         ecsLine({
           level: 'info',
           fields: {
-            ...journeyEventFields({ journeyId: result.journeyId }),
+            ...eventFields({ journeyId: result.journeyId }),
             tenant: { message: `requestedPage ${asked}, servedPage 1` }
           },
           message:

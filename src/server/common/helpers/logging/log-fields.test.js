@@ -1,28 +1,28 @@
 import { describe, expect, test } from 'vitest'
 
 import {
-  journeyEventFields,
+  eventFields,
   mergeLineFields,
   responseStatusFields,
   tenantFields,
   userFields
 } from './log-fields.js'
 
-describe('#journeyEventFields', () => {
+describe('#eventFields', () => {
   test('Should put the journey id in event.reference and the reason in event.reason', () => {
     expect(
-      journeyEventFields({ journeyId: 'journey-1', reason: 'not-found' })
+      eventFields({ journeyId: 'journey-1', reason: 'not-found' })
     ).toEqual({ event: { reference: 'journey-1', reason: 'not-found' } })
   })
 
   test('Should write only event.reference for a journey id with no reason', () => {
-    expect(journeyEventFields({ journeyId: 'journey-1' })).toStrictEqual({
+    expect(eventFields({ journeyId: 'journey-1' })).toStrictEqual({
       event: { reference: 'journey-1' }
     })
   })
 
   test('Should write only event.reason for a reason with no journey id', () => {
-    expect(journeyEventFields({ reason: 'not-found' })).toStrictEqual({
+    expect(eventFields({ reason: 'not-found' })).toStrictEqual({
       event: { reason: 'not-found' }
     })
   })
@@ -30,12 +30,12 @@ describe('#journeyEventFields', () => {
   test.each([[{}], [{ journeyId: null, reason: null }]])(
     'Should write no event for %o',
     (values) => {
-      expect(journeyEventFields(values)).toEqual({})
+      expect(eventFields(values)).toEqual({})
     }
   )
 
   test('Should write no event when given nothing', () => {
-    expect(journeyEventFields()).toEqual({})
+    expect(eventFields()).toEqual({})
   })
 })
 

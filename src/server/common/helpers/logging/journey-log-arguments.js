@@ -1,5 +1,5 @@
 import {
-  journeyEventFields,
+  eventFields,
   responseStatusFields,
   tenantFields
 } from './log-fields.js'
@@ -25,7 +25,7 @@ export const journeyLogArguments = (
 ) => [
   {
     ...errorFieldsOf(err),
-    ...journeyEventFields({ journeyId, reason }),
+    ...eventFields({ journeyId, reason }),
     ...tenantFields(tenantValues)
   },
   message

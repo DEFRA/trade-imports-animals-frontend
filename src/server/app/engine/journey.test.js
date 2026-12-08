@@ -1,5 +1,4 @@
 import { ecsLine } from '../../common/test-helpers/ecs-log-lines.js'
-import { tenantFields } from '../../common/helpers/logging/log-fields.js'
 import { SET_ID } from '../../../../test/fixtures/index.js'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import createFetchMock from 'vitest-fetch-mock'
@@ -195,7 +194,7 @@ describe('#amendableJourney', () => {
       level: 'info',
       fields: {
         event: { reference: journeyId, reason: 'not-editable' },
-        ...tenantFields({ action: 'Amend', status })
+        tenant: { message: `action Amend, status ${status}` }
       },
       message: JOURNEY_ACTION_REFUSED_MESSAGE
     })
@@ -250,7 +249,7 @@ describe('#amendableJourney against the backend', () => {
       level: 'info',
       fields: {
         event: { reference: backendJourneyId, reason: 'not-found' },
-        ...tenantFields({ action: 'Amend' })
+        tenant: { message: 'action Amend' }
       },
       message: JOURNEY_ACTION_REFUSED_MESSAGE
     })
@@ -318,7 +317,7 @@ describe('#copyJourney', () => {
       level: 'info',
       fields: {
         event: { reference: 'unknown', reason: 'not-found' },
-        ...tenantFields({ action: 'Copy' })
+        tenant: { message: 'action Copy' }
       },
       message: JOURNEY_ACTION_REFUSED_MESSAGE
     })
@@ -443,7 +442,7 @@ describe('#copyJourney against the backend', () => {
       level: 'warn',
       fields: {
         event: { reference: backendJourneyId },
-        ...tenantFields({ copyJourneyId })
+        tenant: { message: `copyJourneyId ${copyJourneyId}` }
       },
       message: copyCarryFailedMessage
     })
@@ -466,7 +465,7 @@ describe('#copyJourney against the backend', () => {
         level: 'warn',
         fields: {
           event: { reference: backendJourneyId },
-          ...tenantFields({ copyJourneyId })
+          tenant: { message: `copyJourneyId ${copyJourneyId}` }
         },
         message: copyCarryFailedMessage
       }),
@@ -474,7 +473,7 @@ describe('#copyJourney against the backend', () => {
         level: 'warn',
         fields: {
           event: { reference: copyJourneyId },
-          ...tenantFields({ sourceJourneyId: backendJourneyId }),
+          tenant: { message: `sourceJourneyId ${backendJourneyId}` },
           error: {
             type: 'Error',
             message: 'soft delete dropped',
@@ -502,7 +501,7 @@ describe('#copyJourney against the backend', () => {
       level: 'warn',
       fields: {
         event: { reference: backendJourneyId },
-        ...tenantFields({ copyJourneyId }),
+        tenant: { message: `copyJourneyId ${copyJourneyId}` },
         error: {
           type: 'Error',
           message: 'network dropped mid-request',

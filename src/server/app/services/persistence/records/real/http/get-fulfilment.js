@@ -2,7 +2,7 @@ import { statusCodes } from '../../../../../../common/constants/status-codes.js'
 import { currentOrganisationId } from '../../../../../../common/helpers/organisation-id.js'
 import { notificationsUrl } from '../config.js'
 import {
-  journeyEventFields,
+  eventFields,
   tenantFields,
   responseStatusFields
 } from '../../../../../../common/helpers/logging/log-fields.js'
@@ -23,7 +23,7 @@ export const getFulfilment = async (journeyId) => {
     logger.warn(
       {
         ...responseStatusFields(response.status),
-        ...journeyEventFields({ journeyId }),
+        ...eventFields({ journeyId }),
         ...tenantFields({ organisationId: currentOrganisationId() })
       },
       'Backend refused fulfilment read'

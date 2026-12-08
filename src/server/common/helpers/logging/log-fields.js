@@ -10,7 +10,7 @@ const nestedUnlessEmpty = (key, fields) => {
   return Object.keys(defined).length === 0 ? {} : { [key]: defined }
 }
 
-export const journeyEventFields = ({ journeyId, reason } = {}) =>
+export const eventFields = ({ journeyId, reason } = {}) =>
   nestedUnlessEmpty('event', { reference: journeyId, reason })
 
 export const tenantFields = ({ organisationId, ...values } = {}) =>
@@ -27,9 +27,8 @@ export const responseStatusFields = (statusCode) =>
     ? { http: { response: { status_code: statusCode } } }
     : {}
 
-const NESTED_KEYS_JOINED_ONE_LEVEL_DEEP = ['http', 'url']
-
 export const mergeLineFields = (fields, otherFields) => {
+  const NESTED_KEYS_JOINED_ONE_LEVEL_DEEP = ['http', 'url']
   const merged = { ...fields, ...otherFields }
   for (const key of NESTED_KEYS_JOINED_ONE_LEVEL_DEEP) {
     if (fields[key] && otherFields[key]) {
