@@ -523,6 +523,10 @@ test.describe('party picker per role', () => {
       ) {
         if (number > 1) {
           await pageLink(page, number).click()
+          await expect(pageLink(page, number)).toHaveAttribute(
+            'aria-current',
+            'page'
+          )
         }
         await expect(
           page.getByRole('radio', { name: partyPickerName(otherRole) })
