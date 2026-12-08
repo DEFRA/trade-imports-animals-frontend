@@ -16,7 +16,7 @@ import {
 import { nunjucksConfig } from '../../../config/nunjucks/nunjucks.js'
 import { copy as sharedCopy } from '../../../server/app/shared/copy.en.js'
 import { copy } from '../../../server/app/sets/germinal-products/journeys/linear/features/transport/copy/copy.en.js'
-import TransporterFilter from './germinal-transporter-filter.js'
+import GerminalTransporterFilter from './germinal-transporter-filter.js'
 
 const BOLD_CLASS = 'govuk-\\!-font-weight-bold'
 
@@ -88,7 +88,7 @@ const mountFilter = ({ term = '', selectedId } = {}) => {
   const rows = transporterRows(records, { selectedId })
   document.body.innerHTML = `<form>${filterModuleHtml({ rows, term })}</form>`
   document.body.classList.add('govuk-frontend-supported')
-  createAll(TransporterFilter, undefined, { scope: document.body })
+  createAll(GerminalTransporterFilter, undefined, { scope: document.body })
   return {
     searchBox: document.querySelector('input[name="search"]'),
     searchButton: document.querySelector('button[name="action"]'),

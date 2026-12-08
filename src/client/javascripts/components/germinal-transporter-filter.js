@@ -26,12 +26,13 @@ const boldMatchesInEachCell = ({ words }, term) => {
   }
 }
 
-const showOnlyRowsHolding = (rows, term) => {
-  const shown = rows.filter(({ searchText }) => containsTerm(searchText, term))
+const rowsHolding = (rows, term) =>
+  rows.filter(({ searchText }) => containsTerm(searchText, term))
+
+const hideRowsNotIn = (rows, shown) => {
   for (const entry of rows) {
     entry.row.hidden = !shown.includes(entry)
   }
-  return shown
 }
 
 class GerminalTransporterFilter {
@@ -52,8 +53,9 @@ class GerminalTransporterFilter {
     const messages = JSON.parse(shownMessages)
     const rows = readRows($module)
 
-    const filter = () => {
-      const shown = showOnlyRowsHolding(rows, searchBox.value)
+    const applyTermAndCountShown = () => {
+      const shown = rowsHolding(rows, searchBox.value)
+      hideRowsNotIn(rows, shown)
       for (const entry of shown) {
         boldMatchesInEachCell(entry, searchBox.value)
       }
@@ -62,14 +64,14 @@ class GerminalTransporterFilter {
       return shown.length
     }
     const filterAndAnnounce = () => {
-      const shownCount = filter()
+      const shownCount = applyTermAndCountShown()
       liveRegion.textContent = shownCount
         ? messages[shownCount - 1]
         : noMatchesMessage
     }
 
     if (searchBox.value) {
-      filter()
+      applyTermAndCountShown()
     }
     searchBox.addEventListener('input', filterAndAnnounce)
     searchButton.addEventListener('click', (event) => {
