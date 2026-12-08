@@ -1,6 +1,11 @@
 import { insViewAddressUrl } from '../../../../../../../../../common/helpers/ins-address-book-urls.js'
 import { pickerAddressLines } from './address-lines.js'
-import { addressesOnPage, pageCountOf, paginationLinks } from './pagination.js'
+import {
+  itemsOnPage,
+  pageCountOf,
+  paginationLinks
+} from '../../../../../../../../shared/paging.js'
+import { ADDRESSES_A_PAGE } from './page-size.js'
 import { resultsHref } from './results-href.js'
 import { pickerTableRows } from './table-rows.js'
 
@@ -32,7 +37,7 @@ export const pickerViewModel = (
     })
   const viewReturnPath = withViewLinks && hrefForPage(page)
   const rows = resultRows(
-    addressesOnPage(found, page),
+    itemsOnPage(found, page, ADDRESSES_A_PAGE),
     selectedId,
     viewReturnPath
   )
@@ -49,7 +54,7 @@ export const pickerViewModel = (
     pagination: paginationLinks(
       {
         page,
-        totalPages: pageCountOf(found.length),
+        totalPages: pageCountOf(found.length, ADDRESSES_A_PAGE),
         labels: copy.pagination
       },
       hrefForPage

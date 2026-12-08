@@ -59,6 +59,7 @@ import {
 } from '../../../../../../../services/transporters/index.js'
 import { copy as sectionCaptionsCopy } from '../../../flow/section-captions/copy/copy.en.js'
 import { copy } from '../copy/copy.en.js'
+import { TRANSPORTERS_A_PAGE } from '../transporters/page-size.js'
 import { config } from '../../../../../../../../../config/config.js'
 import {
   addressOverLengthValidations,
@@ -90,6 +91,9 @@ const transporterRow = (page, name) =>
   page
     .getByRole('row')
     .filter({ has: page.getByRole('cell', { name, exact: true }) })
+
+const rowsOnThePage = (page) =>
+  page.getByRole('row').filter({ has: page.getByRole('radio') })
 
 const searchBoxOf = (page) =>
   page.getByLabel(copy.transporters.search.label, { exact: true })
@@ -123,6 +127,17 @@ const searchRowLeftHalfOf = (page) =>
 
 const addTransporterOf = (page) =>
   page.getByRole('button', { name: copy.transporters.add })
+
+const DOCUMENT_MARKER = 'the document the list opened in'
+
+const markDocument = (page) =>
+  page.evaluate((marker) => {
+    window.documentMarker = marker
+  }, DOCUMENT_MARKER)
+
+const expectSameDocument = async (page) => {
+  expect(await page.evaluate(() => window.documentMarker)).toBe(DOCUMENT_MARKER)
+}
 
 const searchTransporters = async (page, term) => {
   await searchBoxOf(page).fill(term)
@@ -542,17 +557,13 @@ test.describe('filtering the transporter list as the trader types', () => {
   }) => {
     await openTransporterList(page)
     const listUrl = page.url()
-    await page.evaluate(() => {
-      window.documentMarker = 'same document'
-    })
+    await markDocument(page)
     const searchBox = searchBoxOf(page)
 
     await searchBox.click()
     await searchBox.pressSequentially('garcia')
 
-    await expect(
-      page.getByRole('row').filter({ has: page.getByRole('radio') })
-    ).toHaveCount(1)
+    await expect(rowsOnThePage(page)).toHaveCount(1)
     await expect(
       transporterRow(page, cannedCommercialTransporter.name)
     ).toHaveCount(1)
@@ -563,9 +574,7 @@ test.describe('filtering the transporter list as the trader types', () => {
     ).toHaveText('García')
     await expect(searchBox).toBeFocused()
     expect(page.url()).toBe(listUrl)
-    expect(await page.evaluate(() => window.documentMarker)).toBe(
-      'same document'
-    )
+    await expectSameDocument(page)
   })
 
   test('a filtered list has no serious or critical axe violations', async ({
@@ -584,7 +593,7 @@ test.describe('filtering the transporter list as the trader types', () => {
     await searchBoxOf(page).fill(cannedPrivateTransporter.name)
 
     await expect(page.getByRole('status')).toHaveText(
-      copy.transporters.shownCount(1)
+      copy.transporters.resultsCount(1, 1)
     )
   })
 
@@ -597,7 +606,7 @@ test.describe('filtering the transporter list as the trader types', () => {
     await expect(transporterRow(page, approvedRecord.name)).toHaveCount(0)
   })
 
-  test('shows a row hidden by the previous term when a different term is typed after the search button is pressed', async ({
+  test('shows a transporter the previous term left off when a different term is typed after the search button is pressed', async ({
     page
   }) => {
     await openTransporterList(page)
@@ -632,7 +641,9 @@ test.describe('filtering the transporter list as the trader types', () => {
     ).toHaveCount(0)
   })
 
-  test('says so and hides the table when nothing matches', async ({ page }) => {
+  test('says so in place of the table when nothing matches', async ({
+    page
+  }) => {
     await openTransporterList(page)
 
     await searchBoxOf(page).fill(NO_MATCH_TERM)
@@ -659,7 +670,7 @@ test.describe('filtering the transporter list as the trader types', () => {
     )
   })
 
-  test('saves the transporter ticked before the list was filtered to hide it', async ({
+  test('saves the transporter ticked before a search left it off the list', async ({
     page
   }) => {
     await openTransporterList(page)
@@ -671,6 +682,166 @@ test.describe('filtering the transporter list as the trader types', () => {
     await expect(
       transporterRow(page, cannedCommercialTransporter.name)
     ).toHaveCount(0)
+    await saveAndExpectTransporterChosen(page, cannedCommercialTransporter)
+  })
+})
+
+const ADDED_TRANSPORTER_NAMES = [
+  'Zeta Haulage 1',
+  'Zeta Haulage 2',
+  'Zeta Haulage 3'
+]
+const MATCHES_EVERY_TRANSPORTER = 'e'
+
+const nextPageLinkOf = (page) =>
+  page.getByRole('link', {
+    name: new RegExp(`^${copy.transporters.pagination.next}`)
+  })
+
+const previousPageLinkOf = (page) =>
+  page.getByRole('link', {
+    name: new RegExp(`^${copy.transporters.pagination.previous}`)
+  })
+
+const signInWithTransportersPastOnePage = async (page) => {
+  await signInWithOwnTransporterStore(page)
+  await answerTransporterType(page, PRIVATE)
+  for (const [index, name] of ADDED_TRANSPORTER_NAMES.entries()) {
+    if (index > 0) {
+      await addTransporterOfTypeFromList(page, PRIVATE)
+    }
+    await fillPrivateTransporter(page, {
+      ...validPrivateTransporter,
+      nameOrOrganisationName: name
+    })
+    await saveAndContinue(page).click()
+  }
+}
+
+test.describe('paging the transporter list', () => {
+  test.beforeEach(async ({ page }) => {
+    await signInWithTransportersPastOnePage(page)
+  })
+
+  test('shows eight transporters a page with the paging links, and the rest on the next page, in the same document', async ({
+    page
+  }) => {
+    await markDocument(page)
+    await expect(rowsOnThePage(page)).toHaveCount(TRANSPORTERS_A_PAGE)
+    await expect(previousPageLinkOf(page)).toHaveCount(0)
+
+    await nextPageLinkOf(page).click()
+
+    await expect(rowsOnThePage(page)).toHaveCount(
+      ADDED_TRANSPORTER_NAMES.length + parties().length - TRANSPORTERS_A_PAGE
+    )
+    await expect(nextPageLinkOf(page)).toHaveCount(0)
+    await expectSameDocument(page)
+
+    await previousPageLinkOf(page).click()
+
+    await expect(rowsOnThePage(page)).toHaveCount(TRANSPORTERS_A_PAGE)
+  })
+
+  test('shows no paging links when the search leaves eight or fewer', async ({
+    page
+  }) => {
+    await searchBoxOf(page).fill('Zeta')
+
+    await expect(rowsOnThePage(page)).toHaveCount(
+      ADDED_TRANSPORTER_NAMES.length
+    )
+    await expect(nextPageLinkOf(page)).toHaveCount(0)
+  })
+
+  test('searches every page and pages the matches from the first page', async ({
+    page
+  }) => {
+    await nextPageLinkOf(page).click()
+    await expect(previousPageLinkOf(page)).toBeVisible()
+
+    await searchBoxOf(page).fill(MATCHES_EVERY_TRANSPORTER)
+
+    await expect(previousPageLinkOf(page)).toHaveCount(0)
+    await expect(rowsOnThePage(page)).toHaveCount(TRANSPORTERS_A_PAGE)
+    await expect(nextPageLinkOf(page)).toHaveAttribute('href', /search=e(&|$)/)
+  })
+
+  test('saves the transporter ticked on one page after moving to another', async ({
+    page
+  }) => {
+    await page
+      .getByRole('radio', { name: cannedCommercialTransporter.name })
+      .check()
+
+    await nextPageLinkOf(page).click()
+    await expect(nextPageLinkOf(page)).toHaveCount(0)
+    await saveAndExpectTransporterChosen(page, cannedCommercialTransporter)
+  })
+
+  test('opens on the page holding the saved transporter, with its radio checked', async ({
+    page
+  }) => {
+    await nextPageLinkOf(page).click()
+    const rowOnSecondPage = rowsOnThePage(page).first()
+    const chosenName = (
+      await rowOnSecondPage.getByRole('cell').nth(1).textContent()
+    ).trim()
+    await rowOnSecondPage.getByRole('radio').check()
+
+    await saveAndExpectTransporterChosen(page, { name: chosenName })
+
+    await expect(previousPageLinkOf(page)).toBeVisible()
+  })
+
+  test('has no serious or critical axe violations with the paging links shown', async ({
+    page
+  }) => {
+    await expect(nextPageLinkOf(page)).toBeVisible()
+
+    await expectNoSeriousOrCriticalViolations(page, 'Paged transporter list')
+  })
+})
+
+test.describe('paging the transporter list without JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test.beforeEach(async ({ page }) => {
+    await signInWithTransportersPastOnePage(page)
+  })
+
+  test('moves to the next page on the server, keeping the search term in its links', async ({
+    page
+  }) => {
+    await searchTransporters(page, MATCHES_EVERY_TRANSPORTER)
+    await expect(nextPageLinkOf(page)).toHaveAttribute('href', /search=e(&|$)/)
+
+    await nextPageLinkOf(page).click()
+
+    await expect(page).toHaveURL(/page=2/)
+    await expect(searchBoxOf(page)).toHaveValue(MATCHES_EVERY_TRANSPORTER)
+    await expect(previousPageLinkOf(page)).toBeVisible()
+  })
+
+  test('starts a search at its first page', async ({ page }) => {
+    await nextPageLinkOf(page).click()
+    await expect(previousPageLinkOf(page)).toBeVisible()
+
+    await searchTransporters(page, MATCHES_EVERY_TRANSPORTER)
+
+    await expect(previousPageLinkOf(page)).toHaveCount(0)
+    await expect(rowsOnThePage(page)).toHaveCount(TRANSPORTERS_A_PAGE)
+  })
+
+  test('saves the transporter held as chosen after moving to the next page', async ({
+    page
+  }) => {
+    await page
+      .getByRole('radio', { name: cannedCommercialTransporter.name })
+      .check()
+    await searchTransporters(page, MATCHES_EVERY_TRANSPORTER)
+    await nextPageLinkOf(page).click()
+
     await saveAndExpectTransporterChosen(page, cannedCommercialTransporter)
   })
 })

@@ -138,8 +138,12 @@ export const copy = {
       button: 'Chwilio'
     },
     noMatches: 'Nid oes unrhyw gludwyr yn cyfateb i’ch chwiliad.',
-    shownCount: (count) =>
-      `${count} cludwr ${count === 1 ? 'wedi’i ddangos' : 'wedi’u dangos'}`,
+    resultsCount: (shown, total) =>
+      `Yn dangos ${shown} allan o ${total} canlyniad`,
+    pagination: {
+      previous: 'Blaenorol',
+      next: 'Nesaf'
+    },
     add: 'Ychwanegu cludwr',
     addedBanner: {
       title: 'Llwyddiant',
