@@ -9,7 +9,7 @@ import {
   withinFullWidthColumn
 } from '../../../../../fit/journey.js'
 import { recordsHoldingRole } from '../../../../../../../services/address-book/stub/test-support.js'
-import { ADDRESSES_A_PAGE } from '../party-picker/view-model/pagination.js'
+import { ADDRESSES_A_PAGE } from '../party-picker/view-model/page-size.js'
 import { copy as pickerCopy } from '../party-picker/copy/copy.en.js'
 import { PARTIES, partyOf } from '../parties.js'
 
