@@ -359,37 +359,30 @@ describe('#declaration submit', () => {
       )
     })
 
-    it('Should redirect to the review when a stored answer has gone stale', async () => {
-      const result = await drivePost({
-        payload: { declaration: 'confirmed' },
-        seed: { countryOfOrigin: 'XX', regionOfOriginCodeRequirement: 'no' }
-      })
+    it.each([
+      [
+        'a stored answer has gone stale',
+        { countryOfOrigin: 'XX', regionOfOriginCodeRequirement: 'no' }
+      ],
+      ['a stored port has been withdrawn', { portOfEntry: 'GB ZZZ' }]
+    ])(
+      'Should redirect to the review and keep the draft when %s',
+      async (_case, seed) => {
+        const result = await drivePost({
+          payload: { declaration: 'confirmed' },
+          seed
+        })
 
-      expect(result.response).toEqual({
-        redirect: reviewPath(result.journeyId, REFUSED)
-      })
-      await expectRefusalLogged(
-        result,
-        declaration.DECLARATION_REFUSAL.reviewRefused
-      )
-      expect((await store.get(result.journeyId)).status).toBe('draft')
-    })
-
-    it('Should redirect to the review when a stored port has been withdrawn', async () => {
-      const result = await drivePost({
-        payload: { declaration: 'confirmed' },
-        seed: { portOfEntry: 'GB ZZZ' }
-      })
-
-      expect(result.response).toEqual({
-        redirect: reviewPath(result.journeyId, REFUSED)
-      })
-      await expectRefusalLogged(
-        result,
-        declaration.DECLARATION_REFUSAL.reviewRefused
-      )
-      expect((await store.get(result.journeyId)).status).toBe('draft')
-    })
+        expect(result.response).toEqual({
+          redirect: reviewPath(result.journeyId, REFUSED)
+        })
+        await expectRefusalLogged(
+          result,
+          declaration.DECLARATION_REFUSAL.reviewRefused
+        )
+        expect((await store.get(result.journeyId)).status).toBe('draft')
+      }
+    )
 
     it('Should redirect a POST retry on a submitted journey to confirmation', async () => {
       const { journeyId } = await store.create()
