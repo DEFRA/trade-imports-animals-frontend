@@ -3,11 +3,9 @@ import {
   addTransporterOfTypeFromList,
   answerTransporterType,
   backLink,
-  cancelAndReturnToDashboard,
   errorSummary,
   errorSummaryLinks,
   expectDocumentsOpen,
-  expectNotificationListOpen,
   expectPageEndsWithPrimaryAndCancel,
   expectTransportersOpen,
   followErrorLinkToField,
@@ -30,19 +28,20 @@ import {
 } from '../../../../../../../services/transporters/index.js'
 import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
 import { copy } from '../copy/copy.en.js'
+import {
+  addressOverLengthValidations,
+  cancelToDashboardExpectingNoError,
+  contactOverLengthValidations,
+  expectFormShows,
+  testEachFieldRefused,
+  transporterRadio
+} from './test-support.js'
 
 const form = copy.privateTransporterDetails
 const PRIVATE_SLUG = 'transporters/add/private'
 const NAME_INPUT = '#nameOrOrganisationName'
 const SOME_TYPED_NAME = 'Some typed transporter name'
 const NOT_OFFERED_COUNTRY = 'Atlantis'
-
-const MAX_NAME_OR_ADDRESS_LINE_LENGTH = 255
-const MAX_TOWN_OR_COUNTY_LENGTH = 100
-const MAX_POSTCODE_LENGTH = 12
-const MAX_EMAIL_LENGTH = 254
-const MAX_PHONE_LENGTH = 20
-const EXAMPLE_EMAIL_DOMAIN = '@example.com'
 
 const REQUIRED_FIELD_ERRORS = [
   ['nameOrOrganisationName', 'nameRequired'],
@@ -53,35 +52,9 @@ const REQUIRED_FIELD_ERRORS = [
   ['phone', 'telephoneRequired']
 ]
 
-const OVER_LENGTH_VALUES = [
-  [
-    'nameOrOrganisationName',
-    'N'.repeat(MAX_NAME_OR_ADDRESS_LINE_LENGTH + 1),
-    'nameMaxLength'
-  ],
-  [
-    'addressLine1',
-    'A'.repeat(MAX_NAME_OR_ADDRESS_LINE_LENGTH + 1),
-    'addressLine1MaxLength'
-  ],
-  [
-    'addressLine2',
-    'B'.repeat(MAX_NAME_OR_ADDRESS_LINE_LENGTH + 1),
-    'addressLine2MaxLength'
-  ],
-  [
-    'townOrCity',
-    'T'.repeat(MAX_TOWN_OR_COUNTY_LENGTH + 1),
-    'townOrCityMaxLength'
-  ],
-  ['county', 'C'.repeat(MAX_TOWN_OR_COUNTY_LENGTH + 1), 'countyMaxLength'],
-  ['postcode', 'P'.repeat(MAX_POSTCODE_LENGTH + 1), 'postcodeMaxLength'],
-  [
-    'email',
-    `${'e'.repeat(MAX_EMAIL_LENGTH + 1 - EXAMPLE_EMAIL_DOMAIN.length)}${EXAMPLE_EMAIL_DOMAIN}`,
-    'emailMaxLength'
-  ],
-  ['phone', '1'.repeat(MAX_PHONE_LENGTH + 1), 'telephoneMaxLength']
+const OVER_LENGTH_VALIDATIONS = [
+  ...addressOverLengthValidations,
+  ...contactOverLengthValidations
 ]
 
 const offeredCountries = [
@@ -100,19 +73,10 @@ const savePrivateTransporter = async (page, transporter) => {
   return journeyIdFromPage(page)
 }
 
-const transporterRadio = (page, transporter) =>
-  page.getByRole('radio', { name: transporter.nameOrOrganisationName })
-
 const expectTransporterTypeQuestionOpen = (page) =>
   expect(
     page.getByRole('heading', { level: 1, name: copy.transporterAdd.title })
   ).toBeVisible()
-
-const expectFormShows = async (page, transporter) => {
-  for (const [field, value] of Object.entries(transporter)) {
-    await expect(page.locator(`#${field}`)).toHaveValue(value)
-  }
-}
 
 test.describe('germinal private transporter details', () => {
   test.beforeEach(async ({ page }) => {
@@ -156,12 +120,11 @@ test.describe('germinal private transporter details', () => {
     await expect(
       page.getByRole('heading', { level: 2, name: 'Enter contact details' })
     ).toBeVisible()
-    const orderedIds = await page
-      .locator('form #country, form h2, form #email, form #phone')
-      .evaluateAll((nodes) =>
-        nodes.map((node) => node.id || node.tagName.toLowerCase())
+    await expect(
+      page.locator(
+        'form .govuk-form-group:has(#country) + h2 + .govuk-form-group:has(#email) + .govuk-form-group:has(#phone)'
       )
-    expect(orderedIds).toEqual(['country', 'h2', 'email', 'phone'])
+    ).toHaveCount(1)
   })
 
   test('opens the country select on the United Kingdom, offering every country name in alphabetical order', async ({
@@ -285,13 +248,10 @@ test.describe('germinal private transporter details saved', () => {
     )
     await openPrivateForm(page, reference)
     await page.locator(NAME_INPUT).fill(SOME_TYPED_NAME)
-    await cancelAndReturnToDashboard(
+    await cancelToDashboardExpectingNoError(
       page,
       form.cancelAndReturnToDashboard
-    ).click()
-
-    await expectNotificationListOpen(page)
-    await expect(errorSummary(page)).toHaveCount(0)
+    )
 
     await page.goto(notificationUrl(reference, 'transporters'))
     await expect(transporterRadio(page, validPrivateTransporter)).toBeChecked()
@@ -328,43 +288,14 @@ test.describe('germinal private transporter details saved', () => {
 })
 
 test.describe('germinal private transporter details refused', () => {
-  test.beforeEach(async ({ page }) => {
-    await signIn(page)
+  testEachFieldRefused({
+    type: PRIVATE,
+    fill: fillPrivateTransporter,
+    transporter: validPrivateTransporter,
+    errors: form.errors,
+    requiredFieldErrors: REQUIRED_FIELD_ERRORS,
+    overLengthValidations: OVER_LENGTH_VALIDATIONS
   })
-
-  for (const [field, error] of REQUIRED_FIELD_ERRORS) {
-    test(`a blank ${field} is refused with an error that links to and focuses it, keeping every other field`, async ({
-      page
-    }) => {
-      await answerTransporterType(page, PRIVATE)
-      await fillPrivateTransporter(page, {
-        ...validPrivateTransporter,
-        [field]: ''
-      })
-      await saveAndContinue(page).click()
-
-      await followErrorLinkToField(page, form.errors[error], field)
-      await expect(errorSummaryLinks(page)).toHaveText([form.errors[error]])
-      await expectFormShows(page, { ...validPrivateTransporter, [field]: '' })
-    })
-  }
-
-  for (const [field, overLength, error] of OVER_LENGTH_VALUES) {
-    test(`an over-length ${field} is refused with "${form.errors[error]}", linking to and focusing it with its value kept`, async ({
-      page
-    }) => {
-      await answerTransporterType(page, PRIVATE)
-      await fillPrivateTransporter(page, {
-        ...validPrivateTransporter,
-        [field]: overLength
-      })
-      await saveAndContinue(page).click()
-
-      await followErrorLinkToField(page, form.errors[error], field)
-      await expect(errorSummaryLinks(page)).toHaveText([form.errors[error]])
-      await expect(page.locator(`#${field}`)).toHaveValue(overLength)
-    })
-  }
 
   test('a country not in the list is refused with "Select a country from the list", reopening the select on the United Kingdom and keeping every other field', async ({
     page
