@@ -9,10 +9,10 @@ review the count and pluralisation strings in
 `journeys/linear/features/commodities/copy/copy.cy.js`, which are written as
 functions.
 
-The transporter list's Welsh "shown count" message is a machine draft too. A
-translator must review its singular and plural wording in
-`journeys/linear/features/transport/copy/copy.cy.js`, which is a function of
-the count.
+The transporter list's Welsh results count is a machine draft too. A
+translator must review it in
+`journeys/linear/features/transport/copy/copy.cy.js`, where it is a function of
+the number shown and the total.
 
 The transporter list's Welsh added-transporter banner text is a machine
 draft as well. A translator must review it in the same file, where it is a

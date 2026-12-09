@@ -35,7 +35,7 @@ import { copy as hubCopy } from '../../hub/copy/copy.en.js'
 import { PARTIES } from '../parties.js'
 import { STUB_BOOK } from '../../../../../../../services/address-book/stub/index.js'
 import { recordsHoldingRole as listedFor } from '../../../../../../../services/address-book/stub/test-support.js'
-import { ADDRESSES_A_PAGE } from '../party-picker/view-model/pagination.js'
+import { ADDRESSES_A_PAGE } from '../party-picker/view-model/page-size.js'
 
 const addressBookInsetText = (party) => {
   const {

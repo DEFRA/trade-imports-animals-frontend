@@ -1,4 +1,6 @@
 import { ecsLine } from '../../../../../../../../common/test-helpers/ecs-log-lines.js'
+import { journeyEventFields } from '../../../../../../../../common/helpers/logging/log-fields.js'
+import { messageNaming } from '../../../../../../../../common/helpers/logging/message-naming.js'
 import { SET_ID } from '../../../../../set.js'
 import { describe, expect, it } from 'vitest'
 
@@ -51,6 +53,7 @@ import {
 import { copy } from '../copy/copy.en.js'
 import { WIRE_PRIVATE } from '../../../../../../../services/transporters/wire-types.js'
 
+import { TRANSPORTERS_A_PAGE } from './page-size.js'
 import * as transporters from './transporters.controller.js'
 
 const GARCIA_ID = 'garcia-livestock-transport'
@@ -424,12 +427,28 @@ describe('/transporters — searching the list', () => {
     )
   })
 
-  it('Should show the whole list before anything is searched for', async () => {
+  it('Should show every transporter, with an empty search box, when eight or fewer can be chosen', async () => {
     const result = await driveHandler(getHandler)
 
     expect(result.view.context.query).toBe('')
-    expect(result.view.context.transporterRows.length).toBeGreaterThan(1)
+    expect(idsOf(result.view.context)).toEqual(
+      parties().map((party) => party.id)
+    )
+    expect(result.view.context.pagination).toBeNull()
   })
+})
+
+const wireTransporterNamed = (name) => ({
+  type: WIRE_PRIVATE,
+  name,
+  addressLine1: '10 Rue de la Ferme',
+  addressLine2: '',
+  townOrCity: 'Calais',
+  county: 'Pas-de-Calais',
+  postcode: '62100',
+  countryCode: 'FR',
+  phone: '+33 3 21 00 00 00',
+  email: 'transport@dupont.example.fr'
 })
 
 describe('/transporters with a transporter the organisation added', () => {
@@ -437,18 +456,7 @@ describe('/transporters with a transporter the organisation added', () => {
   const ANOTHER_ORG = '5900002'
   const HAULIER_NAME = 'Dupont Transport SARL'
 
-  const haulierWire = () => ({
-    type: WIRE_PRIVATE,
-    name: HAULIER_NAME,
-    addressLine1: '10 Rue de la Ferme',
-    addressLine2: '',
-    townOrCity: 'Calais',
-    county: 'Pas-de-Calais',
-    postcode: '62100',
-    countryCode: 'FR',
-    phone: '+33 3 21 00 00 00',
-    email: 'transport@dupont.example.fr'
-  })
+  const haulierWire = () => wireTransporterNamed(HAULIER_NAME)
 
   useStubbedJourney(SET_ID, dispatchPages)
   forgetAddedTransportersAroundEachTest()
@@ -538,6 +546,345 @@ describe('/transporters with a transporter the organisation added', () => {
       )
     ).toBe(false)
     expect(result.view.context.transporterRows).toHaveLength(parties().length)
+  })
+})
+
+const ADDED_COUNT = 12
+const SEARCH_MATCHING_ADDED = 'hill haulage'
+
+const seedAddedTransporters = async (count) => {
+  for (let index = 1; index <= count; index += 1) {
+    await seedOrganisationTransporter(
+      authenticatedCredentials.organisationId,
+      wireTransporterNamed(`Hill Haulage ${index}`)
+    )
+  }
+}
+
+const idsOf = (context) => context.transporterRows.map((row) => row.id)
+
+const idsOfPages = async (pageCount) => {
+  const pages = []
+  for (let page = 1; page <= pageCount; page += 1) {
+    const { view } = await driveHandler(getHandler, {
+      query: { page: String(page) }
+    })
+    pages.push(idsOf(view.context))
+  }
+  return pages
+}
+
+const pagingLogsOf = (logger) =>
+  logger.entries.filter(({ message }) =>
+    message.startsWith('Transporter list page')
+  )
+
+describe('/transporters — paging the list', () => {
+  useStubbedJourney(SET_ID, dispatchPages)
+  forgetAddedTransportersAroundEachTest()
+
+  it('Should show the first eight transporters with a Next link when more than eight can be chosen', async () => {
+    await seedAddedTransporters(ADDED_COUNT)
+
+    const result = await driveHandler(getHandler)
+
+    const { pagination, page } = result.view.context
+    expect(result.view.context.transporterRows).toHaveLength(
+      TRANSPORTERS_A_PAGE
+    )
+    expect(pagination.previous).toBeUndefined()
+    expect(pagination.next.text).toBe('Next')
+    expect(page).toBe(1)
+  })
+
+  it('Should show every transporter across the pages, eight a page and none of them twice', async () => {
+    await seedAddedTransporters(ADDED_COUNT)
+
+    const total = parties().length + ADDED_COUNT
+    const pageCount = Math.ceil(total / TRANSPORTERS_A_PAGE)
+
+    const pages = await idsOfPages(pageCount)
+    const pastTheLast = await driveHandler(getHandler, {
+      query: { page: String(pageCount) }
+    })
+
+    expect(pages.slice(0, -1).map((ids) => ids.length)).toEqual(
+      Array(pageCount - 1).fill(TRANSPORTERS_A_PAGE)
+    )
+    expect(pages.at(-1)).toHaveLength(
+      total - (pageCount - 1) * TRANSPORTERS_A_PAGE
+    )
+    expect(pages.flat()).toHaveLength(total)
+    expect(new Set(pages.flat()).size).toBe(total)
+    expect(pastTheLast.view.context.pagination.next).toBeUndefined()
+  })
+
+  it('Should show every transporter matching a search and no paging when eight or fewer match', async () => {
+    const result = await driveHandler(getHandler, {
+      query: { search: 'livestock' }
+    })
+
+    expect(result.view.context.transporterRows.map((row) => row.name)).toEqual([
+      GARCIA_NAME,
+      ABERDEEN_NAME,
+      'Finnish Livestock Oy'
+    ])
+    expect(result.view.context.pagination).toBeNull()
+  })
+
+  it('Should build the page links from the search term and the ticked transporter', async () => {
+    await seedAddedTransporters(ADDED_COUNT)
+
+    const result = await driveHandler(getHandler, {
+      query: { search: SEARCH_MATCHING_ADDED, selected: GARCIA_ID }
+    })
+
+    const { pagination } = result.view.context
+    expect(
+      new URL(pagination.next.href, 'http://x').searchParams.get('page')
+    ).toBe('2')
+    expect(
+      new URL(pagination.next.href, 'http://x').searchParams.get('search')
+    ).toBe(SEARCH_MATCHING_ADDED)
+    expect(
+      new URL(pagination.next.href, 'http://x').searchParams.get('selected')
+    ).toBe(GARCIA_ID)
+  })
+
+  it('Should search every transporter, not only the page on screen, and page the matches', async () => {
+    await seedAddedTransporters(ADDED_COUNT)
+
+    const result = await driveHandler(getHandler, {
+      query: { search: SEARCH_MATCHING_ADDED }
+    })
+
+    expect(result.view.context.transporterRows).toHaveLength(
+      TRANSPORTERS_A_PAGE
+    )
+    expect(
+      result.view.context.transporterRows.every((row) =>
+        row.name.startsWith('Hill Haulage')
+      )
+    ).toBe(true)
+    expect(result.view.context.announcement).toBe(
+      copy.transporters.resultsCount(TRANSPORTERS_A_PAGE, ADDED_COUNT)
+    )
+  })
+
+  it('Should hold the rest of a search on its second page', async () => {
+    await seedAddedTransporters(ADDED_COUNT)
+
+    const result = await driveHandler(getHandler, {
+      query: { search: SEARCH_MATCHING_ADDED, page: '2' }
+    })
+
+    expect(result.view.context.transporterRows).toHaveLength(
+      ADDED_COUNT - TRANSPORTERS_A_PAGE
+    )
+  })
+
+  it('Should start a submitted search at its first page, however far the trader had paged', async () => {
+    await seedAddedTransporters(ADDED_COUNT)
+
+    const result = await driveHandler(postHandler, {
+      payload: { action: 'search', search: SEARCH_MATCHING_ADDED, page: '2' }
+    })
+
+    expect(result.view.context.page).toBe(1)
+    expect(result.view.context.transporterRows).toHaveLength(
+      TRANSPORTERS_A_PAGE
+    )
+  })
+
+  it('Should serve the last page, logged once, when the page asked for is past it', async () => {
+    await seedAddedTransporters(ADDED_COUNT)
+
+    const result = await driveHandler(getHandler, { query: { page: '99' } })
+
+    const lastPage = Math.ceil(
+      (parties().length + ADDED_COUNT) / TRANSPORTERS_A_PAGE
+    )
+    expect(result.view.context.page).toBe(lastPage)
+    expect(pagingLogsOf(result.logger)).toEqual([
+      ecsLine({
+        level: 'info',
+        fields: journeyEventFields({ journeyId: result.journeyId }),
+        message: messageNaming(
+          'Transporter list page is past the last page, serving the last page',
+          { requestedPage: 99, servedPage: lastPage }
+        )
+      })
+    ])
+  })
+
+  it.each(['0', '-1', 'two', '3abc', '2.9'])(
+    'Should serve the first page, logged once, when the page asked for is %s',
+    async (asked) => {
+      await seedAddedTransporters(ADDED_COUNT)
+
+      const result = await driveHandler(getHandler, { query: { page: asked } })
+
+      expect(result.view.context.page).toBe(1)
+      expect(pagingLogsOf(result.logger)).toEqual([
+        ecsLine({
+          level: 'info',
+          fields: journeyEventFields({ journeyId: result.journeyId }),
+          message: messageNaming(
+            'Transporter list page is not a page number, serving the first page',
+            { requestedPage: asked, servedPage: 1 }
+          )
+        })
+      ])
+    }
+  )
+})
+
+describe('/transporters — paging and the chosen transporter', () => {
+  useStubbedJourney(SET_ID, dispatchPages)
+  forgetAddedTransportersAroundEachTest()
+
+  const firstRowOfPageTwo = async (query = {}) => {
+    const { view } = await driveHandler(getHandler, {
+      query: { ...query, page: '2' }
+    })
+    return view.context.transporterRows[0]
+  }
+
+  const notificationHolding = (row) => ({
+    transporterType: row.type,
+    [row.type === COMMERCIAL ? 'commercialTransporter' : 'privateTransporter']:
+      { name: row.name }
+  })
+
+  it('Should open on the page holding the transporter already on the notification, with its radio checked', async () => {
+    await seedAddedTransporters(ADDED_COUNT)
+    const rowOnSecondPage = await firstRowOfPageTwo()
+
+    const result = await driveHandler(getHandler, {
+      seed: notificationHolding(rowOnSecondPage)
+    })
+
+    expect(result.view.context.page).toBe(2)
+    expect(checkedRowIdsOf(result.view.context)).toEqual([rowOnSecondPage.id])
+  })
+
+  it.each(['two', '0', '-1', '3abc'])(
+    'Should open on the first page, not the one holding the saved transporter, when the page asked for is %s',
+    async (asked) => {
+      await seedAddedTransporters(ADDED_COUNT)
+      const rowOnSecondPage = await firstRowOfPageTwo()
+
+      const result = await driveHandler(getHandler, {
+        query: { page: asked },
+        seed: notificationHolding(rowOnSecondPage)
+      })
+
+      expect(result.view.context.page).toBe(1)
+      expect(checkedRowIdsOf(result.view.context)).toEqual([])
+    }
+  )
+
+  it('Should open on the page asked for, not the one holding the saved transporter', async () => {
+    await seedAddedTransporters(ADDED_COUNT)
+    const rowOnSecondPage = await firstRowOfPageTwo()
+
+    const result = await driveHandler(getHandler, {
+      query: { page: '1' },
+      seed: notificationHolding(rowOnSecondPage)
+    })
+
+    expect(result.view.context.page).toBe(1)
+    expect(checkedRowIdsOf(result.view.context)).toEqual([])
+  })
+
+  it('Should open a submitted search on its first page, even when it is empty and the saved transporter is on a later page', async () => {
+    await seedAddedTransporters(ADDED_COUNT)
+    const rowOnSecondPage = await firstRowOfPageTwo()
+
+    const result = await driveHandler(postHandler, {
+      payload: { action: 'search', search: '' },
+      seed: notificationHolding(rowOnSecondPage)
+    })
+
+    expect(result.view.context.page).toBe(1)
+  })
+
+  it('Should open a search on its first page, even when the saved transporter is on a later page of the matches', async () => {
+    await seedAddedTransporters(ADDED_COUNT)
+    const matchOnSecondPage = await firstRowOfPageTwo({
+      search: SEARCH_MATCHING_ADDED
+    })
+
+    const result = await driveHandler(getHandler, {
+      query: { search: SEARCH_MATCHING_ADDED },
+      seed: notificationHolding(matchOnSecondPage)
+    })
+
+    expect(result.view.context.page).toBe(1)
+    expect(checkedRowIdsOf(result.view.context)).toEqual([])
+  })
+
+  it('Should hold the transporter the page link carried as chosen, with no row checked, when the search leaves it off the list', async () => {
+    await seedAddedTransporters(ADDED_COUNT)
+
+    const result = await driveHandler(getHandler, {
+      query: { search: SEARCH_MATCHING_ADDED, selected: GARCIA_ID }
+    })
+
+    expect(result.view.context.selectedId).toBe(GARCIA_ID)
+    expect(checkedRowIdsOf(result.view.context)).toEqual([])
+  })
+
+  it('Should hold the first of a repeated selected parameter as the transporter chosen', async () => {
+    const result = await driveHandler(getHandler, {
+      query: { selected: [ABERDEEN_ID, GARCIA_ID] }
+    })
+
+    expect(result.view.context.selectedId).toBe(ABERDEEN_ID)
+    expect(checkedRowIdsOf(result.view.context)).toEqual([ABERDEEN_ID])
+  })
+
+  it('Should save the transporter carried in the form when its row is on another page', async () => {
+    await seedAddedTransporters(ADDED_COUNT)
+
+    const result = await driveHandler(postHandler, {
+      payload: { action: 'save', selected: GARCIA_ID, page: '1' }
+    })
+
+    expect(result.after.commercialTransporter.name).toBe(GARCIA_NAME)
+    expect(result.response.redirect).toBeTruthy()
+  })
+
+  it('Should save the ticked transporter over the one carried in the form', async () => {
+    const result = await driveHandler(postHandler, {
+      payload: {
+        action: 'save',
+        selected: GARCIA_ID,
+        transporter: ABERDEEN_ID
+      }
+    })
+
+    expect(result.after.privateTransporter.name).toBe(ABERDEEN_NAME)
+  })
+
+  it('Should show again the page a refused save was posted from', async () => {
+    await seedAddedTransporters(ADDED_COUNT)
+
+    const result = await driveHandler(postHandler, {
+      payload: { action: 'save', transporter: NOT_ON_THE_LIST, page: '2' }
+    })
+
+    expect(result.response.statusCode).toBe(HTTP_STATUS_BAD_REQUEST)
+    expect(result.view.context.page).toBe(2)
+  })
+
+  it('Should refuse a carried transporter that is not on the list', async () => {
+    const result = await driveHandler(postHandler, {
+      payload: { action: 'save', selected: NOT_ON_THE_LIST }
+    })
+
+    expect(result.view.context.errors.transporter).toBeTruthy()
+    expect(result.after.transporterType).toBeUndefined()
   })
 })
 
