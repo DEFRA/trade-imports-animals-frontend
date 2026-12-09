@@ -6,7 +6,9 @@ import {
   BISON_BISON,
   BOS_TAURUS,
   FELIS_CATUS,
+  GALLUS_GALLUS,
   OSTRICHES_CODE,
+  POULTRY_DAY_OLD_CHICKS_CODE,
   STRUTHIO
 } from '../../../../sets/live-animals/journeys/linear/features/commodities/search/test-support.js'
 import {
@@ -424,7 +426,122 @@ describe('Mapper A — per-unit animal identifiers', () => {
       ]
     })
   })
+})
 
+describe('Mapper A — the four kinds of answer the mapping asks of each animal', () => {
+  test('Should carry every identifier, the classification and the hatching date as an ISO date onto the species entry', () => {
+    const notification = currentNotificationFrom({
+      commodityLines: [
+        {
+          commodityCode: POULTRY_DAY_OLD_CHICKS_CODE,
+          speciesLatinName: GALLUS_GALLUS,
+          speciesCommonName: 'Chicken',
+          numberOfAnimalsQuantity: '1',
+          animalIdentifiers: [
+            {
+              animalIdentifierFlockId: 'FLOCK-2026-001',
+              animalIdentifierClassification: 'LAYING_PULLETS',
+              animalIdentifierHatchingDate: {
+                day: '27',
+                month: '3',
+                year: '2026'
+              },
+              description: 'Brown feathered',
+              identificationDetails: 'Hatchery batch 12'
+            }
+          ]
+        }
+      ]
+    })
+
+    expect(notification.commodities[0].species[0].animalIdentifiers).toEqual([
+      {
+        flockId: 'FLOCK-2026-001',
+        classification: 'LAYING_PULLETS',
+        hatchingDate: '2026-03-27',
+        description: 'Brown feathered',
+        identificationDetails: 'Hatchery batch 12'
+      }
+    ])
+  })
+
+  test('Should carry the identifiers only the mapping now asks for onto the species entry', () => {
+    const notification = currentNotificationFrom({
+      commodityLines: [
+        {
+          commodityCode: OSTRICHES_CODE,
+          speciesLatinName: STRUTHIO,
+          speciesCommonName: 'Ostriches',
+          numberOfAnimalsQuantity: '1',
+          animalIdentifiers: [
+            {
+              animalIdentifierMicrochip: '900123456789012',
+              animalIdentifierLegRing: 'GB2026-001234',
+              animalIdentifierMarkClip: 'CLIP-7',
+              animalIdentifierUniqueCode: 'UNIQ-9'
+            }
+          ]
+        }
+      ]
+    })
+
+    expect(notification.commodities[0].species[0].animalIdentifiers).toEqual([
+      {
+        microchip: '900123456789012',
+        legRing: 'GB2026-001234',
+        markClip: 'CLIP-7',
+        uniqueCode: 'UNIQ-9'
+      }
+    ])
+  })
+
+  test('Should leave a blank hatching date off the species entry altogether', () => {
+    const notification = currentNotificationFrom({
+      commodityLines: [
+        {
+          commodityCode: POULTRY_DAY_OLD_CHICKS_CODE,
+          speciesLatinName: GALLUS_GALLUS,
+          speciesCommonName: 'Chicken',
+          numberOfAnimalsQuantity: '1',
+          animalIdentifiers: [
+            {
+              animalIdentifierFlockId: 'FLOCK-2026-002',
+              animalIdentifierHatchingDate: { day: '', month: '', year: '' }
+            }
+          ]
+        }
+      ]
+    })
+    const [unit] = notification.commodities[0].species[0].animalIdentifiers
+
+    expect(unit).not.toHaveProperty('hatchingDate')
+  })
+
+  test('Should carry a cattle line’s identification number onto the species entry', () => {
+    const notification = currentNotificationFrom({
+      commodityLines: [
+        {
+          commodityCode: CATTLE_CODE,
+          speciesLatinName: BOS_TAURUS,
+          speciesCommonName: DOMESTIC_CATTLE,
+          numberOfAnimalsQuantity: '1',
+          animalIdentifiers: [
+            {
+              animalIdentifierEarTag: 'UK1',
+              animalIdentifierIdentificationNumber: 'ID-0001'
+            }
+          ]
+        }
+      ]
+    })
+
+    expect(notification.commodities[0].species[0].animalIdentifiers).toEqual([
+      { earTag: 'UK1', identificationNumber: 'ID-0001' }
+    ])
+  })
+})
+
+describe('Mapper A — per-unit permanent addresses', () => {
   test('Should carry no record of which option the trader chose for a permanent address', () => {
     const notification = currentNotificationFrom(answersWithGaps())
     const [firstUnit] = notification.commodities[0].species[0].animalIdentifiers

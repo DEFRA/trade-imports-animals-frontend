@@ -6,6 +6,13 @@ const IDENTIFIER_KEYS = [
   'passport',
   'tattoo',
   'earTag',
+  'identificationNumber',
+  'flockId',
+  'legRing',
+  'markClip',
+  'uniqueCode',
+  'classification',
+  'hatchingDate',
   'horseName',
   'identificationDetails',
   'description',
@@ -24,6 +31,19 @@ const unitFrom = (valueAt, identifiers, unitIndex) =>
     animalIdentifierPassport: valueAt(identifiers.passport, unitIndex),
     animalIdentifierTattoo: valueAt(identifiers.tattoo, unitIndex),
     animalIdentifierEarTag: valueAt(identifiers.earTag, unitIndex),
+    animalIdentifierIdentificationNumber: valueAt(
+      identifiers.identificationNumber,
+      unitIndex
+    ),
+    animalIdentifierFlockId: valueAt(identifiers.flockId, unitIndex),
+    animalIdentifierLegRing: valueAt(identifiers.legRing, unitIndex),
+    animalIdentifierMarkClip: valueAt(identifiers.markClip, unitIndex),
+    animalIdentifierUniqueCode: valueAt(identifiers.uniqueCode, unitIndex),
+    animalIdentifierClassification: valueAt(
+      identifiers.classification,
+      unitIndex
+    ),
+    animalIdentifierHatchingDate: valueAt(identifiers.hatchingDate, unitIndex),
     horseName: valueAt(identifiers.horseName, unitIndex),
     identificationDetails: valueAt(
       identifiers.identificationDetails,

@@ -1,4 +1,5 @@
 import { compact } from '../compact.js'
+import { isoDateFromDateParts } from '../../../../../../lib/validate/index.js'
 import { toWireAddress } from '../../../../../address-book/to-wire-address.js'
 
 const partyFromPermanentAddress = (permanentAddress) =>
@@ -16,6 +17,13 @@ const animalIdentifierFrom = (unit) =>
     passport: unit.animalIdentifierPassport,
     tattoo: unit.animalIdentifierTattoo,
     earTag: unit.animalIdentifierEarTag,
+    identificationNumber: unit.animalIdentifierIdentificationNumber,
+    flockId: unit.animalIdentifierFlockId,
+    legRing: unit.animalIdentifierLegRing,
+    markClip: unit.animalIdentifierMarkClip,
+    uniqueCode: unit.animalIdentifierUniqueCode,
+    classification: unit.animalIdentifierClassification,
+    hatchingDate: isoDateFromDateParts(unit.animalIdentifierHatchingDate),
     horseName: unit.horseName,
     identificationDetails: unit.identificationDetails,
     description: unit.description,
