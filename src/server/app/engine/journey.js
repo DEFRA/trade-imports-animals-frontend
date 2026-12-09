@@ -13,8 +13,7 @@ import { eventFields } from '../../common/helpers/logging/log-fields.js'
 
 /**
  * Registers the active set's journey cookies on the server, scoped to the
- * set's mount. Call it inside the set's context, after `registerSetMount` and
- * `configureSession`.
+ * set's mount.
  *
  * @param {object} server - the Hapi server the set is registering on.
  * @throws {Error} when the session is not configured for the active set.
