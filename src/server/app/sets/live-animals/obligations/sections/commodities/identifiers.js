@@ -1,4 +1,5 @@
 import {
+  codesWithNoAdditionalDetails,
   earTagCommodityCodes,
   horseNameCodeSpecies,
   identifiedCommodityCodes,
@@ -46,15 +47,15 @@ const horseNameReason = {
 }
 
 const identificationDetailsReason = {
-  code: 'obligation.identificationDetails.applicable.becauseUnidentifiedCommodity',
+  code: 'obligation.identificationDetails.applicable.becauseAdditionalDetailsCommodity',
   explanation:
-    'identificationDetails applies on units of lines whose commodityCode is outside the identified list'
+    'identificationDetails applies on units of lines whose commodity asks for additional details, and on units of any commodity the mapping does not cover'
 }
 
 const descriptionReason = {
-  code: 'obligation.description.applicable.becauseUnidentifiedCommodity',
+  code: 'obligation.description.applicable.becauseAdditionalDetailsCommodity',
   explanation:
-    'description applies on units of lines whose commodityCode is outside the identified list'
+    'description applies on units of lines whose commodity asks for additional details, and on units of any commodity the mapping does not cover'
 }
 
 const permanentAddressReason = {
@@ -157,9 +158,12 @@ export const identificationDetails = {
   name: 'identificationDetails',
   within: unitRecord,
   status: 'optional',
-  applyTo: notInUnionOf(commodityCode, identifiedCommodityCodes, unitRecord, [
-    identificationDetailsReason
-  ])
+  applyTo: notInUnionOf(
+    commodityCode,
+    codesWithNoAdditionalDetails,
+    unitRecord,
+    [identificationDetailsReason]
+  )
 }
 
 export const description = {
@@ -167,9 +171,12 @@ export const description = {
   name: 'description',
   within: unitRecord,
   status: 'optional',
-  applyTo: notInUnionOf(commodityCode, identifiedCommodityCodes, unitRecord, [
-    descriptionReason
-  ])
+  applyTo: notInUnionOf(
+    commodityCode,
+    codesWithNoAdditionalDetails,
+    unitRecord,
+    [descriptionReason]
+  )
 }
 
 const permanentAddressPairGate = (reasons) =>

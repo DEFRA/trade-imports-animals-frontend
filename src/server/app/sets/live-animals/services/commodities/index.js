@@ -1,6 +1,8 @@
 import {
+  ADDITIONAL_DETAILS,
+  CODES_WITH_NO_ADDITIONAL_DETAILS,
   COMMODITY_DESCRIPTIONS,
-  COMMODITY_IDENTIFIERS,
+  COMMODITY_FIELDS,
   COMMODITY_NAMES_BY_CODE,
   CPH_REQUIRED_CODES,
   EAR_TAG_CODES,
@@ -21,7 +23,20 @@ export const listsSpeciesIndividually = (code) => code === PER_SPECIES_CODE
 export const packageCountCommodityCodes = () => PACKAGE_COUNT_CODES
 
 export const identifiersFor = (code) =>
-  (COMMODITY_IDENTIFIERS[code] ?? []).map(identifierNameOf)
+  (COMMODITY_FIELDS[code]?.identifiers ?? []).map(identifierNameOf)
+
+export const codesWithNoAdditionalDetails = () =>
+  CODES_WITH_NO_ADDITIONAL_DETAILS
+
+const additionalDetailsFor = (code) =>
+  code in COMMODITY_FIELDS
+    ? (COMMODITY_FIELDS[code].additionalDetails ?? [])
+    : ADDITIONAL_DETAILS
+
+export const identificationFieldsFor = (code) => [
+  ...identifiersFor(code),
+  ...additionalDetailsFor(code)
+]
 
 export const commodityDescriptionFor = (code) => COMMODITY_DESCRIPTIONS[code]
 

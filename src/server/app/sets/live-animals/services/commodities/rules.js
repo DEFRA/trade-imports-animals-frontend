@@ -8,33 +8,60 @@ export const LIVE_FISH_CODE = '0301'
 
 const HORSE_NAME_SPECIES = 'Equus cabalus'
 
-export const COMMODITY_IDENTIFIERS = {
-  [CATTLE_CODE]: [
-    'animalIdentifierEarTag',
-    'animalIdentifierPassport',
-    'animalIdentifierTattoo'
-  ],
-  [HORSES_CODE]: [
-    'animalIdentifierMicrochip',
-    'animalIdentifierPassport',
-    { name: 'horseName', species: HORSE_NAME_SPECIES }
-  ],
-  [SWINE_CODE]: ['animalIdentifierEarTag', 'animalIdentifierTattoo'],
-  [SHEEP_CODE]: ['animalIdentifierEarTag'],
-  [GOAT_CODE]: ['animalIdentifierEarTag'],
-  [OTHER_LIVE_MAMMALS_CODE]: [
-    'animalIdentifierMicrochip',
-    'animalIdentifierPassport',
-    'animalIdentifierTattoo'
-  ]
+const EAR_TAG = 'animalIdentifierEarTag'
+const MICROCHIP = 'animalIdentifierMicrochip'
+const PASSPORT = 'animalIdentifierPassport'
+const TATTOO = 'animalIdentifierTattoo'
+const HORSE_NAME = { name: 'horseName', species: HORSE_NAME_SPECIES }
+
+export const ADDITIONAL_DETAILS = ['description', 'identificationDetails']
+
+export const COMMODITY_FIELDS = {
+  [HORSES_CODE]: { identifiers: [PASSPORT, MICROCHIP, HORSE_NAME] },
+  [CATTLE_CODE]: { identifiers: [PASSPORT, EAR_TAG] },
+  [SWINE_CODE]: { identifiers: [EAR_TAG] },
+  [SHEEP_CODE]: { identifiers: [EAR_TAG] },
+  [GOAT_CODE]: { identifiers: [MICROCHIP, EAR_TAG] },
+  '01051111': { additionalDetails: ADDITIONAL_DETAILS },
+  '01051200': { additionalDetails: ADDITIONAL_DETAILS },
+  '01051300': { additionalDetails: ADDITIONAL_DETAILS },
+  '01051400': { additionalDetails: ADDITIONAL_DETAILS },
+  '01051500': { additionalDetails: ADDITIONAL_DETAILS },
+  '01059400': { additionalDetails: ADDITIONAL_DETAILS },
+  '01059910': { additionalDetails: ADDITIONAL_DETAILS },
+  '01059920': { additionalDetails: ADDITIONAL_DETAILS },
+  '01059930': { additionalDetails: ADDITIONAL_DETAILS },
+  '01059950': { additionalDetails: ADDITIONAL_DETAILS },
+  '01061410': { identifiers: [MICROCHIP] },
+  '01061490': {
+    identifiers: [MICROCHIP],
+    additionalDetails: ADDITIONAL_DETAILS
+  },
+  [OTHER_LIVE_MAMMALS_CODE]: { identifiers: [PASSPORT, MICROCHIP, TATTOO] },
+  '01062000': { additionalDetails: ADDITIONAL_DETAILS },
+  '01063100': { identifiers: [MICROCHIP] },
+  '01063200': { identifiers: [MICROCHIP] },
+  '01063300': {
+    identifiers: [MICROCHIP],
+    additionalDetails: ADDITIONAL_DETAILS
+  },
+  '01063910': { additionalDetails: ADDITIONAL_DETAILS },
+  '01063980': { additionalDetails: ADDITIONAL_DETAILS },
+  '01064100': { additionalDetails: ADDITIONAL_DETAILS },
+  '01064900': { additionalDetails: ADDITIONAL_DETAILS }
 }
 
 export const identifierNameOf = (entry) =>
   typeof entry === 'string' ? entry : entry.name
 
+const identifiersOn = (code) => COMMODITY_FIELDS[code]?.identifiers ?? []
+
+const additionalDetailsOn = (code) =>
+  COMMODITY_FIELDS[code]?.additionalDetails ?? []
+
 const codesOrSpeciesPairsCarrying = (identifier) =>
-  Object.entries(COMMODITY_IDENTIFIERS).flatMap(([code, entries]) => {
-    const entry = entries.find(
+  Object.keys(COMMODITY_FIELDS).flatMap((code) => {
+    const entry = identifiersOn(code).find(
       (candidate) => identifierNameOf(candidate) === identifier
     )
     if (!entry) {
@@ -43,25 +70,25 @@ const codesOrSpeciesPairsCarrying = (identifier) =>
     return typeof entry === 'string' ? [code] : [[code, entry.species]]
   })
 
-export const MICROCHIP_CODES = codesOrSpeciesPairsCarrying(
-  'animalIdentifierMicrochip'
+export const MICROCHIP_CODES = codesOrSpeciesPairsCarrying(MICROCHIP)
+
+export const PASSPORT_CODES = codesOrSpeciesPairsCarrying(PASSPORT)
+
+export const TATTOO_CODES = codesOrSpeciesPairsCarrying(TATTOO)
+
+export const EAR_TAG_CODES = codesOrSpeciesPairsCarrying(EAR_TAG)
+
+export const HORSE_NAME_CODE_SPECIES = codesOrSpeciesPairsCarrying(
+  identifierNameOf(HORSE_NAME)
 )
 
-export const PASSPORT_CODES = codesOrSpeciesPairsCarrying(
-  'animalIdentifierPassport'
+export const IDENTIFIED_CODES = Object.keys(COMMODITY_FIELDS).filter(
+  (code) => identifiersOn(code).length > 0
 )
 
-export const TATTOO_CODES = codesOrSpeciesPairsCarrying(
-  'animalIdentifierTattoo'
-)
-
-export const EAR_TAG_CODES = codesOrSpeciesPairsCarrying(
-  'animalIdentifierEarTag'
-)
-
-export const HORSE_NAME_CODE_SPECIES = codesOrSpeciesPairsCarrying('horseName')
-
-export const IDENTIFIED_CODES = Object.keys(COMMODITY_IDENTIFIERS)
+export const CODES_WITH_NO_ADDITIONAL_DETAILS = Object.keys(
+  COMMODITY_FIELDS
+).filter((code) => additionalDetailsOn(code).length === 0)
 
 export const PACKAGE_COUNT_CODES = [
   HORSES_CODE,

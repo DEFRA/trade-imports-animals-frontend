@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  identificationFieldsFor,
+  codesWithNoAdditionalDetails,
   cphRequiredCommodityCodes,
   earTagCommodityCodes,
   horseNameCodeSpecies,
@@ -23,7 +25,12 @@ import {
   SHEEP_CODE,
   SWINE_CODE
 } from './rules.js'
-import { OSTRICHES_CODE } from '../../journeys/linear/features/commodities/search/test-support.js'
+import {
+  OSTRICHES_CODE,
+  REPTILES_CODE
+} from '../../journeys/linear/features/commodities/search/test-support.js'
+
+const CODE_OUTSIDE_THE_MAPPING = 'not-a-code'
 
 describe('#listsSpeciesIndividually', () => {
   it('Should hold for code 01061900 and for no other', () => {
@@ -37,31 +44,61 @@ describe('#listsSpeciesIndividually', () => {
 describe('#identifiersFor', () => {
   it('Should give each code its identifiers in the order it asks for them', () => {
     expect(identifiersFor(CATTLE_CODE)).toEqual([
-      'animalIdentifierEarTag',
       'animalIdentifierPassport',
-      'animalIdentifierTattoo'
+      'animalIdentifierEarTag'
     ])
     expect(identifiersFor(HORSES_CODE)).toEqual([
-      'animalIdentifierMicrochip',
       'animalIdentifierPassport',
+      'animalIdentifierMicrochip',
       'horseName'
     ])
     expect(identifiersFor(OTHER_LIVE_MAMMALS_CODE)).toEqual([
-      'animalIdentifierMicrochip',
       'animalIdentifierPassport',
+      'animalIdentifierMicrochip',
       'animalIdentifierTattoo'
     ])
-    expect(identifiersFor(SWINE_CODE)).toEqual([
-      'animalIdentifierEarTag',
-      'animalIdentifierTattoo'
-    ])
+    expect(identifiersFor(SWINE_CODE)).toEqual(['animalIdentifierEarTag'])
     expect(identifiersFor(SHEEP_CODE)).toEqual(['animalIdentifierEarTag'])
-    expect(identifiersFor(GOAT_CODE)).toEqual(['animalIdentifierEarTag'])
+    expect(identifiersFor(GOAT_CODE)).toEqual([
+      'animalIdentifierMicrochip',
+      'animalIdentifierEarTag'
+    ])
   })
 
   it('Should give no identifiers for a code that carries none', () => {
-    expect(identifiersFor(OSTRICHES_CODE)).toEqual([])
-    expect(identifiersFor('not-a-code')).toEqual([])
+    expect(identifiersFor(REPTILES_CODE)).toEqual([])
+    expect(identifiersFor(CODE_OUTSIDE_THE_MAPPING)).toEqual([])
+  })
+})
+
+describe('#identificationFieldsFor', () => {
+  it('Should give a code its identifiers then its additional details, in the order the mapping asks them', () => {
+    expect(identificationFieldsFor(OSTRICHES_CODE)).toEqual([
+      'animalIdentifierMicrochip',
+      'description',
+      'identificationDetails'
+    ])
+  })
+
+  it('Should give a code asked for no additional details its identifiers alone', () => {
+    expect(identificationFieldsFor(CATTLE_CODE)).toEqual([
+      'animalIdentifierPassport',
+      'animalIdentifierEarTag'
+    ])
+  })
+
+  it('Should give a code with no identifier of its own the two free-text answers', () => {
+    expect(identificationFieldsFor(REPTILES_CODE)).toEqual([
+      'description',
+      'identificationDetails'
+    ])
+  })
+
+  it('Should give a code the mapping does not cover the two free-text answers, so its card is never fieldless', () => {
+    expect(identificationFieldsFor(CODE_OUTSIDE_THE_MAPPING)).toEqual([
+      'description',
+      'identificationDetails'
+    ])
   })
 })
 
@@ -71,7 +108,16 @@ describe('the identifier allowlists', () => {
       'microchip',
       microchipCommodityCodes,
       'animalIdentifierMicrochip',
-      [HORSES_CODE, OTHER_LIVE_MAMMALS_CODE]
+      [
+        HORSES_CODE,
+        GOAT_CODE,
+        '01061410',
+        '01061490',
+        OTHER_LIVE_MAMMALS_CODE,
+        '01063100',
+        '01063200',
+        OSTRICHES_CODE
+      ]
     ],
     [
       'passport',
@@ -83,7 +129,7 @@ describe('the identifier allowlists', () => {
       'tattoo',
       tattooCommodityCodes,
       'animalIdentifierTattoo',
-      [CATTLE_CODE, SWINE_CODE, OTHER_LIVE_MAMMALS_CODE]
+      [OTHER_LIVE_MAMMALS_CODE]
     ],
     [
       'ear tag',
@@ -120,8 +166,35 @@ describe('the identifier allowlists', () => {
         SWINE_CODE,
         SHEEP_CODE,
         GOAT_CODE,
-        OTHER_LIVE_MAMMALS_CODE
+        '01061410',
+        '01061490',
+        OTHER_LIVE_MAMMALS_CODE,
+        '01063100',
+        '01063200',
+        OSTRICHES_CODE
       ].sort()
+    )
+  })
+
+  it('Should ask neither free-text answer of exactly the mapped codes whose row carries no additional details', () => {
+    expect([...codesWithNoAdditionalDetails()].sort()).toEqual(
+      [
+        HORSES_CODE,
+        CATTLE_CODE,
+        SWINE_CODE,
+        SHEEP_CODE,
+        GOAT_CODE,
+        '01061410',
+        OTHER_LIVE_MAMMALS_CODE,
+        '01063100',
+        '01063200'
+      ].sort()
+    )
+  })
+
+  it('Should leave a code the mapping does not cover off the no-additional-details list, so it keeps both free-text answers', () => {
+    expect(codesWithNoAdditionalDetails()).not.toContain(
+      CODE_OUTSIDE_THE_MAPPING
     )
   })
 

@@ -26,7 +26,7 @@ import {
   BOS_TAURUS_ROW,
   EQUUS_CABALUS_ROW,
   FELIS_CATUS_ROW,
-  STRUTHIO_ROW
+  REPTILES_CODE
 } from '../features/commodities/search/test-support.js'
 import { petConsignmentSeed } from '../test-support.js'
 
@@ -311,7 +311,7 @@ describe('#rowStatus — the commodities/details/identification facet split of c
           numberOfAnimalsQuantity: '1',
           animalIdentifiers: [{ animalIdentifierEarTag: 'UK123456789012' }]
         },
-        { commodityCode: STRUTHIO_ROW.commodityCode }
+        { commodityCode: REPTILES_CODE }
       ]
     }
     expect(statusIn('animalIdentification', answers)).toBe(FULFILLED)
@@ -355,7 +355,7 @@ describe('#rowStatus — the conditional animal-identification row', () => {
     expect(
       statusIn('animalIdentification', {
         countryOfOrigin: 'FR',
-        commodityLines: [{ commodityCode: STRUTHIO_ROW.commodityCode }]
+        commodityLines: [{ commodityCode: REPTILES_CODE }]
       })
     ).toBe(FULFILLED)
   })

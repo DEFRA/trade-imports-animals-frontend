@@ -47,7 +47,11 @@ import {
   EQUUS_CABALUS_ROW,
   FELIS_CATUS,
   FELIS_CATUS_ROW,
+  GALLUS_GALLUS,
+  MUSTELA_PUTORIUS_FURO,
   OVIS_ARIES,
+  POULTRY_DAY_OLD_CHICKS_CODE,
+  REPTILES_CODE,
   STRUTHIO,
   STRUTHIO_ROW,
   SUS_SCROFA_DOMESTICUS,
@@ -65,9 +69,18 @@ const getHandler = animalIdentification.routes.find(
 const MICROCHIP_FIELD_0 = 'animalIdentifierMicrochip-0'
 const MICROCHIP_FIELD_1 = 'animalIdentifierMicrochip-1'
 const PASSPORT_FIELD_0 = 'animalIdentifierPassport-0'
+const PASSPORT_FIELD_1 = 'animalIdentifierPassport-1'
 const TATTOO_FIELD_0 = 'animalIdentifierTattoo-0'
 const EAR_TAG_FIELD_0 = 'animalIdentifierEarTag-0'
 const EAR_TAG_FIELD_1 = 'animalIdentifierEarTag-1'
+const DESCRIPTION_FIELD_0 = 'description-0'
+const IDENTIFICATION_DETAILS_FIELD_0 = 'identificationDetails-0'
+const FREE_TEXT_FIELDS_0 = [DESCRIPTION_FIELD_0, IDENTIFICATION_DETAILS_FIELD_0]
+const FREE_TEXT_COLUMN_HEADINGS = [
+  'Animal',
+  'Description',
+  'Identification details'
+]
 const IDENTIFICATION_PAGE = 'commodities/identification'
 const removeUnitAction = (line, unitIndex) =>
   `remove:${lineKey(line)}:${unitIndex}`
@@ -200,9 +213,9 @@ describe(`${SUITE} — the cards view`, () => {
       commodityLines: [felisCatusLine({ numberOfAnimalsQuantity: '2' })]
     })
     const labels = card.fields.map((field) => field.label)
-    expect(labels).toEqual(['Microchip', 'Passport', 'Tattoo'])
+    expect(labels).toEqual(['Passport', 'Microchip', 'Tattoo'])
     const ids = card.fields.map((field) => field.id)
-    expect(ids).toEqual([MICROCHIP_FIELD_0, PASSPORT_FIELD_0, TATTOO_FIELD_0])
+    expect(ids).toEqual([PASSPORT_FIELD_0, MICROCHIP_FIELD_0, TATTOO_FIELD_0])
   })
 
   it("Should order each commodity's entry fields by that commodity's own identifier list", async () => {
@@ -210,17 +223,16 @@ describe(`${SUITE} — the cards view`, () => {
       commodityLines: [bosTaurusLine({ numberOfAnimalsQuantity: '2' })]
     })
     expect(bosTaurus.fields.map((field) => field.id)).toEqual([
-      EAR_TAG_FIELD_0,
       PASSPORT_FIELD_0,
-      TATTOO_FIELD_0
+      EAR_TAG_FIELD_0
     ])
 
     const [equusCabalus] = await viewCards({
       commodityLines: [equusLine({ numberOfAnimalsQuantity: '2' })]
     })
     expect(equusCabalus.fields.map((field) => field.label)).toEqual([
-      'Microchip',
       'Passport',
+      'Microchip',
       copy.identification.identifierLabels.horseName
     ])
   })
@@ -451,12 +463,8 @@ describe(`${SUITE} — the saved-animals table`, () => {
         })
       ]
     })
-    expect(savedIdentifierColumns(card)).toEqual([
-      'Ear tag',
-      'Passport',
-      'Tattoo'
-    ])
-    expect(savedIdentifierCells(card, 0)).toEqual(['UK1', '', ''])
+    expect(savedIdentifierColumns(card)).toEqual(['Passport', 'Ear tag'])
+    expect(savedIdentifierCells(card, 0)).toEqual(['', 'UK1'])
   })
 
   it('Should number the rows within a commodity line by the species and the row position', async () => {
@@ -475,7 +483,7 @@ describe(`${SUITE} — the saved-animals table`, () => {
       BOS_TAURUS_1,
       `${labelFor(BOS_TAURUS)} 2`
     ])
-    expect(savedIdentifierCells(card, 1)).toEqual(['', 'UK2', ''])
+    expect(savedIdentifierCells(card, 1)).toEqual(['UK2', ''])
   })
 
   it('Should key each row by its own line\'s species so two commodity lines do not both start at "Animal 1"', async () => {
@@ -519,8 +527,8 @@ describe(`${SUITE} — the saved-animals table`, () => {
       ]
     })
     expect(savedIdentifierColumns(card)).toEqual([
-      'Microchip',
       'Passport',
+      'Microchip',
       copy.identification.identifierLabels.horseName
     ])
     expect(savedIdentifierCells(card, 0)).toEqual(['', '', 'Shergar'])
@@ -554,7 +562,7 @@ describe(`${SUITE} — Save and add another`, () => {
       }),
       payload: { action: 'add:0', 'animalIdentifierEarTag-0': '' }
     })
-    expect(result.view.context.errors[EAR_TAG_FIELD_0]).toBe(
+    expect(result.view.context.errors[PASSPORT_FIELD_0]).toBe(
       AT_LEAST_ONE_IDENTIFIER_REFUSED
     )
     expect(result.view.statusCode).toBe(HTTP_STATUS_BAD_REQUEST)
@@ -572,7 +580,7 @@ describe(`${SUITE} — Save and add another`, () => {
       }),
       payload: { action: 'add:1', [EAR_TAG_FIELD_0]: 'UK1' }
     })
-    expect(result.view.context.errors[MICROCHIP_FIELD_1]).toBe(
+    expect(result.view.context.errors[PASSPORT_FIELD_1]).toBe(
       AT_LEAST_ONE_IDENTIFIER_REFUSED
     )
     expect(result.view.statusCode).toBe(HTTP_STATUS_BAD_REQUEST)
@@ -594,7 +602,7 @@ describe(`${SUITE} — Save and add another`, () => {
       }),
       payload: { action: 'add:0' }
     })
-    expect(result.view.context.errors[EAR_TAG_FIELD_0]).toBe(
+    expect(result.view.context.errors[PASSPORT_FIELD_0]).toBe(
       AT_LEAST_ONE_IDENTIFIER_REFUSED
     )
     expect(result.view.statusCode).toBe(HTTP_STATUS_BAD_REQUEST)
@@ -619,12 +627,8 @@ describe(`${SUITE} — Save and add another`, () => {
     })
 
     const [card] = await viewCards(result.after)
-    expect(savedIdentifierColumns(card)).toEqual([
-      'Ear tag',
-      'Passport',
-      'Tattoo'
-    ])
-    expect(savedIdentifierCells(card, 0)).toEqual(['UK1', '', ''])
+    expect(savedIdentifierColumns(card)).toEqual(['Passport', 'Ear tag'])
+    expect(savedIdentifierCells(card, 0)).toEqual(['', 'UK1'])
   })
 
   it('Should surface the engine cap rejection as a card-level error when a stale form posts once every animal is entered, and log the refusal', async () => {
@@ -1012,31 +1016,31 @@ describe(`${SUITE} — identifier render matrix — model metadata per commodity
     {
       commodityCode: '0102',
       speciesLatinName: BOS_TAURUS,
-      fieldIds: [EAR_TAG_FIELD_0, PASSPORT_FIELD_0, TATTOO_FIELD_0],
-      columnHeadings: ['Animal', 'Ear tag', 'Passport', 'Tattoo']
+      fieldIds: [PASSPORT_FIELD_0, EAR_TAG_FIELD_0],
+      columnHeadings: ['Animal', 'Passport', 'Ear tag']
     },
     {
       commodityCode: '0101',
       speciesLatinName: EQUUS_CABALUS,
-      fieldIds: [MICROCHIP_FIELD_0, PASSPORT_FIELD_0, 'horseName-0'],
+      fieldIds: [PASSPORT_FIELD_0, MICROCHIP_FIELD_0, 'horseName-0'],
       columnHeadings: [
         'Animal',
-        'Microchip',
         'Passport',
+        'Microchip',
         copy.identification.identifierLabels.horseName
       ]
     },
     {
       commodityCode: '0101',
       speciesLatinName: EQUUS_ASINUS,
-      fieldIds: [MICROCHIP_FIELD_0, PASSPORT_FIELD_0],
-      columnHeadings: ['Animal', 'Microchip', 'Passport']
+      fieldIds: [PASSPORT_FIELD_0, MICROCHIP_FIELD_0],
+      columnHeadings: ['Animal', 'Passport', 'Microchip']
     },
     {
       commodityCode: '0103',
       speciesLatinName: SUS_SCROFA_DOMESTICUS,
-      fieldIds: [EAR_TAG_FIELD_0, TATTOO_FIELD_0],
-      columnHeadings: ['Animal', 'Ear tag', 'Tattoo']
+      fieldIds: [EAR_TAG_FIELD_0],
+      columnHeadings: ['Animal', 'Ear tag']
     },
     {
       commodityCode: '010410',
@@ -1047,26 +1051,44 @@ describe(`${SUITE} — identifier render matrix — model metadata per commodity
     {
       commodityCode: '010420',
       speciesLatinName: CAPRA_HIRCUS,
-      fieldIds: [EAR_TAG_FIELD_0],
-      columnHeadings: ['Animal', 'Ear tag']
+      fieldIds: [MICROCHIP_FIELD_0, EAR_TAG_FIELD_0],
+      columnHeadings: ['Animal', 'Microchip', 'Ear tag']
     },
     {
       commodityCode: '01061900',
       speciesLatinName: FELIS_CATUS,
-      fieldIds: [MICROCHIP_FIELD_0, PASSPORT_FIELD_0, TATTOO_FIELD_0],
-      columnHeadings: ['Animal', 'Microchip', 'Passport', 'Tattoo']
+      fieldIds: [PASSPORT_FIELD_0, MICROCHIP_FIELD_0, TATTOO_FIELD_0],
+      columnHeadings: ['Animal', 'Passport', 'Microchip', 'Tattoo']
     },
     {
       commodityCode: '01061900',
       speciesLatinName: 'Canis familiaris',
-      fieldIds: [MICROCHIP_FIELD_0, PASSPORT_FIELD_0, TATTOO_FIELD_0],
-      columnHeadings: ['Animal', 'Microchip', 'Passport', 'Tattoo']
+      fieldIds: [PASSPORT_FIELD_0, MICROCHIP_FIELD_0, TATTOO_FIELD_0],
+      columnHeadings: ['Animal', 'Passport', 'Microchip', 'Tattoo']
     },
     {
       commodityCode: '01061900',
-      speciesLatinName: 'Oryctolagus cuniculus',
-      fieldIds: [MICROCHIP_FIELD_0, PASSPORT_FIELD_0, TATTOO_FIELD_0],
-      columnHeadings: ['Animal', 'Microchip', 'Passport', 'Tattoo']
+      speciesLatinName: MUSTELA_PUTORIUS_FURO,
+      fieldIds: [PASSPORT_FIELD_0, MICROCHIP_FIELD_0, TATTOO_FIELD_0],
+      columnHeadings: ['Animal', 'Passport', 'Microchip', 'Tattoo']
+    },
+    {
+      commodityCode: '01061900',
+      speciesLatinName: 'Equus burchelli',
+      fieldIds: [PASSPORT_FIELD_0, MICROCHIP_FIELD_0, TATTOO_FIELD_0],
+      columnHeadings: ['Animal', 'Passport', 'Microchip', 'Tattoo']
+    },
+    {
+      commodityCode: REPTILES_CODE,
+      speciesLatinName: 'Testudines',
+      fieldIds: FREE_TEXT_FIELDS_0,
+      columnHeadings: FREE_TEXT_COLUMN_HEADINGS
+    },
+    {
+      commodityCode: POULTRY_DAY_OLD_CHICKS_CODE,
+      speciesLatinName: GALLUS_GALLUS,
+      fieldIds: FREE_TEXT_FIELDS_0,
+      columnHeadings: FREE_TEXT_COLUMN_HEADINGS
     }
   ]
 
@@ -1080,10 +1102,10 @@ describe(`${SUITE} — identifier render matrix — model metadata per commodity
   )
 })
 
-describe(`${SUITE} — a commodity that carries no identifier of its own`, () => {
+describe(`${SUITE} — a commodity asked for both free-text answers`, () => {
   setupIdentificationEngine()
 
-  it('Should give an ostrich line a card asking for identification details then description, and keep it in the summary', async () => {
+  it('Should give an ostrich line a card asking for its microchip then both free-text answers, and keep it in the summary', async () => {
     const context = await viewContext({
       commodityLines: [
         lineOf(BOS_TAURUS_ROW, { numberOfAnimalsQuantity: '2' }),
@@ -1096,12 +1118,14 @@ describe(`${SUITE} — a commodity that carries no identifier of its own`, () =>
     ])
     const [struthioCard] = context.sections[1].cards
     expect(struthioCard.fields.map((field) => field.id)).toEqual([
-      'identificationDetails-1',
-      'description-1'
+      MICROCHIP_FIELD_1,
+      'description-1',
+      'identificationDetails-1'
     ])
     expect(struthioCard.fields.map((field) => field.label)).toEqual([
-      'Identification details',
-      'Description'
+      'Microchip',
+      'Description',
+      'Identification details'
     ])
     expect(context.selectedCommodities).toEqual([
       {
@@ -1129,9 +1153,8 @@ describe(`${SUITE} — a commodity that carries no identifier of its own`, () =>
     expect(cards[0].index).toBe(1)
     expect(cards[0].anchor).toBe('identification-card-1')
     expect(cards[0].fields.map((field) => field.id)).toEqual([
-      'animalIdentifierEarTag-1',
-      'animalIdentifierPassport-1',
-      'animalIdentifierTattoo-1'
+      PASSPORT_FIELD_1,
+      EAR_TAG_FIELD_1
     ])
   })
 })

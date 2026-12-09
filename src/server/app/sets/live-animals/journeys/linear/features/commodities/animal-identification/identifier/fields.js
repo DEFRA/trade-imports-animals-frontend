@@ -10,15 +10,11 @@ const copy = copyFor({ en, cy }).identification
 
 const IDENTIFIER_MAX_MESSAGES = copy.errors.identifierMax
 
-export const scopedFields = (commodityCode, speciesLatinName) => {
-  const fallbackIdentifierFields = ['identificationDetails', 'description']
-  return [
-    ...commodities.identifiersFor(commodityCode),
-    ...fallbackIdentifierFields
-  ]
+export const scopedFields = (commodityCode, speciesLatinName) =>
+  commodities
+    .identificationFieldsFor(commodityCode)
     .filter((id) => appliesForGateValue(id, commodityCode, speciesLatinName))
     .map((id) => ({ id, label: copy.identifierLabels[id] }))
-}
 
 export const identifierChecksFor = (commodityCode, speciesLatinName, index) => {
   const IDENTIFIER_MAX_LENGTH = 58

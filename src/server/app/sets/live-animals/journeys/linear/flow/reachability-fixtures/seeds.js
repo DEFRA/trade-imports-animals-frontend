@@ -2,7 +2,7 @@ import {
   BOS_TAURUS_ROW,
   EQUUS_CABALUS_ROW,
   FELIS_CATUS_ROW,
-  STRUTHIO_ROW,
+  SERPENTES_ROW,
   lineOf
 } from '../../features/commodities/search/test-support.js'
 
@@ -99,9 +99,9 @@ export const seedVariants = () => [
     answers: {
       ...submitReadySeed,
       commodityLines: [
-        lineOf(STRUTHIO_ROW, {
+        lineOf(SERPENTES_ROW, {
           numberOfAnimalsQuantity: '40',
-          animalIdentifiers: [{ identificationDetails: 'Scar on left wing' }]
+          animalIdentifiers: [{ identificationDetails: 'Scar on left flank' }]
         })
       ]
     }

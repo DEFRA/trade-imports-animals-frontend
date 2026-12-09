@@ -43,7 +43,6 @@ const {
   numberOfPackages,
   cph,
   unitRecord,
-  microchip,
   passport,
   tattoo,
   earTag,
@@ -815,13 +814,11 @@ describe('tattoo (gatedBy allowListed(commodityCode, tattoo list))', () => {
     expect(result.obligations[tattoo.id]).toEqual({ inScope: false })
   })
 
-  it('is in scope for a 0102 line (0102 in the tattoo list)', () => {
+  it('is out of scope for a 0102 line (0102 not in the tattoo list)', () => {
     const result = evaluator.evaluate({
-      [commodityCode.id]: { [LINE_CATTLE]: CATTLE_CODE },
-      [tattoo.id]: { [`${LINE_CATTLE}.${UNIT_1}`]: 'UK123456789012' }
+      [commodityCode.id]: { [LINE_CATTLE]: CATTLE_CODE }
     })
-    expect(result.obligations[tattoo.id].inScope).toBe(true)
-    expect(result.obligations[tattoo.id].reasons).toEqual([tattooReason])
+    expect(result.obligations[tattoo.id]).toEqual({ inScope: false })
   })
 })
 
@@ -881,13 +878,13 @@ describe('horseName (gatedBy allowListedPairs(commodityCode, speciesLatinName, h
   })
 })
 
-describe('a commodity with no identifier type of its own', () => {
-  it('puts none of the commodity’s own identifier types in scope on an ostrich line', () => {
+describe('a commodity asked for the two free-text answers', () => {
+  it('puts the identifier types an ostrich line is not asked for out of scope', () => {
     const result = evaluator.evaluate({
       [commodityCode.id]: { [LINE_OSTRICHES]: OSTRICHES_CODE },
       [earTag.id]: { [`${LINE_OSTRICHES}.${UNIT_1}`]: 'STRAY' }
     })
-    for (const identifier of [microchip, passport, tattoo, earTag, horseName]) {
+    for (const identifier of [passport, tattoo, earTag, horseName]) {
       expect(result.obligations[identifier.id]).toEqual({ inScope: false })
     }
   })
@@ -900,7 +897,7 @@ describe('a commodity with no identifier type of its own', () => {
     expect(result.obligations[earTag.id].inScope).toBe(true)
     expect(result.obligations[passport.id].inScope).toBe(true)
     expect(result.obligations[horseName.id]).toEqual({ inScope: false })
-    expect(result.obligations[tattoo.id].inScope).toBe(true)
+    expect(result.obligations[tattoo.id]).toEqual({ inScope: false })
   })
 
   it('purges an identifier value smuggled onto an ostrich unit', () => {

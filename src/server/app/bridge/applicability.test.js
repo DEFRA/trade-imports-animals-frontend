@@ -15,9 +15,10 @@ describe('#appliesForGateValue', () => {
     }
   })
 
-  it('Should apply the tattoo for cattle and pigs as well as cats, dogs and ferrets', () => {
-    for (const code of ['0102', '0103', '01061900']) {
-      expect(appliesForGateValue('animalIdentifierTattoo', code)).toBe(true)
+  it('Should apply the tattoo for cats, dogs and ferrets, and for no other commodity', () => {
+    expect(appliesForGateValue('animalIdentifierTattoo', '01061900')).toBe(true)
+    for (const code of ['0102', '0103']) {
+      expect(appliesForGateValue('animalIdentifierTattoo', code)).toBe(false)
     }
   })
 
@@ -68,9 +69,11 @@ describe('#appliesForGateValue', () => {
     )
   })
 
-  it('Should apply the two free-text fallback identifiers but no typed identifier for commodity code 01063300', () => {
+  it('Should apply a microchip and both free-text answers, and no other typed identifier, for commodity code 01063300', () => {
+    expect(appliesForGateValue('animalIdentifierMicrochip', '01063300')).toBe(
+      true
+    )
     for (const identifier of [
-      'animalIdentifierMicrochip',
       'animalIdentifierPassport',
       'animalIdentifierTattoo',
       'animalIdentifierEarTag',
@@ -78,8 +81,23 @@ describe('#appliesForGateValue', () => {
     ]) {
       expect(appliesForGateValue(identifier, '01063300')).toBe(false)
     }
-    for (const identifier of ['identificationDetails', 'description']) {
+    for (const identifier of ['description', 'identificationDetails']) {
       expect(appliesForGateValue(identifier, '01063300')).toBe(true)
+    }
+  })
+
+  it('Should apply both free-text answers and no typed identifier for a commodity with none of its own', () => {
+    for (const identifier of [
+      'animalIdentifierMicrochip',
+      'animalIdentifierPassport',
+      'animalIdentifierTattoo',
+      'animalIdentifierEarTag',
+      'horseName'
+    ]) {
+      expect(appliesForGateValue(identifier, '01062000')).toBe(false)
+    }
+    for (const identifier of ['description', 'identificationDetails']) {
+      expect(appliesForGateValue(identifier, '01062000')).toBe(true)
     }
   })
 

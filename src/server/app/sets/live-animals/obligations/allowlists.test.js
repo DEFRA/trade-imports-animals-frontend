@@ -18,10 +18,10 @@ import {
   speciesLatinName
 } from './index.js'
 import {
+  codesWithNoAdditionalDetails,
   cphRequiredCommodityCodes,
   earTagCommodityCodes,
   horseNameCodeSpecies,
-  identifiedCommodityCodes,
   microchipCommodityCodes,
   packageCountCommodityCodes,
   passportCommodityCodes,
@@ -30,7 +30,10 @@ import {
   unweanedCommodityCodes
 } from '../services/commodities/index.js'
 import { COMMODITY_GROUPS } from '../services/commodities/stub.js'
-import { OSTRICHES_CODE } from '../journeys/linear/features/commodities/search/test-support.js'
+import {
+  OSTRICHES_CODE,
+  REPTILES_CODE
+} from '../journeys/linear/features/commodities/search/test-support.js'
 
 const UNLISTED_VALUE = 'Unicorn'
 const UNIT_1_FULFILMENT_INDEX = 'line1.unit1'
@@ -230,27 +233,37 @@ for (const { name, gate, values, gated } of UNIT_SCOPED_ALLOWLISTS) {
   })
 }
 
-describe('identified-code list → identificationDetails, description (unit-record-scoped fallback)', () => {
+describe('no-additional-details list → identificationDetails, description (unit-record-scoped)', () => {
+  const indexesFor = (obligation, code) => {
+    const state = evaluate({
+      [commodityCode.id]: { line1: code },
+      [obligation.id]: { [UNIT_1_FULFILMENT_INDEX]: '' }
+    })
+    return state.obligations[obligation.id].fulfilmentIndexes ?? []
+  }
+
   for (const obligation of [identificationDetails, description]) {
-    it(`Should put ${obligation.name} in scope for a unit under commodityCode = '${OSTRICHES_CODE}'`, () => {
-      const state = evaluate({
-        [commodityCode.id]: { line1: OSTRICHES_CODE },
-        [obligation.id]: { [UNIT_1_FULFILMENT_INDEX]: '' }
-      })
-      const fulfilmentIndexes =
-        state.obligations[obligation.id].fulfilmentIndexes ?? []
-      expect(fulfilmentIndexes).toContain(UNIT_1_FULFILMENT_INDEX)
+    it(`Should put ${obligation.name} in scope for a unit under a code with no identifier of its own, '${REPTILES_CODE}'`, () => {
+      expect(indexesFor(obligation, REPTILES_CODE)).toContain(
+        UNIT_1_FULFILMENT_INDEX
+      )
     })
 
-    for (const code of identifiedCommodityCodes()) {
+    it(`Should put ${obligation.name} in scope for a unit under '${OSTRICHES_CODE}', which carries identifiers and asks for both answers too`, () => {
+      expect(indexesFor(obligation, OSTRICHES_CODE)).toContain(
+        UNIT_1_FULFILMENT_INDEX
+      )
+    })
+
+    it(`Should put ${obligation.name} in scope for a unit under a code the mapping does not cover`, () => {
+      expect(indexesFor(obligation, UNLISTED_VALUE)).toContain(
+        UNIT_1_FULFILMENT_INDEX
+      )
+    })
+
+    for (const code of codesWithNoAdditionalDetails()) {
       it(`Should not put ${obligation.name} in scope for a unit under commodityCode = '${code}'`, () => {
-        const state = evaluate({
-          [commodityCode.id]: { line1: code },
-          [obligation.id]: { [UNIT_1_FULFILMENT_INDEX]: '' }
-        })
-        const fulfilmentIndexes =
-          state.obligations[obligation.id].fulfilmentIndexes ?? []
-        expect(fulfilmentIndexes).toEqual([])
+        expect(indexesFor(obligation, code)).toEqual([])
       })
     }
   }
@@ -365,10 +378,30 @@ const EXPECTED = {
     '04071919'
   ],
   'unweaned list': ['0101', '0102', '0103', '010410', '010420'],
-  'microchip list': ['0101', '01061900'],
+  'microchip list': [
+    '0101',
+    '010420',
+    '01061410',
+    '01061490',
+    '01061900',
+    '01063100',
+    '01063200',
+    '01063300'
+  ],
   'passport list': ['0101', '0102', '01061900'],
-  'tattoo list': ['0102', '0103', '01061900'],
+  'tattoo list': ['01061900'],
   'ear-tag list': ['0102', '0103', '010410', '010420'],
+  'no-additional-details list': [
+    '0101',
+    '0102',
+    '0103',
+    '010410',
+    '010420',
+    '01061410',
+    '01061900',
+    '01063100',
+    '01063200'
+  ],
   'horse-name list': [['0101', 'Equus cabalus']],
   'permanent-address list': [
     ['01061900', 'Felis catus'],
@@ -385,6 +418,10 @@ const ALLOWLISTS_UNDER_TEST = [
   { name: 'passport list', values: passportCommodityCodes() },
   { name: 'tattoo list', values: tattooCommodityCodes() },
   { name: 'ear-tag list', values: earTagCommodityCodes() },
+  {
+    name: 'no-additional-details list',
+    values: codesWithNoAdditionalDetails()
+  },
   { name: 'horse-name list', values: horseNameCodeSpecies() },
   { name: 'permanent-address list', values: permanentAddressCodeSpecies() }
 ]
