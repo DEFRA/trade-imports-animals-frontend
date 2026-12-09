@@ -239,7 +239,7 @@ const submitStaleAdd = (page) =>
   })
 
 const identifierValidations = [
-  [FELIS_CATUS_ROW, 'animalIdentifierMicrochip', 'Microchip'],
+  [FELIS_CATUS_ROW, 'animalIdentifierMicrochip', 'Microchip or transponder'],
   [FELIS_CATUS_ROW, 'animalIdentifierTattoo', 'Tattoo'],
   [BOS_TAURUS_ROW, 'animalIdentifierPassport', 'Passport'],
   [BOS_TAURUS_ROW, 'animalIdentifierEarTag', 'Ear tag'],
@@ -300,18 +300,23 @@ test.describe('animal identification', () => {
       ])
     )
     await expect(page.locator('label[for$="-1"]')).toHaveText(
-      entryLabelsOf(['animalIdentifierPassport', 'animalIdentifierEarTag'])
+      entryLabelsOf([
+        'animalIdentifierPassport',
+        'animalIdentifierEarTag',
+        'animalIdentifierIdentificationNumber'
+      ])
     )
   })
 
-  test('labels the passport and ear tag fields on a Bos taurus line with the words the saved-animals table heads them with', async ({
+  test('labels the passport, ear tag and identification number fields on a Bos taurus line with the words the saved-animals table heads them with', async ({
     page
   }) => {
     await openIdentification(page, [[BOS_TAURUS_ROW]])
 
     for (const field of [
       'animalIdentifierPassport',
-      'animalIdentifierEarTag'
+      'animalIdentifierEarTag',
+      'animalIdentifierIdentificationNumber'
     ]) {
       await expect(page.locator(`label[for="${field}-0"]`)).toHaveText(
         copy.identification.identifierLabels[field]
@@ -431,7 +436,7 @@ test.describe('animal identification species-driven identifiers', () => {
     await signIn(page)
   })
 
-  test('asks a goat line for a microchip then an ear tag, and heads its saved-animals table with Animal, Microchip, Ear tag and a Remove action', async ({
+  test('asks a goat line for a microchip, an ear tag then an identification number, and heads its saved-animals table with those three and a Remove action', async ({
     page
   }) => {
     await openIdentification(page, [[CAPRA_HIRCUS_ROW]])
@@ -445,10 +450,11 @@ test.describe('animal identification species-driven identifiers', () => {
       copy.identification.table.animalColumn,
       copy.identification.identifierLabels.animalIdentifierMicrochip,
       copy.identification.identifierLabels.animalIdentifierEarTag,
+      copy.identification.identifierLabels.animalIdentifierIdentificationNumber,
       copy.identification.table.actionsHidden
     ]
 
-    await expect(card.getByRole('textbox')).toHaveCount(2)
+    await expect(card.getByRole('textbox')).toHaveCount(3)
     await expect(page.locator(MICROCHIP_FIELD)).toBeVisible()
     await expect(page.locator(EAR_TAG_FIELD)).toBeVisible()
     for (const label of absentIdentifierLabels) {
@@ -474,7 +480,7 @@ test.describe('animal identification species-driven identifiers', () => {
     ).toBeVisible()
   })
 
-  test('asks a sheep line and a pig line each for an ear tag and no other identifier, and heads each saved-animals table with Animal, Ear tag and a Remove action', async ({
+  test('asks a sheep line and a pig line each for an ear tag then an identification number, and heads each saved-animals table with those two and a Remove action', async ({
     page
   }) => {
     const absentIdentifierLabels = [
@@ -486,6 +492,7 @@ test.describe('animal identification species-driven identifiers', () => {
     const earTagSavedAnimalsHead = [
       copy.identification.table.animalColumn,
       copy.identification.identifierLabels.animalIdentifierEarTag,
+      copy.identification.identifierLabels.animalIdentifierIdentificationNumber,
       copy.identification.table.actionsHidden
     ]
 
@@ -493,7 +500,7 @@ test.describe('animal identification species-driven identifiers', () => {
       await openIdentification(page, [[chosen]])
       const card = speciesCard(page, chosen)
 
-      await expect(card.getByRole('textbox')).toHaveCount(1)
+      await expect(card.getByRole('textbox')).toHaveCount(2)
       for (const label of absentIdentifierLabels) {
         await expect(card.getByLabel(label, { exact: true })).toHaveCount(0)
       }

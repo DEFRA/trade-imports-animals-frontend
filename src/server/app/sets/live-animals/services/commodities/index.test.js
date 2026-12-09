@@ -5,9 +5,14 @@ import {
   codesWithNoAdditionalDetails,
   cphRequiredCommodityCodes,
   earTagCommodityCodes,
+  flockIdCommodityCodes,
   horseNameCodeSpecies,
+  identificationNumberCommodityCodes,
   identifiedCommodityCodes,
   identifiersFor,
+  legRingCommodityCodes,
+  markClipCommodityCodes,
+  uniqueCodeCommodityCodes,
   commodityDescriptionFor,
   commodityNameFor,
   microchipCommodityCodes,
@@ -27,6 +32,7 @@ import {
 } from './rules.js'
 import {
   OSTRICHES_CODE,
+  POULTRY_DAY_OLD_CHICKS_CODE,
   REPTILES_CODE
 } from '../../journeys/linear/features/commodities/search/test-support.js'
 
@@ -45,7 +51,8 @@ describe('#identifiersFor', () => {
   it('Should give each code its identifiers in the order it asks for them', () => {
     expect(identifiersFor(CATTLE_CODE)).toEqual([
       'animalIdentifierPassport',
-      'animalIdentifierEarTag'
+      'animalIdentifierEarTag',
+      'animalIdentifierIdentificationNumber'
     ])
     expect(identifiersFor(HORSES_CODE)).toEqual([
       'animalIdentifierPassport',
@@ -57,11 +64,27 @@ describe('#identifiersFor', () => {
       'animalIdentifierMicrochip',
       'animalIdentifierTattoo'
     ])
-    expect(identifiersFor(SWINE_CODE)).toEqual(['animalIdentifierEarTag'])
-    expect(identifiersFor(SHEEP_CODE)).toEqual(['animalIdentifierEarTag'])
+    expect(identifiersFor(SWINE_CODE)).toEqual([
+      'animalIdentifierEarTag',
+      'animalIdentifierIdentificationNumber'
+    ])
+    expect(identifiersFor(SHEEP_CODE)).toEqual([
+      'animalIdentifierEarTag',
+      'animalIdentifierIdentificationNumber'
+    ])
     expect(identifiersFor(GOAT_CODE)).toEqual([
       'animalIdentifierMicrochip',
-      'animalIdentifierEarTag'
+      'animalIdentifierEarTag',
+      'animalIdentifierIdentificationNumber'
+    ])
+    expect(identifiersFor(POULTRY_DAY_OLD_CHICKS_CODE)).toEqual([
+      'animalIdentifierFlockId'
+    ])
+    expect(identifiersFor(OSTRICHES_CODE)).toEqual([
+      'animalIdentifierMicrochip',
+      'animalIdentifierLegRing',
+      'animalIdentifierMarkClip',
+      'animalIdentifierUniqueCode'
     ])
   })
 
@@ -75,6 +98,9 @@ describe('#identificationFieldsFor', () => {
   it('Should give a code its identifiers then its additional details, in the order the mapping asks them', () => {
     expect(identificationFieldsFor(OSTRICHES_CODE)).toEqual([
       'animalIdentifierMicrochip',
+      'animalIdentifierLegRing',
+      'animalIdentifierMarkClip',
+      'animalIdentifierUniqueCode',
       'description',
       'identificationDetails'
     ])
@@ -83,7 +109,8 @@ describe('#identificationFieldsFor', () => {
   it('Should give a code asked for no additional details its identifiers alone', () => {
     expect(identificationFieldsFor(CATTLE_CODE)).toEqual([
       'animalIdentifierPassport',
-      'animalIdentifierEarTag'
+      'animalIdentifierEarTag',
+      'animalIdentifierIdentificationNumber'
     ])
   })
 
@@ -136,6 +163,48 @@ describe('the identifier allowlists', () => {
       earTagCommodityCodes,
       'animalIdentifierEarTag',
       [CATTLE_CODE, SWINE_CODE, SHEEP_CODE, GOAT_CODE]
+    ],
+    [
+      'identification number',
+      identificationNumberCommodityCodes,
+      'animalIdentifierIdentificationNumber',
+      [CATTLE_CODE, SWINE_CODE, SHEEP_CODE, GOAT_CODE]
+    ],
+    [
+      'flock ID',
+      flockIdCommodityCodes,
+      'animalIdentifierFlockId',
+      [
+        '01051111',
+        '01051200',
+        '01051300',
+        '01051400',
+        '01051500',
+        '01059400',
+        '01059910',
+        '01059920',
+        '01059930',
+        '01059950',
+        '01063980'
+      ]
+    ],
+    [
+      'leg ring',
+      legRingCommodityCodes,
+      'animalIdentifierLegRing',
+      ['01063100', '01063200', OSTRICHES_CODE]
+    ],
+    [
+      'mark or clip',
+      markClipCommodityCodes,
+      'animalIdentifierMarkClip',
+      [OSTRICHES_CODE]
+    ],
+    [
+      'unique code',
+      uniqueCodeCommodityCodes,
+      'animalIdentifierUniqueCode',
+      [OSTRICHES_CODE]
     ]
   ]
 
@@ -166,12 +235,23 @@ describe('the identifier allowlists', () => {
         SWINE_CODE,
         SHEEP_CODE,
         GOAT_CODE,
+        '01051111',
+        '01051200',
+        '01051300',
+        '01051400',
+        '01051500',
+        '01059400',
+        '01059910',
+        '01059920',
+        '01059930',
+        '01059950',
         '01061410',
         '01061490',
         OTHER_LIVE_MAMMALS_CODE,
         '01063100',
         '01063200',
-        OSTRICHES_CODE
+        OSTRICHES_CODE,
+        '01063980'
       ].sort()
     )
   })

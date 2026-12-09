@@ -116,21 +116,21 @@
         "line1": "1"
       },
       "263b4c5d-6e7f-4c93-8012-6cd3e4f50618": "12/345/6789",
-      "8f030bfa-0734-40c8-9d9e-b9e95dac4724": {
-        "line0.unit1": "900123456789012"
-      },
       "39657a80-91a2-4fc6-8345-9f0617284a51": {
         "line0.unit0": "UK123456789"
       },
-      "3a768b91-a2b3-4fd7-8456-a01728395b62": {
-        "line0.unit0": "AB1234"
+      "8f030bfa-0734-40c8-9d9e-b9e95dac4724": {
+        "line0.unit1": "900123456789012"
+      },
+      "3c98adb3-c4d5-4ff9-8678-a2394b5b7d84": {
+        "line0.unit1": "Silver"
       },
       "3b879ca2-b3c4-4fe8-8567-a1283a4a6c73": {
         "line0.unit0": "UK123456789012",
         "line1.unit0": "UK000000000001"
       },
-      "3c98adb3-c4d5-4ff9-8678-a2394b5b7d84": {
-        "line0.unit1": "Silver"
+      "3a768b91-a2b3-4fd7-8456-a01728395b62": {
+        "line0.unit0": "AB1234"
       },
       "3fcbd0e6-f708-4c2c-89ab-a56c7e8ea0b7": {
         "line0.unit1": {
@@ -496,9 +496,6 @@
           "inScope": true,
           "fulfilmentIndexes": ["line0.unit0", "line1.unit0"]
         },
-        "8f030bfa-0734-40c8-9d9e-b9e95dac4724": {
-          "inScope": false
-        },
         "39657a80-91a2-4fc6-8345-9f0617284a51": {
           "inScope": true,
           "status": "optional",
@@ -510,7 +507,10 @@
             }
           ]
         },
-        "3a768b91-a2b3-4fd7-8456-a01728395b62": {
+        "8f030bfa-0734-40c8-9d9e-b9e95dac4724": {
+          "inScope": false
+        },
+        "3c98adb3-c4d5-4ff9-8678-a2394b5b7d84": {
           "inScope": false
         },
         "3b879ca2-b3c4-4fe8-8567-a1283a4a6c73": {
@@ -524,13 +524,36 @@
             }
           ]
         },
-        "3c98adb3-c4d5-4ff9-8678-a2394b5b7d84": {
+        "6c3d4e5f-6a7b-4c83-8d94-1e5f6a7b8c93": {
+          "inScope": true,
+          "status": "optional",
+          "fulfilmentIndexes": ["line0.unit0", "line1.unit0"],
+          "reasons": [
+            {
+              "code": "obligation.identificationNumber.applicable.becauseIdentificationNumberCommodity",
+              "explanation": "identificationNumber applies on units of lines whose commodityCode is in the identification-number list"
+            }
+          ]
+        },
+        "6d4e5f6a-7b8c-4d94-8ea5-2f6a7b8c9da4": {
           "inScope": false
         },
-        "5a1b2c3d-4e5f-4a61-8b72-9c3d4e5f6a71": {
+        "3a768b91-a2b3-4fd7-8456-a01728395b62": {
+          "inScope": false
+        },
+        "6e5f6a7b-8c9d-4ea5-8fb6-3a7b8c9daeb5": {
+          "inScope": false
+        },
+        "6f6a7b8c-9dae-4fb6-8ac7-4b8c9daebfc6": {
+          "inScope": false
+        },
+        "7a7b8c9d-aebf-4ac7-8bd8-5c9daebfcad7": {
           "inScope": false
         },
         "5b2c3d4e-5f6a-4b72-8c83-0d4e5f6a7b82": {
+          "inScope": false
+        },
+        "5a1b2c3d-4e5f-4a61-8b72-9c3d4e5f6a71": {
           "inScope": false
         },
         "3fcbd0e6-f708-4c2c-89ab-a56c7e8ea0b7": {
@@ -680,8 +703,8 @@
           "animalIdentifiers": [
             {
               "animalIdentifierPassport": "UK123456789",
-              "animalIdentifierTattoo": "AB1234",
-              "animalIdentifierEarTag": "UK123456789012"
+              "animalIdentifierEarTag": "UK123456789012",
+              "animalIdentifierTattoo": "AB1234"
             },
             {
               "animalIdentifierMicrochip": "900123456789012",
@@ -1062,25 +1085,40 @@
           "inScope": true,
           "fulfilmentIndexes": []
         },
-        "8f030bfa-0734-40c8-9d9e-b9e95dac4724": {
-          "inScope": false
-        },
         "39657a80-91a2-4fc6-8345-9f0617284a51": {
           "inScope": false
         },
-        "3a768b91-a2b3-4fd7-8456-a01728395b62": {
-          "inScope": false
-        },
-        "3b879ca2-b3c4-4fe8-8567-a1283a4a6c73": {
+        "8f030bfa-0734-40c8-9d9e-b9e95dac4724": {
           "inScope": false
         },
         "3c98adb3-c4d5-4ff9-8678-a2394b5b7d84": {
           "inScope": false
         },
-        "5a1b2c3d-4e5f-4a61-8b72-9c3d4e5f6a71": {
+        "3b879ca2-b3c4-4fe8-8567-a1283a4a6c73": {
+          "inScope": false
+        },
+        "6c3d4e5f-6a7b-4c83-8d94-1e5f6a7b8c93": {
+          "inScope": false
+        },
+        "6d4e5f6a-7b8c-4d94-8ea5-2f6a7b8c9da4": {
+          "inScope": false
+        },
+        "3a768b91-a2b3-4fd7-8456-a01728395b62": {
+          "inScope": false
+        },
+        "6e5f6a7b-8c9d-4ea5-8fb6-3a7b8c9daeb5": {
+          "inScope": false
+        },
+        "6f6a7b8c-9dae-4fb6-8ac7-4b8c9daebfc6": {
+          "inScope": false
+        },
+        "7a7b8c9d-aebf-4ac7-8bd8-5c9daebfcad7": {
           "inScope": false
         },
         "5b2c3d4e-5f6a-4b72-8c83-0d4e5f6a7b82": {
+          "inScope": false
+        },
+        "5a1b2c3d-4e5f-4a61-8b72-9c3d4e5f6a71": {
           "inScope": false
         },
         "3fcbd0e6-f708-4c2c-89ab-a56c7e8ea0b7": {
@@ -1292,25 +1330,40 @@
           "inScope": true,
           "fulfilmentIndexes": []
         },
-        "8f030bfa-0734-40c8-9d9e-b9e95dac4724": {
-          "inScope": false
-        },
         "39657a80-91a2-4fc6-8345-9f0617284a51": {
           "inScope": false
         },
-        "3a768b91-a2b3-4fd7-8456-a01728395b62": {
-          "inScope": false
-        },
-        "3b879ca2-b3c4-4fe8-8567-a1283a4a6c73": {
+        "8f030bfa-0734-40c8-9d9e-b9e95dac4724": {
           "inScope": false
         },
         "3c98adb3-c4d5-4ff9-8678-a2394b5b7d84": {
           "inScope": false
         },
-        "5a1b2c3d-4e5f-4a61-8b72-9c3d4e5f6a71": {
+        "3b879ca2-b3c4-4fe8-8567-a1283a4a6c73": {
+          "inScope": false
+        },
+        "6c3d4e5f-6a7b-4c83-8d94-1e5f6a7b8c93": {
+          "inScope": false
+        },
+        "6d4e5f6a-7b8c-4d94-8ea5-2f6a7b8c9da4": {
+          "inScope": false
+        },
+        "3a768b91-a2b3-4fd7-8456-a01728395b62": {
+          "inScope": false
+        },
+        "6e5f6a7b-8c9d-4ea5-8fb6-3a7b8c9daeb5": {
+          "inScope": false
+        },
+        "6f6a7b8c-9dae-4fb6-8ac7-4b8c9daebfc6": {
+          "inScope": false
+        },
+        "7a7b8c9d-aebf-4ac7-8bd8-5c9daebfcad7": {
           "inScope": false
         },
         "5b2c3d4e-5f6a-4b72-8c83-0d4e5f6a7b82": {
+          "inScope": false
+        },
+        "5a1b2c3d-4e5f-4a61-8b72-9c3d4e5f6a71": {
           "inScope": false
         },
         "3fcbd0e6-f708-4c2c-89ab-a56c7e8ea0b7": {
@@ -1568,9 +1621,6 @@
           "inScope": true,
           "fulfilmentIndexes": ["line0.unit0"]
         },
-        "8f030bfa-0734-40c8-9d9e-b9e95dac4724": {
-          "inScope": false
-        },
         "39657a80-91a2-4fc6-8345-9f0617284a51": {
           "inScope": true,
           "status": "optional",
@@ -1582,7 +1632,10 @@
             }
           ]
         },
-        "3a768b91-a2b3-4fd7-8456-a01728395b62": {
+        "8f030bfa-0734-40c8-9d9e-b9e95dac4724": {
+          "inScope": false
+        },
+        "3c98adb3-c4d5-4ff9-8678-a2394b5b7d84": {
           "inScope": false
         },
         "3b879ca2-b3c4-4fe8-8567-a1283a4a6c73": {
@@ -1596,13 +1649,36 @@
             }
           ]
         },
-        "3c98adb3-c4d5-4ff9-8678-a2394b5b7d84": {
+        "6c3d4e5f-6a7b-4c83-8d94-1e5f6a7b8c93": {
+          "inScope": true,
+          "status": "optional",
+          "fulfilmentIndexes": ["line0.unit0"],
+          "reasons": [
+            {
+              "code": "obligation.identificationNumber.applicable.becauseIdentificationNumberCommodity",
+              "explanation": "identificationNumber applies on units of lines whose commodityCode is in the identification-number list"
+            }
+          ]
+        },
+        "6d4e5f6a-7b8c-4d94-8ea5-2f6a7b8c9da4": {
           "inScope": false
         },
-        "5a1b2c3d-4e5f-4a61-8b72-9c3d4e5f6a71": {
+        "3a768b91-a2b3-4fd7-8456-a01728395b62": {
+          "inScope": false
+        },
+        "6e5f6a7b-8c9d-4ea5-8fb6-3a7b8c9daeb5": {
+          "inScope": false
+        },
+        "6f6a7b8c-9dae-4fb6-8ac7-4b8c9daebfc6": {
+          "inScope": false
+        },
+        "7a7b8c9d-aebf-4ac7-8bd8-5c9daebfcad7": {
           "inScope": false
         },
         "5b2c3d4e-5f6a-4b72-8c83-0d4e5f6a7b82": {
+          "inScope": false
+        },
+        "5a1b2c3d-4e5f-4a61-8b72-9c3d4e5f6a71": {
           "inScope": false
         },
         "3fcbd0e6-f708-4c2c-89ab-a56c7e8ea0b7": {
@@ -1882,25 +1958,40 @@
           "inScope": true,
           "fulfilmentIndexes": []
         },
-        "8f030bfa-0734-40c8-9d9e-b9e95dac4724": {
-          "inScope": false
-        },
         "39657a80-91a2-4fc6-8345-9f0617284a51": {
           "inScope": false
         },
-        "3a768b91-a2b3-4fd7-8456-a01728395b62": {
-          "inScope": false
-        },
-        "3b879ca2-b3c4-4fe8-8567-a1283a4a6c73": {
+        "8f030bfa-0734-40c8-9d9e-b9e95dac4724": {
           "inScope": false
         },
         "3c98adb3-c4d5-4ff9-8678-a2394b5b7d84": {
           "inScope": false
         },
-        "5a1b2c3d-4e5f-4a61-8b72-9c3d4e5f6a71": {
+        "3b879ca2-b3c4-4fe8-8567-a1283a4a6c73": {
+          "inScope": false
+        },
+        "6c3d4e5f-6a7b-4c83-8d94-1e5f6a7b8c93": {
+          "inScope": false
+        },
+        "6d4e5f6a-7b8c-4d94-8ea5-2f6a7b8c9da4": {
+          "inScope": false
+        },
+        "3a768b91-a2b3-4fd7-8456-a01728395b62": {
+          "inScope": false
+        },
+        "6e5f6a7b-8c9d-4ea5-8fb6-3a7b8c9daeb5": {
+          "inScope": false
+        },
+        "6f6a7b8c-9dae-4fb6-8ac7-4b8c9daebfc6": {
+          "inScope": false
+        },
+        "7a7b8c9d-aebf-4ac7-8bd8-5c9daebfcad7": {
           "inScope": false
         },
         "5b2c3d4e-5f6a-4b72-8c83-0d4e5f6a7b82": {
+          "inScope": false
+        },
+        "5a1b2c3d-4e5f-4a61-8b72-9c3d4e5f6a71": {
           "inScope": false
         },
         "3fcbd0e6-f708-4c2c-89ab-a56c7e8ea0b7": {

@@ -1,12 +1,17 @@
 import {
   codesWithNoAdditionalDetails,
   earTagCommodityCodes,
+  flockIdCommodityCodes,
   horseNameCodeSpecies,
+  identificationNumberCommodityCodes,
   identifiedCommodityCodes,
+  legRingCommodityCodes,
+  markClipCommodityCodes,
   microchipCommodityCodes,
   passportCommodityCodes,
   permanentAddressCodeSpecies,
-  tattooCommodityCodes
+  tattooCommodityCodes,
+  uniqueCodeCommodityCodes
 } from '../../../services/commodities/index.js'
 import {
   allowListed,
@@ -38,6 +43,36 @@ const earTagReason = {
   code: 'obligation.earTag.applicable.becauseEarTagCommodity',
   explanation:
     'earTag applies on units of lines whose commodityCode is in the ear-tag list'
+}
+
+const identificationNumberReason = {
+  code: 'obligation.identificationNumber.applicable.becauseIdentificationNumberCommodity',
+  explanation:
+    'identificationNumber applies on units of lines whose commodityCode is in the identification-number list'
+}
+
+const flockIdReason = {
+  code: 'obligation.flockId.applicable.becauseFlockIdCommodity',
+  explanation:
+    'flockId applies on units of lines whose commodityCode is in the flock-id list'
+}
+
+const legRingReason = {
+  code: 'obligation.legRing.applicable.becauseLegRingCommodity',
+  explanation:
+    'legRing applies on units of lines whose commodityCode is in the leg-ring list'
+}
+
+const markClipReason = {
+  code: 'obligation.markClip.applicable.becauseMarkClipCommodity',
+  explanation:
+    'markClip applies on units of lines whose commodityCode is in the mark-clip list'
+}
+
+const uniqueCodeReason = {
+  code: 'obligation.uniqueCode.applicable.becauseUniqueCodeCommodity',
+  explanation:
+    'uniqueCode applies on units of lines whose commodityCode is in the unique-code list'
 }
 
 const horseNameReason = {
@@ -77,6 +112,11 @@ const EAR_TAG_ID = '3b879ca2-b3c4-4fe8-8567-a1283a4a6c73'
 const HORSE_NAME_ID = '3c98adb3-c4d5-4ff9-8678-a2394b5b7d84'
 const IDENTIFICATION_DETAILS_ID = '5a1b2c3d-4e5f-4a61-8b72-9c3d4e5f6a71'
 const DESCRIPTION_ID = '5b2c3d4e-5f6a-4b72-8c83-0d4e5f6a7b82'
+const IDENTIFICATION_NUMBER_ID = '6c3d4e5f-6a7b-4c83-8d94-1e5f6a7b8c93'
+const FLOCK_ID_ID = '6d4e5f6a-7b8c-4d94-8ea5-2f6a7b8c9da4'
+const LEG_RING_ID = '6e5f6a7b-8c9d-4ea5-8fb6-3a7b8c9daeb5'
+const MARK_CLIP_ID = '6f6a7b8c-9dae-4fb6-8ac7-4b8c9daebfc6'
+const UNIQUE_CODE_ID = '7a7b8c9d-aebf-4ac7-8bd8-5c9daebfcad7'
 
 export const unitRecord = {
   id: '385d6e7f-8091-4eb5-8234-8ef506172940',
@@ -89,6 +129,11 @@ export const unitRecord = {
       TATTOO_ID,
       EAR_TAG_ID,
       HORSE_NAME_ID,
+      IDENTIFICATION_NUMBER_ID,
+      FLOCK_ID_ID,
+      LEG_RING_ID,
+      MARK_CLIP_ID,
+      UNIQUE_CODE_ID,
       IDENTIFICATION_DETAILS_ID,
       DESCRIPTION_ID
     ],
@@ -136,6 +181,59 @@ export const earTag = {
   status: 'optional',
   applyTo: allowListed(commodityCode, earTagCommodityCodes, unitRecord, [
     earTagReason
+  ])
+}
+
+export const identificationNumber = {
+  id: IDENTIFICATION_NUMBER_ID,
+  name: 'animalIdentifierIdentificationNumber',
+  within: unitRecord,
+  status: 'optional',
+  applyTo: allowListed(
+    commodityCode,
+    identificationNumberCommodityCodes,
+    unitRecord,
+    [identificationNumberReason]
+  )
+}
+
+export const flockId = {
+  id: FLOCK_ID_ID,
+  name: 'animalIdentifierFlockId',
+  within: unitRecord,
+  status: 'optional',
+  applyTo: allowListed(commodityCode, flockIdCommodityCodes, unitRecord, [
+    flockIdReason
+  ])
+}
+
+export const legRing = {
+  id: LEG_RING_ID,
+  name: 'animalIdentifierLegRing',
+  within: unitRecord,
+  status: 'optional',
+  applyTo: allowListed(commodityCode, legRingCommodityCodes, unitRecord, [
+    legRingReason
+  ])
+}
+
+export const markClip = {
+  id: MARK_CLIP_ID,
+  name: 'animalIdentifierMarkClip',
+  within: unitRecord,
+  status: 'optional',
+  applyTo: allowListed(commodityCode, markClipCommodityCodes, unitRecord, [
+    markClipReason
+  ])
+}
+
+export const uniqueCode = {
+  id: UNIQUE_CODE_ID,
+  name: 'animalIdentifierUniqueCode',
+  within: unitRecord,
+  status: 'optional',
+  applyTo: allowListed(commodityCode, uniqueCodeCommodityCodes, unitRecord, [
+    uniqueCodeReason
   ])
 }
 

@@ -6,6 +6,11 @@ import {
   COMMODITY_NAMES_BY_CODE,
   CPH_REQUIRED_CODES,
   EAR_TAG_CODES,
+  FLOCK_ID_CODES,
+  IDENTIFICATION_NUMBER_CODES,
+  LEG_RING_CODES,
+  MARK_CLIP_CODES,
+  UNIQUE_CODE_CODES,
   HORSE_NAME_CODE_SPECIES,
   IDENTIFIED_CODES,
   identifierNameOf,
@@ -49,6 +54,17 @@ export const passportCommodityCodes = () => PASSPORT_CODES
 export const tattooCommodityCodes = () => TATTOO_CODES
 
 export const earTagCommodityCodes = () => EAR_TAG_CODES
+
+export const flockIdCommodityCodes = () => FLOCK_ID_CODES
+
+export const identificationNumberCommodityCodes = () =>
+  IDENTIFICATION_NUMBER_CODES
+
+export const legRingCommodityCodes = () => LEG_RING_CODES
+
+export const markClipCommodityCodes = () => MARK_CLIP_CODES
+
+export const uniqueCodeCommodityCodes = () => UNIQUE_CODE_CODES
 
 export const horseNameCodeSpecies = () => HORSE_NAME_CODE_SPECIES
 

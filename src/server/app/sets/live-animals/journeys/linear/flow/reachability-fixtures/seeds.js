@@ -2,7 +2,9 @@ import {
   BOS_TAURUS_ROW,
   EQUUS_CABALUS_ROW,
   FELIS_CATUS_ROW,
+  GALLUS_GALLUS_ROW,
   SERPENTES_ROW,
+  STRUTHIO_ROW,
   lineOf
 } from '../../features/commodities/search/test-support.js'
 
@@ -102,6 +104,36 @@ export const seedVariants = () => [
         lineOf(SERPENTES_ROW, {
           numberOfAnimalsQuantity: '40',
           animalIdentifiers: [{ identificationDetails: 'Scar on left flank' }]
+        })
+      ]
+    }
+  },
+  {
+    id: 'flock-line',
+    answers: {
+      ...submitReadySeed,
+      commodityLines: [
+        lineOf(GALLUS_GALLUS_ROW, {
+          numberOfAnimalsQuantity: '500',
+          animalIdentifiers: [{ animalIdentifierFlockId: 'FLOCK-2026-001' }]
+        })
+      ]
+    }
+  },
+  {
+    id: 'ratite-line',
+    answers: {
+      ...submitReadySeed,
+      commodityLines: [
+        lineOf(STRUTHIO_ROW, {
+          numberOfAnimalsQuantity: '3',
+          animalIdentifiers: [
+            {
+              animalIdentifierLegRing: 'GB2026-001234',
+              animalIdentifierMarkClip: 'MARK-001',
+              animalIdentifierUniqueCode: 'ANIMAL-001'
+            }
+          ]
         })
       ]
     }

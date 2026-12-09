@@ -26,6 +26,7 @@ import {
   BOS_TAURUS_ROW,
   EQUUS_CABALUS_ROW,
   FELIS_CATUS_ROW,
+  POULTRY_DAY_OLD_CHICKS_CODE,
   REPTILES_CODE
 } from '../features/commodities/search/test-support.js'
 import { petConsignmentSeed } from '../test-support.js'
@@ -349,6 +350,15 @@ describe('#rowStatus — the conditional animal-identification row', () => {
   it('Should be Not applicable (absent) on a notification with no commodity', () => {
     expect(statusIn('animalIdentification', {})).toBe(NA)
     expect(statusIn('animalIdentification', { countryOfOrigin: 'FR' })).toBe(NA)
+  })
+
+  it('Should read other than Completed for a poultry line with no animal count, now that poultry carries an identifier', () => {
+    expect(
+      statusIn('animalIdentification', {
+        countryOfOrigin: 'FR',
+        commodityLines: [{ commodityCode: POULTRY_DAY_OLD_CHICKS_CODE }]
+      })
+    ).not.toBe(FULFILLED)
   })
 
   it('Should read Completed for a consignment whose only commodity declares no identifier of its own', () => {

@@ -9,29 +9,41 @@ export const LIVE_FISH_CODE = '0301'
 const HORSE_NAME_SPECIES = 'Equus cabalus'
 
 const EAR_TAG = 'animalIdentifierEarTag'
+const FLOCK_ID = 'animalIdentifierFlockId'
+const IDENTIFICATION_NUMBER = 'animalIdentifierIdentificationNumber'
+const LEG_RING = 'animalIdentifierLegRing'
+const MARK_CLIP = 'animalIdentifierMarkClip'
 const MICROCHIP = 'animalIdentifierMicrochip'
 const PASSPORT = 'animalIdentifierPassport'
 const TATTOO = 'animalIdentifierTattoo'
+const UNIQUE_CODE = 'animalIdentifierUniqueCode'
 const HORSE_NAME = { name: 'horseName', species: HORSE_NAME_SPECIES }
 
 export const ADDITIONAL_DETAILS = ['description', 'identificationDetails']
 
+const POULTRY_FLOCK = {
+  identifiers: [FLOCK_ID],
+  additionalDetails: ADDITIONAL_DETAILS
+}
+
 export const COMMODITY_FIELDS = {
   [HORSES_CODE]: { identifiers: [PASSPORT, MICROCHIP, HORSE_NAME] },
-  [CATTLE_CODE]: { identifiers: [PASSPORT, EAR_TAG] },
-  [SWINE_CODE]: { identifiers: [EAR_TAG] },
-  [SHEEP_CODE]: { identifiers: [EAR_TAG] },
-  [GOAT_CODE]: { identifiers: [MICROCHIP, EAR_TAG] },
-  '01051111': { additionalDetails: ADDITIONAL_DETAILS },
-  '01051200': { additionalDetails: ADDITIONAL_DETAILS },
-  '01051300': { additionalDetails: ADDITIONAL_DETAILS },
-  '01051400': { additionalDetails: ADDITIONAL_DETAILS },
-  '01051500': { additionalDetails: ADDITIONAL_DETAILS },
-  '01059400': { additionalDetails: ADDITIONAL_DETAILS },
-  '01059910': { additionalDetails: ADDITIONAL_DETAILS },
-  '01059920': { additionalDetails: ADDITIONAL_DETAILS },
-  '01059930': { additionalDetails: ADDITIONAL_DETAILS },
-  '01059950': { additionalDetails: ADDITIONAL_DETAILS },
+  [CATTLE_CODE]: { identifiers: [PASSPORT, EAR_TAG, IDENTIFICATION_NUMBER] },
+  [SWINE_CODE]: { identifiers: [EAR_TAG, IDENTIFICATION_NUMBER] },
+  [SHEEP_CODE]: { identifiers: [EAR_TAG, IDENTIFICATION_NUMBER] },
+  [GOAT_CODE]: {
+    identifiers: [MICROCHIP, EAR_TAG, IDENTIFICATION_NUMBER]
+  },
+  '01051111': POULTRY_FLOCK,
+  '01051200': POULTRY_FLOCK,
+  '01051300': POULTRY_FLOCK,
+  '01051400': POULTRY_FLOCK,
+  '01051500': POULTRY_FLOCK,
+  '01059400': POULTRY_FLOCK,
+  '01059910': POULTRY_FLOCK,
+  '01059920': POULTRY_FLOCK,
+  '01059930': POULTRY_FLOCK,
+  '01059950': POULTRY_FLOCK,
   '01061410': { identifiers: [MICROCHIP] },
   '01061490': {
     identifiers: [MICROCHIP],
@@ -39,14 +51,14 @@ export const COMMODITY_FIELDS = {
   },
   [OTHER_LIVE_MAMMALS_CODE]: { identifiers: [PASSPORT, MICROCHIP, TATTOO] },
   '01062000': { additionalDetails: ADDITIONAL_DETAILS },
-  '01063100': { identifiers: [MICROCHIP] },
-  '01063200': { identifiers: [MICROCHIP] },
+  '01063100': { identifiers: [MICROCHIP, LEG_RING] },
+  '01063200': { identifiers: [MICROCHIP, LEG_RING] },
   '01063300': {
-    identifiers: [MICROCHIP],
+    identifiers: [MICROCHIP, LEG_RING, MARK_CLIP, UNIQUE_CODE],
     additionalDetails: ADDITIONAL_DETAILS
   },
   '01063910': { additionalDetails: ADDITIONAL_DETAILS },
-  '01063980': { additionalDetails: ADDITIONAL_DETAILS },
+  '01063980': POULTRY_FLOCK,
   '01064100': { additionalDetails: ADDITIONAL_DETAILS },
   '01064900': { additionalDetails: ADDITIONAL_DETAILS }
 }
@@ -77,6 +89,18 @@ export const PASSPORT_CODES = codesOrSpeciesPairsCarrying(PASSPORT)
 export const TATTOO_CODES = codesOrSpeciesPairsCarrying(TATTOO)
 
 export const EAR_TAG_CODES = codesOrSpeciesPairsCarrying(EAR_TAG)
+
+export const FLOCK_ID_CODES = codesOrSpeciesPairsCarrying(FLOCK_ID)
+
+export const IDENTIFICATION_NUMBER_CODES = codesOrSpeciesPairsCarrying(
+  IDENTIFICATION_NUMBER
+)
+
+export const LEG_RING_CODES = codesOrSpeciesPairsCarrying(LEG_RING)
+
+export const MARK_CLIP_CODES = codesOrSpeciesPairsCarrying(MARK_CLIP)
+
+export const UNIQUE_CODE_CODES = codesOrSpeciesPairsCarrying(UNIQUE_CODE)
 
 export const HORSE_NAME_CODE_SPECIES = codesOrSpeciesPairsCarrying(
   identifierNameOf(HORSE_NAME)

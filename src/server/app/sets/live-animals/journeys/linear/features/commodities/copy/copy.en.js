@@ -76,10 +76,15 @@ export const copy = {
       change: 'Change'
     },
     identifierLabels: {
-      animalIdentifierMicrochip: 'Microchip',
+      animalIdentifierMicrochip: 'Microchip or transponder',
       animalIdentifierPassport: 'Passport',
       animalIdentifierTattoo: 'Tattoo',
       animalIdentifierEarTag: 'Ear tag',
+      animalIdentifierIdentificationNumber: 'Identification number',
+      animalIdentifierFlockId: 'Flock ID',
+      animalIdentifierLegRing: 'Leg ring or band',
+      animalIdentifierMarkClip: 'Mark or clip',
+      animalIdentifierUniqueCode: 'Unique code',
       horseName: 'Horse name',
       identificationDetails: 'Identification details',
       description: 'Description'
@@ -100,10 +105,18 @@ export const copy = {
     saveAndFinish: 'Save and finish',
     errors: {
       identifierMax: {
-        animalIdentifierMicrochip: 'Microchip must be 58 characters or less',
+        animalIdentifierMicrochip:
+          'Microchip or transponder must be 58 characters or less',
         animalIdentifierPassport: 'Passport must be 58 characters or less',
         animalIdentifierTattoo: 'Tattoo must be 58 characters or less',
         animalIdentifierEarTag: 'Ear tag must be 58 characters or less',
+        animalIdentifierIdentificationNumber:
+          'Identification number must be 58 characters or less',
+        animalIdentifierFlockId: 'Flock ID must be 58 characters or less',
+        animalIdentifierLegRing:
+          'Leg ring or band must be 58 characters or less',
+        animalIdentifierMarkClip: 'Mark or clip must be 58 characters or less',
+        animalIdentifierUniqueCode: 'Unique code must be 58 characters or less',
         horseName: 'Horse name must be 58 characters or less',
         identificationDetails:
           'Identification details must be 58 characters or less',

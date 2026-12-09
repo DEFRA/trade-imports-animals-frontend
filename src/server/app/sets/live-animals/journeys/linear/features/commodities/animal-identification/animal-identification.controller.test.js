@@ -49,6 +49,7 @@ import {
   FELIS_CATUS_ROW,
   GALLUS_GALLUS,
   MUSTELA_PUTORIUS_FURO,
+  OSTRICHES_CODE,
   OVIS_ARIES,
   POULTRY_DAY_OLD_CHICKS_CODE,
   REPTILES_CODE,
@@ -73,13 +74,18 @@ const PASSPORT_FIELD_1 = 'animalIdentifierPassport-1'
 const TATTOO_FIELD_0 = 'animalIdentifierTattoo-0'
 const EAR_TAG_FIELD_0 = 'animalIdentifierEarTag-0'
 const EAR_TAG_FIELD_1 = 'animalIdentifierEarTag-1'
+const IDENTIFICATION_NUMBER_0 = 'animalIdentifierIdentificationNumber-0'
+const MICROCHIP_LABEL = 'Microchip or transponder'
+const IDENTIFICATION_NUMBER_LABEL = 'Identification number'
+const IDENTIFICATION_DETAILS_LABEL = 'Identification details'
+const PET_CODE_LABELS = ['Passport', MICROCHIP_LABEL, 'Tattoo']
 const DESCRIPTION_FIELD_0 = 'description-0'
 const IDENTIFICATION_DETAILS_FIELD_0 = 'identificationDetails-0'
 const FREE_TEXT_FIELDS_0 = [DESCRIPTION_FIELD_0, IDENTIFICATION_DETAILS_FIELD_0]
 const FREE_TEXT_COLUMN_HEADINGS = [
   'Animal',
   'Description',
-  'Identification details'
+  IDENTIFICATION_DETAILS_LABEL
 ]
 const IDENTIFICATION_PAGE = 'commodities/identification'
 const removeUnitAction = (line, unitIndex) =>
@@ -213,7 +219,7 @@ describe(`${SUITE} — the cards view`, () => {
       commodityLines: [felisCatusLine({ numberOfAnimalsQuantity: '2' })]
     })
     const labels = card.fields.map((field) => field.label)
-    expect(labels).toEqual(['Passport', 'Microchip', 'Tattoo'])
+    expect(labels).toEqual(PET_CODE_LABELS)
     const ids = card.fields.map((field) => field.id)
     expect(ids).toEqual([PASSPORT_FIELD_0, MICROCHIP_FIELD_0, TATTOO_FIELD_0])
   })
@@ -224,7 +230,8 @@ describe(`${SUITE} — the cards view`, () => {
     })
     expect(bosTaurus.fields.map((field) => field.id)).toEqual([
       PASSPORT_FIELD_0,
-      EAR_TAG_FIELD_0
+      EAR_TAG_FIELD_0,
+      IDENTIFICATION_NUMBER_0
     ])
 
     const [equusCabalus] = await viewCards({
@@ -232,7 +239,7 @@ describe(`${SUITE} — the cards view`, () => {
     })
     expect(equusCabalus.fields.map((field) => field.label)).toEqual([
       'Passport',
-      'Microchip',
+      MICROCHIP_LABEL,
       copy.identification.identifierLabels.horseName
     ])
   })
@@ -463,8 +470,12 @@ describe(`${SUITE} — the saved-animals table`, () => {
         })
       ]
     })
-    expect(savedIdentifierColumns(card)).toEqual(['Passport', 'Ear tag'])
-    expect(savedIdentifierCells(card, 0)).toEqual(['', 'UK1'])
+    expect(savedIdentifierColumns(card)).toEqual([
+      'Passport',
+      'Ear tag',
+      IDENTIFICATION_NUMBER_LABEL
+    ])
+    expect(savedIdentifierCells(card, 0)).toEqual(['', 'UK1', ''])
   })
 
   it('Should number the rows within a commodity line by the species and the row position', async () => {
@@ -483,7 +494,7 @@ describe(`${SUITE} — the saved-animals table`, () => {
       BOS_TAURUS_1,
       `${labelFor(BOS_TAURUS)} 2`
     ])
-    expect(savedIdentifierCells(card, 1)).toEqual(['UK2', ''])
+    expect(savedIdentifierCells(card, 1)).toEqual(['UK2', '', ''])
   })
 
   it('Should key each row by its own line\'s species so two commodity lines do not both start at "Animal 1"', async () => {
@@ -528,7 +539,7 @@ describe(`${SUITE} — the saved-animals table`, () => {
     })
     expect(savedIdentifierColumns(card)).toEqual([
       'Passport',
-      'Microchip',
+      MICROCHIP_LABEL,
       copy.identification.identifierLabels.horseName
     ])
     expect(savedIdentifierCells(card, 0)).toEqual(['', '', 'Shergar'])
@@ -627,8 +638,12 @@ describe(`${SUITE} — Save and add another`, () => {
     })
 
     const [card] = await viewCards(result.after)
-    expect(savedIdentifierColumns(card)).toEqual(['Passport', 'Ear tag'])
-    expect(savedIdentifierCells(card, 0)).toEqual(['', 'UK1'])
+    expect(savedIdentifierColumns(card)).toEqual([
+      'Passport',
+      'Ear tag',
+      IDENTIFICATION_NUMBER_LABEL
+    ])
+    expect(savedIdentifierCells(card, 0)).toEqual(['', 'UK1', ''])
   })
 
   it('Should surface the engine cap rejection as a card-level error when a stale form posts once every animal is entered, and log the refusal', async () => {
@@ -1016,8 +1031,13 @@ describe(`${SUITE} — identifier render matrix — model metadata per commodity
     {
       commodityCode: '0102',
       speciesLatinName: BOS_TAURUS,
-      fieldIds: [PASSPORT_FIELD_0, EAR_TAG_FIELD_0],
-      columnHeadings: ['Animal', 'Passport', 'Ear tag']
+      fieldIds: [PASSPORT_FIELD_0, EAR_TAG_FIELD_0, IDENTIFICATION_NUMBER_0],
+      columnHeadings: [
+        'Animal',
+        'Passport',
+        'Ear tag',
+        IDENTIFICATION_NUMBER_LABEL
+      ]
     },
     {
       commodityCode: '0101',
@@ -1026,7 +1046,7 @@ describe(`${SUITE} — identifier render matrix — model metadata per commodity
       columnHeadings: [
         'Animal',
         'Passport',
-        'Microchip',
+        MICROCHIP_LABEL,
         copy.identification.identifierLabels.horseName
       ]
     },
@@ -1034,49 +1054,54 @@ describe(`${SUITE} — identifier render matrix — model metadata per commodity
       commodityCode: '0101',
       speciesLatinName: EQUUS_ASINUS,
       fieldIds: [PASSPORT_FIELD_0, MICROCHIP_FIELD_0],
-      columnHeadings: ['Animal', 'Passport', 'Microchip']
+      columnHeadings: ['Animal', 'Passport', 'Microchip or transponder']
     },
     {
       commodityCode: '0103',
       speciesLatinName: SUS_SCROFA_DOMESTICUS,
-      fieldIds: [EAR_TAG_FIELD_0],
-      columnHeadings: ['Animal', 'Ear tag']
+      fieldIds: [EAR_TAG_FIELD_0, IDENTIFICATION_NUMBER_0],
+      columnHeadings: ['Animal', 'Ear tag', IDENTIFICATION_NUMBER_LABEL]
     },
     {
       commodityCode: '010410',
       speciesLatinName: OVIS_ARIES,
-      fieldIds: [EAR_TAG_FIELD_0],
-      columnHeadings: ['Animal', 'Ear tag']
+      fieldIds: [EAR_TAG_FIELD_0, IDENTIFICATION_NUMBER_0],
+      columnHeadings: ['Animal', 'Ear tag', IDENTIFICATION_NUMBER_LABEL]
     },
     {
       commodityCode: '010420',
       speciesLatinName: CAPRA_HIRCUS,
-      fieldIds: [MICROCHIP_FIELD_0, EAR_TAG_FIELD_0],
-      columnHeadings: ['Animal', 'Microchip', 'Ear tag']
+      fieldIds: [MICROCHIP_FIELD_0, EAR_TAG_FIELD_0, IDENTIFICATION_NUMBER_0],
+      columnHeadings: [
+        'Animal',
+        MICROCHIP_LABEL,
+        'Ear tag',
+        'Identification number'
+      ]
     },
     {
       commodityCode: '01061900',
       speciesLatinName: FELIS_CATUS,
       fieldIds: [PASSPORT_FIELD_0, MICROCHIP_FIELD_0, TATTOO_FIELD_0],
-      columnHeadings: ['Animal', 'Passport', 'Microchip', 'Tattoo']
+      columnHeadings: ['Animal', 'Passport', MICROCHIP_LABEL, 'Tattoo']
     },
     {
       commodityCode: '01061900',
       speciesLatinName: 'Canis familiaris',
       fieldIds: [PASSPORT_FIELD_0, MICROCHIP_FIELD_0, TATTOO_FIELD_0],
-      columnHeadings: ['Animal', 'Passport', 'Microchip', 'Tattoo']
+      columnHeadings: ['Animal', 'Passport', MICROCHIP_LABEL, 'Tattoo']
     },
     {
       commodityCode: '01061900',
       speciesLatinName: MUSTELA_PUTORIUS_FURO,
       fieldIds: [PASSPORT_FIELD_0, MICROCHIP_FIELD_0, TATTOO_FIELD_0],
-      columnHeadings: ['Animal', 'Passport', 'Microchip', 'Tattoo']
+      columnHeadings: ['Animal', 'Passport', MICROCHIP_LABEL, 'Tattoo']
     },
     {
       commodityCode: '01061900',
       speciesLatinName: 'Equus burchelli',
       fieldIds: [PASSPORT_FIELD_0, MICROCHIP_FIELD_0, TATTOO_FIELD_0],
-      columnHeadings: ['Animal', 'Passport', 'Microchip', 'Tattoo']
+      columnHeadings: ['Animal', 'Passport', MICROCHIP_LABEL, 'Tattoo']
     },
     {
       commodityCode: REPTILES_CODE,
@@ -1087,8 +1112,33 @@ describe(`${SUITE} — identifier render matrix — model metadata per commodity
     {
       commodityCode: POULTRY_DAY_OLD_CHICKS_CODE,
       speciesLatinName: GALLUS_GALLUS,
-      fieldIds: FREE_TEXT_FIELDS_0,
-      columnHeadings: FREE_TEXT_COLUMN_HEADINGS
+      fieldIds: ['animalIdentifierFlockId-0', ...FREE_TEXT_FIELDS_0],
+      columnHeadings: [
+        'Animal',
+        'Flock ID',
+        'Description',
+        IDENTIFICATION_DETAILS_LABEL
+      ]
+    },
+    {
+      commodityCode: OSTRICHES_CODE,
+      speciesLatinName: STRUTHIO,
+      fieldIds: [
+        MICROCHIP_FIELD_0,
+        'animalIdentifierLegRing-0',
+        'animalIdentifierMarkClip-0',
+        'animalIdentifierUniqueCode-0',
+        ...FREE_TEXT_FIELDS_0
+      ],
+      columnHeadings: [
+        'Animal',
+        MICROCHIP_LABEL,
+        'Leg ring or band',
+        'Mark or clip',
+        'Unique code',
+        'Description',
+        IDENTIFICATION_DETAILS_LABEL
+      ]
     }
   ]
 
@@ -1105,7 +1155,7 @@ describe(`${SUITE} — identifier render matrix — model metadata per commodity
 describe(`${SUITE} — a commodity asked for both free-text answers`, () => {
   setupIdentificationEngine()
 
-  it('Should give an ostrich line a card asking for its microchip then both free-text answers, and keep it in the summary', async () => {
+  it('Should give an ostrich line a card asking for its four identifiers then both free-text answers, and keep it in the summary', async () => {
     const context = await viewContext({
       commodityLines: [
         lineOf(BOS_TAURUS_ROW, { numberOfAnimalsQuantity: '2' }),
@@ -1119,11 +1169,17 @@ describe(`${SUITE} — a commodity asked for both free-text answers`, () => {
     const [struthioCard] = context.sections[1].cards
     expect(struthioCard.fields.map((field) => field.id)).toEqual([
       MICROCHIP_FIELD_1,
+      'animalIdentifierLegRing-1',
+      'animalIdentifierMarkClip-1',
+      'animalIdentifierUniqueCode-1',
       'description-1',
       'identificationDetails-1'
     ])
     expect(struthioCard.fields.map((field) => field.label)).toEqual([
-      'Microchip',
+      MICROCHIP_LABEL,
+      'Leg ring or band',
+      'Mark or clip',
+      'Unique code',
       'Description',
       'Identification details'
     ])
@@ -1154,7 +1210,8 @@ describe(`${SUITE} — a commodity asked for both free-text answers`, () => {
     expect(cards[0].anchor).toBe('identification-card-1')
     expect(cards[0].fields.map((field) => field.id)).toEqual([
       PASSPORT_FIELD_1,
-      EAR_TAG_FIELD_1
+      EAR_TAG_FIELD_1,
+      'animalIdentifierIdentificationNumber-1'
     ])
   })
 })

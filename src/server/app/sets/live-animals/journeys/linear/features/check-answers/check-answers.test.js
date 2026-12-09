@@ -1079,7 +1079,7 @@ describe(`${SUITE} — species identification details`, () => {
     expect(identificationTableOf(card).head.map((cell) => cell.text)).toEqual([
       'Animal',
       'Passport',
-      'Microchip',
+      'Microchip or transponder',
       'Horse name'
     ])
     expect(identificationTableOf(card).rows).toEqual([
@@ -1162,7 +1162,7 @@ describe(`${SUITE} — species identification details`, () => {
 
     expect(identificationTableOf(card).head.map((cell) => cell.text)).toEqual([
       'Animal',
-      'Microchip'
+      'Microchip or transponder'
     ])
     expect(identificationTableOf(card).rows).toEqual([
       [{ text: 'Felis catus 1' }, { text: CAT_1_MICROCHIP }],

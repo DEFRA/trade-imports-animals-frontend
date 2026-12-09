@@ -79,10 +79,15 @@ export const copy = {
       change: 'Newid'
     },
     identifierLabels: {
-      animalIdentifierMicrochip: 'Microsglodyn',
+      animalIdentifierMicrochip: 'Microsglodyn neu drawsatebydd',
       animalIdentifierPassport: 'Pasbort',
       animalIdentifierTattoo: 'Tatŵ',
       animalIdentifierEarTag: 'Tag clust',
+      animalIdentifierIdentificationNumber: 'Rhif adnabod',
+      animalIdentifierFlockId: 'ID y diadell',
+      animalIdentifierLegRing: 'Modrwy neu fand coes',
+      animalIdentifierMarkClip: 'Marc neu glip',
+      animalIdentifierUniqueCode: 'Cod unigryw',
       horseName: 'Enw’r ceffyl',
       identificationDetails: 'Manylion adnabod',
       description: 'Disgrifiad'
@@ -104,10 +109,19 @@ export const copy = {
     errors: {
       identifierMax: {
         animalIdentifierMicrochip:
-          'Rhaid i’r microsglodyn fod yn 58 nod neu lai',
+          'Rhaid i’r microsglodyn neu’r trawsatebydd fod yn 58 nod neu lai',
         animalIdentifierPassport: 'Rhaid i’r pasbort fod yn 58 nod neu lai',
         animalIdentifierTattoo: 'Rhaid i’r tatŵ fod yn 58 nod neu lai',
         animalIdentifierEarTag: 'Rhaid i’r tag clust fod yn 58 nod neu lai',
+        animalIdentifierIdentificationNumber:
+          'Rhaid i’r rhif adnabod fod yn 58 nod neu lai',
+        animalIdentifierFlockId: 'Rhaid i ID y diadell fod yn 58 nod neu lai',
+        animalIdentifierLegRing:
+          'Rhaid i’r fodrwy neu’r band coes fod yn 58 nod neu lai',
+        animalIdentifierMarkClip:
+          'Rhaid i’r marc neu’r clip fod yn 58 nod neu lai',
+        animalIdentifierUniqueCode:
+          'Rhaid i’r cod unigryw fod yn 58 nod neu lai',
         horseName: 'Rhaid i enw’r ceffyl fod yn 58 nod neu lai',
         identificationDetails:
           'Rhaid i’r manylion adnabod fod yn 58 nod neu lai',

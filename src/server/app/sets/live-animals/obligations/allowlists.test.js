@@ -8,7 +8,12 @@ import {
   containsUnweanedAnimals,
   description,
   identificationDetails,
+  identificationNumber,
+  legRing,
+  markClip,
   microchip,
+  flockId,
+  uniqueCode,
   passport,
   tattoo,
   earTag,
@@ -21,6 +26,11 @@ import {
   codesWithNoAdditionalDetails,
   cphRequiredCommodityCodes,
   earTagCommodityCodes,
+  flockIdCommodityCodes,
+  identificationNumberCommodityCodes,
+  legRingCommodityCodes,
+  markClipCommodityCodes,
+  uniqueCodeCommodityCodes,
   horseNameCodeSpecies,
   microchipCommodityCodes,
   packageCountCommodityCodes,
@@ -204,6 +214,36 @@ const UNIT_SCOPED_ALLOWLISTS = [
     gate: commodityCode,
     values: earTagCommodityCodes(),
     gated: earTag
+  },
+  {
+    name: 'identification-number list',
+    gate: commodityCode,
+    values: identificationNumberCommodityCodes(),
+    gated: identificationNumber
+  },
+  {
+    name: 'flock-id list',
+    gate: commodityCode,
+    values: flockIdCommodityCodes(),
+    gated: flockId
+  },
+  {
+    name: 'leg-ring list',
+    gate: commodityCode,
+    values: legRingCommodityCodes(),
+    gated: legRing
+  },
+  {
+    name: 'mark-clip list',
+    gate: commodityCode,
+    values: markClipCommodityCodes(),
+    gated: markClip
+  },
+  {
+    name: 'unique-code list',
+    gate: commodityCode,
+    values: uniqueCodeCommodityCodes(),
+    gated: uniqueCode
   }
 ]
 
@@ -391,6 +431,23 @@ const EXPECTED = {
   'passport list': ['0101', '0102', '01061900'],
   'tattoo list': ['01061900'],
   'ear-tag list': ['0102', '0103', '010410', '010420'],
+  'identification-number list': ['0102', '0103', '010410', '010420'],
+  'flock-id list': [
+    '01051111',
+    '01051200',
+    '01051300',
+    '01051400',
+    '01051500',
+    '01059400',
+    '01059910',
+    '01059920',
+    '01059930',
+    '01059950',
+    '01063980'
+  ],
+  'leg-ring list': ['01063100', '01063200', '01063300'],
+  'mark-clip list': ['01063300'],
+  'unique-code list': ['01063300'],
   'no-additional-details list': [
     '0101',
     '0102',
@@ -418,6 +475,14 @@ const ALLOWLISTS_UNDER_TEST = [
   { name: 'passport list', values: passportCommodityCodes() },
   { name: 'tattoo list', values: tattooCommodityCodes() },
   { name: 'ear-tag list', values: earTagCommodityCodes() },
+  {
+    name: 'identification-number list',
+    values: identificationNumberCommodityCodes()
+  },
+  { name: 'flock-id list', values: flockIdCommodityCodes() },
+  { name: 'leg-ring list', values: legRingCommodityCodes() },
+  { name: 'mark-clip list', values: markClipCommodityCodes() },
+  { name: 'unique-code list', values: uniqueCodeCommodityCodes() },
   {
     name: 'no-additional-details list',
     values: codesWithNoAdditionalDetails()
