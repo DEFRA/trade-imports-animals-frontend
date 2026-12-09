@@ -17,17 +17,8 @@ import {
 } from './upload-statuses.js'
 import { tenantFields } from '../../../common/helpers/logging/log-fields.js'
 
-// A rule a stub run cannot reach honestly, so a test asks for it by name: the
-// browser's own check refuses an oversize file before it is ever posted, and a
-// test that wants the service's refusal instead has no way to provoke it.
 const OVERSIZE_FILENAME = /oversize|too-?big/i
 
-// The transport ceiling for the stand-in route, not the file cap. cdp-uploader
-// answers an oversize file with a rejected file entry, not by refusing the
-// request, so the body has to reach the handler for the stub to answer the same
-// way. Without a cap here hapi's 1 MB default stands and every document a
-// trader attaches is refused with a 413 before the handler runs. The file cap
-// is whatever the session was opened with, enforced in fileErrorCodeFor.
 const ROUTE_BODY_CEILING_MB = 64
 const BYTES_PER_MEGABYTE = 1_000_000
 const ROUTE_BODY_CEILING_BYTES = ROUTE_BODY_CEILING_MB * BYTES_PER_MEGABYTE
@@ -43,9 +34,6 @@ const fileErrorCodeFor = ({
   maxFileSize,
   mimeTypes
 }) => {
-  // Judged on the type the browser declared and the limits the session was
-  // opened with, as cdp-uploader judges it — not on the extension. A stub
-  // that applied rules of its own would take a file cdp-uploader refuses.
   if (contentLength === 0) {
     return FILE_EMPTY
   }
@@ -111,9 +99,6 @@ const textFieldsOf = (payload) =>
     Object.entries(payload).filter(([, value]) => typeof value === 'string')
   )
 
-// A submission with no file part carries no file entry back, as cdp-uploader
-// answers it. Synthesising one here left the page's own "upload a document"
-// refusal exercised by nothing.
 const formFromSubmission = (session, payload) => {
   const file = payload.file
   const textFields = textFieldsOf(payload)
