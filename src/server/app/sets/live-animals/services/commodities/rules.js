@@ -21,8 +21,48 @@ const HORSE_NAME = { name: 'horseName', species: HORSE_NAME_SPECIES }
 
 export const ADDITIONAL_DETAILS = ['description', 'identificationDetails']
 
+export const CLASSIFICATION = 'animalIdentifierClassification'
+
+export const POULTRY_CLASSIFICATIONS = [
+  'BROILERS',
+  'GRANDPARENT',
+  'LAYING_PULLETS',
+  'PARENTS',
+  'PURE_LINE',
+  'OTHERS'
+]
+
+export const GAME_BIRD_CLASSIFICATIONS = [
+  'BROILERS',
+  'CLASS_A',
+  'CLASS_B',
+  'CROSS_BREED',
+  'FARMED_STOCK_FERTILIZED_EGGS',
+  'FARMED_STOCK_UNFERTILIZED_EGGS',
+  'FARMED_STOCKS',
+  'FARMED_STOCKS_GAMETES',
+  'FERTILIZED_EGGS',
+  'GAMETES',
+  'GRANDPARENT',
+  'LAYING_PULLETS',
+  'OTHERS',
+  'PARENTS',
+  'PURE_BREED',
+  'PURE_LINE',
+  'UNFERTILIZED_EGGS',
+  'WILD_STOCKS',
+  'WILD_STOCKS_GAMETE'
+]
+
 const POULTRY_FLOCK = {
   identifiers: [FLOCK_ID],
+  classifications: POULTRY_CLASSIFICATIONS,
+  additionalDetails: ADDITIONAL_DETAILS
+}
+
+const GAME_BIRD_FLOCK = {
+  identifiers: [FLOCK_ID],
+  classifications: GAME_BIRD_CLASSIFICATIONS,
   additionalDetails: ADDITIONAL_DETAILS
 }
 
@@ -55,10 +95,14 @@ export const COMMODITY_FIELDS = {
   '01063200': { identifiers: [MICROCHIP, LEG_RING] },
   '01063300': {
     identifiers: [MICROCHIP, LEG_RING, MARK_CLIP, UNIQUE_CODE],
+    classifications: POULTRY_CLASSIFICATIONS,
     additionalDetails: ADDITIONAL_DETAILS
   },
-  '01063910': { additionalDetails: ADDITIONAL_DETAILS },
-  '01063980': POULTRY_FLOCK,
+  '01063910': {
+    classifications: POULTRY_CLASSIFICATIONS,
+    additionalDetails: ADDITIONAL_DETAILS
+  },
+  '01063980': GAME_BIRD_FLOCK,
   '01064100': { additionalDetails: ADDITIONAL_DETAILS },
   '01064900': { additionalDetails: ADDITIONAL_DETAILS }
 }
@@ -70,6 +114,9 @@ const identifiersOn = (code) => COMMODITY_FIELDS[code]?.identifiers ?? []
 
 const additionalDetailsOn = (code) =>
   COMMODITY_FIELDS[code]?.additionalDetails ?? []
+
+const classificationsOn = (code) =>
+  COMMODITY_FIELDS[code]?.classifications ?? []
 
 const codesOrSpeciesPairsCarrying = (identifier) =>
   Object.keys(COMMODITY_FIELDS).flatMap((code) => {
@@ -113,6 +160,10 @@ export const IDENTIFIED_CODES = Object.keys(COMMODITY_FIELDS).filter(
 export const CODES_WITH_NO_ADDITIONAL_DETAILS = Object.keys(
   COMMODITY_FIELDS
 ).filter((code) => additionalDetailsOn(code).length === 0)
+
+export const CLASSIFICATION_CODES = Object.keys(COMMODITY_FIELDS).filter(
+  (code) => classificationsOn(code).length > 0
+)
 
 export const PACKAGE_COUNT_CODES = [
   HORSES_CODE,

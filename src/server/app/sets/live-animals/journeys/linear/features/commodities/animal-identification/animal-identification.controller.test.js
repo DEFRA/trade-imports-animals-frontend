@@ -78,6 +78,8 @@ const IDENTIFICATION_NUMBER_0 = 'animalIdentifierIdentificationNumber-0'
 const MICROCHIP_LABEL = 'Microchip or transponder'
 const IDENTIFICATION_NUMBER_LABEL = 'Identification number'
 const IDENTIFICATION_DETAILS_LABEL = 'Identification details'
+const CLASSIFICATION_FIELD_0 = 'animalIdentifierClassification-0'
+const CLASSIFICATION_LABEL = 'Classification'
 const PET_CODE_LABELS = ['Passport', MICROCHIP_LABEL, 'Tattoo']
 const DESCRIPTION_FIELD_0 = 'description-0'
 const IDENTIFICATION_DETAILS_FIELD_0 = 'identificationDetails-0'
@@ -1112,10 +1114,15 @@ describe(`${SUITE} — identifier render matrix — model metadata per commodity
     {
       commodityCode: POULTRY_DAY_OLD_CHICKS_CODE,
       speciesLatinName: GALLUS_GALLUS,
-      fieldIds: ['animalIdentifierFlockId-0', ...FREE_TEXT_FIELDS_0],
+      fieldIds: [
+        'animalIdentifierFlockId-0',
+        CLASSIFICATION_FIELD_0,
+        ...FREE_TEXT_FIELDS_0
+      ],
       columnHeadings: [
         'Animal',
         'Flock ID',
+        CLASSIFICATION_LABEL,
         'Description',
         IDENTIFICATION_DETAILS_LABEL
       ]
@@ -1128,6 +1135,7 @@ describe(`${SUITE} — identifier render matrix — model metadata per commodity
         'animalIdentifierLegRing-0',
         'animalIdentifierMarkClip-0',
         'animalIdentifierUniqueCode-0',
+        CLASSIFICATION_FIELD_0,
         ...FREE_TEXT_FIELDS_0
       ],
       columnHeadings: [
@@ -1136,6 +1144,7 @@ describe(`${SUITE} — identifier render matrix — model metadata per commodity
         'Leg ring or band',
         'Mark or clip',
         'Unique code',
+        CLASSIFICATION_LABEL,
         'Description',
         IDENTIFICATION_DETAILS_LABEL
       ]
@@ -1150,6 +1159,96 @@ describe(`${SUITE} — identifier render matrix — model metadata per commodity
       expect(rendered.columnHeadings).toEqual(columnHeadings)
     }
   )
+})
+
+describe(`${SUITE} — the classification`, () => {
+  setupIdentificationEngine()
+
+  const poultryLine = (extra = {}) =>
+    lineOf(
+      {
+        commodityCode: POULTRY_DAY_OLD_CHICKS_CODE,
+        speciesLatinName: GALLUS_GALLUS,
+        speciesCommonName: 'Chicken'
+      },
+      extra
+    )
+
+  it("Should refuse a classification that is not on the commodity's own list", async () => {
+    const result = await driveHandler(post, {
+      seed: withOriginSaved({
+        commodityLines: [poultryLine({ numberOfAnimalsQuantity: '1' })]
+      }),
+      payload: { action: 'add:0', [CLASSIFICATION_FIELD_0]: 'WILD_STOCKS' }
+    })
+
+    expect(result.view.context.errors[CLASSIFICATION_FIELD_0]).toBe(
+      copy.identification.errors.classificationNotAChoice
+    )
+    expect(result.view.statusCode).toBe(HTTP_STATUS_BAD_REQUEST)
+    expect(result.after.commodityLines[0].animalIdentifiers).toBeUndefined()
+  })
+
+  it("Should accept a classification on the commodity's own list and save it as the stored code", async () => {
+    const result = await driveHandler(post, {
+      seed: withOriginSaved({
+        commodityLines: [poultryLine({ numberOfAnimalsQuantity: '1' })]
+      }),
+      payload: { action: 'add:0', [CLASSIFICATION_FIELD_0]: 'GRANDPARENT' }
+    })
+
+    expect(result.view).toBeUndefined()
+    expect(
+      result.after.commodityLines[0].animalIdentifiers[0]
+        .animalIdentifierClassification
+    ).toBe('GRANDPARENT')
+  })
+
+  it('Should offer the select its commodity’s own values, led by the prompt, with the chosen one marked', async () => {
+    const [card] = await viewCards({
+      commodityLines: [
+        poultryLine({
+          numberOfAnimalsQuantity: '2',
+          animalIdentifiers: [{ animalIdentifierClassification: 'GRANDPARENT' }]
+        })
+      ]
+    })
+    const classification = card.fields.find(
+      (field) => field.id === CLASSIFICATION_FIELD_0
+    )
+
+    expect(classification.items.map((item) => item.value)).toEqual([
+      '',
+      'BROILERS',
+      'GRANDPARENT',
+      'LAYING_PULLETS',
+      'PARENTS',
+      'PURE_LINE',
+      'OTHERS'
+    ])
+    expect(classification.items[0].text).toBe(
+      copy.identification.classificationSelectText
+    )
+    expect(classification.items[2].text).toBe(
+      copy.identification.classifications.GRANDPARENT
+    )
+  })
+
+  it('Should read a saved classification back in the saved-animals table by its label, not its stored code', async () => {
+    const [card] = await viewCards({
+      commodityLines: [
+        poultryLine({
+          numberOfAnimalsQuantity: '2',
+          animalIdentifiers: [{ animalIdentifierClassification: 'PURE_LINE' }]
+        })
+      ]
+    })
+
+    expect(savedIdentifierCells(card, 0)).toContain(
+      copy.identification.classifications.PURE_LINE
+    )
+    expect(savedIdentifierCells(card, 0)).not.toContain('PURE_LINE')
+  })
 })
 
 describe(`${SUITE} — a commodity asked for both free-text answers`, () => {
@@ -1172,6 +1271,7 @@ describe(`${SUITE} — a commodity asked for both free-text answers`, () => {
       'animalIdentifierLegRing-1',
       'animalIdentifierMarkClip-1',
       'animalIdentifierUniqueCode-1',
+      'animalIdentifierClassification-1',
       'description-1',
       'identificationDetails-1'
     ])
@@ -1180,6 +1280,7 @@ describe(`${SUITE} — a commodity asked for both free-text answers`, () => {
       'Leg ring or band',
       'Mark or clip',
       'Unique code',
+      CLASSIFICATION_LABEL,
       'Description',
       'Identification details'
     ])

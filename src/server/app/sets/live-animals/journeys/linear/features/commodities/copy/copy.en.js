@@ -85,10 +85,33 @@ export const copy = {
       animalIdentifierLegRing: 'Leg ring or band',
       animalIdentifierMarkClip: 'Mark or clip',
       animalIdentifierUniqueCode: 'Unique code',
+      animalIdentifierClassification: 'Classification',
       horseName: 'Horse name',
       identificationDetails: 'Identification details',
       description: 'Description'
     },
+    classifications: {
+      BROILERS: 'Broilers',
+      CLASS_A: 'Class A',
+      CLASS_B: 'Class B',
+      CROSS_BREED: 'Cross breed',
+      FARMED_STOCK_FERTILIZED_EGGS: 'Farmed stock fertilized eggs',
+      FARMED_STOCK_UNFERTILIZED_EGGS: 'Farmed stock unfertilized eggs',
+      FARMED_STOCKS: 'Farmed stocks',
+      FARMED_STOCKS_GAMETES: 'Farmed stocks gametes',
+      FERTILIZED_EGGS: 'Fertilized eggs',
+      GAMETES: 'Gametes',
+      GRANDPARENT: 'Grandparent',
+      LAYING_PULLETS: 'Laying pullets',
+      OTHERS: 'Others',
+      PARENTS: 'Parents',
+      PURE_BREED: 'Pure breed',
+      PURE_LINE: 'Pure line',
+      UNFERTILIZED_EGGS: 'Unfertilized eggs',
+      WILD_STOCKS: 'Wild stocks',
+      WILD_STOCKS_GAMETE: 'Wild stocks gamete'
+    },
+    classificationSelectText: 'Select a classification',
     table: {
       animalColumn: 'Animal',
       actionsHidden: 'Actions'
@@ -122,6 +145,7 @@ export const copy = {
           'Identification details must be 58 characters or less',
         description: 'Description must be 58 characters or less'
       },
+      classificationNotAChoice: 'Select a classification from the list',
       atLeastOneIdentifier: 'Enter at least one identifier for this animal',
       capReached: (cap) =>
         `You have already entered details for all ${cap} animals — remove a record before adding another`

@@ -7,7 +7,9 @@ import {
   EQUUS_CABALUS_ROW,
   FELIS_CATUS_ROW,
   MUSTELA_PUTORIUS_FURO_ROW,
+  GALLUS_GALLUS_ROW,
   OVIS_ARIES_ROW,
+  PHASIANUS_ROW,
   PHONE_VIEWPORT,
   removeAnimalRow,
   saveAndContinue,
@@ -594,6 +596,82 @@ test.describe('animal identification species-driven identifiers', () => {
       )
     ).toBeVisible()
     await expect(donkeyCard.getByRole('textbox')).toHaveCount(2)
+  })
+})
+
+test.describe('animal identification classification', () => {
+  test.beforeEach(async ({ page }) => {
+    await signIn(page)
+  })
+
+  test('asks a poultry line for its classification as a dropdown of the six poultry values, after its flock ID and before its free-text answers, and reads the chosen one back by its label', async ({
+    page
+  }) => {
+    await openIdentification(page, [[GALLUS_GALLUS_ROW]])
+    const card = speciesCard(page, GALLUS_GALLUS_ROW)
+    const classification = card.getByLabel(
+      copy.identification.identifierLabels.animalIdentifierClassification,
+      { exact: true }
+    )
+
+    await expect(classification).toBeVisible()
+    await expect(card.locator(FIRST_LINE_ENTRY_LABEL_SELECTOR)).toHaveText(
+      entryLabelsOf([
+        'animalIdentifierFlockId',
+        'animalIdentifierClassification',
+        'description',
+        'identificationDetails'
+      ])
+    )
+    await expect(classification.locator('option')).toHaveText([
+      copy.identification.classificationSelectText,
+      copy.identification.classifications.BROILERS,
+      copy.identification.classifications.GRANDPARENT,
+      copy.identification.classifications.LAYING_PULLETS,
+      copy.identification.classifications.PARENTS,
+      copy.identification.classifications.PURE_LINE,
+      copy.identification.classifications.OTHERS
+    ])
+
+    await classification.selectOption('GRANDPARENT')
+    await saveAndContinue(page).click()
+    await reopenIdentificationFromHub(page)
+
+    const savedCard = speciesCard(page, GALLUS_GALLUS_ROW)
+    await expect(
+      savedAnimalRow(page, GALLUS_GALLUS_ROW, 1).getByRole('cell', {
+        name: copy.identification.classifications.GRANDPARENT,
+        exact: true
+      })
+    ).toBeVisible()
+    await expect(savedCard.getByRole('columnheader')).toHaveText([
+      copy.identification.table.animalColumn,
+      ...entryLabelsOf([
+        'animalIdentifierFlockId',
+        'animalIdentifierClassification',
+        'description',
+        'identificationDetails'
+      ]),
+      copy.identification.table.actionsHidden
+    ])
+  })
+
+  test('offers a game-bird line its own nineteen-value classification list', async ({
+    page
+  }) => {
+    await openIdentification(page, [[PHASIANUS_ROW]])
+    const card = speciesCard(page, PHASIANUS_ROW)
+    const classification = card.getByLabel(
+      copy.identification.identifierLabels.animalIdentifierClassification,
+      { exact: true }
+    )
+
+    await expect(classification.locator('option')).toHaveCount(20)
+    await expect(
+      classification.locator('option', {
+        hasText: copy.identification.classifications.WILD_STOCKS_GAMETE
+      })
+    ).toHaveCount(1)
   })
 })
 

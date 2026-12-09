@@ -18,11 +18,13 @@ export const FELIS_CATUS = 'Felis catus'
 export const GALLUS_GALLUS = 'Gallus gallus'
 export const MUSTELA_PUTORIUS_FURO = 'Mustela putorius furo'
 export const OVIS_ARIES = 'Ovis aries'
+export const PHASIANUS = 'Phasianus'
 export const SERPENTES = 'Serpentes'
 export const STRUTHIO = 'Struthio spp.'
 export const SUS_SCROFA_DOMESTICUS = 'Sus scrofa domesticus'
 export const OSTRICHES_CODE = '01063300'
 export const REPTILES_CODE = '01062000'
+export const GAME_BIRDS_CODE = '01063980'
 export const POULTRY_DAY_OLD_CHICKS_CODE = '01051111'
 export const CATTLE_HEADING = `Cattle (${CATTLE_CODE})`
 
@@ -98,6 +100,12 @@ export const SERPENTES_ROW = {
   speciesCommonName: 'Snakes'
 }
 
+export const PHASIANUS_ROW = {
+  commodityCode: GAME_BIRDS_CODE,
+  speciesLatinName: PHASIANUS,
+  speciesCommonName: 'Pheasants'
+}
+
 export const SUS_SCROFA_DOMESTICUS_ROW = {
   commodityCode: SWINE_CODE,
   speciesLatinName: SUS_SCROFA_DOMESTICUS,
@@ -116,6 +124,7 @@ const ROWS_BY_LATIN_NAME = Object.fromEntries(
     GALLUS_GALLUS_ROW,
     MUSTELA_PUTORIUS_FURO_ROW,
     OVIS_ARIES_ROW,
+    PHASIANUS_ROW,
     SERPENTES_ROW,
     STRUTHIO_ROW,
     SUS_SCROFA_DOMESTICUS_ROW

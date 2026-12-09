@@ -1,5 +1,7 @@
 import {
   ADDITIONAL_DETAILS,
+  CLASSIFICATION,
+  CLASSIFICATION_CODES,
   CODES_WITH_NO_ADDITIONAL_DETAILS,
   COMMODITY_DESCRIPTIONS,
   COMMODITY_FIELDS,
@@ -38,8 +40,14 @@ const additionalDetailsFor = (code) =>
     ? (COMMODITY_FIELDS[code].additionalDetails ?? [])
     : ADDITIONAL_DETAILS
 
+export const classificationsFor = (code) =>
+  COMMODITY_FIELDS[code]?.classifications ?? []
+
+export const classificationCommodityCodes = () => CLASSIFICATION_CODES
+
 export const identificationFieldsFor = (code) => [
   ...identifiersFor(code),
+  ...(classificationsFor(code).length > 0 ? [CLASSIFICATION] : []),
   ...additionalDetailsFor(code)
 ]
 

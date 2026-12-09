@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  classificationCommodityCodes,
+  classificationsFor,
   identificationFieldsFor,
   codesWithNoAdditionalDetails,
   cphRequiredCommodityCodes,
@@ -101,9 +103,28 @@ describe('#identificationFieldsFor', () => {
       'animalIdentifierLegRing',
       'animalIdentifierMarkClip',
       'animalIdentifierUniqueCode',
+      'animalIdentifierClassification',
       'description',
       'identificationDetails'
     ])
+  })
+
+  it('Should put the classification between a code’s identifiers and its additional details', () => {
+    expect(identificationFieldsFor(POULTRY_DAY_OLD_CHICKS_CODE)).toEqual([
+      'animalIdentifierFlockId',
+      'animalIdentifierClassification',
+      'description',
+      'identificationDetails'
+    ])
+  })
+
+  it('Should give a code with no classification none, whatever else it is asked for', () => {
+    expect(identificationFieldsFor(CATTLE_CODE)).not.toContain(
+      'animalIdentifierClassification'
+    )
+    expect(identificationFieldsFor(REPTILES_CODE)).not.toContain(
+      'animalIdentifierClassification'
+    )
   })
 
   it('Should give a code asked for no additional details its identifiers alone', () => {
@@ -126,6 +147,60 @@ describe('#identificationFieldsFor', () => {
       'description',
       'identificationDetails'
     ])
+  })
+})
+
+describe('#classificationsFor', () => {
+  it('Should give the poultry set to a poultry, ratite or pigeon code', () => {
+    expect(classificationsFor(POULTRY_DAY_OLD_CHICKS_CODE)).toEqual([
+      'BROILERS',
+      'GRANDPARENT',
+      'LAYING_PULLETS',
+      'PARENTS',
+      'PURE_LINE',
+      'OTHERS'
+    ])
+    expect(classificationsFor(OSTRICHES_CODE)).toEqual(
+      classificationsFor(POULTRY_DAY_OLD_CHICKS_CODE)
+    )
+    expect(classificationsFor('01063910')).toEqual(
+      classificationsFor(POULTRY_DAY_OLD_CHICKS_CODE)
+    )
+  })
+
+  it('Should give the game-bird set, nineteen values long, to the game-bird code alone', () => {
+    const gameBird = classificationsFor('01063980')
+    expect(gameBird).toHaveLength(19)
+    expect(gameBird).toContain('WILD_STOCKS_GAMETE')
+    expect(gameBird).not.toEqual(
+      classificationsFor(POULTRY_DAY_OLD_CHICKS_CODE)
+    )
+  })
+
+  it('Should give no classification to a code the mapping asks none of, or does not cover', () => {
+    expect(classificationsFor(CATTLE_CODE)).toEqual([])
+    expect(classificationsFor(REPTILES_CODE)).toEqual([])
+    expect(classificationsFor(CODE_OUTSIDE_THE_MAPPING)).toEqual([])
+  })
+
+  it('Should list exactly the codes the mapping asks a classification of', () => {
+    expect([...classificationCommodityCodes()].sort()).toEqual(
+      [
+        '01051111',
+        '01051200',
+        '01051300',
+        '01051400',
+        '01051500',
+        '01059400',
+        '01059910',
+        '01059920',
+        '01059930',
+        '01059950',
+        OSTRICHES_CODE,
+        '01063910',
+        '01063980'
+      ].sort()
+    )
   })
 })
 

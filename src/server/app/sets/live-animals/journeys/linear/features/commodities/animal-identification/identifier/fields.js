@@ -1,33 +1,55 @@
-import { compose, maxText } from '../../../../../../../../lib/validate/index.js'
+import {
+  compose,
+  maxText,
+  oneOf
+} from '../../../../../../../../lib/validate/index.js'
 import { appliesForGateValue } from '../../../../../../../../bridge/applicability.js'
 import * as commodities from '../../../../../../services/commodities/index.js'
 import { copyFor } from '../../../../../../../../shared/copy.js'
 import { copy as en } from '../../copy/copy.en.js'
 import { copy as cy } from '../../copy/copy.cy.js'
 import { fieldName } from '../fields.js'
+import { CHOSEN_FROM_A_LIST, kindOf } from './kinds.js'
 
 const copy = copyFor({ en, cy }).identification
 
 const IDENTIFIER_MAX_MESSAGES = copy.errors.identifierMax
 
+const MAX_TYPED_LENGTH = 58
+
+const fieldFor = (id, commodityCode) => {
+  const kind = kindOf(id)
+  if (kind === CHOSEN_FROM_A_LIST) {
+    return {
+      id,
+      label: copy.identifierLabels[id],
+      kind,
+      choices: commodities.classificationsFor(commodityCode)
+    }
+  }
+  return { id, label: copy.identifierLabels[id], kind }
+}
+
 export const scopedFields = (commodityCode, speciesLatinName) =>
   commodities
     .identificationFieldsFor(commodityCode)
     .filter((id) => appliesForGateValue(id, commodityCode, speciesLatinName))
-    .map((id) => ({ id, label: copy.identifierLabels[id] }))
+    .map((id) => fieldFor(id, commodityCode))
 
-export const identifierChecksFor = (commodityCode, speciesLatinName, index) => {
-  const IDENTIFIER_MAX_LENGTH = 58
-  return compose(
+const checkFor = (field, index) => {
+  const name = fieldName(field.id, index)
+  if (field.kind === CHOSEN_FROM_A_LIST) {
+    return oneOf(name, field.choices, copy.errors.classificationNotAChoice)
+  }
+  return maxText(name, MAX_TYPED_LENGTH, IDENTIFIER_MAX_MESSAGES[field.id])
+}
+
+export const identifierChecksFor = (commodityCode, speciesLatinName, index) =>
+  compose(
     ...scopedFields(commodityCode, speciesLatinName).map((field) =>
-      maxText(
-        fieldName(field.id, index),
-        IDENTIFIER_MAX_LENGTH,
-        IDENTIFIER_MAX_MESSAGES[field.id]
-      )
+      checkFor(field, index)
     )
   )
-}
 
 export const identifierValuesFromPayload = (
   payload,

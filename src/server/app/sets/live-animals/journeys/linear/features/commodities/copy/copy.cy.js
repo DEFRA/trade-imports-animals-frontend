@@ -88,10 +88,35 @@ export const copy = {
       animalIdentifierLegRing: 'Modrwy neu fand coes',
       animalIdentifierMarkClip: 'Marc neu glip',
       animalIdentifierUniqueCode: 'Cod unigryw',
+      animalIdentifierClassification: 'Dosbarthiad',
       horseName: 'Enw’r ceffyl',
       identificationDetails: 'Manylion adnabod',
       description: 'Disgrifiad'
     },
+    classifications: {
+      BROILERS: 'Brwyliaid',
+      CLASS_A: 'Dosbarth A',
+      CLASS_B: 'Dosbarth B',
+      CROSS_BREED: 'Croesfrid',
+      FARMED_STOCK_FERTILIZED_EGGS:
+        'Wyau wedi’u ffrwythloni o stoc wedi’i ffermio',
+      FARMED_STOCK_UNFERTILIZED_EGGS:
+        'Wyau heb eu ffrwythloni o stoc wedi’i ffermio',
+      FARMED_STOCKS: 'Stoc wedi’i ffermio',
+      FARMED_STOCKS_GAMETES: 'Gametau stoc wedi’i ffermio',
+      FERTILIZED_EGGS: 'Wyau wedi’u ffrwythloni',
+      GAMETES: 'Gametau',
+      GRANDPARENT: 'Nain a thaid',
+      LAYING_PULLETS: 'Ieir dodwy ifanc',
+      OTHERS: 'Eraill',
+      PARENTS: 'Rhieni',
+      PURE_BREED: 'Brid pur',
+      PURE_LINE: 'Llinach bur',
+      UNFERTILIZED_EGGS: 'Wyau heb eu ffrwythloni',
+      WILD_STOCKS: 'Stoc gwyllt',
+      WILD_STOCKS_GAMETE: 'Gamet stoc gwyllt'
+    },
+    classificationSelectText: 'Dewiswch ddosbarthiad',
     table: {
       animalColumn: 'Anifail',
       actionsHidden: ACTIONS_HIDDEN
@@ -127,6 +152,7 @@ export const copy = {
           'Rhaid i’r manylion adnabod fod yn 58 nod neu lai',
         description: 'Rhaid i’r disgrifiad fod yn 58 nod neu lai'
       },
+      classificationNotAChoice: 'Dewiswch ddosbarthiad o’r rhestr',
       atLeastOneIdentifier: 'Rhowch o leiaf un dynodwr ar gyfer yr anifail hwn',
       capReached: (cap) =>
         `Rydych eisoes wedi nodi manylion ar gyfer pob un o’r ${cap} anifail — tynnwch gofnod cyn ychwanegu un arall`

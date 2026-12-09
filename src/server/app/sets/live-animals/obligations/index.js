@@ -5,6 +5,7 @@ import {
 } from './sections/commodities/aggregates.js'
 import {
   description,
+  classification,
   flockId,
   earTag,
   horseName,
@@ -90,6 +91,7 @@ export {
   countryOfOriginSubdivisionCode,
   cph,
   description,
+  classification,
   flockId,
   destinationCountry,
   documentFilename,
@@ -172,6 +174,7 @@ export const obligations = [
   horseName,
   earTag,
   identificationNumber,
+  classification,
   flockId,
   tattoo,
   legRing,
@@ -229,6 +232,7 @@ export const givenAgainOnCopy = [
   horseName,
   earTag,
   identificationNumber,
+  classification,
   flockId,
   tattoo,
   legRing,

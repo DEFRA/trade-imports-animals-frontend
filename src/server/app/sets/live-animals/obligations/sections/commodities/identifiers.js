@@ -1,4 +1,5 @@
 import {
+  classificationCommodityCodes,
   codesWithNoAdditionalDetails,
   earTagCommodityCodes,
   flockIdCommodityCodes,
@@ -75,6 +76,12 @@ const uniqueCodeReason = {
     'uniqueCode applies on units of lines whose commodityCode is in the unique-code list'
 }
 
+const classificationReason = {
+  code: 'obligation.classification.applicable.becauseClassifiedCommodity',
+  explanation:
+    'classification applies on units of lines whose commodityCode is in the classification list'
+}
+
 const horseNameReason = {
   code: 'obligation.horseName.applicable.becauseHorseCommodity',
   explanation:
@@ -117,6 +124,7 @@ const FLOCK_ID_ID = '6d4e5f6a-7b8c-4d94-8ea5-2f6a7b8c9da4'
 const LEG_RING_ID = '6e5f6a7b-8c9d-4ea5-8fb6-3a7b8c9daeb5'
 const MARK_CLIP_ID = '6f6a7b8c-9dae-4fb6-8ac7-4b8c9daebfc6'
 const UNIQUE_CODE_ID = '7a7b8c9d-aebf-4ac7-8bd8-5c9daebfcad7'
+const CLASSIFICATION_ID = '7b8c9dae-bfca-4bd8-8ce9-6daebfcadbe8'
 
 export const unitRecord = {
   id: '385d6e7f-8091-4eb5-8234-8ef506172940',
@@ -235,6 +243,19 @@ export const uniqueCode = {
   applyTo: allowListed(commodityCode, uniqueCodeCommodityCodes, unitRecord, [
     uniqueCodeReason
   ])
+}
+
+export const classification = {
+  id: CLASSIFICATION_ID,
+  name: 'animalIdentifierClassification',
+  within: unitRecord,
+  status: 'optional',
+  applyTo: allowListed(
+    commodityCode,
+    classificationCommodityCodes,
+    unitRecord,
+    [classificationReason]
+  )
 }
 
 export const horseName = {

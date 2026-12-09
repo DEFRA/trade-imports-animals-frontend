@@ -12,6 +12,7 @@ import { speciesLabel } from '../../species-label.js'
 import { fieldName } from '../fields.js'
 import { animalLabelOf } from '../animal-label.js'
 import { blankValuesFor, scopedFields } from '../identifier/fields.js'
+import { CHOSEN_FROM_A_LIST } from '../identifier/kinds.js'
 import { identifierCellText, identifierColumns } from '../identifier/table.js'
 import { holdsOneAnimal, identifierCapOf, isAtCap } from '../line-cap.js'
 import { identificationCardAnchor } from './error-summary.js'
@@ -56,6 +57,20 @@ const saveButtonTextFor = (cap, records) => {
   return cap - records === 1 ? copy.saveAndFinish : copy.saveAndAddAnother
 }
 
+const selectItemsFor = (field, chosen) => {
+  if (field.kind !== CHOSEN_FROM_A_LIST) {
+    return undefined
+  }
+  return [
+    { value: '', text: copy.classificationSelectText },
+    ...field.choices.map((choice) => ({
+      value: choice,
+      text: copy.classifications[choice],
+      selected: choice === chosen
+    }))
+  ]
+}
+
 const visibleIdentifierFields = (
   atCap,
   commodityCode,
@@ -70,7 +85,8 @@ const visibleIdentifierFields = (
         ...field,
         id: fieldName(field.id, index),
         value: values[field.id] ?? '',
-        error: errors[fieldName(field.id, index)]
+        error: errors[fieldName(field.id, index)],
+        items: selectItemsFor(field, values[field.id] ?? '')
       }))
 
 export const buildCard = (answers, line, form, errors, changeCountHref) => {
