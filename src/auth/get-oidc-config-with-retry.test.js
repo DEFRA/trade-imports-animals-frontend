@@ -106,7 +106,7 @@ describe('getOidcConfigWithRetry', () => {
     )
   })
 
-  test('gives up only after the full 1s, 2s and 4s backoff, throws an error naming the discovery URL, and records four failed defra-id openid-configuration calls', async () => {
+  test('gives up only after the full 1s, 2s and 4s backoff, logs the discovery URL and final attempt, throws an error, and records four failed defra-id openid-configuration calls', async () => {
     wreckGetMock.mockRejectedValue(timedOut())
 
     const result = getOidcConfigWithRetry(logger)
@@ -122,18 +122,55 @@ describe('getOidcConfigWithRetry', () => {
     await vi.advanceTimersByTimeAsync(1)
     const error = await tracked
 
-    expect(error.message).toBe(
-      `OIDC discovery at ${discoveryUrl} failed after 4 attempts`
-    )
+    expect(error.message).toBe('OIDC discovery failed')
     expect(error.cause.code).toBe('ETIMEDOUT')
     expect(wreckGetMock).toHaveBeenCalledTimes(4)
     expect(
-      logger.entries.map(({ message, tenant }) => [message, tenant])
+      logger.entries.map(({ 'log.level': level, message, tenant, url }) => [
+        level,
+        message,
+        tenant,
+        url
+      ])
     ).toEqual([
-      ['OIDC discovery failed, retrying', { message: 'attempt 1' }],
-      ['OIDC discovery failed, retrying', { message: 'attempt 2' }],
-      ['OIDC discovery failed, retrying', { message: 'attempt 3' }]
+      [
+        'warn',
+        'OIDC discovery failed, retrying',
+        { message: 'attempt 1' },
+        { full: discoveryUrl }
+      ],
+      [
+        'warn',
+        'OIDC discovery failed, retrying',
+        { message: 'attempt 2' },
+        { full: discoveryUrl }
+      ],
+      [
+        'warn',
+        'OIDC discovery failed, retrying',
+        { message: 'attempt 3' },
+        { full: discoveryUrl }
+      ],
+      [
+        'error',
+        'OIDC discovery failed',
+        { message: 'attempt 4' },
+        { full: discoveryUrl }
+      ]
     ])
+    expect(logger.entries[3]).toEqual({
+      ...ECS_PLATFORM_FIELDS,
+      'log.level': 'error',
+      message: 'OIDC discovery failed',
+      tenant: { message: 'attempt 4' },
+      url: { full: discoveryUrl },
+      error: {
+        type: 'AggregateError',
+        message: 'ETIMEDOUT',
+        code: 'ETIMEDOUT',
+        stack_trace: expect.stringMatching(/^AggregateError: ETIMEDOUT/)
+      }
+    })
     await vi.waitFor(() =>
       expect(emf.externalCalls()).toEqual(Array(4).fill(failedDiscoveryCall))
     )

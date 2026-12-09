@@ -15,16 +15,16 @@ async function getOidcConfigWithRetry(logger) {
       return await getOidcConfig()
     } catch (err) {
       const delayMs = RETRY_DELAYS_MS[attempt - 1]
-      if (delayMs === undefined) {
-        throw new Error(
-          `OIDC discovery at ${discoveryUrl} failed after ${attempt} attempts`,
-          { cause: err }
-        )
+      const logFields = {
+        err,
+        url: { full: discoveryUrl },
+        ...tenantFields({ attempt })
       }
-      logger.warn(
-        { err, url: { full: discoveryUrl }, ...tenantFields({ attempt }) },
-        'OIDC discovery failed, retrying'
-      )
+      if (delayMs === undefined) {
+        logger.error(logFields, 'OIDC discovery failed')
+        throw new Error('OIDC discovery failed', { cause: err })
+      }
+      logger.warn(logFields, 'OIDC discovery failed, retrying')
       await wait(delayMs)
     }
   }
