@@ -23,6 +23,8 @@ export const ADDITIONAL_DETAILS = ['description', 'identificationDetails']
 
 export const CLASSIFICATION = 'animalIdentifierClassification'
 
+export const HATCHING_DATE = 'animalIdentifierHatchingDate'
+
 export const POULTRY_CLASSIFICATIONS = [
   'BROILERS',
   'GRANDPARENT',
@@ -54,6 +56,13 @@ export const GAME_BIRD_CLASSIFICATIONS = [
   'WILD_STOCKS_GAMETE'
 ]
 
+const DAY_OLD_CHICKS = {
+  identifiers: [FLOCK_ID],
+  classifications: POULTRY_CLASSIFICATIONS,
+  additionalDetails: ADDITIONAL_DETAILS,
+  dates: [HATCHING_DATE]
+}
+
 const POULTRY_FLOCK = {
   identifiers: [FLOCK_ID],
   classifications: POULTRY_CLASSIFICATIONS,
@@ -63,7 +72,8 @@ const POULTRY_FLOCK = {
 const GAME_BIRD_FLOCK = {
   identifiers: [FLOCK_ID],
   classifications: GAME_BIRD_CLASSIFICATIONS,
-  additionalDetails: ADDITIONAL_DETAILS
+  additionalDetails: ADDITIONAL_DETAILS,
+  dates: [HATCHING_DATE]
 }
 
 export const COMMODITY_FIELDS = {
@@ -74,11 +84,11 @@ export const COMMODITY_FIELDS = {
   [GOAT_CODE]: {
     identifiers: [MICROCHIP, EAR_TAG, IDENTIFICATION_NUMBER]
   },
-  '01051111': POULTRY_FLOCK,
-  '01051200': POULTRY_FLOCK,
-  '01051300': POULTRY_FLOCK,
-  '01051400': POULTRY_FLOCK,
-  '01051500': POULTRY_FLOCK,
+  '01051111': DAY_OLD_CHICKS,
+  '01051200': DAY_OLD_CHICKS,
+  '01051300': DAY_OLD_CHICKS,
+  '01051400': DAY_OLD_CHICKS,
+  '01051500': DAY_OLD_CHICKS,
   '01059400': POULTRY_FLOCK,
   '01059910': POULTRY_FLOCK,
   '01059920': POULTRY_FLOCK,
@@ -117,6 +127,8 @@ const additionalDetailsOn = (code) =>
 
 const classificationsOn = (code) =>
   COMMODITY_FIELDS[code]?.classifications ?? []
+
+const datesOn = (code) => COMMODITY_FIELDS[code]?.dates ?? []
 
 const codesOrSpeciesPairsCarrying = (identifier) =>
   Object.keys(COMMODITY_FIELDS).flatMap((code) => {
@@ -163,6 +175,10 @@ export const CODES_WITH_NO_ADDITIONAL_DETAILS = Object.keys(
 
 export const CLASSIFICATION_CODES = Object.keys(COMMODITY_FIELDS).filter(
   (code) => classificationsOn(code).length > 0
+)
+
+export const HATCHING_DATE_CODES = Object.keys(COMMODITY_FIELDS).filter(
+  (code) => datesOn(code).includes(HATCHING_DATE)
 )
 
 export const PACKAGE_COUNT_CODES = [

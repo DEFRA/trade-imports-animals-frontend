@@ -63,8 +63,10 @@ import {
   BOS_TAURUS_ROW,
   EQUUS_CABALUS_ROW,
   FELIS_CATUS_ROW,
+  GALLUS_GALLUS_ROW,
   MUSTELA_PUTORIUS_FURO_ROW,
   OSTRICHES_CODE,
+  POULTRY_DAY_OLD_CHICKS_CODE,
   SUS_SCROFA_DOMESTICUS_ROW
 } from '../commodities/search/test-support.js'
 import { petConsignmentSeed } from '../../test-support.js'
@@ -1142,6 +1144,46 @@ describe(`${SUITE} — species identification details`, () => {
     ])
     expect(identificationTableOf(card).rows).toEqual([
       [{ text: 'Sus scrofa domesticus 1' }, { text: 'UK100000000001' }]
+    ])
+  })
+
+  it("Should read a day-old-chick line's classification by its label and its hatching date as d/m/yyyy text", async () => {
+    const card = cardByTitle(
+      await sectionsFor({
+        ...fullSeed,
+        commodityLines: [
+          {
+            ...GALLUS_GALLUS_ROW,
+            numberOfAnimalsQuantity: '1',
+            animalIdentifiers: [
+              {
+                animalIdentifierFlockId: 'FLOCK-2026-001',
+                animalIdentifierClassification: 'LAYING_PULLETS',
+                animalIdentifierHatchingDate: {
+                  day: '27',
+                  month: '3',
+                  year: '2026'
+                }
+              }
+            ]
+          }
+        ]
+      }),
+      POULTRY_DAY_OLD_CHICKS_CODE
+    )
+    expect(identificationTableOf(card).head.map((cell) => cell.text)).toEqual([
+      'Animal',
+      'Flock ID',
+      'Classification',
+      'Hatching date'
+    ])
+    expect(identificationTableOf(card).rows).toEqual([
+      [
+        { text: 'Gallus gallus 1' },
+        { text: 'FLOCK-2026-001' },
+        { text: 'Laying pullets' },
+        { text: '27/3/2026' }
+      ]
     ])
   })
 

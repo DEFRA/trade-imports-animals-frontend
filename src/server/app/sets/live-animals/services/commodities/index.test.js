@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest'
 import {
   classificationCommodityCodes,
   classificationsFor,
+  datesFor,
+  hatchingDateCommodityCodes,
   identificationFieldsFor,
   codesWithNoAdditionalDetails,
   cphRequiredCommodityCodes,
@@ -39,6 +41,7 @@ import {
 } from '../../journeys/linear/features/commodities/search/test-support.js'
 
 const CODE_OUTSIDE_THE_MAPPING = 'not-a-code'
+const POULTRY_BREEDING_CODE = '01059400'
 
 describe('#listsSpeciesIndividually', () => {
   it('Should hold for code 01061900 and for no other', () => {
@@ -109,13 +112,23 @@ describe('#identificationFieldsFor', () => {
     ])
   })
 
-  it('Should put the classification between a code’s identifiers and its additional details', () => {
+  it('Should order a code’s fields identifiers, classification, additional details, dates', () => {
     expect(identificationFieldsFor(POULTRY_DAY_OLD_CHICKS_CODE)).toEqual([
       'animalIdentifierFlockId',
       'animalIdentifierClassification',
       'description',
-      'identificationDetails'
+      'identificationDetails',
+      'animalIdentifierHatchingDate'
     ])
+  })
+
+  it('Should give a code with no date none, whatever else it is asked for', () => {
+    expect(identificationFieldsFor(POULTRY_BREEDING_CODE)).not.toContain(
+      'animalIdentifierHatchingDate'
+    )
+    expect(identificationFieldsFor(OSTRICHES_CODE)).not.toContain(
+      'animalIdentifierHatchingDate'
+    )
   })
 
   it('Should give a code with no classification none, whatever else it is asked for', () => {
@@ -201,6 +214,28 @@ describe('#classificationsFor', () => {
         '01063980'
       ].sort()
     )
+  })
+})
+
+describe('#datesFor', () => {
+  it('Should list exactly the codes the mapping asks a hatching date of', () => {
+    expect([...hatchingDateCommodityCodes()].sort()).toEqual(
+      [
+        POULTRY_DAY_OLD_CHICKS_CODE,
+        '01051200',
+        '01051300',
+        '01051400',
+        '01051500',
+        '01063980'
+      ].sort()
+    )
+  })
+
+  it('Should give a day-old-chick code the hatching date and a breeding code none', () => {
+    expect(datesFor(POULTRY_DAY_OLD_CHICKS_CODE)).toEqual([
+      'animalIdentifierHatchingDate'
+    ])
+    expect(datesFor(POULTRY_BREEDING_CODE)).toEqual([])
   })
 })
 

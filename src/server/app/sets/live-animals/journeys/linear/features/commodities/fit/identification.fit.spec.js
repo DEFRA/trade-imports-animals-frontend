@@ -620,7 +620,8 @@ test.describe('animal identification classification', () => {
         'animalIdentifierFlockId',
         'animalIdentifierClassification',
         'description',
-        'identificationDetails'
+        'identificationDetails',
+        'animalIdentifierHatchingDate'
       ])
     )
     await expect(classification.locator('option')).toHaveText([
@@ -650,7 +651,8 @@ test.describe('animal identification classification', () => {
         'animalIdentifierFlockId',
         'animalIdentifierClassification',
         'description',
-        'identificationDetails'
+        'identificationDetails',
+        'animalIdentifierHatchingDate'
       ]),
       copy.identification.table.actionsHidden
     ])
@@ -672,6 +674,64 @@ test.describe('animal identification classification', () => {
         hasText: copy.identification.classifications.WILD_STOCKS_GAMETE
       })
     ).toHaveCount(1)
+  })
+})
+
+test.describe('animal identification hatching date', () => {
+  test.beforeEach(async ({ page }) => {
+    await signIn(page)
+  })
+
+  test('asks a day-old-chick line for its hatching date last, refuses a date that is not real and reads a real one back', async ({
+    page
+  }) => {
+    await openIdentification(page, [[GALLUS_GALLUS_ROW]])
+    const card = speciesCard(page, GALLUS_GALLUS_ROW)
+    const hatchingDate = card.getByLabel(
+      copy.identification.identifierLabels.animalIdentifierHatchingDate,
+      { exact: true }
+    )
+
+    await expect(hatchingDate).toHaveAccessibleDescription(
+      copy.identification.hatchingDateHint
+    )
+
+    await hatchingDate.fill('31/2/2026')
+    await saveAndContinue(page).click()
+
+    await expect(
+      page.getByText(copy.identification.errors.hatchingDateInvalid, {
+        exact: true
+      })
+    ).toBeVisible()
+
+    await speciesCard(page, GALLUS_GALLUS_ROW)
+      .getByLabel(
+        copy.identification.identifierLabels.animalIdentifierHatchingDate,
+        { exact: true }
+      )
+      .fill('27/3/2026')
+    await saveAndContinue(page).click()
+    await reopenIdentificationFromHub(page)
+
+    await expect(
+      savedAnimalRow(page, GALLUS_GALLUS_ROW, 1).getByRole('cell', {
+        name: '27/3/2026',
+        exact: true
+      })
+    ).toBeVisible()
+  })
+
+  test('asks a ratite line for no hatching date', async ({ page }) => {
+    await openIdentification(page, [[STRUTHIO_ROW]])
+    const card = speciesCard(page, STRUTHIO_ROW)
+
+    await expect(
+      card.getByLabel(
+        copy.identification.identifierLabels.animalIdentifierHatchingDate,
+        { exact: true }
+      )
+    ).toHaveCount(0)
   })
 })
 

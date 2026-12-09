@@ -1,3 +1,4 @@
+import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
 import { withThousandsSeparators } from './thousands-separators.js'
 
 const plural = (count, noun) => `${count} ${noun}${count === 1 ? '' : 's'}`
@@ -86,6 +87,7 @@ export const copy = {
       animalIdentifierMarkClip: 'Mark or clip',
       animalIdentifierUniqueCode: 'Unique code',
       animalIdentifierClassification: 'Classification',
+      animalIdentifierHatchingDate: 'Hatching date',
       horseName: 'Horse name',
       identificationDetails: 'Identification details',
       description: 'Description'
@@ -112,6 +114,7 @@ export const copy = {
       WILD_STOCKS_GAMETE: 'Wild stocks gamete'
     },
     classificationSelectText: 'Select a classification',
+    hatchingDateHint: sharedCopy.dateExample,
     table: {
       animalColumn: 'Animal',
       actionsHidden: 'Actions'
@@ -146,6 +149,7 @@ export const copy = {
         description: 'Description must be 58 characters or less'
       },
       classificationNotAChoice: 'Select a classification from the list',
+      hatchingDateInvalid: 'Enter a real hatching date',
       atLeastOneIdentifier: 'Enter at least one identifier for this animal',
       capReached: (cap) =>
         `You have already entered details for all ${cap} animals — remove a record before adding another`

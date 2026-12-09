@@ -48,6 +48,7 @@ import {
   FELIS_CATUS,
   FELIS_CATUS_ROW,
   GALLUS_GALLUS,
+  GALLUS_GALLUS_ROW,
   MUSTELA_PUTORIUS_FURO,
   OSTRICHES_CODE,
   OVIS_ARIES,
@@ -80,6 +81,8 @@ const IDENTIFICATION_NUMBER_LABEL = 'Identification number'
 const IDENTIFICATION_DETAILS_LABEL = 'Identification details'
 const CLASSIFICATION_FIELD_0 = 'animalIdentifierClassification-0'
 const CLASSIFICATION_LABEL = 'Classification'
+const HATCHING_DATE_FIELD_0 = 'animalIdentifierHatchingDate-0'
+const HATCHING_DATE_LABEL = 'Hatching date'
 const PET_CODE_LABELS = ['Passport', MICROCHIP_LABEL, 'Tattoo']
 const DESCRIPTION_FIELD_0 = 'description-0'
 const IDENTIFICATION_DETAILS_FIELD_0 = 'identificationDetails-0'
@@ -107,6 +110,8 @@ const bosTaurusLine = (extra = {}) => lineOf(BOS_TAURUS_ROW, extra)
 const bisonBisonLine = (extra = {}) => lineOf(BISON_BISON_ROW, extra)
 
 const equusLine = (extra = {}) => lineOf(EQUUS_CABALUS_ROW, extra)
+
+const poultryLine = (extra = {}) => lineOf(GALLUS_GALLUS_ROW, extra)
 
 const viewContext = async (seed) => {
   const journey = await store.create()
@@ -1117,14 +1122,16 @@ describe(`${SUITE} — identifier render matrix — model metadata per commodity
       fieldIds: [
         'animalIdentifierFlockId-0',
         CLASSIFICATION_FIELD_0,
-        ...FREE_TEXT_FIELDS_0
+        ...FREE_TEXT_FIELDS_0,
+        HATCHING_DATE_FIELD_0
       ],
       columnHeadings: [
         'Animal',
         'Flock ID',
         CLASSIFICATION_LABEL,
         'Description',
-        IDENTIFICATION_DETAILS_LABEL
+        IDENTIFICATION_DETAILS_LABEL,
+        HATCHING_DATE_LABEL
       ]
     },
     {
@@ -1163,16 +1170,6 @@ describe(`${SUITE} — identifier render matrix — model metadata per commodity
 
 describe(`${SUITE} — the classification`, () => {
   setupIdentificationEngine()
-
-  const poultryLine = (extra = {}) =>
-    lineOf(
-      {
-        commodityCode: POULTRY_DAY_OLD_CHICKS_CODE,
-        speciesLatinName: GALLUS_GALLUS,
-        speciesCommonName: 'Chicken'
-      },
-      extra
-    )
 
   it("Should refuse a classification that is not on the commodity's own list", async () => {
     const result = await driveHandler(post, {
@@ -1248,6 +1245,77 @@ describe(`${SUITE} — the classification`, () => {
       copy.identification.classifications.PURE_LINE
     )
     expect(savedIdentifierCells(card, 0)).not.toContain('PURE_LINE')
+  })
+})
+
+describe(`${SUITE} — the hatching date`, () => {
+  setupIdentificationEngine()
+
+  it('Should refuse a hatching date that is not a real calendar date, showing back what was typed', async () => {
+    const result = await driveHandler(post, {
+      seed: withOriginSaved({
+        commodityLines: [poultryLine({ numberOfAnimalsQuantity: '1' })]
+      }),
+      payload: { action: 'add:0', [HATCHING_DATE_FIELD_0]: '31/2/2026' }
+    })
+
+    expect(result.view.context.errors[HATCHING_DATE_FIELD_0]).toBe(
+      copy.identification.errors.hatchingDateInvalid
+    )
+    expect(result.view.statusCode).toBe(HTTP_STATUS_BAD_REQUEST)
+    expect(typedValueOf(result.view, HATCHING_DATE_FIELD_0)).toBe('31/2/2026')
+    expect(result.after.commodityLines[0].animalIdentifiers).toBeUndefined()
+  })
+
+  it('Should save a real hatching date as its day, month and year parts', async () => {
+    const result = await driveHandler(post, {
+      seed: withOriginSaved({
+        commodityLines: [poultryLine({ numberOfAnimalsQuantity: '1' })]
+      }),
+      payload: { action: 'add:0', [HATCHING_DATE_FIELD_0]: '27/3/2026' }
+    })
+
+    expect(result.view).toBeUndefined()
+    expect(
+      result.after.commodityLines[0].animalIdentifiers[0]
+        .animalIdentifierHatchingDate
+    ).toEqual({ day: '27', month: '3', year: '2026' })
+  })
+
+  it('Should offer the date picker with the hatching-date label and the example hint', async () => {
+    const [card] = await viewCards({
+      commodityLines: [poultryLine({ numberOfAnimalsQuantity: '1' })]
+    })
+    const hatchingDate = card.fields.find(
+      (field) => field.id === HATCHING_DATE_FIELD_0
+    )
+
+    expect(hatchingDate.datePicker.name).toBe(HATCHING_DATE_FIELD_0)
+    expect(hatchingDate.datePicker.label.text).toBe(HATCHING_DATE_LABEL)
+    expect(hatchingDate.datePicker.hint.text).toBe(
+      copy.identification.hatchingDateHint
+    )
+  })
+
+  it('Should read a saved hatching date back in the saved-animals table as d/m/yyyy text', async () => {
+    const [card] = await viewCards({
+      commodityLines: [
+        poultryLine({
+          numberOfAnimalsQuantity: '2',
+          animalIdentifiers: [
+            {
+              animalIdentifierHatchingDate: {
+                day: '27',
+                month: '3',
+                year: '2026'
+              }
+            }
+          ]
+        })
+      ]
+    })
+
+    expect(savedIdentifierCells(card, 0)).toContain('27/3/2026')
   })
 })
 

@@ -1,6 +1,7 @@
 // MACHINE-DRAFT Welsh — not reviewed by a translator. Do not ship user-facing without Welsh Language Standards sign-off.
 
 import { welshResultsAvailable } from '../../../../../../../../../client/common/helpers/welsh-results-available.js'
+import { copy as sharedCopy } from '../../../../../../../shared/copy.cy.js'
 import { withThousandsSeparators } from './thousands-separators.js'
 
 const ACTIONS_HIDDEN = 'Camau gweithredu'
@@ -89,6 +90,7 @@ export const copy = {
       animalIdentifierMarkClip: 'Marc neu glip',
       animalIdentifierUniqueCode: 'Cod unigryw',
       animalIdentifierClassification: 'Dosbarthiad',
+      animalIdentifierHatchingDate: 'Dyddiad deor',
       horseName: 'Enw’r ceffyl',
       identificationDetails: 'Manylion adnabod',
       description: 'Disgrifiad'
@@ -117,6 +119,7 @@ export const copy = {
       WILD_STOCKS_GAMETE: 'Gamet stoc gwyllt'
     },
     classificationSelectText: 'Dewiswch ddosbarthiad',
+    hatchingDateHint: sharedCopy.dateExample,
     table: {
       animalColumn: 'Anifail',
       actionsHidden: ACTIONS_HIDDEN
@@ -153,6 +156,7 @@ export const copy = {
         description: 'Rhaid i’r disgrifiad fod yn 58 nod neu lai'
       },
       classificationNotAChoice: 'Dewiswch ddosbarthiad o’r rhestr',
+      hatchingDateInvalid: 'Rhowch ddyddiad deor go iawn',
       atLeastOneIdentifier: 'Rhowch o leiaf un dynodwr ar gyfer yr anifail hwn',
       capReached: (cap) =>
         `Rydych eisoes wedi nodi manylion ar gyfer pob un o’r ${cap} anifail — tynnwch gofnod cyn ychwanegu un arall`

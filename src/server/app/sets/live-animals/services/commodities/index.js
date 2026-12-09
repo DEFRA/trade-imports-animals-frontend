@@ -9,6 +9,7 @@ import {
   CPH_REQUIRED_CODES,
   EAR_TAG_CODES,
   FLOCK_ID_CODES,
+  HATCHING_DATE_CODES,
   IDENTIFICATION_NUMBER_CODES,
   LEG_RING_CODES,
   MARK_CLIP_CODES,
@@ -45,10 +46,15 @@ export const classificationsFor = (code) =>
 
 export const classificationCommodityCodes = () => CLASSIFICATION_CODES
 
+export const datesFor = (code) => COMMODITY_FIELDS[code]?.dates ?? []
+
+export const hatchingDateCommodityCodes = () => HATCHING_DATE_CODES
+
 export const identificationFieldsFor = (code) => [
   ...identifiersFor(code),
   ...(classificationsFor(code).length > 0 ? [CLASSIFICATION] : []),
-  ...additionalDetailsFor(code)
+  ...additionalDetailsFor(code),
+  ...datesFor(code)
 ]
 
 export const commodityDescriptionFor = (code) => COMMODITY_DESCRIPTIONS[code]

@@ -8,6 +8,8 @@ import {
   containsUnweanedAnimals,
   description,
   identificationDetails,
+  classification,
+  hatchingDate,
   identificationNumber,
   legRing,
   markClip,
@@ -20,13 +22,16 @@ import {
   horseName,
   permanentAddress,
   permanentAddressOrigin,
-  speciesLatinName
+  speciesLatinName,
+  unitRecord
 } from './index.js'
 import {
   codesWithNoAdditionalDetails,
   cphRequiredCommodityCodes,
   earTagCommodityCodes,
   flockIdCommodityCodes,
+  classificationCommodityCodes,
+  hatchingDateCommodityCodes,
   identificationNumberCommodityCodes,
   legRingCommodityCodes,
   markClipCommodityCodes,
@@ -244,6 +249,18 @@ const UNIT_SCOPED_ALLOWLISTS = [
     gate: commodityCode,
     values: uniqueCodeCommodityCodes(),
     gated: uniqueCode
+  },
+  {
+    name: 'classification list',
+    gate: commodityCode,
+    values: classificationCommodityCodes(),
+    gated: classification
+  },
+  {
+    name: 'hatching-date list',
+    gate: commodityCode,
+    values: hatchingDateCommodityCodes(),
+    gated: hatchingDate
   }
 ]
 
@@ -272,6 +289,32 @@ for (const { name, gate, values, gated } of UNIT_SCOPED_ALLOWLISTS) {
     })
   })
 }
+
+describe('the at-least-one-identifier floor', () => {
+  it('Should count every typed identifier and both free-text answers towards the floor', () => {
+    expect([...unitRecord.requires.anyOfIds].sort()).toEqual(
+      [
+        microchip.id,
+        passport.id,
+        tattoo.id,
+        earTag.id,
+        horseName.id,
+        identificationNumber.id,
+        flockId.id,
+        legRing.id,
+        markClip.id,
+        uniqueCode.id,
+        identificationDetails.id,
+        description.id
+      ].sort()
+    )
+  })
+
+  it('Should count neither the classification nor the hatching date towards the floor', () => {
+    expect(unitRecord.requires.anyOfIds).not.toContain(classification.id)
+    expect(unitRecord.requires.anyOfIds).not.toContain(hatchingDate.id)
+  })
+})
 
 describe('no-additional-details list → identificationDetails, description (unit-record-scoped)', () => {
   const indexesFor = (obligation, code) => {
@@ -448,6 +491,29 @@ const EXPECTED = {
   'leg-ring list': ['01063100', '01063200', '01063300'],
   'mark-clip list': ['01063300'],
   'unique-code list': ['01063300'],
+  'classification list': [
+    '01051111',
+    '01051200',
+    '01051300',
+    '01051400',
+    '01051500',
+    '01059400',
+    '01059910',
+    '01059920',
+    '01059930',
+    '01059950',
+    '01063300',
+    '01063910',
+    '01063980'
+  ],
+  'hatching-date list': [
+    '01051111',
+    '01051200',
+    '01051300',
+    '01051400',
+    '01051500',
+    '01063980'
+  ],
   'no-additional-details list': [
     '0101',
     '0102',
@@ -483,6 +549,8 @@ const ALLOWLISTS_UNDER_TEST = [
   { name: 'leg-ring list', values: legRingCommodityCodes() },
   { name: 'mark-clip list', values: markClipCommodityCodes() },
   { name: 'unique-code list', values: uniqueCodeCommodityCodes() },
+  { name: 'classification list', values: classificationCommodityCodes() },
+  { name: 'hatching-date list', values: hatchingDateCommodityCodes() },
   {
     name: 'no-additional-details list',
     values: codesWithNoAdditionalDetails()

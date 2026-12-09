@@ -12,7 +12,11 @@ import { speciesLabel } from '../../species-label.js'
 import { fieldName } from '../fields.js'
 import { animalLabelOf } from '../animal-label.js'
 import { blankValuesFor, scopedFields } from '../identifier/fields.js'
-import { CHOSEN_FROM_A_LIST } from '../identifier/kinds.js'
+import {
+  CHOSEN_FROM_A_LIST,
+  PICKED_FROM_A_CALENDAR
+} from '../identifier/kinds.js'
+import { dateField } from '../../../../../../../../shared/kit.js'
 import { identifierCellText, identifierColumns } from '../identifier/table.js'
 import { holdsOneAnimal, identifierCapOf, isAtCap } from '../line-cap.js'
 import { identificationCardAnchor } from './error-summary.js'
@@ -71,6 +75,31 @@ const selectItemsFor = (field, chosen) => {
   ]
 }
 
+const datePickerFor = (field, name, value, error) =>
+  field.kind === PICKED_FROM_A_CALENDAR
+    ? dateField(name, {
+        label: field.label,
+        hint: field.hint,
+        value,
+        error,
+        labelClasses: 'govuk-label'
+      })
+    : undefined
+
+const identifierField = (field, index, values, errors) => {
+  const name = fieldName(field.id, index)
+  const value = values[field.id] ?? ''
+  const error = errors[name]
+  return {
+    ...field,
+    id: name,
+    value,
+    error,
+    items: selectItemsFor(field, value),
+    datePicker: datePickerFor(field, name, value, error)
+  }
+}
+
 const visibleIdentifierFields = (
   atCap,
   commodityCode,
@@ -81,13 +110,9 @@ const visibleIdentifierFields = (
 ) =>
   atCap
     ? []
-    : scopedFields(commodityCode, speciesLatinName).map((field) => ({
-        ...field,
-        id: fieldName(field.id, index),
-        value: values[field.id] ?? '',
-        error: errors[fieldName(field.id, index)],
-        items: selectItemsFor(field, values[field.id] ?? '')
-      }))
+    : scopedFields(commodityCode, speciesLatinName).map((field) =>
+        identifierField(field, index, values, errors)
+      )
 
 export const buildCard = (answers, line, form, errors, changeCountHref) => {
   const { index, entry } = line

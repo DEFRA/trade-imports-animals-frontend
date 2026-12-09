@@ -3,6 +3,7 @@ import {
   codesWithNoAdditionalDetails,
   earTagCommodityCodes,
   flockIdCommodityCodes,
+  hatchingDateCommodityCodes,
   horseNameCodeSpecies,
   identificationNumberCommodityCodes,
   identifiedCommodityCodes,
@@ -82,6 +83,12 @@ const classificationReason = {
     'classification applies on units of lines whose commodityCode is in the classification list'
 }
 
+const hatchingDateReason = {
+  code: 'obligation.hatchingDate.applicable.becauseHatchingDateCommodity',
+  explanation:
+    'hatchingDate applies on units of lines whose commodityCode is in the hatching-date list'
+}
+
 const horseNameReason = {
   code: 'obligation.horseName.applicable.becauseHorseCommodity',
   explanation:
@@ -125,6 +132,7 @@ const LEG_RING_ID = '6e5f6a7b-8c9d-4ea5-8fb6-3a7b8c9daeb5'
 const MARK_CLIP_ID = '6f6a7b8c-9dae-4fb6-8ac7-4b8c9daebfc6'
 const UNIQUE_CODE_ID = '7a7b8c9d-aebf-4ac7-8bd8-5c9daebfcad7'
 const CLASSIFICATION_ID = '7b8c9dae-bfca-4bd8-8ce9-6daebfcadbe8'
+const HATCHING_DATE_ID = '7c9daebf-cadb-4ce9-8dfa-7ebfcadbecf9'
 
 export const unitRecord = {
   id: '385d6e7f-8091-4eb5-8234-8ef506172940',
@@ -256,6 +264,16 @@ export const classification = {
     unitRecord,
     [classificationReason]
   )
+}
+
+export const hatchingDate = {
+  id: HATCHING_DATE_ID,
+  name: 'animalIdentifierHatchingDate',
+  within: unitRecord,
+  status: 'optional',
+  applyTo: allowListed(commodityCode, hatchingDateCommodityCodes, unitRecord, [
+    hatchingDateReason
+  ])
 }
 
 export const horseName = {

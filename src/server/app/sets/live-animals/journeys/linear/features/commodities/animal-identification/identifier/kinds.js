@@ -1,7 +1,15 @@
-import { CLASSIFICATION } from '../../../../../../services/commodities/rules.js'
+import {
+  CLASSIFICATION,
+  HATCHING_DATE
+} from '../../../../../../services/commodities/rules.js'
 
 export const TYPED_TEXT = 'typedText'
 export const CHOSEN_FROM_A_LIST = 'chosenFromAList'
+export const PICKED_FROM_A_CALENDAR = 'pickedFromACalendar'
 
-export const kindOf = (id) =>
-  id === CLASSIFICATION ? CHOSEN_FROM_A_LIST : TYPED_TEXT
+const KINDS = {
+  [CLASSIFICATION]: CHOSEN_FROM_A_LIST,
+  [HATCHING_DATE]: PICKED_FROM_A_CALENDAR
+}
+
+export const kindOf = (id) => KINDS[id] ?? TYPED_TEXT
