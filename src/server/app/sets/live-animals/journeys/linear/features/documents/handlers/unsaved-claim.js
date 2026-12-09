@@ -1,5 +1,5 @@
 import { documentUploads } from '../../../../../../../services/document-uploads/index.js'
-import { documentsLogArguments } from '../documents-log-arguments.js'
+import { journeyLogArguments } from '../../../../../../../../common/helpers/logging/journey-log-arguments.js'
 
 const listedBy = (documents, uploadId) =>
   documents.some(({ entry: document }) => document.uploadId === uploadId)
@@ -28,7 +28,7 @@ export const unsavedClaimedUpload = async (request, pageState) => {
       : {}
   } catch (err) {
     request.logger.error(
-      ...documentsLogArguments(
+      ...journeyLogArguments(
         { err, journeyId },
         'Could not read the documents the service has taken on for this notification'
       )

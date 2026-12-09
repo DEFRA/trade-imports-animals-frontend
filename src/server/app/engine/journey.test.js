@@ -42,6 +42,8 @@ import { obligationSet } from '../model/obligations/manifest.js'
 
 const { countryOfOrigin, carriedOnCopy } = obligationSet()
 
+const JOURNEY_ACTION_REFUSED_MESSAGE = 'Journey action refused'
+
 const fetchMocker = createFetchMock(vi)
 fetchMocker.enableMocks()
 
@@ -190,8 +192,11 @@ describe('#amendableJourney', () => {
     expect((await store.get(journeyId)).status).toBe(status)
     expectOneLogged(request.logger, {
       level: 'info',
-      fields: { event: { reference: journeyId, reason: 'not-editable' } },
-      message: `Amend refused for status ${status}`
+      fields: {
+        event: { reference: journeyId, reason: 'not-editable' },
+        tenant: { message: `action Amend, status ${status}` }
+      },
+      message: JOURNEY_ACTION_REFUSED_MESSAGE
     })
   }
 
@@ -242,8 +247,11 @@ describe('#amendableJourney against the backend', () => {
     ])
     expectOneLogged(request.logger, {
       level: 'info',
-      fields: { event: { reference: backendJourneyId, reason: 'not-found' } },
-      message: 'Amend refused'
+      fields: {
+        event: { reference: backendJourneyId, reason: 'not-found' },
+        tenant: { message: 'action Amend' }
+      },
+      message: JOURNEY_ACTION_REFUSED_MESSAGE
     })
   })
 })
@@ -307,8 +315,11 @@ describe('#copyJourney', () => {
     expect(copied).toBeUndefined()
     expectOneLogged(request.logger, {
       level: 'info',
-      fields: { event: { reference: 'unknown', reason: 'not-found' } },
-      message: 'Copy refused'
+      fields: {
+        event: { reference: 'unknown', reason: 'not-found' },
+        tenant: { message: 'action Copy' }
+      },
+      message: JOURNEY_ACTION_REFUSED_MESSAGE
     })
   })
 
@@ -390,12 +401,11 @@ describe('#copyJourney against the backend', () => {
     },
     { method: 'PUT', url: `${notificationsUrl}/${copyId}` }
   ]
+  const copyCarryFailedMessage =
+    'Copying notification failed to carry its answers — removing the copy'
 
-  const copyCarryFailedMessage = (copyId) =>
-    `Copying notification failed to carry its answers — removing the copy for copyJourneyId ${copyId}`
-
-  const copyRemovalFailedMessage = (sourceId) =>
-    `Removing a copy whose carried-answers write failed also failed for sourceJourneyId ${sourceId}`
+  const copyRemovalFailedMessage =
+    'Removing a copy whose carried-answers write failed also failed'
 
   const copyBackendNotification = (overrides) =>
     backendNotification({ journeyId: copyJourneyId, ...overrides })
@@ -430,8 +440,11 @@ describe('#copyJourney against the backend', () => {
     ])
     expectOneLogged(request.logger, {
       level: 'warn',
-      fields: { event: { reference: backendJourneyId } },
-      message: copyCarryFailedMessage(copyJourneyId)
+      fields: {
+        event: { reference: backendJourneyId },
+        tenant: { message: `copyJourneyId ${copyJourneyId}` }
+      },
+      message: copyCarryFailedMessage
     })
   })
 
@@ -450,20 +463,24 @@ describe('#copyJourney against the backend', () => {
     expect(request.logger.entries).toEqual([
       ecsLine({
         level: 'warn',
-        fields: { event: { reference: backendJourneyId } },
-        message: copyCarryFailedMessage(copyJourneyId)
+        fields: {
+          event: { reference: backendJourneyId },
+          tenant: { message: `copyJourneyId ${copyJourneyId}` }
+        },
+        message: copyCarryFailedMessage
       }),
       ecsLine({
         level: 'warn',
         fields: {
           event: { reference: copyJourneyId },
+          tenant: { message: `sourceJourneyId ${backendJourneyId}` },
           error: {
             type: 'Error',
             message: 'soft delete dropped',
             stack_trace: expect.stringMatching(/^Error: soft delete dropped/)
           }
         },
-        message: copyRemovalFailedMessage(backendJourneyId)
+        message: copyRemovalFailedMessage
       })
     ])
   })
@@ -484,13 +501,14 @@ describe('#copyJourney against the backend', () => {
       level: 'warn',
       fields: {
         event: { reference: backendJourneyId },
+        tenant: { message: `copyJourneyId ${copyJourneyId}` },
         error: {
           type: 'Error',
           message: 'network dropped mid-request',
           stack_trace: expect.stringMatching(/^Error: network dropped/)
         }
       },
-      message: copyCarryFailedMessage(copyJourneyId)
+      message: copyCarryFailedMessage
     })
   })
 

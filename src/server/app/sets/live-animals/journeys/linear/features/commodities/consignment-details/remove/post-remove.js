@@ -1,5 +1,4 @@
-import { journeyEventFields } from '../../../../../../../../../common/helpers/logging/log-fields.js'
-import { messageNaming } from '../../../../../../../../../common/helpers/logging/message-naming.js'
+import { journeyLogArguments } from '../../../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import Boom from '@hapi/boom'
 
 import * as state from '../../../../../../../../engine/index.js'
@@ -11,11 +10,14 @@ import { commodityQuestionPath } from '../../commodity-question-detour.js'
 const afterRemoval = (request, h, kept, commodityCode, renderSurvivors) => {
   if (kept.length === 0) {
     request.logger.info(
-      journeyEventFields({
-        journeyId: request.params.journeyId,
-        reason: 'last-commodity-removed'
-      }),
-      messageNaming('Redirected to the commodity question', { commodityCode })
+      ...journeyLogArguments(
+        {
+          journeyId: request.params.journeyId,
+          reason: 'last-commodity-removed',
+          commodityCode
+        },
+        'Redirected to the commodity question'
+      )
     )
     return h.redirect(commodityQuestionPath(request))
   }
@@ -24,10 +26,9 @@ const afterRemoval = (request, h, kept, commodityCode, renderSurvivors) => {
 
 const honourSettledRemoval = (request, h, stored, renderSurvivors, details) => {
   request.logger.warn(
-    journeyEventFields({ journeyId: request.params.journeyId }),
-    messageNaming(
-      'A removal named an entry the selection no longer holds: the page is shown as it now stands',
-      details
+    ...journeyLogArguments(
+      { journeyId: request.params.journeyId, ...details },
+      'A removal named an entry the selection no longer holds: the page is shown as it now stands'
     )
   )
   return stored.length === 0

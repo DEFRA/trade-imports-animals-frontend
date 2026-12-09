@@ -16,8 +16,10 @@ import { records as recordsStub } from '../services/persistence/records/stub/ind
 import { session as sessionStub } from '../services/persistence/session/stub.js'
 import { BackendRequestError } from '../services/persistence/records/errors.js'
 import { markErrorLogged } from '../../common/helpers/logging/logged-error.js'
-import { journeyEventFields } from '../../common/helpers/logging/log-fields.js'
-import { messageNaming } from '../../common/helpers/logging/message-naming.js'
+import {
+  eventFields,
+  tenantFields
+} from '../../common/helpers/logging/log-fields.js'
 import {
   ecsLine,
   recordingLogger
@@ -480,8 +482,8 @@ export const expectNoRefusalLogged = (logger) =>
   expect(entriesWithMessageStarting(logger, REFUSAL_LOG_MESSAGE)).toEqual([])
 
 /** The refusal as logged: the journey id and reason as its event, at info unless
- * `level` says otherwise, with the other details and the error codes named in
- * its message. */
+ * `level` says otherwise, with the other details and the error codes in its
+ * tenant message. */
 export const refusalLogLine = ({
   journeyId,
   reason,
@@ -490,19 +492,25 @@ export const refusalLogLine = ({
   ...details
 }) => ({
   level,
-  message: messageNaming(REFUSAL_LOG_MESSAGE, { ...details, errorCodes }),
-  fields: journeyEventFields({ journeyId, reason })
+  message: REFUSAL_LOG_MESSAGE,
+  fields: {
+    ...eventFields({ journeyId, reason }),
+    ...tenantFields({ ...details, errorCodes })
+  }
 })
 
 export const expectOneRefusalLogged = (logger, refusal) =>
   expectOneLogged(logger, refusalLogLine(refusal))
 
 /** The save fallback as logged: the journey id as its event, at info, with the ids
- * the page passed named in its message and no error. */
+ * the page passed in its tenant message and no error. */
 export const saveFallbackLogLine = ({ journeyId, ...ids }) => ({
   level: 'info',
-  message: messageNaming(SAVE_FALLBACK_LOG_MESSAGE, ids),
-  fields: journeyEventFields({ journeyId })
+  message: SAVE_FALLBACK_LOG_MESSAGE,
+  fields: {
+    ...eventFields({ journeyId }),
+    ...tenantFields(ids)
+  }
 })
 
 export const expectOneSaveFallbackLogged = (logger, fallback) =>

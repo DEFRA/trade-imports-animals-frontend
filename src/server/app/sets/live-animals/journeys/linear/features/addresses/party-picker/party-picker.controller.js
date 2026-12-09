@@ -14,8 +14,7 @@ import { copy as sharedCy } from '../../../../../../../shared/copy.cy.js'
 import * as addressBook from '../../../../../../../services/address-book/index.js'
 import { PARTIES } from '../parties.js'
 import { organisationIdOf } from '../../../../../../../../common/helpers/organisation-id.js'
-import { journeyEventFields } from '../../../../../../../../common/helpers/logging/log-fields.js'
-import { messageNaming } from '../../../../../../../../common/helpers/logging/message-naming.js'
+import { journeyLogArguments } from '../../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import { copy as en } from '../copy/copy.en.js'
 import { copy as cy } from '../copy/copy.cy.js'
 import { isSearchAction } from './request-params.js'
@@ -195,10 +194,9 @@ const post = (party) => async (request, h) => {
 
   if (!selectedId) {
     request.logger.info(
-      journeyEventFields({ journeyId: request.params.journeyId }),
-      messageNaming(
-        'Address picker saved with no address chosen, nothing committed',
-        { partyId: party.id }
+      ...journeyLogArguments(
+        { journeyId: request.params.journeyId, partyId: party.id },
+        'Address picker saved with no address chosen, nothing committed'
       )
     )
     return h.redirect(savedTarget(request))

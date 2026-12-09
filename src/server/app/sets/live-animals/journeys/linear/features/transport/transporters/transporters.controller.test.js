@@ -1,6 +1,5 @@
 import { ecsLine } from '../../../../../../../../common/test-helpers/ecs-log-lines.js'
-import { journeyEventFields } from '../../../../../../../../common/helpers/logging/log-fields.js'
-import { messageNaming } from '../../../../../../../../common/helpers/logging/message-naming.js'
+import { eventFields } from '../../../../../../../../common/helpers/logging/log-fields.js'
 import { SET_ID } from '../../../../../set.js'
 import { describe, expect, it } from 'vitest'
 
@@ -708,11 +707,12 @@ describe('/transporters — paging the list', () => {
     expect(pagingLogsOf(result.logger)).toEqual([
       ecsLine({
         level: 'info',
-        fields: journeyEventFields({ journeyId: result.journeyId }),
-        message: messageNaming(
-          'Transporter list page is past the last page, serving the last page',
-          { requestedPage: 99, servedPage: lastPage }
-        )
+        fields: {
+          ...eventFields({ journeyId: result.journeyId }),
+          tenant: { message: `requestedPage 99, servedPage ${lastPage}` }
+        },
+        message:
+          'Transporter list page is past the last page, serving the last page'
       })
     ])
   })
@@ -728,11 +728,12 @@ describe('/transporters — paging the list', () => {
       expect(pagingLogsOf(result.logger)).toEqual([
         ecsLine({
           level: 'info',
-          fields: journeyEventFields({ journeyId: result.journeyId }),
-          message: messageNaming(
-            'Transporter list page is not a page number, serving the first page',
-            { requestedPage: asked, servedPage: 1 }
-          )
+          fields: {
+            ...eventFields({ journeyId: result.journeyId }),
+            tenant: { message: `requestedPage ${asked}, servedPage 1` }
+          },
+          message:
+            'Transporter list page is not a page number, serving the first page'
         })
       ])
     }
@@ -1053,8 +1054,11 @@ describe('GET /transporters — an unfinished add', () => {
     expect(restartFlagOf(first)).toBe(true)
     expectOneLogged(first.logger, {
       level: 'info',
-      message: `${RESTART_LOG_MESSAGE} for transporterType ${PRIVATE}`,
-      fields: { event: { reference: first.journeyId } }
+      message: RESTART_LOG_MESSAGE,
+      fields: {
+        event: { reference: first.journeyId },
+        tenant: { message: `transporterType ${PRIVATE}` }
+      }
     })
 
     const second = await driveHandler(getHandler, {
@@ -1096,8 +1100,10 @@ describe('/transporters — the address book unavailable while a stored pick is 
     ).toEqual([
       ecsLine({
         level: 'warn',
-        message: `Address book unavailable while checking a stored transporter pick is still on the list; falling back to the shipped list for organisationId ${authenticatedCredentials.organisationId}`,
+        message:
+          'Address book unavailable while checking a stored transporter pick is still on the list; falling back to the shipped list',
         fields: {
+          tenant: { id: authenticatedCredentials.organisationId },
           error: {
             type: 'BackendRequestError',
             message:

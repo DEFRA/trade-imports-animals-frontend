@@ -290,8 +290,11 @@ describe('commodity search — carried and stored search rows', () => {
     expect(request.logger.entries).toContainEqual(
       ecsLine({
         level: 'warn',
-        fields: { event: { reference: journey.journeyId } },
-        message: `Commodity choices not in the stored search rows were dropped for droppedKeys ${BOS_TAURUS_KEY}`
+        fields: {
+          event: { reference: journey.journeyId },
+          tenant: { message: `droppedKeys ${BOS_TAURUS_KEY}` }
+        },
+        message: 'Commodity choices not in the stored search rows were dropped'
       })
     )
   })
@@ -834,11 +837,16 @@ describe('commodity search — logging a save when another page opened the quest
     const result = await saveMarked(consignmentDetailsPage.slug)
     expectOneLogged(result.logger, {
       level: 'info',
-      fields: { event: { reference: result.journeyId } },
-      message: `Commodity question saved: returning to the page that opened it for honouredReturn ${pagePath(
-        result.journeyId,
-        consignmentDetailsPage.slug
-      )}`
+      fields: {
+        event: { reference: result.journeyId },
+        tenant: {
+          message: `honouredReturn ${pagePath(
+            result.journeyId,
+            consignmentDetailsPage.slug
+          )}`
+        }
+      },
+      message: 'Commodity question saved: returning to the page that opened it'
     })
   })
 
@@ -846,8 +854,11 @@ describe('commodity search — logging a save when another page opened the quest
     const result = await saveMarked(UNLISTED_RETURN)
     expectOneLogged(result.logger, {
       level: 'warn',
-      fields: { event: { reference: result.journeyId } },
-      message: `Return marker not recognised, marker dropped for received ${UNLISTED_RETURN}`
+      fields: {
+        event: { reference: result.journeyId },
+        tenant: { message: `received ${UNLISTED_RETURN}` }
+      },
+      message: 'Return marker not recognised, marker dropped'
     })
   })
 

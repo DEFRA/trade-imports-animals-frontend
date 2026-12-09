@@ -1,0 +1,85 @@
+import { describe, expect, test } from 'vitest'
+
+import { reasonsCdpWouldNotKeepTheLine } from './ecs-log-lines.js'
+
+const lineWith = (fields) =>
+  JSON.stringify({
+    '@timestamp': '2026-12-04T10:00:00.000Z',
+    'log.level': 'info',
+    message: 'Page shown',
+    ...fields
+  })
+
+describe('#reasonsCdpWouldNotKeepTheLine', () => {
+  test('Should give no reason for a line holding only fields CDP keeps', () => {
+    expect(
+      reasonsCdpWouldNotKeepTheLine(
+        lineWith({
+          event: { reference: 'journey-1', reason: 'not-found' },
+          tenant: { id: '5900001', message: 'uploadId up-1' },
+          user: { id: 'user-1' },
+          http: {
+            request: { method: 'GET', id: '1:abc' },
+            response: { status_code: 503 }
+          },
+          url: { path: '/notifications' },
+          trace: { id: 'trace-1' },
+          error: { type: 'Error', message: 'boom' }
+        })
+      )
+    ).toEqual([])
+  })
+
+  test('Should name a flat http.request.method as dropped, because CDP keeps only the nested field', () => {
+    expect(
+      reasonsCdpWouldNotKeepTheLine(lineWith({ 'http.request.method': 'GET' }))
+    ).toEqual(['dropped http.request.method'])
+  })
+
+  test('Should name a field CDP does not keep as dropped', () => {
+    expect(
+      reasonsCdpWouldNotKeepTheLine(
+        lineWith({ 'cdp-fields': { uploadId: 'up-1' } })
+      )
+    ).toEqual(['dropped cdp-fields/uploadId'])
+  })
+
+  test('Should name a value of the wrong type as rejected', () => {
+    expect(
+      reasonsCdpWouldNotKeepTheLine(
+        lineWith({ event: { duration: 'a long time' } })
+      )
+    ).toEqual([
+      'not indexed, rejected',
+      'rejected, event.duration: expected long, got string "a long time"'
+    ])
+  })
+
+  test('Should give no reason for event.dataset, which the formatter writes and the service cannot stop', () => {
+    expect(
+      reasonsCdpWouldNotKeepTheLine(lineWith({ 'event.dataset': 'Animals' }))
+    ).toEqual([])
+  })
+
+  test('Should name a top-level key the line repeats, which parsing would hide', () => {
+    const repeatedHttp =
+      '{"message":"Page shown","http":{"request":{"method":"GET"}},"http":{"response":{"status_code":200}}}'
+
+    expect(reasonsCdpWouldNotKeepTheLine(repeatedHttp)).toEqual([
+      'repeated key http'
+    ])
+  })
+
+  test('Should not count a key nested under two different top-level keys as repeated', () => {
+    expect(
+      reasonsCdpWouldNotKeepTheLine(
+        lineWith({
+          event: { reference: 'journey-1' },
+          tenant: { id: '5900001' },
+          error: { message: 'boom' },
+          http: { request: { id: '1:abc' } }
+        })
+      )
+    ).toEqual([])
+  })
+})

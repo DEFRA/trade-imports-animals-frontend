@@ -225,10 +225,14 @@ dependency and operation. A new client call adds its row there.
 
 A branch that changes what a request does — a refusal, a redirect away from the
 normal next page, a retry or a fallback — logs once through `request.logger`,
-so the line carries the request's trace id. Log the ids support searches by:
-the journey id as `event.reference` (written through `journeyEventFields`),
-plus the reason and any token or code the decision turned on, named in the
-message. Log a caught error as `{ err }`, never only its message.
+so the line carries the request's trace id. The message is fixed text and the
+context goes in the fields CDP keeps, as the
+workspace's `docs/best-practices/logging.md` maps them: the
+journey id as `event.reference` (written through `eventFields`), the
+reason as `event.reason`, the organisation as `tenant.id`, the signed-in user as
+`user.id`, and every other value the decision turned on in `tenant.message`,
+written `<name> <value>, <name> <value>` by `tenantFields`. Log a caught error
+as `{ err }`, never only its message.
 
 A refusal of the user's own input logs nothing: one the user can correct on the
 form as rendered (a blank answer, a typed value that fails its rule, or a
@@ -239,22 +243,26 @@ refusing what this one accepted) calls `kit.logRefusal(request, { ...details })`
 once, before it renders, whatever status code it answers with. The line is
 info unless `level` is `warn` (another service refusing what this one
 accepted). It writes the journey id as `event.reference` and a named `reason`
-as `event.reason`, and names the error codes and any other ids the branch
-decided on in its message, as `<name> <value>`.
+as `event.reason`, and puts the error codes and any other values the branch
+decided on in `tenant.message`, as `<name> <value>`.
 
 Every line keeps to
 [CDP's logging schema](https://github.com/DEFRA/cdp-documentation/blob/main/how-to/logging-json-schema.md),
-which drops any other field without an error. `journeyEventFields`,
-`uploadFields` and `responseStatusFields` in
+which drops any other field without an error. `eventFields`,
+`tenantFields`, `userFields` and `responseStatusFields` in
 [`common/helpers/logging/log-fields.js`](../../common/helpers/logging/log-fields.js)
-put the journey id, a refusal reason, an upload and a dependency's status in
-their schema fields, and `messageNaming` in
-[`message-naming.js`](../../common/helpers/logging/message-naming.js) names
-every other value in the message.
+put the journey id and a refusal reason, the organisation and every other value,
+the user and a dependency's status in their schema fields.
 [`journeyLogArguments`](../../common/helpers/logging/journey-log-arguments.js)
-writes a journey line through both: the journey id and reason as event fields,
-every other value named in the message. The logger the tests record with fails a
-test whose line holds a field off the schema.
+writes a journey line through them: the journey id and reason as event fields,
+every other value in `tenant.message`, under the fixed message. A line written
+through `request.logger` also carries `url.path`, `http.request.method` and
+`http.request.id`, which the logger's mixin adds from a record of the request
+the logger logs for
+([`request-log-fields.js`](../../common/helpers/logging/request-log-fields.js)).
+The logger the tests record with runs each line through CDP's log pipeline and
+fails a test whose line is not indexed, loses a field in it or repeats a
+top-level key.
 
 `fieldErrors` is an optional map of field key to the message the page shows; it
 fills `errorCodes` (the keys, never the messages). The
@@ -265,15 +273,15 @@ the page. The
 of a line that is not there is the example of a refusal that passes its reason.
 
 `kit.recoverableSave()` takes the request and logs every save fallback once at
-info, with the journey as `event.reference` and any ids the page passes it
-named in its message. `recoverableSave`
+info, with the journey as `event.reference` and any ids the page passes it put
+in `tenant.message`. `recoverableSave`
 writes the fallback line; a page's fallback callback only builds the response.
 A journey backend refusal is logged with its `err` and the journey as
 `event.reference` where it is raised, and marked as logged, so the fallback
 line leaves `err` out; any other caught error goes on the fallback line as
 `err`. The error page's `catchAll` writes the 5xx `Request failed` line by the
-same rule, so one refused call writes its stack once. Both read the mark through
-`errFieldUnlessLogged` in
+same rule, so one refused call writes its stack once. Both skip a marked error
+through `journeyLogArguments`, which checks the mark with `isErrorLogged` in
 [`common/helpers/logging/logged-error.js`](../../common/helpers/logging/logged-error.js).
 
 A refusal answered by a redirect logs its own named line with the journey id

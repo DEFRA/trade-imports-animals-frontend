@@ -8,9 +8,9 @@ const valueText = (value) => {
   return typeof value === 'object' ? JSON.stringify(value) : String(value)
 }
 
-export const messageNaming = (message, values = {}) => {
+export const namedValuesText = (values = {}) => {
   const named = Object.entries(values)
     .filter(([, value]) => isNamed(value))
     .map(([name, value]) => `${name} ${valueText(value)}`)
-  return named.length === 0 ? message : `${message} for ${named.join(', ')}`
+  return named.length === 0 ? undefined : named.join(', ')
 }

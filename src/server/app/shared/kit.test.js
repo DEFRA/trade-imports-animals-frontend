@@ -49,7 +49,6 @@ import {
   setlessBase,
   withTrail
 } from './kit.js'
-import { messageNaming } from '../../common/helpers/logging/message-naming.js'
 
 describe('#requestSaveChoice — what a request says about how it was saved', () => {
   const params = { journeyId: 'journey-1' }
@@ -229,10 +228,11 @@ describe('#pageRoutes — a save refused as stale', () => {
     })
     expectOneLogged(logger, {
       level: 'info',
-      fields: { event: { reference: 'journey-1' } },
-      message: messageNaming(STALE_SAVE_LOG_MESSAGE, {
-        postedConcurrencyToken: '3'
-      })
+      fields: {
+        event: { reference: 'journey-1' },
+        tenant: { message: 'postedConcurrencyToken 3' }
+      },
+      message: STALE_SAVE_LOG_MESSAGE
     })
   })
 })
@@ -501,12 +501,13 @@ describe('#nextTarget — Save and continue when a required earlier answer is mi
     )
     expectOneLogged(request.logger, {
       level: 'info',
-      fields: { event: { reference: 'j-1' } },
-      message: messageNaming(UNOPENED_PAGE_LOG_MESSAGE, {
-        savedPageId: PORT_OF_ENTRY,
-        unopenedPageId: 'transit-countries',
-        missingAnswerIds: ['commodityCode']
-      })
+      fields: {
+        event: { reference: 'j-1' },
+        tenant: {
+          message: `savedPageId ${PORT_OF_ENTRY}, unopenedPageId transit-countries, missingAnswerIds commodityCode`
+        }
+      },
+      message: UNOPENED_PAGE_LOG_MESSAGE
     })
   })
 

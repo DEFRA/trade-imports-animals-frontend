@@ -1,5 +1,5 @@
-import { journeyEventFields } from '../../../../../../../../common/helpers/logging/log-fields.js'
-import { messageNaming } from '../../../../../../../../common/helpers/logging/message-naming.js'
+import { eventFields } from '../../../../../../../../common/helpers/logging/log-fields.js'
+import { journeyLogArguments } from '../../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import { TEMPLATES } from '../../../config.js'
 import { HTTP_STATUS_BAD_REQUEST } from '../../../../../../../lib/http-status.js'
 import * as state from '../../../../../../../engine/index.js'
@@ -89,7 +89,7 @@ const get = async (request, h) => {
   const lines = linesOf(answers, evaluation)
   if (lines.length === 0) {
     request.logger.info(
-      journeyEventFields({
+      eventFields({
         journeyId: request.params.journeyId,
         reason: 'no-commodities-on-load'
       }),
@@ -113,10 +113,13 @@ const renderAfterRemoval = async (request, h, postedLines, payload, action) => {
   const { values, missingCountKeys } = survivorForm(postedLines, payload, lines)
   if (missingCountKeys.length > 0) {
     request.logger.warn(
-      journeyEventFields({ journeyId: request.params.journeyId }),
-      messageNaming(
-        'A removal post named no count the page renders for a surviving line: its stored value is shown',
-        { action, lineKeys: missingCountKeys }
+      ...journeyLogArguments(
+        {
+          journeyId: request.params.journeyId,
+          action,
+          lineKeys: missingCountKeys
+        },
+        'A removal post named no count the page renders for a surviving line: its stored value is shown'
       )
     )
   }

@@ -126,8 +126,11 @@ describe('#carryTrail', () => {
     expect(carryTrail(request, HREF)).toBe(HREF)
     expectOneLogged(request.logger, {
       level: 'warn',
-      fields: { event: { reference: 'j-1' } },
-      message: `${UNRECOGNISED_TRAIL_MESSAGE} for trail https://elsewhere.test`
+      fields: {
+        event: { reference: 'j-1' },
+        tenant: { message: 'trail https://elsewhere.test' }
+      },
+      message: UNRECOGNISED_TRAIL_MESSAGE
     })
   })
 })
@@ -205,26 +208,22 @@ describe('#trailBackLink', () => {
     [
       'an unknown place',
       'not-a-place',
-      `${UNRECOGNISED_TRAIL_MESSAGE} for trail not-a-place, fallback /fallback`
+      'trail not-a-place, fallback /fallback'
     ],
     [
       'an absolute URL',
       'https://elsewhere.test/x',
-      `${UNRECOGNISED_TRAIL_MESSAGE} for trail https://elsewhere.test/x, fallback /fallback`
+      'trail https://elsewhere.test/x, fallback /fallback'
     ],
     [
       'an unknown place beneath a known one',
       'not-a-place,origin',
-      `${UNRECOGNISED_TRAIL_MESSAGE} for trail not-a-place,origin, fallback /fallback`
+      'trail not-a-place,origin, fallback /fallback'
     ],
-    [
-      'an empty trail',
-      '',
-      `${UNRECOGNISED_TRAIL_MESSAGE} for fallback /fallback`
-    ]
+    ['an empty trail', '', 'fallback /fallback']
   ])(
     'Should go to the fallback and log once for %s',
-    (_description, trail, message) => {
+    (_description, trail, tenantMessage) => {
       const request = trailRequest(trail)
 
       expect(trailBackLink(request, { fallback: '/fallback' })).toBe(
@@ -232,8 +231,11 @@ describe('#trailBackLink', () => {
       )
       expectOneLogged(request.logger, {
         level: 'warn',
-        fields: { event: { reference: 'j-1' } },
-        message
+        fields: {
+          event: { reference: 'j-1' },
+          tenant: { message: tenantMessage }
+        },
+        message: UNRECOGNISED_TRAIL_MESSAGE
       })
     }
   )
@@ -326,8 +328,11 @@ describe('#readReturnMarker — the page a request says it came from', () => {
     expect(readReturnMarker(request, allowedSlugs)).toEqual({})
     expectOneLogged(request.logger, {
       level: 'warn',
-      fields: { event: { reference: 'j-1' } },
-      message: `${REFUSED_MARKER_MESSAGE} for received ${REFUSED_RETURN}`
+      fields: {
+        event: { reference: 'j-1' },
+        tenant: { message: `received ${REFUSED_RETURN}` }
+      },
+      message: REFUSED_MARKER_MESSAGE
     })
   })
 
@@ -345,8 +350,8 @@ describe('#readReturnMarker — the page a request says it came from', () => {
 
     readReturnMarker(request, allowedSlugs)
 
-    expect(request.logger.entries[0].message).toBe(
-      `${REFUSED_MARKER_MESSAGE} for received ${'x'.repeat(200)}`
+    expect(request.logger.entries[0].tenant.message).toBe(
+      `received ${'x'.repeat(200)}`
     )
   })
 
@@ -359,9 +364,14 @@ describe('#readReturnMarker — the page a request says it came from', () => {
     requestTrail(request)
     readReturnMarker(request, allowedSlugs)
 
-    expect(request.logger.entries.map(({ message }) => message)).toEqual([
-      `${UNRECOGNISED_TRAIL_MESSAGE} for trail not-a-place`,
-      `${REFUSED_MARKER_MESSAGE} for received ${REFUSED_RETURN}`
+    expect(
+      request.logger.entries.map(({ message, tenant }) => [
+        message,
+        tenant.message
+      ])
+    ).toEqual([
+      [UNRECOGNISED_TRAIL_MESSAGE, 'trail not-a-place'],
+      [REFUSED_MARKER_MESSAGE, `received ${REFUSED_RETURN}`]
     ])
   })
 })

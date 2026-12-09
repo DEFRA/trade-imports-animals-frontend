@@ -6,9 +6,13 @@ import {
   callCountsOf,
   newCallCounts
 } from '../../../server/common/helpers/call-counts/call-counts.js'
+import {
+  ecsError,
+  ecsLine,
+  recordLogsWrittenTo
+} from '../../../server/common/test-helpers/ecs-log-lines.js'
 
 const mockReadFileSync = vi.fn()
-const mockLoggerError = vi.fn()
 
 vi.mock('node:fs', async () => {
   const nodeFs = await import('node:fs')
@@ -18,16 +22,7 @@ vi.mock('node:fs', async () => {
     readFileSync: () => mockReadFileSync()
   }
 })
-vi.mock('../../../server/common/helpers/logging/logger.js', () => ({
-  createLogger: () => ({ error: (...args) => mockLoggerError(...args) })
-}))
 
-// `vi.resetModules()` gives a freshly imported `shared/set-context.js` an empty
-// mount registry, so the global setup's registration does not carry over. It
-// matters only where `context.js` is imported AFTER a reset — the '#context
-// cache' beforeAll, the '#activeNavigationItem' beforeAll and the auth.enabled
-// test, each of which calls this for itself. A remount before a module
-// instance nothing under test consults changes nothing.
 const remountLiveAnimals = async () => {
   const { registerSetMount } =
     await import('../../../server/app/shared/set-context.js')
@@ -37,7 +32,6 @@ const remountLiveAnimals = async () => {
 describe('context and cache', () => {
   beforeEach(() => {
     mockReadFileSync.mockReset()
-    mockLoggerError.mockReset()
     vi.resetModules()
   })
 
@@ -53,7 +47,6 @@ describe('context and cache', () => {
       })
 
       beforeEach(async () => {
-        // Return JSON string
         mockReadFileSync.mockReturnValue(`{
         "application.js": "javascripts/application.js",
         "stylesheets/application.scss": "stylesheets/application.css"
@@ -181,23 +174,47 @@ describe('context and cache', () => {
     })
 
     describe('When webpack manifest file read fails', () => {
+      const readError = new Error('ENOENT: no such file or directory')
+      const lines = []
       let contextImport
+      let logDestination
+      let recording
 
       beforeAll(async () => {
+        vi.resetModules()
+        const { createLogger } =
+          await import('../../../server/common/helpers/logging/logger.js')
+        ;({ logDestination } =
+          await import('../../../server/common/helpers/logging/logger-options.js'))
+        createLogger().level = 'error'
         contextImport = await import('./context.js')
       })
 
-      beforeEach(() => {
-        mockReadFileSync.mockReturnValue(new Error('File not found'))
+      beforeEach(async () => {
+        lines.length = 0
+        recording = recordLogsWrittenTo(logDestination, lines)
+        mockReadFileSync.mockImplementation(() => {
+          throw readError
+        })
 
-        return contextImport.context(mockRequest)
+        await contextImport.context(mockRequest)
       })
 
-      test('Should log that the Webpack Manifest file is not available', () => {
-        expect(mockLoggerError).toHaveBeenCalledWith(
-          { err: expect.any(Error) },
-          'Webpack assets-manifest.json not found'
-        )
+      afterEach(() => {
+        recording.mockRestore()
+      })
+
+      test('Should log the read error with the manifest file name', () => {
+        expect(lines).toEqual([
+          ecsLine({
+            level: 'error',
+            message: 'Webpack manifest not found',
+            fields: {
+              error: ecsError(readError.message),
+              tenant: { message: 'manifestName assets-manifest.json' }
+            }
+          })
+        ])
       })
     })
   })
@@ -210,14 +227,11 @@ describe('context and cache', () => {
       let contextImport
 
       beforeAll(async () => {
-        // Imported after the describes above have reset the module graph, so
-        // this instance of set-context.js starts with an empty registry.
         await remountLiveAnimals()
         contextImport = await import('./context.js')
       })
 
       beforeEach(async () => {
-        // Return JSON string
         mockReadFileSync.mockReturnValue(`{
         "application.js": "javascripts/application.js",
         "stylesheets/application.scss": "stylesheets/application.css"
@@ -259,15 +273,13 @@ describe('#activeNavigationItem', () => {
   let activeNavigationItem
   let setContext
 
+  const mountSecondSet = () =>
+    setContext.registerSetMount(OTHER_SET_ID, OTHER_SET_BASE)
+
   beforeAll(async () => {
-    // The describes above reset the module graph, so the mount has to be put
-    // back before `context.js` resolves a set-aware path.
     await remountLiveAnimals()
     setContext = await import('../../../server/app/shared/set-context.js')
-    // A second mount, so the other set's base below is a set that is really
-    // mounted rather than a string nothing has registered — and so live-animals
-    // has to be entered explicitly rather than found by the sole-set fallback.
-    setContext.registerSetMount(OTHER_SET_ID, OTHER_SET_BASE)
+    mountSecondSet()
     ;({ activeNavigationItem } = await import('./context.js'))
   })
 
@@ -301,8 +313,6 @@ describe('#activeNavigationItem', () => {
   })
 
   test('Should mark nothing on a server-wide page, outside every set', () => {
-    // Two sets are mounted, so the sole-set fallback cannot stand in. Without
-    // the `hasSetContext` guard this throws for want of a set.
     expect(activeNavigationItem('/auth/sign-out')).toBeNull()
   })
 })
@@ -312,7 +322,6 @@ describe('When auth.enabled is set to false', () => {
     vi.resetModules()
     await remountLiveAnimals()
     mockReadFileSync.mockReset()
-    mockLoggerError.mockReset()
   })
   test('returns authEnabled=false in context', async () => {
     vi.doMock('../../config.js', async (importOriginal) => {

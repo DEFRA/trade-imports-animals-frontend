@@ -257,8 +257,14 @@ describe('cph-number — Save and continue when the country of origin is still m
     })
     expectOneLogged(result.logger, {
       level: 'info',
-      message: `Save and continue opened the page that asks for a missing earlier answer for savedPageId ${cphNumberPage.id}, unopenedPageId ${addressesPage.id}, missingAnswerIds countryOfOrigin`,
-      fields: { event: { reference: result.journeyId } }
+      message:
+        'Save and continue opened the page that asks for a missing earlier answer',
+      fields: {
+        event: { reference: result.journeyId },
+        tenant: {
+          message: `savedPageId ${cphNumberPage.id}, unopenedPageId ${addressesPage.id}, missingAnswerIds countryOfOrigin`
+        }
+      }
     })
   })
 })
@@ -280,12 +286,13 @@ describe('cph-number — a consignment whose commodities do not call for the num
     expectOneLogged(result.logger, {
       level: 'info',
       message:
-        'County parish holding number skipped: no commodity on this consignment needs one for commodityCodes 0101',
+        'County parish holding number skipped: no commodity on this consignment needs one',
       fields: {
         event: {
           reference: result.journeyId,
           reason: 'cph-number-not-in-scope'
-        }
+        },
+        tenant: { message: 'commodityCodes 0101' }
       }
     })
   })

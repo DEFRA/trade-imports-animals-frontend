@@ -75,9 +75,9 @@ describe('refreshTokens', () => {
       ])
     )
     expect(refreshLine()['log.level']).toBe('info')
-    expect(refreshLine().message).toMatch(
-      /^External call defra-id\/token-refresh \(SYN-13\) success in \d+ ms$/
-    )
+    expect(refreshLine().message).toBe('External call completed')
+    expect(refreshLine().event.outcome).toBe('success')
+    expect(refreshLine().tenant).toEqual({ message: 'interfaceId SYN-13' })
   })
 
   test('sends an empty tracing header when the request has no trace id', async () => {
@@ -127,8 +127,8 @@ describe('refreshTokens', () => {
     )
     expect(refreshLine()['log.level']).toBe('warn')
     expect(refreshLine().http).toEqual({ response: { status_code: 503 } })
-    expect(refreshLine().message).toMatch(
-      /^External call defra-id\/token-refresh \(SYN-13\) failure in \d+ ms$/
-    )
+    expect(refreshLine().message).toBe('External call completed')
+    expect(refreshLine().event.outcome).toBe('failure')
+    expect(refreshLine().tenant).toEqual({ message: 'interfaceId SYN-13' })
   })
 })

@@ -191,7 +191,7 @@ describe('real records adapter — canonical fulfilment boundary', () => {
     }
   )
 
-  it('Should log one warn line with the journey as event.reference, the organisation in the message and the status as http.response.status_code, when the fulfilment GET returns 403', async () => {
+  it('Should log one warn line with the journey as event.reference, the organisation as tenant.id and the status as http.response.status_code, when the fulfilment GET returns 403', async () => {
     fetchMocker.mockResponse('Forbidden', { status: 403 })
 
     const loaded = await asDefaultOrganisation(() =>
@@ -203,9 +203,10 @@ describe('real records adapter — canonical fulfilment boundary', () => {
       {
         ...ECS_PLATFORM_FIELDS,
         'log.level': 'warn',
-        message: `Backend refused fulfilment read for organisationId ${DEFAULT_TEST_ORG}`,
+        message: 'Backend refused fulfilment read',
         http: { response: { status_code: 403 } },
-        event: { reference: journeyId }
+        event: { reference: journeyId },
+        tenant: { id: DEFAULT_TEST_ORG }
       }
     ])
   })

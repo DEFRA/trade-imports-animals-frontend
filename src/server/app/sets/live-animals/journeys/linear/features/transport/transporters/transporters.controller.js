@@ -1,5 +1,4 @@
-import { journeyEventFields } from '../../../../../../../../common/helpers/logging/log-fields.js'
-import { messageNaming } from '../../../../../../../../common/helpers/logging/message-naming.js'
+import { journeyLogArguments } from '../../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import { pagePath } from '../../../../../../../shared/paths.js'
 import { TEMPLATES } from '../../../config.js'
 import * as state from '../../../../../../../engine/index.js'
@@ -174,10 +173,9 @@ const restartTransporterTypeIfAbandoned = async (
     return
   }
   request.logger.info(
-    journeyEventFields({ journeyId }),
-    messageNaming(
-      'Transporter type question will restart blank: the trader never saved an add for it',
-      { transporterType }
+    ...journeyLogArguments(
+      { journeyId, transporterType },
+      'Transporter type question will restart blank: the trader never saved an add for it'
     )
   )
   await state.commit(request, h, transporterTypeRestartPatch())

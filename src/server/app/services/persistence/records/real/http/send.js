@@ -6,10 +6,10 @@ import { markErrorLogged } from '../../../../../../common/helpers/logging/logged
 import { BackendRequestError } from '../../errors.js'
 import { HTTP_CONFLICT } from '../config.js'
 import {
-  journeyEventFields,
+  eventFields,
+  tenantFields,
   responseStatusFields
 } from '../../../../../../common/helpers/logging/log-fields.js'
-import { messageNaming } from '../../../../../../common/helpers/logging/message-naming.js'
 import { logger } from '../logger.js'
 
 export const requestBackend = (operation, url, { method, body }) =>
@@ -24,7 +24,7 @@ const logUnreadRefusalCode = (err, response, journeyId) =>
     {
       err,
       ...responseStatusFields(response.status),
-      ...journeyEventFields({ journeyId })
+      ...eventFields({ journeyId })
     },
     'Backend refusal code could not be read'
   )
@@ -59,8 +59,12 @@ export const refuseUnlessOk = async (
       journeyId
     )
     logger.warn(
-      { err: error, ...journeyEventFields({ journeyId }) },
-      messageNaming('Backend refused request', otherIds)
+      {
+        err: error,
+        ...eventFields({ journeyId }),
+        ...tenantFields(otherIds)
+      },
+      'Backend refused request'
     )
     throw markErrorLogged(error)
   }

@@ -1,5 +1,4 @@
-import { journeyEventFields } from '../../common/helpers/logging/log-fields.js'
-import { messageNaming } from '../../common/helpers/logging/message-naming.js'
+import { journeyLogArguments } from '../../common/helpers/logging/journey-log-arguments.js'
 import { FIRST_PAGE } from '../../../client/common/helpers/first-page.js'
 
 export { FIRST_PAGE }
@@ -20,8 +19,10 @@ const logPageServed = (
   servedPage
 ) =>
   logger.info(
-    journeyEventFields({ journeyId }),
-    messageNaming(message, { ...details, requestedPage, servedPage })
+    ...journeyLogArguments(
+      { journeyId, ...details, requestedPage, servedPage },
+      message
+    )
   )
 
 export const pageAskedForLoggingInvalid = (requestedValue, logging) => {

@@ -1,10 +1,12 @@
 import hapi from '@hapi/hapi'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 
+import { journeyLogArguments } from './journey-log-arguments.js'
 import { requestLogger } from './request-logger.js'
 import {
   ECS_PLATFORM_FIELDS,
   ecsError,
+  ecsHttpRequest,
   ecsRequestFields,
   recordEcsLogLines
 } from '../../test-helpers/ecs-log-lines.js'
@@ -35,6 +37,7 @@ const PAGE_PATH = '/notifications/journey-1'
 const PAGE_SHOWN = 'Page shown'
 const PAGE_FAILED = 'Page failed'
 const INFO = 'info'
+const BACKEND_REFUSED = 'Backend refused'
 
 describe('#requestLogger lines', () => {
   const ecsLog = recordEcsLogLines()
@@ -57,6 +60,15 @@ describe('#requestLogger lines', () => {
         path: '/notifications/{journeyId}',
         handler: (request) => {
           request.logger.info(PAGE_SHOWN)
+          return 'ok'
+        }
+      },
+      {
+        method: 'GET',
+        path: '/refused',
+        handler: (request) => {
+          const err = Object.assign(new Error('Bad gateway'), { status: 502 })
+          request.logger.info(...journeyLogArguments({ err }, BACKEND_REFUSED))
           return 'ok'
         }
       },
@@ -100,41 +112,68 @@ describe('#requestLogger lines', () => {
     ])
   })
 
-  test('Should write the completed request with its path, status and response time', async () => {
+  test('Should write the completed request under a fixed message, with its path, method, id, status and the response time for CDP to rename', async () => {
     await server.inject(PAGE_PATH)
 
     expect(ecsLog.lines().at(-1)).toEqual({
       ...ECS_PLATFORM_FIELDS,
       'log.level': INFO,
-      message: expect.stringMatching(
-        /^\[response\] get \/notifications\/journey-1 200 \(\d+ms\)$/
-      ),
+      message: 'Request completed',
       url: { path: PAGE_PATH },
-      ...ecsRequestFields(),
       http: {
-        response: { status_code: 200, response_time: expect.any(Number) }
-      }
+        request: ecsHttpRequest(),
+        response: { status_code: 200 }
+      },
+      responseTime: expect.any(Number)
     })
   })
 
-  test('Should write a failed request as an error line with the error, and the completed request with status 500', async () => {
+  test('Should write a failed request as an error line under a fixed message with the error, and the completed request with status 500', async () => {
     await server.inject('/broken')
 
     expect(ecsLog.levelledMessages()).toEqual([
-      { level: 'error', message: PAGE_FAILED },
-      {
-        level: INFO,
-        message: expect.stringMatching(/^\[response\] get \/broken 500 /)
-      }
+      { level: 'error', message: 'Request failed' },
+      { level: INFO, message: 'Request completed' }
     ])
     expect(ecsLog.linesAtLevel('error')).toEqual([
       {
         ...ECS_PLATFORM_FIELDS,
         'log.level': 'error',
-        message: PAGE_FAILED,
+        message: 'Request failed',
         url: { path: '/broken' },
         ...ecsRequestFields(),
         error: ecsError(PAGE_FAILED)
+      }
+    ])
+    expect(ecsLog.lines().at(-1).http.response).toEqual({ status_code: 500 })
+  })
+
+  test('Should write the request and the status of an error a line carries in one http object', async () => {
+    await server.inject('/refused')
+
+    expect(ecsLog.linesWithMessage(BACKEND_REFUSED)).toEqual([
+      {
+        ...ECS_PLATFORM_FIELDS,
+        'log.level': INFO,
+        message: BACKEND_REFUSED,
+        url: { path: '/refused' },
+        http: {
+          request: ecsHttpRequest(),
+          response: { status_code: 502 }
+        },
+        error: ecsError('Bad gateway')
+      }
+    ])
+  })
+
+  test('Should write a line on the server logger with no request fields', () => {
+    server.logger.info('Server line')
+
+    expect(ecsLog.lines()).toEqual([
+      {
+        ...ECS_PLATFORM_FIELDS,
+        'log.level': INFO,
+        message: 'Server line'
       }
     ])
   })

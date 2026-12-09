@@ -2,7 +2,7 @@ import { Metrics } from '@defra/cdp-metrics'
 
 import { config } from '../../../../config/config.js'
 import { createLogger } from '../logging/logger.js'
-import { messageNaming } from '../logging/message-naming.js'
+import { tenantFields } from '../logging/log-fields.js'
 
 const logger = createLogger()
 
@@ -29,10 +29,10 @@ const publishMetrics = async (dimensions, metrics) => {
  */
 export const publishMetricsInBackground = (dimensions, metrics) => {
   publishMetrics(dimensions, metrics).catch((error) => {
-    const names = metrics.map(({ name }) => name).join(', ')
+    const names = metrics.map(({ name }) => name).join('+')
     logger.warn(
-      { err: error },
-      messageNaming(`Could not publish metrics ${names}`, dimensions)
+      { err: error, ...tenantFields({ metricNames: names, ...dimensions }) },
+      'Could not publish metrics'
     )
   })
 }

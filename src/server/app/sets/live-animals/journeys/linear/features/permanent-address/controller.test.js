@@ -93,8 +93,11 @@ const noAnimalIdentifiedSeed = () => ({
 const expectNoAddressableAnimalLogged = (result, { reason, message }) =>
   expectOneLogged(result.logger, {
     level: 'info',
-    message: `${message} for commodityCodes ${FELIS_CATUS_ROW.commodityCode}`,
-    fields: { event: { reference: result.journeyId, reason } }
+    message,
+    fields: {
+      event: { reference: result.journeyId, reason },
+      tenant: { message: `commodityCodes ${FELIS_CATUS_ROW.commodityCode}` }
+    }
   })
 
 const NO_ANIMAL_COUNTED_SHOWN_LOG = {
@@ -137,12 +140,14 @@ const expectSkippedToAddressesWithOneLog = (result) => {
   expect(result.after.commodityLines).toEqual([BOS_TAURUS_ROW])
   expectOneLogged(result.logger, {
     level: 'info',
-    message: `Permanent address skipped: no animal on this consignment needs a permanent address for commodityCodes ${BOS_TAURUS_ROW.commodityCode}`,
+    message:
+      'Permanent address skipped: no animal on this consignment needs a permanent address',
     fields: {
       event: {
         reference: result.journeyId,
         reason: 'no-animal-needs-permanent-address'
-      }
+      },
+      tenant: { message: `commodityCodes ${BOS_TAURUS_ROW.commodityCode}` }
     }
   })
 }

@@ -403,7 +403,7 @@ describe('#documentUploads — scan status, removal and reads', () => {
 describe('#documentUploads — refusal log line', () => {
   const ecsLog = recordEcsLogLines()
 
-  it('Should log the journey as event.reference and name the upload in the message when registering is refused', async () => {
+  it('Should log the journey as event.reference and carry the upload in the tenant message when registering is refused', async () => {
     fetchMocker.mockResponse(() => CONFLICT_WITH_NO_CODE_RESPONSE)
 
     await expect(
@@ -412,7 +412,7 @@ describe('#documentUploads — refusal log line', () => {
 
     expect(ecsLog.linesBesideExternalCalls()).toEqual([
       backendRefusalLine({
-        namedIds: { uploadId: UPLOAD_ID },
+        tenant: { message: `uploadId ${UPLOAD_ID}` },
         event: { reference: JOURNEY_ID },
         error: {
           message:
@@ -422,7 +422,7 @@ describe('#documentUploads — refusal log line', () => {
     ])
   })
 
-  it('Should name the upload in the message, with no event.reference, when a scan status read is refused', async () => {
+  it('Should carry the upload in the tenant message, with no event.reference, when a scan status read is refused', async () => {
     fetchMocker.mockResponse(() => SERVICE_UNAVAILABLE_RESPONSE)
 
     await expect(
@@ -431,7 +431,7 @@ describe('#documentUploads — refusal log line', () => {
 
     expect(ecsLog.linesBesideExternalCalls()).toEqual([
       backendRefusalLine({
-        namedIds: { uploadId: UPLOAD_ID },
+        tenant: { message: `uploadId ${UPLOAD_ID}` },
         error: {
           message:
             'animals-backend refused to get document upload status: 503 Service Unavailable'

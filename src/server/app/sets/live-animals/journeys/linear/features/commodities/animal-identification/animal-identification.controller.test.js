@@ -1196,9 +1196,15 @@ describe(`${SUITE} — a notification that holds no commodity line`, () => {
       }),
       ecsLine({
         level: 'info',
-        fields: { event: { reference: result.journeyId } },
+        fields: {
+          event: { reference: result.journeyId },
+          tenant: {
+            message:
+              'savedPageId animalIdentification, unopenedPageId additional-details, missingAnswerIds commodityCode'
+          }
+        },
         message:
-          'Save and continue opened the page that asks for a missing earlier answer for savedPageId animalIdentification, unopenedPageId additional-details, missingAnswerIds commodityCode'
+          'Save and continue opened the page that asks for a missing earlier answer'
       })
     ])
   })

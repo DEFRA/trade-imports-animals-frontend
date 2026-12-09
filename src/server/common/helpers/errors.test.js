@@ -174,7 +174,7 @@ describe('#catchAll', () => {
 
     expect(request.logger.entries).toEqual([
       requestFailedLine(statusCodes.serviceUnavailable, {
-        message: `${REQUEST_FAILED_MESSAGE} for dataset countries`,
+        tenant: { message: 'dataset countries' },
         error: ecsError('connect ECONNREFUSED')
       })
     ])

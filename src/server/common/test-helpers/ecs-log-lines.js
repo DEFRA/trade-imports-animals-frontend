@@ -1,12 +1,13 @@
-import { afterEach, beforeEach, expect } from 'vitest'
+import { createPipeline } from '@defra/cdp-log-pipeline'
+import { pino } from 'pino'
+import { afterEach, beforeEach, expect, vi } from 'vitest'
 
 import { config } from '../../../config/config.js'
+import { createLogger } from '../helpers/logging/logger.js'
 import {
-  createLogger,
-  createLoggerWriting,
-  writeLogsTo
-} from '../helpers/logging/logger.js'
-import { messageNaming } from '../helpers/logging/message-naming.js'
+  logDestination,
+  loggerOptions
+} from '../helpers/logging/logger-options.js'
 
 /**
  * Matches the fields the ECS format writes on every line, whatever the code
@@ -22,14 +23,24 @@ export const ECS_PLATFORM_FIELDS = {
 }
 
 /**
- * The request method and id that every line written through `request.logger`
- * carries beside `url.path`. Spread it into an expected line.
+ * The `http.request` that every line written through `request.logger` carries
+ * beside `url.path`.
+ *
+ * @param {string} [method] - the request's method, in capitals
+ */
+export const ecsHttpRequest = (method = 'GET') => ({
+  method,
+  id: expect.stringMatching(/^\d+:/)
+})
+
+/**
+ * The `http` object of a line written through `request.logger` that carries no
+ * response. Spread it into an expected line.
  *
  * @param {string} [method] - the request's method, in capitals
  */
 export const ecsRequestFields = (method = 'GET') => ({
-  'http.request.method': method,
-  'http.request.id': expect.stringMatching(/^\d+:/)
+  http: { request: ecsHttpRequest(method) }
 })
 
 /** The ECS `error` an `Error` with `message` is written as. */
@@ -39,89 +50,97 @@ export const ecsError = (message) => ({
   stack_trace: expect.stringContaining(`Error: ${message}\n`)
 })
 
-const CDP_LOG_FIELD_TYPES = {
-  '@timestamp': 'string',
-  'ecs.version': 'string',
-  'event.dataset': 'string',
-  'host.hostname': 'string',
-  'process.pid': 'integer',
-  'service.name': 'string',
-  'service.version': 'string',
-  'log.level': 'string',
-  'log.logger': 'string',
-  message: 'string',
-  'trace.id': 'string',
-  'span.id': 'string',
-  'transaction.id': 'string',
-  'event.action': 'string',
-  'event.category': 'string',
-  'event.duration': 'integer',
-  'event.kind': 'string',
-  'event.outcome': 'string',
-  'event.reason': 'string',
-  'event.reference': 'string',
-  'event.type': 'string',
-  'error.code': 'string',
-  'error.id': 'string',
-  'error.message': 'string',
-  'error.stack_trace': 'string',
-  'error.type': 'string',
-  'http.request.id': 'string',
-  'http.request.method': 'string',
-  'http.response.status_code': 'integer',
-  'http.response.response_time': 'integer',
-  'url.domain': 'string',
-  'url.full': 'string',
-  'url.path': 'string',
-  'url.port': 'integer',
-  'url.query': 'string',
-  'user.id': 'string',
-  'server.address': 'string',
-  'cdp-uploader.fileId': 'string',
-  'cdp-uploader.fileIds': 'string',
-  'cdp-uploader.uploadId': 'string',
-  'cdp-uploader.uploadStatus': 'string'
+const cdpLogPipeline = createPipeline({
+  serviceName: config.get('serviceName'),
+  serviceVersion: config.get('serviceVersion')
+})
+
+const topLevelKeysOf = (text) => {
+  const JSON_TOKENS = /"(?:[^"\\]|\\["\\/bfnrt]|\\u[0-9a-fA-F]{4})*"|[{}[\]:]/g
+  const OPENERS = new Set(['{', '['])
+  const CLOSERS = new Set(['}', ']'])
+  const tokens = text.match(JSON_TOKENS) ?? []
+  let depth = 0
+  const keys = []
+  tokens.forEach((token, index) => {
+    depth += Number(OPENERS.has(token)) - Number(CLOSERS.has(token))
+    const isKeyOfTopLevelObject =
+      depth === 1 && !OPENERS.has(token) && tokens[index + 1] === ':'
+    if (isKeyOfTopLevelObject) {
+      keys.push(JSON.parse(token))
+    }
+  })
+  return keys
 }
 
-const leafEntriesOf = (value, path = []) =>
-  value !== null && typeof value === 'object' && !Array.isArray(value)
-    ? Object.entries(value).flatMap(([key, child]) =>
-        leafEntriesOf(child, [...path, key])
+const repeatedTopLevelKeysOf = (text) => {
+  const keys = topLevelKeysOf(text)
+  return keys.filter((key, index) => keys.indexOf(key) !== index)
+}
+
+/**
+ * Runs one line, as written, through CDP's log pipeline.
+ *
+ * @param {string} text - the line
+ * @returns {string[]} why CDP would not keep the line whole: it is not
+ *   indexed, it is rejected, a field is dropped other than one the formatter
+ *   writes and the service cannot stop, or a top-level key is repeated. Empty
+ *   when CDP keeps the line whole.
+ */
+export const reasonsCdpWouldNotKeepTheLine = (text) => {
+  const fieldsTheFormatterWritesAndTheServiceCannotStop = new Set([
+    'event.dataset'
+  ])
+  const { outcome, errors = [], report } = cdpLogPipeline(text)
+  return [
+    ...(outcome === 'indexed' ? [] : [`not indexed, ${outcome}`]),
+    ...errors.map((error) => `rejected, ${error}`),
+    ...(report?.dropped ?? [])
+      .filter(
+        (path) => !fieldsTheFormatterWritesAndTheServiceCannotStop.has(path)
       )
-    : [[path.join('.'), value]]
-
-const leafTypeOf = (value) => {
-  if (Number.isInteger(value)) {
-    return 'integer'
-  }
-  return Array.isArray(value) ? 'array' : typeof value
+      .map((path) => `dropped ${path}`),
+    ...repeatedTopLevelKeysOf(text).map((key) => `repeated key ${key}`)
+  ]
 }
 
-const offSchemaFieldsOf = (line) =>
-  leafEntriesOf(line)
-    .filter(([path, value]) => CDP_LOG_FIELD_TYPES[path] !== leafTypeOf(value))
-    .map(([path]) => path)
-
-const expectOnCdpSchema = (line) => {
+const expectCdpKeepsLine = (text) => {
   expect
     .soft(
-      offSchemaFieldsOf(line),
-      `fields off CDP's schema on "${line.message}"`
+      reasonsCdpWouldNotKeepTheLine(text),
+      `what CDP would not keep of "${JSON.parse(text).message}"`
     )
     .toEqual([])
 }
 
-const parsedOnCdpSchema = (text) => {
-  const line = JSON.parse(text)
-  expectOnCdpSchema(line)
-  return line
-}
+const recordingStream = (lines) => ({
+  write: (text) => {
+    expectCdpKeepsLine(text)
+    lines.push(JSON.parse(text))
+  }
+})
 
 /**
- * A logger built by the service's logger module that keeps each line it
- * writes, at debug and above, parsed in `entries`, in the order written. A
- * line holding a field CDP's logging schema does not allow, or a value of the
- * wrong type for it, fails the running test.
+ * Keeps, parsed in `lines`, every line written to `destination` in place of
+ * writing it, until the returned spy is restored. A line CDP's log pipeline
+ * would not keep whole fails the running test.
+ *
+ * @param {{ write: (text: string) => void }} destination - the stream whose write is recorded
+ * @param {object[]} lines - receives each parsed line, in the order written
+ * @returns {import('vitest').MockInstance} the spy; `mockRestore()` puts the
+ *   destination back
+ */
+export const recordLogsWrittenTo = (destination, lines) =>
+  vi
+    .spyOn(destination, 'write')
+    .mockImplementation(recordingStream(lines).write)
+
+/**
+ * A logger with the service's own ECS options that keeps each line it writes,
+ * at debug and above, parsed in `entries`, in the order written. A line CDP's
+ * log pipeline does not index, one that loses a field in it other than
+ * `event.dataset`, or one that repeats a top-level key, fails the running
+ * test.
  *
  * @param {object} [options]
  * @param {(line: object) => void} [options.onLine] - called with each parsed
@@ -130,13 +149,15 @@ const parsedOnCdpSchema = (text) => {
  */
 export const recordingLogger = ({ onLine = () => {} } = {}) => {
   const entries = []
-  const logger = createLoggerWriting(
-    (text) => {
-      const line = parsedOnCdpSchema(text)
-      entries.push(line)
-      onLine(line)
-    },
-    { enabled: true, level: 'debug' }
+  const stream = recordingStream(entries)
+  const logger = pino(
+    { ...loggerOptions, enabled: true, level: 'debug' },
+    {
+      write: (text) => {
+        stream.write(text)
+        onLine(entries.at(-1))
+      }
+    }
   )
   return Object.assign(logger, { entries })
 }
@@ -150,20 +171,21 @@ export const ecsLine = ({ level, message, fields = {} }) => ({
 })
 
 /**
- * The warn line written when the backend refuses a request: its message names
- * each of `namedIds` as `<name> <id>`, and its error is a `BackendRequestError`
- * whose fields `error` sets. Any other field, such as `event`, is added as given.
+ * The warn line written when the backend refuses a request: its tenant is
+ * `tenant` as given, and its error is a `BackendRequestError` whose fields
+ * `error` sets. Any other field, such as `event`, is added as given.
  *
  * @param {object} line
- * @param {Record<string, string>} [line.namedIds] the ids the message names
+ * @param {{ id?: string, message?: string }} [line.tenant] the tenant the line writes, omitted when the line has none
  * @param {object} line.error the error fields, such as `message` and `code`
  * @returns {object} the expected line
  */
-export const backendRefusalLine = ({ namedIds = {}, error, ...fields }) =>
+export const backendRefusalLine = ({ tenant, error, ...fields }) =>
   ecsLine({
     level: 'warn',
-    message: messageNaming('Backend refused request', namedIds),
+    message: 'Backend refused request',
     fields: {
+      ...(tenant && { tenant }),
       ...fields,
       error: {
         type: 'BackendRequestError',
@@ -177,8 +199,9 @@ export const backendRefusalLine = ({ namedIds = {}, error, ...fields }) =>
  * Keeps, parsed, every line the module logger and its child loggers write at
  * the configured log level during each test of the enclosing `describe`, in
  * place of the logger's output. Needs `LOG_FORMAT` `ecs`. Puts back the logger's
- * level and output afterwards. A line holding a field CDP's logging schema does
- * not allow, or a value of the wrong type for it, fails the running test.
+ * level and output afterwards. A line CDP's log pipeline does not index, one
+ * that loses a field in it other than `event.dataset`, or one that repeats a
+ * top-level key, fails the running test.
  *
  * @returns {{
  *   lines: () => object[],
@@ -201,21 +224,17 @@ export const recordEcsLogLines = () => {
   const logger = createLogger()
   const lines = []
   let levelBefore
-  let restoreOutput
+  let recording
 
   beforeEach(() => {
     lines.length = 0
     levelBefore = logger.level
     logger.level = config.get('log.level')
-    restoreOutput = writeLogsTo({
-      write: (text) => {
-        lines.push(parsedOnCdpSchema(text))
-      }
-    })
+    recording = recordLogsWrittenTo(logDestination, lines)
   })
 
   afterEach(() => {
-    restoreOutput()
+    recording.mockRestore()
     logger.level = levelBefore
   })
 

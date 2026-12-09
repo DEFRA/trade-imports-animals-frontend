@@ -16,6 +16,8 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
+import { routes as secondSetRoutes } from '../../../test/fixtures/second-set.js'
+import { allRoutes as liveAnimalsRoutes } from './sets/live-animals/journeys/linear/features/index.js'
 import { routeWithSetContext } from './shared/set-context.js'
 
 const APP_DIR = path.dirname(fileURLToPath(import.meta.url))
@@ -242,32 +244,23 @@ describe('no set singletons — every declared route shape is wrapped', () => {
   }
 
   it.each([
-    [
-      'live-animals',
-      './sets/live-animals/journeys/linear/features/index.js',
-      'allRoutes'
-    ],
-    ['the second-set fixture', '../../../test/fixtures/second-set.js', 'routes']
-  ])(
-    'Should wrap every method %s declares',
-    async (_label, module, name) => {
-      const routes = (await import(module))[name]
-      expect(routes.length).toBeGreaterThan(0)
+    ['live-animals', liveAnimalsRoutes],
+    ['the second-set fixture', secondSetRoutes]
+  ])('Should wrap every method %s declares', (_label, routes) => {
+    expect(routes.length).toBeGreaterThan(0)
 
-      for (const route of routes) {
-        const wrapped = routeWithSetContext('any-set', route)
-        for (const [key, method] of declaredMethods(route)) {
-          if (typeof method === 'function') {
-            expect(
-              wrappedValueOf(wrapped, key),
-              `${route.method} ${route.path} leaves ${key} unwrapped`
-            ).not.toBe(method)
-          }
+    for (const route of routes) {
+      const wrapped = routeWithSetContext('any-set', route)
+      for (const [key, method] of declaredMethods(route)) {
+        if (typeof method === 'function') {
+          expect(
+            wrappedValueOf(wrapped, key),
+            `${route.method} ${route.path} leaves ${key} unwrapped`
+          ).not.toBe(method)
         }
       }
-    },
-    30_000
-  )
+    }
+  })
 })
 
 describe('no set singletons — the set base is derived, never spelled out', () => {

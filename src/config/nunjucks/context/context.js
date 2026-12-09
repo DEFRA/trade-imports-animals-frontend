@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 
 import { config } from '../../config.js'
 import { createLogger } from '../../../server/common/helpers/logging/logger.js'
+import { tenantFields } from '../../../server/common/helpers/logging/log-fields.js'
 import {
   dashboardPath,
   inDashboardSection
@@ -25,15 +26,6 @@ const manifestPath = path.join(
 
 let webpackManifest
 
-/**
- * The service-navigation item a request path sits under. Section-wide: any
- * path inside the dashboard's section, a notification's pages included, is
- * `dashboard`.
- *
- * @param {string} [requestPath] - the request path.
- * @returns {string|null} the id of the active navigation item, or null outside a
- * set context or when the path is under none of them.
- */
 export function activeNavigationItem(requestPath = '') {
   if (!hasSetContext()) {
     return null
@@ -52,8 +44,11 @@ async function context(request) {
       webpackManifest = JSON.parse(readFileSync(manifestPath, 'utf-8'))
     } catch (error) {
       logger.error(
-        { err: error },
-        `Webpack ${path.basename(manifestPath)} not found`
+        {
+          err: error,
+          ...tenantFields({ manifestName: path.basename(manifestPath) })
+        },
+        'Webpack manifest not found'
       )
     }
   }
