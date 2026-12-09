@@ -68,76 +68,47 @@ export const submitReadySeed = {
   declaration: 'confirmed'
 }
 
+const withOneLine = (id, row, line) => ({
+  id,
+  answers: { ...submitReadySeed, commodityLines: [lineOf(row, line)] }
+})
+
 export const seedVariants = () => [
   { id: 'base', answers: submitReadySeed },
-  {
-    id: 'horse-line',
-    answers: {
-      ...submitReadySeed,
-      commodityLines: [
-        lineOf(EQUUS_CABALUS_ROW, {
-          numberOfPackages: '2',
-          numberOfAnimalsQuantity: '1',
-          animalIdentifiers: [{ animalIdentifierPassport: 'GB-2026-0001' }]
-        })
-      ]
-    }
-  },
-  {
-    id: 'cat-line',
-    answers: {
-      ...submitReadySeed,
-      commodityLines: [
-        lineOf(FELIS_CATUS_ROW, {
-          numberOfPackages: '1',
-          numberOfAnimalsQuantity: '2',
-          animalIdentifiers: [{ animalIdentifierPassport: 'GB-2026-0002' }]
-        })
-      ]
-    }
-  },
-  {
-    id: 'unidentified-line',
-    answers: {
-      ...submitReadySeed,
-      commodityLines: [
-        lineOf(SERPENTES_ROW, {
-          numberOfAnimalsQuantity: '40',
-          animalIdentifiers: [{ identificationDetails: 'Scar on left flank' }]
-        })
-      ]
-    }
-  },
-  {
-    id: 'flock-line',
-    answers: {
-      ...submitReadySeed,
-      commodityLines: [
-        lineOf(GALLUS_GALLUS_ROW, {
-          numberOfAnimalsQuantity: '500',
-          animalIdentifiers: [{ animalIdentifierFlockId: 'FLOCK-2026-001' }]
-        })
-      ]
-    }
-  },
-  {
-    id: 'ratite-line',
-    answers: {
-      ...submitReadySeed,
-      commodityLines: [
-        lineOf(STRUTHIO_ROW, {
-          numberOfAnimalsQuantity: '3',
-          animalIdentifiers: [
-            {
-              animalIdentifierLegRing: 'GB2026-001234',
-              animalIdentifierMarkClip: 'MARK-001',
-              animalIdentifierUniqueCode: 'ANIMAL-001'
-            }
-          ]
-        })
-      ]
-    }
-  },
+  withOneLine('horse-line', EQUUS_CABALUS_ROW, {
+    numberOfPackages: '2',
+    numberOfAnimalsQuantity: '1',
+    animalIdentifiers: [{ animalIdentifierPassport: 'GB-2026-0001' }]
+  }),
+  withOneLine('cat-line', FELIS_CATUS_ROW, {
+    numberOfPackages: '1',
+    numberOfAnimalsQuantity: '2',
+    animalIdentifiers: [{ animalIdentifierPassport: 'GB-2026-0002' }]
+  }),
+  withOneLine('unidentified-line', SERPENTES_ROW, {
+    numberOfAnimalsQuantity: '40',
+    animalIdentifiers: [{ identificationDetails: 'Scar on left flank' }]
+  }),
+  withOneLine('flock-line', GALLUS_GALLUS_ROW, {
+    numberOfAnimalsQuantity: '500',
+    animalIdentifiers: [
+      {
+        animalIdentifierFlockId: 'FLOCK-2026-001',
+        animalIdentifierClassification: 'LAYING_PULLETS',
+        animalIdentifierHatchingDate: { day: '27', month: '3', year: '2026' }
+      }
+    ]
+  }),
+  withOneLine('ratite-line', STRUTHIO_ROW, {
+    numberOfAnimalsQuantity: '3',
+    animalIdentifiers: [
+      {
+        animalIdentifierLegRing: 'GB2026-001234',
+        animalIdentifierMarkClip: 'MARK-001',
+        animalIdentifierUniqueCode: 'ANIMAL-001'
+      }
+    ]
+  }),
   {
     id: 'with-documents',
     answers: {
