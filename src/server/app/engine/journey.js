@@ -8,12 +8,8 @@ import { currentSetBase, currentSetId } from '../shared/set-context.js'
 import { records, SUBMITTED } from './persistence/records.js'
 import { buildActor } from '../../common/helpers/actor-helpers.js'
 import { carriedFulfilmentsFrom } from '../bridge/carried-answers.js'
-import { errFieldUnlessLogged } from '../../common/helpers/logging/logged-error.js'
 import { journeyLogArguments } from '../../common/helpers/logging/journey-log-arguments.js'
-import {
-  eventFields,
-  tenantFields
-} from '../../common/helpers/logging/log-fields.js'
+import { eventFields } from '../../common/helpers/logging/log-fields.js'
 
 /**
  * Registers the active set's journey cookies on the server, scoped to the
@@ -189,12 +185,10 @@ const logCopyCarryFailed = (
   { sourceJourneyId, copyJourneyId, err }
 ) => {
   request.logger.warn(
-    {
-      ...eventFields({ journeyId: sourceJourneyId }),
-      ...tenantFields({ copyJourneyId }),
-      ...errFieldUnlessLogged(err)
-    },
-    'Copying notification failed to carry its answers — removing the copy'
+    ...journeyLogArguments(
+      { journeyId: sourceJourneyId, copyJourneyId, err },
+      'Copying notification failed to carry its answers — removing the copy'
+    )
   )
 }
 
@@ -203,12 +197,10 @@ const logCopyRemovalFailed = (
   { sourceJourneyId, copyJourneyId, err }
 ) => {
   request.logger.warn(
-    {
-      ...eventFields({ journeyId: copyJourneyId }),
-      ...tenantFields({ sourceJourneyId }),
-      ...errFieldUnlessLogged(err)
-    },
-    'Removing a copy whose carried-answers write failed also failed'
+    ...journeyLogArguments(
+      { journeyId: copyJourneyId, sourceJourneyId, err },
+      'Removing a copy whose carried-answers write failed also failed'
+    )
   )
 }
 
