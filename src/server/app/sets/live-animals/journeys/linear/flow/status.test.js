@@ -68,7 +68,7 @@ const cases = {
     sections: { ...blankSections, 'about-the-consignment': IN_PROGRESS },
     ready: false
   },
-  'a partial single-line journey with identifiers fulfilled with no records': {
+  'a partial single-line journey owing identifiers with no records': {
     answers: {
       countryOfOrigin: 'FR',
       commodityLines: [{ commodityCode: BOS_TAURUS_ROW.commodityCode }]
@@ -77,7 +77,7 @@ const cases = {
       ...blankRows,
       origin: IN_PROGRESS,
       commodities: IN_PROGRESS,
-      animalIdentification: FULFILLED
+      animalIdentification: NOT_STARTED
     },
     sections: { ...blankSections, 'about-the-consignment': IN_PROGRESS },
     ready: false
@@ -97,7 +97,7 @@ const cases = {
       origin: IN_PROGRESS,
       commodities: FULFILLED,
       consignmentDetails: FULFILLED,
-      animalIdentification: FULFILLED
+      animalIdentification: NOT_STARTED
     },
     sections: { ...blankSections, 'about-the-consignment': IN_PROGRESS },
     ready: false
@@ -194,7 +194,7 @@ describe('statusOf — the commodities/identification facet split', () => {
     [
       { commodityLines: [{ commodityCode: BOS_TAURUS_ROW.commodityCode }] },
       IN_PROGRESS,
-      FULFILLED
+      NOT_STARTED
     ],
     [
       {
@@ -206,7 +206,7 @@ describe('statusOf — the commodities/identification facet split', () => {
         ]
       },
       FULFILLED,
-      FULFILLED
+      NOT_STARTED
     ],
     [
       {
@@ -287,14 +287,16 @@ describe('statusOf — the multi-species identifier floor in isolation', () => {
   const facetStatus = (answers) =>
     statusOf([onlyIdentifiers], answers, inScope, evaluateAnswers(answers))
 
-  it('Should fulfil the identifiers facet on one species however many animals it declares', () => {
+  it('Should hold the identifiers facet In progress on one species holding fewer records than the animals it declares', () => {
     expect(facetStatus({ commodityLines: [cowLine('200', [earTag])] })).toBe(
-      FULFILLED
+      IN_PROGRESS
     )
   })
 
-  it('Should fulfil the identifiers facet on one species carrying no identifier at all', () => {
-    expect(facetStatus({ commodityLines: [cowLine('5', [])] })).toBe(FULFILLED)
+  it('Should leave the identifiers facet Not yet started on one species carrying no identifier at all', () => {
+    expect(facetStatus({ commodityLines: [cowLine('5', [])] })).toBe(
+      NOT_STARTED
+    )
   })
 
   it('Should block the identifiers facet while a second identified species carries no record', () => {
@@ -308,14 +310,14 @@ describe('statusOf — the multi-species identifier floor in isolation', () => {
     ).toBe(IN_PROGRESS)
   })
 
-  it('Should fulfil the identifiers facet on one record per identified species', () => {
+  it('Should fulfil the identifiers facet on one record per animal of each identified species', () => {
     expect(
       facetStatus({
         commodityLines: [
-          cowLine('5', [earTag]),
+          cowLine('1', [earTag]),
           {
             ...EQUUS_CABALUS_ROW,
-            numberOfAnimalsQuantity: '4',
+            numberOfAnimalsQuantity: '1',
             animalIdentifiers: [{ horseName: 'Shergar' }]
           }
         ]
@@ -327,7 +329,7 @@ describe('statusOf — the multi-species identifier floor in isolation', () => {
     expect(
       facetStatus({
         commodityLines: [
-          cowLine('5', []),
+          cowLine('1', [earTag]),
           { commodityCode: STRUTHIO_ROW.commodityCode }
         ]
       })

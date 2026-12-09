@@ -63,6 +63,7 @@ import {
   withoutJavaScript
 } from '../../../../../../../../../fit/live-animals-journey.js'
 import { copy as amendCopy } from '../amend/copy/copy.en.js'
+import { copy as commoditiesCopy } from '../commodities/copy/copy.en.js'
 import { copy as importReasonCopy } from '../import-reason/copy/copy.en.js'
 import { copy as dashboardCopy } from '../dashboard/copy/copy.en.js'
 import { copy as hubCopy } from '../hub/copy/copy.en.js'
@@ -313,7 +314,7 @@ test.describe('check-answers feature species blocks', () => {
     await signIn(page)
   })
 
-  test('groups two cattle species under one commodity card and names each one short of an identifier, linking to its block', async ({
+  test('groups two cattle species under one commodity card and names identification details once, linking to its page', async ({
     page
   }) => {
     test.slow()
@@ -331,21 +332,20 @@ test.describe('check-answers feature species blocks', () => {
       page.locator(SPECIES_BLOCK_SELECTOR).getByRole('heading', { level: 4 })
     ).toHaveText([BISON_BISON_HEADING, BOS_TAURUS_HEADING])
 
-    for (const [speciesName, heading] of [
-      ['bos taurus', BOS_TAURUS_HEADING],
-      ['bison bison', BISON_BISON_HEADING]
-    ]) {
-      await page
-        .getByRole('link', {
-          name: copy.errors.species.noIdentifier(speciesName)
-        })
-        .click()
-      await expect(
-        page.locator('[id^="species-block-"]:focus').getByRole('heading', {
-          name: heading
-        })
-      ).toBeVisible()
-    }
+    await expect(
+      errorSummaryLinks(page, copy.errors.cards.animalIdentification, {
+        exact: true
+      })
+    ).toHaveCount(1)
+    await errorSummaryLinks(page, copy.errors.cards.animalIdentification, {
+      exact: true
+    }).click()
+    await expect(
+      page.getByRole('heading', {
+        name: commoditiesCopy.identification.title,
+        exact: true
+      })
+    ).toBeVisible()
   })
 
   test('reads one commodity card per code back, each holding only its own species blocks with the counts entered', async ({

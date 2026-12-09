@@ -51,7 +51,7 @@ import { taskRows } from '../../flow/task-rows.js'
 import { dispatchPages } from '../index.js'
 import { routes } from './controller.js'
 import { buildSections } from './view-model/index.js'
-import { REVIEW_CARDS } from './view-model/incomplete-cards.js'
+import { REVIEW_ENTRIES } from './view-model/incomplete-cards.js'
 import { notApplicableCell } from './view-model/rows/value-text.js'
 import { copy as copyEn } from './copy/copy.en.js'
 import { nunjucksConfig } from '../../../../../../../../config/nunjucks/nunjucks.js'
@@ -68,6 +68,7 @@ import {
   SUS_SCROFA_DOMESTICUS_ROW
 } from '../commodities/search/test-support.js'
 import { petConsignmentSeed } from '../../test-support.js'
+import { cattleLine } from '../../../../test-support.js'
 import {
   CATTLE_CODE,
   GOAT_CODE,
@@ -230,6 +231,10 @@ const CONSIGNOR_ERROR = 'Correct the address details for the consignor'
 const ORIGIN_OF_IMPORT_INCOMPLETE = 'Complete origin of import'
 const ADDRESSES_INCOMPLETE = 'Complete consignment addresses'
 const COMMODITY_DETAILS_INCOMPLETE = 'Complete commodity details'
+const IDENTIFICATION_INCOMPLETE = 'Complete identification details'
+const IDENTIFICATION_PAGE_HREF = hrefEndingWithFromReview(
+  'commodities/identification'
+)
 const WHAT_ARE_YOU_IMPORTING_INCOMPLETE = 'Complete what are you importing?'
 const DOCUMENTS_INCOMPLETE = 'Complete documents'
 const ARRIVAL_DETAILS_INCOMPLETE = 'Complete arrival details'
@@ -346,7 +351,7 @@ const fullSeed = {
   commodityLines: [
     {
       ...BOS_TAURUS_ROW,
-      numberOfAnimalsQuantity: '25',
+      numberOfAnimalsQuantity: '1',
       numberOfPackages: '5',
       animalIdentifiers: [
         {
@@ -843,7 +848,7 @@ describe(`${SUITE} — commodity selection and species blocks`, () => {
       BOS_TAURUS_HEADING
     )
     expect(keysOf(block.rows)).toEqual([NUMBER_OF_ANIMALS_KEY, PACKAGES_KEY])
-    expect(valueOf(block.rows, NUMBER_OF_ANIMALS_KEY)).toBe('25')
+    expect(valueOf(block.rows, NUMBER_OF_ANIMALS_KEY)).toBe('1')
     expect(valueOf(block.rows, PACKAGES_KEY)).toBe('5')
   })
 
@@ -1213,7 +1218,7 @@ describe(`${SUITE} — Permanent address subsection of the Consignment addresses
     expect(htmlOf(entries, 'Domestic Cat 2')).toBe(PET_OWNER_ADDRESS_HTML)
   })
 
-  it('Should list the answered animal alone in the subsection and name both commodity details and consignment addresses as outstanding', async () => {
+  it('Should list the answered animal alone in the subsection and name both identification details and consignment addresses as outstanding', async () => {
     const { card, seed } = await addressesCardForCats([
       {
         animalIdentifierMicrochip: CAT_1_MICROCHIP,
@@ -1229,7 +1234,7 @@ describe(`${SUITE} — Permanent address subsection of the Consignment addresses
     expect(htmlOf(entries, DOMESTIC_CAT_1_LABEL)).toBe(PET_OWNER_ADDRESS_HTML)
     const summary = await summaryFor(seed)
     const errorTexts = summary.errorList.map((entry) => entry.text)
-    expect(errorTexts).toContain(COMMODITY_DETAILS_INCOMPLETE)
+    expect(errorTexts).toContain(IDENTIFICATION_INCOMPLETE)
     expect(errorTexts).toContain(ADDRESSES_INCOMPLETE)
   })
 
@@ -2323,7 +2328,7 @@ describe(`${SUITE} — the unfinished notification`, () => {
   const textsFor = async (seed) =>
     (await summaryFor(seed)).errorList.map((entry) => entry.text)
 
-  const cardById = (sections, id) =>
+  const findCard = (sections, id) =>
     cardsOf(sections).find((card) => card.id === id)
 
   it('Should head a brand-new draft with one entry per unfinished card, in page order', async () => {
@@ -2392,7 +2397,7 @@ describe(`${SUITE} — the unfinished notification`, () => {
   it('Should repeat the message inside the card it names', async () => {
     const sections = await sectionsFor(withoutParty(fullSeed, 'importer'))
 
-    expect(cardById(sections, 'consignmentAddresses').error).toBe(
+    expect(findCard(sections, 'consignmentAddresses').error).toBe(
       ADDRESSES_INCOMPLETE
     )
   })
@@ -2400,8 +2405,8 @@ describe(`${SUITE} — the unfinished notification`, () => {
   it('Should leave a finished card unmarked', async () => {
     const sections = await sectionsFor(withoutParty(fullSeed, 'importer'))
 
-    expect(cardById(sections, 'arrivalDetails').error).toBeNull()
-    expect(cardById(sections, 'arrivalDetails').anchor).toBe('arrival-details')
+    expect(findCard(sections, 'arrivalDetails').error).toBeNull()
+    expect(findCard(sections, 'arrivalDetails').anchor).toBe('arrival-details')
   })
 
   it('Should say nothing is outstanding on a complete notification', async () => {
@@ -2415,7 +2420,7 @@ describe(`${SUITE} — the unfinished notification`, () => {
     )
 
     expect(context.errorSummary).toBeNull()
-    expect(cardById(context.sections, 'consignmentAddresses').error).toBeNull()
+    expect(findCard(context.sections, 'consignmentAddresses').error).toBeNull()
   })
 
   it('Should link commodity details to the section heading when no commodity card stands', async () => {
@@ -2437,7 +2442,7 @@ describe(`${SUITE} — the unfinished notification`, () => {
     const entry = view.context.errorSummary.errorList.find(
       (item) => item.text === WHAT_ARE_YOU_IMPORTING_INCOMPLETE
     )
-    const card = cardById(view.context.sections, 'whatAreYouImporting')
+    const card = findCard(view.context.sections, 'whatAreYouImporting')
 
     expect(entry.href).toBe(`#${card.anchor}`)
     expect(card.error).toBe(WHAT_ARE_YOU_IMPORTING_INCOMPLETE)
@@ -2462,17 +2467,18 @@ describe(`${SUITE} — the unfinished notification`, () => {
     expect(commodityCards.map((card) => card.error)).toEqual([undefined])
   })
 
-  it('Should build a card for every REVIEW_CARDS entry that carries a card id', async () => {
+  it('Should build a card for every REVIEW_ENTRIES entry that carries a card id', async () => {
     const sections = await sectionsFor(fullSeed)
     const builtIds = cardsOf(sections).map((card) => card.id)
-    const cardIds = REVIEW_CARDS.filter(
-      (card) => card.id !== 'commodityDetails'
-    ).map((card) => card.id)
+    const cardlessEntryIds = ['commodityDetails', 'animalIdentification']
+    const cardIds = REVIEW_ENTRIES.filter(
+      (entry) => !cardlessEntryIds.includes(entry.id)
+    ).map((entry) => entry.id)
 
     expect(builtIds).toEqual(expect.arrayContaining(cardIds))
   })
 
-  it('Should anchor every summary entry to an id the page carries', async () => {
+  it('Should anchor every in-page summary entry to an id the page carries and link the identification entry to its page', async () => {
     const seed = {
       commodityLines: [
         { ...BOS_TAURUS_ROW, numberOfAnimalsQuantity: '1' },
@@ -2490,15 +2496,22 @@ describe(`${SUITE} — the unfinished notification`, () => {
         (card.speciesBlocks ?? []).map((block) => block.anchor)
       )
     ]
+    const identificationEntry = summary.errorList.find(
+      (entry) => entry.text === IDENTIFICATION_INCOMPLETE
+    )
+    const inPageEntries = summary.errorList.filter(
+      (entry) => entry.text !== IDENTIFICATION_INCOMPLETE
+    )
 
-    expect(summary.errorList.length).toBeGreaterThan(1)
-    for (const entry of summary.errorList) {
+    expect(inPageEntries.length).toBeGreaterThan(0)
+    for (const entry of inPageEntries) {
       expect(ids, entry.text).toContain(entry.href.slice(1))
     }
+    expect(identificationEntry.href).toMatch(IDENTIFICATION_PAGE_HREF)
   })
 })
 
-describe(`${SUITE} — species still owing a count or an identifier`, () => {
+describe(`${SUITE} — identification details and species still owing a count`, () => {
   setupCheckAnswersEngine()
 
   const twoCattleSpecies = (bosTaurus, bisonBison) => ({
@@ -2508,8 +2521,18 @@ describe(`${SUITE} — species still owing a count or an identifier`, () => {
     ]
   })
 
+  const readyWithCattleLine = (animals, recordCount) => ({
+    ...fullSeed,
+    commodityLines: [cattleLine({ animals, records: recordCount })]
+  })
+
   const summaryLinks = async (seed) =>
     (await summaryFor(seed)).errorList.map(({ text, href }) => [text, href])
+
+  const identificationEntry = {
+    text: IDENTIFICATION_INCOMPLETE,
+    href: expect.stringMatching(IDENTIFICATION_PAGE_HREF)
+  }
 
   it('Should name a species with no count and link it to its block, which carries that anchor and heading', async () => {
     const seed = twoCattleSpecies({ numberOfAnimalsQuantity: '1' }, {})
@@ -2522,31 +2545,54 @@ describe(`${SUITE} — species still owing a count or an identifier`, () => {
     ])
   })
 
-  it('Should name a species with a count and no identifier and link it to its block', async () => {
+  it('Should name identification details once for two species with a count and no identifier, linking to the identification page', async () => {
     const seed = twoCattleSpecies(
       { numberOfAnimalsQuantity: '1' },
       { numberOfAnimalsQuantity: '1' }
     )
-    const sections = await sectionsFor(seed)
-    const bosTaurus = speciesBlockOf(sections, CATTLE_CODE, BOS_TAURUS_HEADING)
-    const bisonBison = speciesBlockOf(
-      sections,
-      CATTLE_CODE,
-      BISON_BISON_HEADING
-    )
+    const { errorList } = await summaryFor(seed)
 
-    expect(await summaryLinks(seed)).toEqual(
-      expect.arrayContaining([
-        [
-          'Enter at least 1 animal identifier for bos taurus',
-          `#${bosTaurus.anchor}`
-        ],
-        [
-          'Enter at least 1 animal identifier for bison bison',
-          `#${bisonBison.anchor}`
-        ]
-      ])
-    )
+    expect(
+      errorList.filter(({ text }) => text === IDENTIFICATION_INCOMPLETE)
+    ).toEqual([identificationEntry])
+  })
+
+  it('Should keep the user on the review naming identification details when a species has a count and no identifier', async () => {
+    const view = await reviewAfterRefusal(readyWithCattleLine('1', 0))
+
+    expect(view.context.errorSummary.titleText).toBe('There is a problem')
+    expect(view.context.errorSummary.errorList).toEqual([identificationEntry])
+  })
+
+  it('Should keep the user on the review naming identification details when a line declares 3 animals and 1 is identified', async () => {
+    const view = await reviewAfterRefusal(readyWithCattleLine('3', 1))
+
+    expect(view.context.errorSummary.errorList).toEqual([identificationEntry])
+  })
+
+  it('Should name identification details and not commodity details when only the identification row is unfinished', async () => {
+    const { errorList } = await summaryFor(readyWithCattleLine('3', 1))
+
+    expect(errorList).toEqual([identificationEntry])
+  })
+
+  it('Should name commodity details, then identification details, then the species count for a single line with no count and no identifier', async () => {
+    const { errorList } = await summaryFor(readyWithCattleLine('', 0))
+
+    expect(errorList.map(({ text }) => text)).toEqual([
+      COMMODITY_DETAILS_INCOMPLETE,
+      IDENTIFICATION_INCOMPLETE,
+      'Enter the number of animals for bos taurus'
+    ])
+    expect(errorList[1].href).toMatch(IDENTIFICATION_PAGE_HREF)
+  })
+
+  it('Should name nothing when every animal on a line has an identifier', async () => {
+    expect(await summaryFor(readyWithCattleLine('3', 3))).toBeNull()
+  })
+
+  it('Should name nothing when a line holds more identified records than the animals it declares', async () => {
+    expect(await summaryFor(readyWithCattleLine('2', 3))).toBeNull()
   })
 
   it('Should show no message inside a named species block', async () => {
@@ -2564,22 +2610,10 @@ describe(`${SUITE} — species still owing a count or an identifier`, () => {
 
     expect(block.textContent).toContain(BOS_TAURUS_HEADING)
     expect(block.querySelectorAll('.govuk-error-message')).toHaveLength(0)
-    expect(block.textContent).not.toContain(
-      copyEn.errors.species.noIdentifier('bos taurus')
-    )
+    expect(block.textContent).not.toContain(IDENTIFICATION_INCOMPLETE)
     expect(block.textContent).not.toContain(
       copyEn.errors.species.noCount('bos taurus')
     )
-  })
-
-  it('Should name no species when a single identified species has a count and no identifier', async () => {
-    const texts = (
-      await summaryLinks({
-        commodityLines: [{ ...BOS_TAURUS_ROW, numberOfAnimalsQuantity: '1' }]
-      })
-    ).map(([text]) => text)
-
-    expect(texts.filter((text) => text.startsWith('Enter '))).toEqual([])
   })
 })
 
@@ -2731,16 +2765,16 @@ describe(`${SUITE} — document scan card errors`, () => {
   })
 })
 
-describe('#REVIEW_CARDS — the cards cover the task rows exactly', () => {
-  it('Should map every task row to exactly one card', () => {
-    const covered = REVIEW_CARDS.flatMap((card) => card.rows)
+describe('#REVIEW_ENTRIES — the entries cover the task rows exactly', () => {
+  it('Should map every task row to exactly one review entry', () => {
+    const covered = REVIEW_ENTRIES.flatMap((entry) => entry.rows)
 
     expect([...covered].sort()).toEqual(taskRows.map((row) => row.id).sort())
   })
 
-  it('Should carry a message for every card', () => {
-    for (const card of REVIEW_CARDS) {
-      expect(typeof copyEn.errors.cards[card.id]).toBe('string')
+  it('Should carry a message for every review entry', () => {
+    for (const entry of REVIEW_ENTRIES) {
+      expect(typeof copyEn.errors.cards[entry.id]).toBe('string')
     }
   })
 })

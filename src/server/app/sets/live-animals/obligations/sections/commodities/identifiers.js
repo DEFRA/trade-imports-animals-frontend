@@ -10,10 +10,14 @@ import {
 import {
   allowListed,
   allowListedPairs,
-  moreThanOne,
   notInUnionOf
 } from '../../../../../model/obligations/helpers/index.js'
-import { commodityCode, commodityLine, speciesLatinName } from './lines.js'
+import {
+  commodityCode,
+  commodityLine,
+  numberOfAnimals,
+  speciesLatinName
+} from './lines.js'
 
 const microchipReason = {
   code: 'obligation.microchip.applicable.becauseMicrochipCommodity',
@@ -77,6 +81,12 @@ const HORSE_NAME_ID = '3c98adb3-c4d5-4ff9-8678-a2394b5b7d84'
 const IDENTIFICATION_DETAILS_ID = '5a1b2c3d-4e5f-4a61-8b72-9c3d4e5f6a71'
 const DESCRIPTION_ID = '5b2c3d4e-5f6a-4b72-8c83-0d4e5f6a7b82'
 
+const lineHasIdentifiers = allowListed(
+  commodityCode,
+  identifiedCommodityCodes,
+  null
+)
+
 export const unitRecord = {
   id: '385d6e7f-8091-4eb5-8234-8ef506172940',
   name: 'animalIdentifiers',
@@ -92,9 +102,12 @@ export const unitRecord = {
       DESCRIPTION_ID
     ],
     errorCode: 'obligation.unitRecord.identifiersRequired',
-    floorAppliesToParent: moreThanOne(
-      allowListed(commodityCode, identifiedCommodityCodes, null)
-    )
+    floorAppliesToParent: lineHasIdentifiers,
+    fulfilmentIndexCountAtLeast: {
+      fieldId: numberOfAnimals.id,
+      errorCode: 'obligation.unitRecord.recordPerAnimalRequired',
+      applyToParent: lineHasIdentifiers
+    }
   }
 }
 

@@ -1,6 +1,6 @@
 import * as state from '../../../../../../engine/index.js'
 import { copyFor } from '../../../../../../shared/copy.js'
-import { anyLineIsShortOfIdentifiedAnimals } from '../commodities/animal-identification/identified-animals.js'
+import { anyAskedIdentifierIsBlank } from '../commodities/animal-identification/identified-animals.js'
 import { copy as en } from './copy/copy.en.js'
 import { copy as cy } from './copy/copy.cy.js'
 
@@ -14,7 +14,7 @@ const certificateItems = (answers, evaluation) => {
 }
 
 const identifierItems = (answers, evaluation) =>
-  anyLineIsShortOfIdentifiedAnimals(answers, evaluation)
+  anyAskedIdentifierIsBlank(answers, evaluation)
     ? [copy.outstanding.completeIdentifiers]
     : []
 

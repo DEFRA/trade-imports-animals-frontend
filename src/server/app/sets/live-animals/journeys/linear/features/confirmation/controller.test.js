@@ -29,14 +29,12 @@ import { dispatchPages } from '../index.js'
 import { declarationPage } from '../declaration/page.js'
 
 import {
-  BOS_TAURUS_ROW,
   GALLUS_GALLUS_ROW,
-  SUS_SCROFA_DOMESTICUS_ROW,
   lineOf
 } from '../commodities/search/test-support.js'
-import { blankValuesFor } from '../commodities/animal-identification/identifier/fields.js'
 import {
   cattleLine,
+  fullyIdentifiedCattleRecord,
   seedFromFranceWithCattle,
   seedFromFranceWithOneEarTaggedCattle,
   withOriginSaved
@@ -106,73 +104,43 @@ describe('GET /confirmation', () => {
     expect(view.context.outstandingItems).toEqual([])
   })
 
-  it('Should list the identifier item after the certificate item when a line holds fewer identified animals than it declares', async () => {
-    const { view } = await submittedView(
-      seedFromFranceWithCattle({ animals: 2, earTags: 1 })
-    )
-
-    expect(view.context.outstandingItems).toEqual([
-      copy.outstanding.documents,
-      copy.outstanding.completeIdentifiers
-    ])
-  })
-
-  it('Should list the identifier item when a line declaring 2 animals holds one identified record and one blank record', async () => {
-    const { view } = await submittedView(
-      withOriginSaved({
-        commodityLines: [
-          lineOf(BOS_TAURUS_ROW, {
-            numberOfAnimalsQuantity: '2',
-            animalIdentifiers: [
-              { animalIdentifierEarTag: 'UK1' },
-              blankValuesFor(
-                BOS_TAURUS_ROW.commodityCode,
-                BOS_TAURUS_ROW.speciesLatinName
-              )
-            ]
-          })
-        ]
-      })
-    )
-
-    expect(view.context.outstandingItems).toEqual([
-      copy.outstanding.documents,
-      copy.outstanding.completeIdentifiers
-    ])
-  })
-
-  it('Should list the identifier item when a single-animal line has no identifier saved', async () => {
-    const { view } = await submittedView(
-      seedFromFranceWithCattle({ animals: 1, earTags: 0 })
-    )
-
-    expect(view.context.outstandingItems).toEqual([
-      copy.outstanding.documents,
-      copy.outstanding.completeIdentifiers
-    ])
-  })
-
-  it('Should list the identifier item when only a later line is short of identified animals', async () => {
-    const { view } = await submittedView(
-      withOriginSaved({
-        commodityLines: [
-          cattleLine({ animals: 1, earTags: 1 }),
-          lineOf(SUS_SCROFA_DOMESTICUS_ROW, {
-            numberOfAnimalsQuantity: '3',
-            animalIdentifiers: [{ animalIdentifierEarTag: 'UK9' }]
-          })
-        ]
-      })
-    )
-
-    expect(view.context.outstandingItems).toEqual([
-      copy.outstanding.documents,
-      copy.outstanding.completeIdentifiers
-    ])
-  })
-
-  it('Should list only the certificate item when every declared animal is identified', async () => {
+  it('Should list the identifier item after the certificate item when a cattle animal has an ear tag and no passport or tattoo', async () => {
     const { view } = await submittedView(seedFromFranceWithOneEarTaggedCattle())
+
+    expect(view.context.outstandingItems).toEqual([
+      copy.outstanding.documents,
+      copy.outstanding.completeIdentifiers
+    ])
+  })
+
+  it('Should list the identifier item when the first line is fully identified and a later line has an ear tag and no passport or tattoo', async () => {
+    const { view } = await submittedView(
+      withOriginSaved({
+        commodityLines: [
+          cattleLine({
+            animals: 1,
+            records: 1,
+            recordOf: fullyIdentifiedCattleRecord
+          }),
+          cattleLine({ animals: 1, records: 1 })
+        ]
+      })
+    )
+
+    expect(view.context.outstandingItems).toEqual([
+      copy.outstanding.documents,
+      copy.outstanding.completeIdentifiers
+    ])
+  })
+
+  it('Should list only the certificate item when every identifier asked of every animal is filled', async () => {
+    const { view } = await submittedView(
+      seedFromFranceWithCattle({
+        animals: 2,
+        records: 2,
+        recordOf: fullyIdentifiedCattleRecord
+      })
+    )
 
     expect(view.context.outstandingItems).toEqual([copy.outstanding.documents])
   })
@@ -189,9 +157,9 @@ describe('GET /confirmation', () => {
     expect(view.context.outstandingItems).toEqual([copy.outstanding.documents])
   })
 
-  it('Should list only the identifier item when an ITAHC has been uploaded and a line is short of identified animals', async () => {
+  it('Should list only the identifier item when an ITAHC has been uploaded and an identifier asked of an animal is blank', async () => {
     const { view } = await submittedView({
-      ...seedFromFranceWithCattle({ animals: 2, earTags: 0 }),
+      ...seedFromFranceWithOneEarTaggedCattle(),
       ...itahcAnswers()
     })
 

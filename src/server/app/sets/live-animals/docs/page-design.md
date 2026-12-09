@@ -134,11 +134,13 @@ code comments. Commodity rules are in [Set-owned services](services.md).
   every blank cell, required or not, has no visible text and no flag, and
   "Missing" is announced only to a screen reader. The card's red left border
   and "Complete ..." line are the only visible marking.
-- Every task row belongs to exactly one card, so "no unfinished card" and
+- Every task row belongs to exactly one summary entry, including the
+  identification entry, which has no card on the page, so the entries and
   `readyForCheckYourAnswers` give the same verdict.
 - Commodity cards carry no card id, so the error summary names commodity details
-  without marking a card, and names each short species and links to its own
-  block, which shows no message.
+  without marking a card. Unfinished identification is one entry linking to the
+  Identification details page, and a species short of a count is named and
+  linked to its own block, which shows no message.
 - The documents section always shows, because documents are part of the
   notification even when none are uploaded. Each uploaded document has its own
   card titled "Document n", with rows Document reference, Document type, Date
@@ -173,7 +175,8 @@ code comments. Commodity rules are in [Set-owned services](services.md).
 - The main-import-reason card carries the exit answers, and its one Change
   link reaches the page that collects them.
 - A summary entry for a card that is out of scope is absent, so every entry
-  links to an anchor the page carries.
+  links to an anchor the page carries, except the identification entry, which
+  links to the Identification details page.
 - Each card's Change link ends, for screen readers, with the card's title in
   lower-case words.
 - The review's form ends with one button group, and no heading or sentence
@@ -190,9 +193,8 @@ code comments. Commodity rules are in [Set-owned services](services.md).
 - Documents are not required to submit. The page lists the ITAHC as still owed
   unless an ITAHC is among the journey's documents, whatever its scan state.
 - After the ITAHC item, the page lists "complete the animal identifier
-  information in the notification" when a line whose species asks for
-  identifiers holds fewer identified animals than it declares. One filled
-  identifier identifies an animal.
+  information in the notification" when an identifier asked of an animal on a
+  line whose species asks for identifiers is blank.
 - The help links to HMRC open in a new tab. Their visible text is unchanged
   and a visually hidden "(opens in a new tab)" tells screen reader users.
 - The customs link goes to HMRC's customs, international trade and excise

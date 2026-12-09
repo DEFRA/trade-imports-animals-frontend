@@ -4,22 +4,19 @@ import { linesOf } from '../lines.js'
 import { scopedFields } from './identifier/fields.js'
 import { unitsForCommodityLine } from './units-for-commodity-line.js'
 
-const countOfIdentifiedAnimals = (answers, evaluation, { entry, index }) => {
-  const identifierIds = scopedFields(
+const lineHasBlankAskedIdentifier = (answers, evaluation, { entry, index }) => {
+  const askedIds = scopedFields(
     entry.commodityCode,
     entry.speciesLatinName
   ).map(({ id }) => id)
-  return unitsForCommodityLine(answers, evaluation, index).filter((unit) =>
-    identifierIds.some((id) => !isBlank(unit[id]))
-  ).length
+  return unitsForCommodityLine(answers, evaluation, index).some((unit) =>
+    askedIds.some((id) => isBlank(unit[id]))
+  )
 }
 
-const isShortOfIdentifiedAnimals = (answers, evaluation, line) =>
-  identifiedCommodityCodes().includes(line.entry.commodityCode) &&
-  countOfIdentifiedAnimals(answers, evaluation, line) <
-    Number(line.entry.numberOfAnimalsQuantity)
-
-export const anyLineIsShortOfIdentifiedAnimals = (answers, evaluation) =>
-  linesOf(answers, evaluation).some((line) =>
-    isShortOfIdentifiedAnimals(answers, evaluation, line)
-  )
+export const anyAskedIdentifierIsBlank = (answers, evaluation) =>
+  linesOf(answers, evaluation)
+    .filter(({ entry }) =>
+      identifiedCommodityCodes().includes(entry.commodityCode)
+    )
+    .some((line) => lineHasBlankAskedIdentifier(answers, evaluation, line))

@@ -8,6 +8,7 @@ import {
 } from '../../../../../../engine/test-support.js'
 import { dispatchPages } from '../index.js'
 import {
+  seedFromFranceWithCattle,
   seedFromFranceWithCommodityLineOfAnimals,
   seedFromFranceWithOneEarTaggedCattle,
   withOriginSaved
@@ -89,6 +90,27 @@ describe('#handler — stored-answer validity demotes the hub tag', () => {
       )
     ).toBe(TO_DO)
   })
+
+  it.each([
+    [TO_DO, 3, 1],
+    [TO_DO, 3, 0],
+    [COMPLETE, 3, 3],
+    [COMPLETE, 2, 3]
+  ])(
+    'Should read Identification details %s for a cattle line declaring %s animals with an ear-tagged record count of %s',
+    async (expected, animals, records) => {
+      const result = await driveHandler(getHandler, {
+        seed: seedFromFranceWithCattle({ animals, records })
+      })
+
+      expect(
+        rowByTitle(
+          result.view.context.groups,
+          copy.rows.animalIdentification.title
+        ).status.tag.text
+      ).toBe(expected)
+    }
+  )
 })
 
 describe('#handler — the packages total follows whether any commodity line answers it', () => {

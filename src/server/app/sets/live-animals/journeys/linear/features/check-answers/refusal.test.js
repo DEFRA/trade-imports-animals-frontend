@@ -8,11 +8,14 @@ import { configureSession } from '../../../../../../engine/persistence/session.j
 import { records as recordsStub } from '../../../../../../services/persistence/records/stub/index.js'
 import { session as sessionStub } from '../../../../../../services/persistence/session/stub.js'
 import { configureReadyForCheckYourAnswers } from '../../../../../../engine/read.js'
+import { readyForCheckYourAnswers } from '../../../../../../flow/section-status.js'
 import {
+  completeNotification,
   expectOneRefusalLogged,
   journeyRequest,
   stubH
 } from '../../../../../../engine/test-support.js'
+import { cattleLine } from '../../../../test-support.js'
 import { dispatchPages } from '../index.js'
 import { AMEND, DRAFT } from '../../../../../../engine/index.js'
 import { copy as documentsEn } from '../documents/copy/copy.en.js'
@@ -212,6 +215,49 @@ describe('#isReviewRefused', () => {
 
     expect(refused).toBe(false)
     expect(logger.entries).toEqual([])
+  })
+
+  describe('with the live readiness rule', () => {
+    beforeEach(() => {
+      configureReadyForCheckYourAnswers(SET_ID, readyForCheckYourAnswers)
+    })
+
+    const completeDraftWithCattleLine = ({ animals, records }) => {
+      const answers = completeNotification()
+      return {
+        ...answers,
+        consignor: VALID_COPY,
+        consignee: VALID_COPY,
+        importer: VALID_COPY,
+        placeOfOrigin: VALID_COPY,
+        placeOfDestination: VALID_COPY,
+        commodityLines: [cattleLine({ animals, records })]
+      }
+    }
+
+    it('Should refuse a draft whose line declares 3 animals and has 1 identified', async () => {
+      const journey = await seedAnd(
+        completeDraftWithCattleLine({ animals: 3, records: 1 })
+      )
+
+      expect(await askRefused(journey.journeyId)).toBe(true)
+    })
+
+    it('Should not refuse a draft whose line declares 3 animals and has 3 identified', async () => {
+      const journey = await seedAnd(
+        completeDraftWithCattleLine({ animals: 3, records: 3 })
+      )
+
+      expect(await askRefused(journey.journeyId)).toBe(false)
+    })
+
+    it('Should not refuse a draft whose line declares 2 animals and holds 3 identified records', async () => {
+      const journey = await seedAnd(
+        completeDraftWithCattleLine({ animals: 2, records: 3 })
+      )
+
+      expect(await askRefused(journey.journeyId)).toBe(false)
+    })
   })
 })
 

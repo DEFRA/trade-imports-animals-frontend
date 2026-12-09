@@ -29,6 +29,7 @@ import {
   STRUTHIO_ROW
 } from '../features/commodities/search/test-support.js'
 import { petConsignmentSeed } from '../test-support.js'
+import { cattleLine, withOriginSaved } from '../../../test-support.js'
 
 const happyPath = completeNotification()
 
@@ -242,7 +243,7 @@ describe('#rowStatus — the commodities/details/identification facet split of c
     expect(statusIn('consignmentDetails', answers)).toBe(IN_PROGRESS)
   })
 
-  it('Should complete the commodities and details rows on line data alone, owing no identifier on a single species', () => {
+  it('Should complete the commodities and details rows on line data alone and leave the identification row Not yet started on a single species with no record', () => {
     const answers = {
       commodityLines: [
         {
@@ -254,8 +255,22 @@ describe('#rowStatus — the commodities/details/identification facet split of c
     }
     expect(statusIn('commodities', answers)).toBe(FULFILLED)
     expect(statusIn('consignmentDetails', answers)).toBe(FULFILLED)
-    expect(statusIn('animalIdentification', answers)).toBe(FULFILLED)
+    expect(statusIn('animalIdentification', answers)).toBe(NOT_STARTED)
   })
+
+  it.each([
+    [IN_PROGRESS, 3, 1],
+    [FULFILLED, 3, 3],
+    [FULFILLED, 2, 3]
+  ])(
+    'Should read the identification row %s for a cattle line declaring %s animals with a record count of %s',
+    (expected, animals, records) => {
+      const answers = withOriginSaved({
+        commodityLines: [cattleLine({ animals, records })]
+      })
+      expect(statusIn('animalIdentification', answers)).toBe(expected)
+    }
+  )
 
   it('Should leave the identification row Not yet started while a second species owes its first identifier', () => {
     const answers = {
@@ -519,7 +534,7 @@ describe('submit-readiness equivalence — the row roll-up and the section roll-
   const horseLine = {
     ...EQUUS_CABALUS_ROW,
     numberOfPackages: '3',
-    numberOfAnimalsQuantity: '4'
+    numberOfAnimalsQuantity: '1'
   }
 
   const transitExit = {
@@ -558,25 +573,26 @@ describe('submit-readiness equivalence — the row roll-up and the section roll-
       ...happyPath,
       transitedCountries: []
     },
-    'the happy path without identifiers on its single species': {
-      ...happyPath,
-      commodityLines: [
-        { ...happyPath.commodityLines[0], animalIdentifiers: [] }
-      ]
-    },
-    'the happy path declaring more animals than it identifies': {
-      ...happyPath,
-      commodityLines: [
-        { ...happyPath.commodityLines[0], numberOfAnimalsQuantity: '2' }
-      ]
-    },
     'two identified species carrying one identifier each': {
       ...happyPath,
       commodityLines: [
         ...happyPath.commodityLines,
         { ...horseLine, animalIdentifiers: [{ horseName: 'Shergar' }] }
       ]
-    }
+    },
+    'the happy path holding more identified records than the animals it declares':
+      {
+        ...happyPath,
+        commodityLines: [
+          {
+            ...happyPath.commodityLines[0],
+            animalIdentifiers: [
+              ...happyPath.commodityLines[0].animalIdentifiers,
+              { animalIdentifierEarTag: 'UK2' }
+            ]
+          }
+        ]
+      }
   }
 
   const notSubmittable = {
@@ -630,6 +646,18 @@ describe('submit-readiness equivalence — the row roll-up and the section roll-
       documents: [{ accompanyingDocumentType: 'ITAHC' }]
     },
     'the happy path without an importer': { ...happyPath, importer: null },
+    'the happy path without identifiers on its single species': {
+      ...happyPath,
+      commodityLines: [
+        { ...happyPath.commodityLines[0], animalIdentifiers: [] }
+      ]
+    },
+    'the happy path declaring more animals than it identifies': {
+      ...happyPath,
+      commodityLines: [
+        { ...happyPath.commodityLines[0], numberOfAnimalsQuantity: '2' }
+      ]
+    },
     'a second identified species carrying no identifier': {
       ...happyPath,
       commodityLines: [...happyPath.commodityLines, horseLine]
