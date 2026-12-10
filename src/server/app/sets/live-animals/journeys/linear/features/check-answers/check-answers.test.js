@@ -1094,7 +1094,7 @@ describe(`${SUITE} — species identification details`, () => {
     ])
   })
 
-  it("Should head a cattle line's identification details table from the identifiers cattle are asked for, leaving out a stored value the commodity no longer asks for", async () => {
+  it("Should head a cattle line's identification details table with its passport and ear tag alone, while its animals hold a saved tattoo", async () => {
     const card = cardByTitle(
       await sectionsFor({
         ...fullSeed,

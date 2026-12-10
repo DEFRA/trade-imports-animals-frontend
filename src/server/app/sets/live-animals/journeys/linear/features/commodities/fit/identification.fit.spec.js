@@ -284,6 +284,8 @@ test.describe('animal identification', () => {
     await expect(page.locator('#animalIdentifierTattoo-1')).toHaveCount(0)
     await expect(page.locator('#animalIdentifierMicrochip-1')).toHaveCount(0)
     await expect(page.locator(EAR_TAG_FIELD)).toHaveCount(0)
+    await expect(page.locator('#description-1')).toHaveCount(0)
+    await expect(page.locator('#identificationDetails-1')).toHaveCount(0)
     await expect(page.locator('#animalIdentifierMicrochip-2')).toBeVisible()
     await expect(page.locator('#description-2')).toBeVisible()
     await expect(page.locator('#identificationDetails-2')).toBeVisible()
@@ -695,6 +697,14 @@ test.describe('animal identification hatching date', () => {
     await expect(hatchingDate).toHaveAccessibleDescription(
       copy.identification.hatchingDateHint
     )
+    for (const field of [
+      'animalIdentifierFlockId',
+      'animalIdentifierClassification',
+      'description',
+      'identificationDetails'
+    ]) {
+      await expect(page.locator(`#${field}-0`)).toHaveAccessibleDescription('')
+    }
 
     await hatchingDate.fill('31/2/2026')
     await saveAndContinue(page).click()

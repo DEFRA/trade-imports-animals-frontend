@@ -42,6 +42,7 @@ import {
   BOS_TAURUS,
   BOS_TAURUS_ROW,
   CAPRA_HIRCUS,
+  DOMESTIC_RABBITS_CODE,
   EQUUS_ASINUS,
   EQUUS_CABALUS,
   EQUUS_CABALUS_ROW,
@@ -52,6 +53,7 @@ import {
   MUSTELA_PUTORIUS_FURO,
   OSTRICHES_CODE,
   OVIS_ARIES,
+  PIGEONS_CODE,
   POULTRY_DAY_OLD_CHICKS_CODE,
   REPTILES_CODE,
   STRUTHIO,
@@ -1115,6 +1117,23 @@ describe(`${SUITE} — identifier render matrix — model metadata per commodity
       speciesLatinName: 'Testudines',
       fieldIds: FREE_TEXT_FIELDS_0,
       columnHeadings: FREE_TEXT_COLUMN_HEADINGS
+    },
+    {
+      commodityCode: DOMESTIC_RABBITS_CODE,
+      speciesLatinName: 'Oryctolagus cuniculus',
+      fieldIds: [MICROCHIP_FIELD_0],
+      columnHeadings: ['Animal', MICROCHIP_LABEL]
+    },
+    {
+      commodityCode: PIGEONS_CODE,
+      speciesLatinName: 'Columba spp.',
+      fieldIds: [CLASSIFICATION_FIELD_0, ...FREE_TEXT_FIELDS_0],
+      columnHeadings: [
+        'Animal',
+        CLASSIFICATION_LABEL,
+        'Description',
+        IDENTIFICATION_DETAILS_LABEL
+      ]
     },
     {
       commodityCode: POULTRY_DAY_OLD_CHICKS_CODE,

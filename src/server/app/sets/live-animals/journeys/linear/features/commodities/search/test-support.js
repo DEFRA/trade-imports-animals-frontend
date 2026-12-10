@@ -26,6 +26,8 @@ export const OSTRICHES_CODE = '01063300'
 export const REPTILES_CODE = '01062000'
 export const GAME_BIRDS_CODE = '01063980'
 export const POULTRY_DAY_OLD_CHICKS_CODE = '01051111'
+export const DOMESTIC_RABBITS_CODE = '01061410'
+export const PIGEONS_CODE = '01063910'
 export const CATTLE_HEADING = `Cattle (${CATTLE_CODE})`
 
 export const BISON_BISON_ROW = {
