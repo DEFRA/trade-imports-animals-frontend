@@ -76,8 +76,7 @@ const commodityTotalsOf = (answers, evaluation) => {
   const lines = linesOf(answers, evaluation)
   return {
     animals: groupedTotalOfLines(lines, 'numberOfAnimalsQuantity') ?? 0,
-    packages:
-      lines.length === 0 ? 0 : groupedTotalOfLines(lines, 'numberOfPackages')
+    packages: groupedTotalOfLines(lines, 'numberOfPackages') ?? 0
   }
 }
 
