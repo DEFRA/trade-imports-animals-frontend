@@ -10,7 +10,7 @@ import { copy as en } from '../../copy/copy.en.js'
 import { copy as cy } from '../../copy/copy.cy.js'
 import { changeAction, editableActions } from '../rows/change-link.js'
 import { row } from '../rows/summary-row.js'
-import { dateText } from '../rows/value-text.js'
+import { dayMonthYearText } from '../../../date-text.js'
 import { toArray } from '../../../../../../../../lib/to-array.js'
 
 const copy = copyFor({ en, cy })
@@ -79,7 +79,7 @@ export const arrivalDetailsCard = async ({
       copy.rows.portOfEntry,
       (await ports.label(answers.portOfEntry)) ?? answers.portOfEntry
     ),
-    row(copy.rows.arrivalDate, dateText(answers.arrivalDateAtPort)),
+    row(copy.rows.arrivalDate, dayMonthYearText(answers.arrivalDateAtPort)),
     row(
       copy.rows.meansOfTransport,
       meansOfTransportLabel(answers.meansOfTransport)

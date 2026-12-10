@@ -19,10 +19,8 @@ export const valueText = (value) => {
   return value
 }
 
-/** The "Not applicable" cell, marked `empty: true`. */
 export const notApplicableCell = () => ({ text: NOT_APPLICABLE, empty: true })
 
-/** A cell with no visible text and a visually hidden "Missing". */
 export const missingCell = () => ({
   html: `<span class="govuk-visually-hidden">${escapeHtml(copy.missing)}</span>`
 })

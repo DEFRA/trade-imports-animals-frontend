@@ -19,11 +19,11 @@ const entry = {
   accompanyingDocumentReference: REFERENCE
 }
 
-const REQUEST = { request: { query: {} } }
+const REQUEST = { query: {} }
 
 const actionsCellFor = (scanStatus) =>
   actionsCell({
-    ...REQUEST,
+    request: REQUEST,
     entry,
     index: 0,
     scanStatus,
@@ -48,7 +48,7 @@ describe('#actionsCell', () => {
     const remove = removeLinkOf(actionsCellFor(SCAN_STATUS.PENDING))
 
     expect(remove.getAttribute('href')).toBe(
-      deleteDocumentHref(REQUEST.request, JOURNEY_ID, UPLOAD_ID)
+      deleteDocumentHref(REQUEST, JOURNEY_ID, UPLOAD_ID)
     )
   })
 

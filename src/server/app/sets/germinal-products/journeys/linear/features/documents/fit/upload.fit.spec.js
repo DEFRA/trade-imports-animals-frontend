@@ -14,8 +14,10 @@ import {
   followErrorLinkToField,
   journeyIdFromPage,
   openDocuments,
-  openOverview,
+  openDocumentsFromOverview,
   openReview,
+  removeDocument,
+  removeLinkIn,
   saveAndContinue,
   saveAndReturnToHub,
   setUploadFile,
@@ -61,12 +63,6 @@ const viewFileLink = (row, documentNumber) =>
     name: `${copy.viewFile} ${copy.viewFileHidden(documentNumber)}`
   })
 
-const removeButton = (row, documentNumber) =>
-  row.getByRole('button', {
-    name: `${copy.remove} ${copy.removeHidden(documentNumber)}`,
-    exact: true
-  })
-
 const fillDetails = async (page, entry = document) => {
   const issued = entry.accompanyingDocumentDateOfIssue
   await page
@@ -103,12 +99,6 @@ const addDocumentsToCapacity = async (page) => {
       documentNamed(`ITAHC-CAPACITY-${number}`, `itahc-capacity-${number}.pdf`)
     )
   }
-}
-
-const reopenDocumentsFromOverview = async (page) => {
-  await openOverview(page)
-  await page.getByRole('link', { name: hubCopy.rows.documents.title }).click()
-  await expectDocumentsOpen(page)
 }
 
 const refuseEmptyAdd = async (page) => {
@@ -510,7 +500,9 @@ test.describe('germinal upload documents added-documents table', () => {
     await expect(row).toContainText(copy.types.COMMERCIAL_INVOICE)
     const actionsCell = row.getByRole('cell').last()
     await expect(viewFileLink(actionsCell, 1)).toBeVisible()
-    await expect(removeButton(actionsCell, 1)).toBeVisible()
+    await expect(
+      removeLinkIn(actionsCell, document.accompanyingDocumentReference)
+    ).toBeVisible()
   })
 
   test('removes the only document, leaving it unlisted and the File upload card with no table', async ({
@@ -521,7 +513,7 @@ test.describe('germinal upload documents added-documents table', () => {
     const row = documentRowFor(page, document.accompanyingDocumentReference)
     await expect(row).toBeVisible()
 
-    await removeButton(row, 1).click()
+    await removeDocument(page, document.accompanyingDocumentReference)
 
     await expect(row).toHaveCount(0)
     await expectNoDocumentsAdded(page)
@@ -543,7 +535,7 @@ test.describe('germinal upload documents save buttons', () => {
     await saveAndContinue(page).click()
     await expectAddressesOpen(page)
 
-    await reopenDocumentsFromOverview(page)
+    await openDocumentsFromOverview(page)
     await expect(
       documentRowFor(page, document.accompanyingDocumentReference)
     ).toHaveCount(1)
@@ -587,7 +579,7 @@ test.describe('germinal upload documents save buttons', () => {
     await expect(page.getByLabel(copy.reference.label)).toHaveValue(
       document.accompanyingDocumentReference
     )
-    await reopenDocumentsFromOverview(page)
+    await openDocumentsFromOverview(page)
     await expectNoDocumentsAdded(page)
   })
 })
@@ -617,7 +609,7 @@ test.describe('germinal upload documents back link', () => {
     page
   }) => {
     await openDocuments(page)
-    await reopenDocumentsFromOverview(page)
+    await openDocumentsFromOverview(page)
     await refuseEmptyAdd(page)
 
     await backLink(page).click()

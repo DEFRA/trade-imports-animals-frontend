@@ -23,7 +23,12 @@ import { buildDispatch } from '../../../../../../flow/dispatch.js'
 import { hubPath, pagePath } from '../../../../../../shared/paths.js'
 import { addressesPage } from '../addresses/page.js'
 import { documentsPage } from './page.js'
-import { SURFACES, withTrail } from '../../../../../../shared/kit.js'
+import {
+  STALE_SAVE_LOG_MESSAGE,
+  SURFACES,
+  withTrail
+} from '../../../../../../shared/kit.js'
+import { messageNaming } from '../../../../../../../common/helpers/logging/message-naming.js'
 import { store } from '../../../../../../engine/store.js'
 import { registerJourneyCookie } from '../../../../../../engine/journey.js'
 import { configureRecords } from '../../../../../../engine/persistence/records.js'
@@ -68,6 +73,8 @@ import { UPLOAD_SCANNING } from '../../../../../../services/cdp-uploader/upload-
 import { dispatchPages } from '../index.js'
 
 import * as documents from './controller.js'
+import * as deleteDocument from './delete/controller.js'
+import { deleteDocumentHref } from './contracts/delete-document-path.js'
 import { ADD_DOCUMENT_ANCHOR } from './contracts/add-document-anchor.js'
 import { itSendsBackToWhereTheTraderCameFrom } from '../../../../../../engine/back-link-test-support.js'
 import { transportersPage } from '../transport/page.js'
@@ -77,7 +84,9 @@ import {
   messageForAnyCorrelationId,
   documentsLine,
   documentsLineFields,
-  ANY_CORRELATION_ID
+  ANY_CORRELATION_ID,
+  removeDocumentPayload,
+  storedDocument
 } from './test-support.js'
 import { copy } from './copy/copy.en.js'
 import { MAX_DOCUMENTS } from './contracts/max-documents.js'
@@ -93,13 +102,24 @@ import {
 
 useGerminalProductsSet()
 
+const knownCookie = (journeyIds) =>
+  `${knownJourneysCookie()}=${Buffer.from(JSON.stringify(journeyIds)).toString(
+    'base64'
+  )}`
+
 const serverWithDocumentRoutes = async ({
   cookies = false,
-  crumb = false
+  crumb = false,
+  withDeletePage = false
 } = {}) => {
   const server = Hapi.server()
   registerTestRequestLogger(server)
   registerTestSessionAuth(server)
+  if (withDeletePage) {
+    server.decorate('toolkit', 'view', function (view) {
+      return this.response(view)
+    })
+  }
   if (cookies) {
     registerJourneyCookie(server)
   }
@@ -109,7 +129,12 @@ const serverWithDocumentRoutes = async ({
   await server.register(
     {
       name: 'documents-under-test',
-      register: (inner) => inner.route(documents.routes)
+      register: (inner) =>
+        inner.route(
+          withDeletePage
+            ? [...documents.routes, ...deleteDocument.routes]
+            : documents.routes
+        )
     },
     { routes: { prefix: SET_BASE } }
   )
@@ -136,7 +161,6 @@ const fileRoute = documents.routes.find((route) => route.path.endsWith('/file'))
 
 const PDF_FILENAME = 'itahc-certificate.pdf'
 
-const DOCUMENTS_SLUG = 'accompanying-documents'
 const UNHELD_UPLOAD_ID = 'somebody-elses-upload-id'
 const DATE_OF_ISSUE_TEXT = '12/12/2025'
 const TAG_SCANNING = 'Scanning for virus'
@@ -181,14 +205,6 @@ const validDocument = {
   accompanyingDocumentType: 'ITAHC',
   accompanyingDocumentDateOfIssue: DATE_OF_ISSUE_TEXT
 }
-
-const storedDocument = (overrides = {}) => ({
-  accompanyingDocumentType: 'VETERINARY_HEALTH_CERTIFICATE',
-  accompanyingDocumentAttachmentType: 'PDF',
-  accompanyingDocumentReference: 'GBHC1234567890',
-  accompanyingDocumentDateOfIssue: { day: '12', month: '12', year: '2025' },
-  ...overrides
-})
 
 const documentsAtCapacity = () => ({
   documents: Array.from({ length: MAX_DOCUMENTS }, () => storedDocument())
@@ -284,18 +300,27 @@ const SAVE_AND_CONTINUE_LABEL = 'Save and continue'
 const SAVE_AND_RETURN_TO_OVERVIEW = { action: 'continue', exit: 'hub' }
 const SAVE_AND_RETURN_TO_OVERVIEW_LABEL = 'Save and return to overview'
 
+const UPLOAD_REGISTRATION_JOURNEY_ID = 'journey-1'
+
 let nextUploadSession = 0
 const registeredUpload = async (filename) => {
   nextUploadSession += 1
   const uploadId = randomUUID()
   await documentUploads.register({
-    journeyId: 'journey-1',
+    journeyId: UPLOAD_REGISTRATION_JOURNEY_ID,
     uploadId,
     correlationId: `correlation-${nextUploadSession}`
   })
   await documentUploads.scanStatus({ uploadId, filename })
   return uploadId
 }
+
+const registeredUploadIds = async () =>
+  (
+    await documentUploads.listByNotification({
+      journeyId: UPLOAD_REGISTRATION_JOURNEY_ID
+    })
+  ).map((held) => held.uploadId)
 
 const uncappedRouteMaxBytes = async () => {
   const server = Hapi.server()
@@ -1094,9 +1119,10 @@ describe('germinal documents — saving a document the service has taken on', ()
 describe('germinal documents — listing, scanning and removing', () => {
   useStubbedJourney(SET_ID, dispatchPages)
 
-  it('Should list added documents with a scan-status tag and a per-row remove submit button, not a link', async () => {
+  it('Should list added documents with a scan-status tag and a per-row Remove link to the delete page, named by the reference', async () => {
+    const stored = storedDocument()
     const result = await driveHandler(get, {
-      seed: { documents: [storedDocument()] }
+      seed: { documents: [stored] }
     })
     const [row] = result.view.context.rows
     expect(row[0].text).toBe('GBHC1234567890')
@@ -1105,9 +1131,15 @@ describe('germinal documents — listing, scanning and removing', () => {
     )
     expect(row[2].text).toBe(DATE_OF_ISSUE_TEXT)
     expect(row[3].html).toContain(TAG_COMPLETE)
-    expect(row[4].html).toContain('<button type="submit"')
-    expect(row[4].html).toContain('name="action" value="remove:0"')
-    expect(row[4].html).not.toContain('href')
+    const deletePage = pagePath(
+      result.journeyId,
+      `${documentsPage.slug}/${stored.uploadId}/delete`
+    )
+    expect(row[4].html).toContain(`href="${deletePage}"`)
+    expect(row[4].html).toContain(
+      `${copy.remove}<span class="govuk-visually-hidden"> GBHC1234567890</span></a>`
+    )
+    expect(row[4].html).not.toContain('<button')
   })
 
   it('Should precede the status tag with a hidden label naming the document', async () => {
@@ -1207,69 +1239,119 @@ describe('germinal documents — listing, scanning and removing', () => {
 describe('germinal documents — removing one, and the document cap', () => {
   useStubbedJourney(SET_ID, dispatchPages)
 
-  it('Should remove the named document and its upload session on the remove POST, leaving the others', async () => {
+  it('Should remove the document named by its upload id, and its upload, leaving the others', async () => {
     const uploadId = await registeredUpload('itahc.pdf')
+    const keptBefore = storedDocument({
+      accompanyingDocumentReference: 'KEEP-ME'
+    })
+    const keptAfter = storedDocument({
+      accompanyingDocumentReference: 'KEEP-ME-TOO'
+    })
     const result = await driveHandler(post, {
       seed: {
         documents: [
-          storedDocument({ accompanyingDocumentReference: 'KEEP-ME' }),
-          storedDocument({ uploadId, filename: 'itahc.pdf' })
+          keptBefore,
+          storedDocument({ uploadId, filename: 'itahc.pdf' }),
+          keptAfter
         ]
       },
-      payload: { action: 'remove:1' }
+      payload: removeDocumentPayload(uploadId)
     })
-    expect(result.response.redirect).toBeDefined()
-    expect(result.after.documents).toHaveLength(1)
-    expect(result.after.documents[0].accompanyingDocumentReference).toBe(
-      'KEEP-ME'
-    )
+    expect(result.response).toEqual({
+      redirect: pagePath(result.journeyId, documentsPage.slug)
+    })
+    expect(result.after.documents).toEqual([keptBefore, keptAfter])
+    expect(await registeredUploadIds()).not.toContain(uploadId)
   })
 
-  it('Should refuse a remove for an index outside the collection and delete nothing', async () => {
+  it('Should return to the documents page and log once when the upload id is not held, deleting nothing', async () => {
     const seed = { documents: [storedDocument()] }
     const result = await driveHandler(post, {
       seed,
-      payload: { action: 'remove:7' }
+      payload: removeDocumentPayload('up-deleted-in-another-tab')
     })
-    expect(result.response.statusCode).toBe(400)
+    expect(result.response).toEqual({
+      redirect: pagePath(result.journeyId, documentsPage.slug)
+    })
     expect(result.after).toEqual(seed)
     expectOneLogged(
       result.logger,
       documentsLineFields({
         level: 'info',
-        message: 'Document removal refused: no document at the index',
+        message: 'Document removal skipped: upload not held by the journey',
         journeyId: result.journeyId,
-        reason: DOCUMENTS_REFUSAL.noDocumentAtIndex,
-        index: 7
+        reason: DOCUMENTS_REFUSAL.uploadNotHeld,
+        uploadId: 'up-deleted-in-another-tab'
       })
     )
   })
 
-  it('Should refuse a remove whose index is not a number and delete nothing', async () => {
+  it('Should return to the documents page with the stale-action message, keeping the document and its upload and logging once, when the notification changed after the delete page was shown', async () => {
+    const uploadId = await registeredUpload('itahc.pdf')
+    const seed = {
+      documents: [storedDocument({ uploadId, filename: 'itahc.pdf' })]
+    }
+    const result = await driveHandler(post, {
+      seed,
+      payload: {
+        ...removeDocumentPayload(uploadId),
+        concurrencyToken: '0'
+      },
+      pathOf: (journeyId) => pagePath(journeyId, documentsPage.slug)
+    })
+    expect(result.response).toEqual({
+      redirect: `${pagePath(result.journeyId, documentsPage.slug)}?staleAction=1`
+    })
+    expect(result.after).toEqual(seed)
+    expect(await registeredUploadIds()).toContain(uploadId)
+    expectOneLogged(result.logger, {
+      level: 'info',
+      fields: { event: { reference: result.journeyId } },
+      message: messageNaming(STALE_SAVE_LOG_MESSAGE, {
+        postedConcurrencyToken: '0'
+      })
+    })
+  })
+
+  it('Should return to the documents page when the removed key is not an upload id, deleting nothing', async () => {
     const seed = { documents: [storedDocument()] }
     const result = await driveHandler(post, {
       seed,
       payload: { action: 'remove:../0' }
     })
-    expect(result.response.statusCode).toBe(400)
+    expect(result.response).toEqual({
+      redirect: pagePath(result.journeyId, documentsPage.slug)
+    })
     expect(result.after).toEqual(seed)
   })
 
-  it('Should reject a remove POST carrying no CSRF crumb and serve no GET route that removes', async () => {
-    const server = await serverWithDocumentRoutes({ crumb: true })
+  it('Should refuse a remove POST with no CSRF crumb, and keep the document when its delete page is opened', async () => {
+    const server = await serverWithDocumentRoutes({
+      cookies: true,
+      crumb: true,
+      withDeletePage: true
+    })
+    const { journeyId } = await store.create()
+    const stored = storedDocument()
+    await store.seedAnswers(journeyId, { documents: [stored] })
+    const headers = { cookie: knownCookie([journeyId]) }
 
     const forged = await server.inject({
       method: 'POST',
-      url: pagePath('journey-1', DOCUMENTS_SLUG),
-      payload: { action: 'remove:0' }
+      url: pagePath(journeyId, documentsPage.slug),
+      headers,
+      payload: removeDocumentPayload(stored.uploadId)
     })
     expect(forged.statusCode).toBe(403)
+    expect((await store.get(journeyId)).answers.documents).toEqual([stored])
 
-    const prefetched = await server.inject({
+    const opened = await server.inject({
       method: 'GET',
-      url: pagePath('journey-1', 'accompanying-documents/0/remove')
+      url: deleteDocumentHref({ query: {} }, journeyId, stored.uploadId),
+      headers
     })
-    expect(prefetched.statusCode).toBe(404)
+    expect(opened.statusCode).toBe(200)
+    expect((await store.get(journeyId)).answers.documents).toEqual([stored])
   })
 
   it('Should refuse a returning upload past the cap with the maximum message, linked to the documents it already holds, and append nothing', async () => {
@@ -1523,13 +1605,6 @@ describe('germinal documents — scan-status poll and view context', () => {
     }
   )
 
-  it('Should leave documents with no upload out of the poll payload — the client keys on upload id', async () => {
-    const result = await driveHandler(statusRoute.handler, {
-      seed: { documents: [storedDocument()] }
-    })
-    expect(result.response.payload.documents).toEqual([])
-  })
-
   it('Should tag every uploaded row with its upload id and current scan status', async () => {
     const uploadId = await registeredUpload('itahc.pdf')
     const result = await driveHandler(get, {
@@ -1666,7 +1741,7 @@ describe('germinal documents — naming the reason a scan refused a document', (
     const settled = await driveHandler(get, { seed })
     const fileHref = pagePath(
       settled.journeyId,
-      `accompanying-documents/${uploadId}/file`
+      `${documentsPage.slug}/${uploadId}/file`
     )
     expect(settled.view.context.rows[0][4].html).toContain(`href="${fileHref}"`)
     expect(settled.view.context.rows[0][4].html).toContain('Remove')
@@ -1685,13 +1760,6 @@ describe('germinal documents — naming the reason a scan refused a document', (
       'data-view-file-text': 'View file',
       'data-view-file-hidden': 'for document 2'
     })
-  })
-
-  it('Should offer no View file for a document that never reached an upload', async () => {
-    const result = await driveHandler(get, {
-      seed: { documents: [storedDocument()] }
-    })
-    expect(result.view.context.rows[0][4].html).not.toContain('View file')
   })
 
   it('Should offer thirteen document types behind the select text, in the order the page offers them', async () => {
@@ -1739,11 +1807,6 @@ describe('germinal documents — reading an uploaded file back', () => {
     return { server, journeyId: journey.journeyId }
   }
 
-  const knownCookie = (journeyIds) =>
-    `${knownJourneysCookie()}=${Buffer.from(
-      JSON.stringify(journeyIds)
-    ).toString('base64')}`
-
   const readFile = (
     { server, journeyId },
     uploadId,
@@ -1751,7 +1814,7 @@ describe('germinal documents — reading an uploaded file back', () => {
   ) =>
     server.inject({
       method: 'GET',
-      url: pagePath(journeyId, `accompanying-documents/${uploadId}/file`),
+      url: pagePath(journeyId, `${documentsPage.slug}/${uploadId}/file`),
       headers: { cookie: knownCookie(knownJourneyIds) }
     })
 
@@ -1826,7 +1889,7 @@ describe('germinal documents — reading an uploaded file back', () => {
 
     const response = await server.inject({
       method: 'GET',
-      url: pagePath(journey.journeyId, 'accompanying-documents/up-1234/file'),
+      url: pagePath(journey.journeyId, `${documentsPage.slug}/up-1234/file`),
       headers: { cookie: knownCookie([journey.journeyId]) }
     })
 
@@ -2003,13 +2066,14 @@ describe('germinal documents — the session the add form posts to', () => {
 
   it('Should reuse the session it is already showing when a failed remove brings its handle back', async () => {
     const opened = await driveHandler(get)
+    const stored = storedDocument()
 
     const refused = await driveHandler(post, {
       journeyId: opened.journeyId,
-      seed: { documents: [storedDocument()] },
+      seed: { documents: [stored] },
       startingFrom: [refusingSaves(backendRefusal())],
       payload: {
-        action: 'remove:0',
+        ...removeDocumentPayload(stored.uploadId),
         uploadSession: opened.view.context.uploadSession
       }
     })
@@ -2027,7 +2091,7 @@ describe('germinal documents — the session the add form posts to', () => {
     })
 
     expect(result.view.context.refreshHref).toBe(
-      `${pagePath(result.journeyId, 'accompanying-documents')}?attempt=1&uploadSession=${result.view.context.uploadSession}`
+      `${pagePath(result.journeyId, documentsPage.slug)}?attempt=1&uploadSession=${result.view.context.uploadSession}`
     )
   })
 
@@ -2110,7 +2174,7 @@ describe('germinal documents — the session the add form posts to', () => {
     })
 
     expect(saved.response.redirect).toBe(
-      pagePath(opened.journeyId, DOCUMENTS_SLUG)
+      pagePath(opened.journeyId, documentsPage.slug)
     )
     const stored = await store.get(opened.journeyId)
     const reopened = await driveHandler(get, {
@@ -2178,7 +2242,6 @@ describe('germinal documents — backend and upload service failures', () => {
   const ALREADY_REMOVED_UPLOAD_ID = 'up-already-removed'
   const retryRemovalPayload = {
     action: 'continue',
-    retryRemoveIndex: '0',
     retryRemoveUploadId: ALREADY_REMOVED_UPLOAD_ID
   }
   const alreadyRemovedLine = (journeyId) =>
@@ -2186,8 +2249,7 @@ describe('germinal documents — backend and upload service failures', () => {
       level: 'info',
       message: 'Document already removed: saving the notification without it',
       journeyId,
-      uploadId: ALREADY_REMOVED_UPLOAD_ID,
-      index: 0
+      uploadId: ALREADY_REMOVED_UPLOAD_ID
     })
 
   const seededUpload = async () => {
@@ -2206,7 +2268,7 @@ describe('germinal documents — backend and upload service failures', () => {
       .mockRejectedValueOnce(failure)
     const result = await driveHandler(post, {
       seed,
-      payload: { action: 'remove:0' }
+      payload: removeDocumentPayload(uploadId)
     })
     expect(result.response.redirect).toBeDefined()
     expect(result.after).toEqual(seed)
@@ -2223,13 +2285,13 @@ describe('germinal documents — backend and upload service failures', () => {
     spy.mockRestore()
   })
 
-  it('Should log the removal save fallback at info with the index and the upload id, keeping the document', async () => {
+  it('Should log the removal save fallback at info with the upload id, keeping the document', async () => {
     const { uploadId, seed } = await seededUpload()
     const failure = loggedBackendRefusal(SAVE_ANSWERS)
     const result = await driveHandler(post, {
       seed,
       startingFrom: [refusingSaves(failure)],
-      payload: { action: 'remove:0' }
+      payload: removeDocumentPayload(uploadId)
     })
     expect(result.response.statusCode).toBe(500)
     expect(result.view.context.recoverableError).toBe(true)
@@ -2239,7 +2301,6 @@ describe('germinal documents — backend and upload service failures', () => {
         saveFallbackLogLine({
           journeyId: result.journeyId,
           action: 'remove-document',
-          index: 0,
           uploadId
         })
       )
@@ -2248,11 +2309,22 @@ describe('germinal documents — backend and upload service failures', () => {
 
   it('Should log that a retried removal found the document already gone, then save the notification without it', async () => {
     const result = await driveHandler(post, { payload: retryRemovalPayload })
-    expect(result.response.redirect).toContain(DOCUMENTS_SLUG)
+    expect(result.response.redirect).toContain(documentsPage.slug)
     expectOneLogged(result.logger, alreadyRemovedLine(result.journeyId))
   })
 
-  it('Should log the retried removal save fallback at info, with the index and the upload id, when the notification still cannot be saved', async () => {
+  it('Should remove a document still held from the answers without calling the upload service again when its removal is retried', async () => {
+    const { uploadId, seed } = await seededUpload()
+    const result = await driveHandler(post, {
+      seed,
+      payload: { action: 'continue', retryRemoveUploadId: uploadId }
+    })
+    expect(result.response.redirect).toContain(documentsPage.slug)
+    expect(result.after).toEqual({})
+    expect(await registeredUploadIds()).toContain(uploadId)
+  })
+
+  it('Should log the retried removal save fallback at info, with the upload id, when the notification still cannot be saved', async () => {
     const failure = loggedBackendRefusal(SAVE_ANSWERS)
     const result = await driveHandler(post, {
       startingFrom: [refusingSaves(failure)],
@@ -2267,7 +2339,6 @@ describe('germinal documents — backend and upload service failures', () => {
         saveFallbackLogLine({
           journeyId: result.journeyId,
           action: 'save-document-removal',
-          index: 0,
           uploadId: ALREADY_REMOVED_UPLOAD_ID
         })
       )
@@ -2353,15 +2424,18 @@ describe('germinal documents — where the save buttons post', () => {
 
   it('Should post both save buttons to this page when a removal is waiting to be saved, so the removal is retried', async () => {
     const opened = await driveHandler(get)
+    const stored = storedDocument()
 
     const result = await driveHandler(post, {
       journeyId: opened.journeyId,
-      seed: { documents: [storedDocument()] },
+      seed: { documents: [stored] },
       startingFrom: [refusingSaves(backendRefusal())],
-      payload: { action: 'remove:0' }
+      payload: removeDocumentPayload(stored.uploadId)
     })
 
-    expect(result.view.context.pendingDocumentRemoval).toBeDefined()
+    expect(result.view.context.pendingDocumentRemoval).toEqual({
+      uploadId: stored.uploadId
+    })
     for (const button of [...saveButtonsOf(result), addButtonOf(result)]) {
       expect(button.getAttribute('formaction')).toBeNull()
     }

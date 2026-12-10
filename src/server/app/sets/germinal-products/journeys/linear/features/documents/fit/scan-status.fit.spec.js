@@ -5,6 +5,7 @@ import {
   errorSummaryLinks,
   expectAddressesOpen,
   openDocuments,
+  removeDocument,
   saveAndContinue,
   signIn,
   documentNamed
@@ -75,12 +76,7 @@ test.describe('germinal upload documents refused scans', () => {
       page.getByRole('heading', { level: 1, name: copy.title })
     ).toBeVisible()
 
-    await row
-      .getByRole('button', {
-        name: `${copy.remove} ${copy.removeHidden(1)}`,
-        exact: true
-      })
-      .click()
+    await removeDocument(page, infected.accompanyingDocumentReference)
     await expect(row).toHaveCount(0)
     await saveAndContinue(page).click()
 
