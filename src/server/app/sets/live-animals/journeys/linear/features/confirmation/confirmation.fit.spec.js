@@ -112,7 +112,7 @@ test.describe('confirmation feature after an ITAHC was uploaded', () => {
 
   test.describe.configure({ timeout: 90000 })
 
-  test('shows only the transporting, view or amend and help sections once an ITAHC is uploaded', async ({
+  test('lists only the identifier item as outstanding once an ITAHC is uploaded and an animal has an ear tag and no passport or tattoo', async ({
     page
   }) => {
     await submitCompleteNotification(page, { withItahc: true })
@@ -123,10 +123,17 @@ test.describe('confirmation feature after an ITAHC was uploaded', () => {
     await expect(
       page.getByRole('main').getByRole('heading', { level: 2 })
     ).toHaveText([
+      copy.outstanding.heading,
       copy.transporting.heading,
       copy.viewOrAmend.heading,
       copy.help.heading
     ])
+    await expect(
+      page
+        .getByRole('heading', { name: copy.outstanding.heading })
+        .locator('xpath=following-sibling::ul[1]')
+        .getByRole('listitem')
+    ).toHaveText([copy.outstanding.completeIdentifiers])
   })
 })
 

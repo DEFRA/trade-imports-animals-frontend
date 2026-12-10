@@ -110,6 +110,7 @@ export const copy = {
       additionalDetails: 'Complete additional details',
       whatAreYouImporting: 'Complete what are you importing?',
       commodityDetails: 'Complete commodity details',
+      animalIdentification: 'Complete identification details',
       arrivalDetails: 'Complete arrival details',
       transportDetails: 'Complete transport details',
       consignmentAddresses: 'Complete consignment addresses',
@@ -117,8 +118,6 @@ export const copy = {
     },
     species: {
       noCount: (species) => `Enter the number of animals for ${species}`,
-      noIdentifier: (species) =>
-        `Enter at least 1 animal identifier for ${species}`,
       notListed: (speciesWithCodes) =>
         `${speciesWithCodes} can no longer be selected. Select a species from the list.`
     },

@@ -42,10 +42,12 @@ so generic notification-mapper code does not import the set.
   answers the identification page offers every line whose commodity declares
   none of the typed identifiers. Such a line still gets an identification card
   and animal records.
-- Animal identifiers are optional unless more than one commodity line carries a
-  code with identifiers. Then each such line needs at least one complete
-  identifier record, never one per animal. `moreThanOne` on the unit-record
-  group's `requires.floorAppliesToParent` carries this rule.
+- Every animal a line declares, on a line whose commodity code has identifiers,
+  needs a record carrying at least one identifier. The unit-record group's
+  `requires.floorAppliesToParent` asks every such line for records, and its
+  `fulfilmentIndexCountAtLeast` rule asks for at least as many records as the
+  line's number of animals. A line holding more records than animals is not
+  refused here. A code with no identifiers is not asked for records.
 - The permanent address is asked only of a `01061900` line whose species is in
   `PERMANENT_ADDRESS_SPECIES`, so `01061900` must be in `IDENTIFIED_CODES` or the
   address is never collected.

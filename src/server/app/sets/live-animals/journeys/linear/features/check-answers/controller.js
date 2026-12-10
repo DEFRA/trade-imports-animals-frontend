@@ -26,9 +26,9 @@ import { changeHref } from './view-model/rows/change-link.js'
 import { invalidPartyErrors } from './view-model/invalid-parties.js'
 import { speciesErrors } from './view-model/species-errors.js'
 import {
-  reviewErrorAnchorHref,
+  reviewErrorHref,
   incompleteCardErrors,
-  REVIEW_CARDS,
+  REVIEW_ENTRIES,
   withCardErrors
 } from './view-model/incomplete-cards.js'
 import { cardStoredErrors } from '../../flow/stored-answers.js'
@@ -64,8 +64,9 @@ const reviewErrorSummary = (
   cardErrors,
   partyErrors,
   { disableAutoFocus, pageAnchors }
-) =>
-  errorSummary(
+) => {
+  const changeContext = { journeyId, changeLinkTrail }
+  return errorSummary(
     {
       ...Object.fromEntries(
         Object.entries(partyErrors).map(([id, text]) => [
@@ -84,11 +85,12 @@ const reviewErrorSummary = (
               CYA_SLUG,
               reviewPageTrail
             )
-          : (reviewErrorAnchorHref(key, pageAnchors) ??
-            changeHref({ journeyId, changeLinkTrail }, key)),
+          : (reviewErrorHref(key, { pageAnchors, changeContext }) ??
+            changeHref(changeContext, key)),
       disableAutoFocus
     }
   )
+}
 
 const backLinkFor = (request, journey) =>
   trailBackLink(request, {
@@ -203,7 +205,10 @@ export const renderNotificationView = async (
   ])
   const invalidCardErrors = hidesAnswerErrors
     ? {}
-    : await cardStoredErrors(REVIEW_CARDS, answers, { request, storedAnswers })
+    : await cardStoredErrors(REVIEW_ENTRIES, answers, {
+        request,
+        storedAnswers
+      })
   const scanDocErrors = hidesAnswerErrors
     ? {}
     : await documentScanCardErrors(request, answers, {

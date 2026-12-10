@@ -3,16 +3,19 @@ import { copyFor } from '../../../../../../../shared/copy.js'
 import { rowStatus, taskRowById } from '../../../flow/task-rows.js'
 import { copy as en } from '../copy/copy.en.js'
 import { copy as cy } from '../copy/copy.cy.js'
+import { animalIdentificationPage } from '../../commodities/page.js'
+import { pageHrefWithTrail } from './rows/change-link.js'
 import { missingCell } from './rows/value-text.js'
 import { speciesBlockHref } from './species-errors.js'
 
 const copy = copyFor({ en, cy })
 
 /**
- * The review page's cards in page order, each with the task rows whose answers
- * it shows and the id the error summary links to.
+ * The review page's entries in page order, each with the task rows whose
+ * answers it covers. An entry links to the anchor of the card it names, or to
+ * its `page` when it has no card on the review.
  */
-export const REVIEW_CARDS = [
+export const REVIEW_ENTRIES = [
   { id: 'originOfImport', anchor: 'origin-of-import', rows: ['origin'] },
   {
     id: 'whatAreYouImporting',
@@ -28,7 +31,12 @@ export const REVIEW_CARDS = [
     id: 'commodityDetails',
     anchor: 'commodity-details',
     fallbackAnchor: 'description-of-the-goods',
-    rows: ['consignmentDetails', 'animalIdentification']
+    rows: ['consignmentDetails']
+  },
+  {
+    id: 'animalIdentification',
+    page: animalIdentificationPage,
+    rows: ['animalIdentification']
   },
   {
     id: 'additionalDetails',
@@ -53,10 +61,10 @@ export const REVIEW_CARDS = [
   }
 ]
 
-const cardById = new Map(REVIEW_CARDS.map((card) => [card.id, card]))
+const entryById = new Map(REVIEW_ENTRIES.map((entry) => [entry.id, entry]))
 
-const cardUnfinished = (card, answers, scope, evaluation) =>
-  card.rows.some(
+const entryUnfinished = (entry, answers, scope, evaluation) =>
+  entry.rows.some(
     (rowId) =>
       !rowReady(
         rowStatus(taskRowById(rowId), answers, scope.inScope, evaluation)
@@ -73,22 +81,35 @@ const cardUnfinished = (card, answers, scope, evaluation) =>
  */
 export const incompleteCardErrors = (answers, scope, evaluation) =>
   Object.fromEntries(
-    REVIEW_CARDS.filter((card) =>
-      cardUnfinished(card, answers, scope, evaluation)
-    ).map((card) => [card.id, copy.errors.cards[card.id]])
+    REVIEW_ENTRIES.filter((entry) =>
+      entryUnfinished(entry, answers, scope, evaluation)
+    ).map((entry) => [entry.id, copy.errors.cards[entry.id]])
   )
 
-export const reviewCardAnchor = (id) => cardById.get(id).anchor
+export const reviewCardAnchor = (id) => entryById.get(id).anchor
 
-const cardHref = (card, pageAnchors) =>
-  pageAnchors.has(card.anchor) || !card.fallbackAnchor
-    ? `#${card.anchor}`
-    : `#${card.fallbackAnchor}`
+const entryHref = (entry, pageAnchors) =>
+  pageAnchors.has(entry.anchor) || !entry.fallbackAnchor
+    ? `#${entry.anchor}`
+    : `#${entry.fallbackAnchor}`
 
-/** Returns the in-page anchor for a review error key, or undefined for an unknown key. */
-export const reviewErrorAnchorHref = (key, pageAnchors) => {
-  const card = cardById.get(key)
-  return card ? cardHref(card, pageAnchors) : speciesBlockHref(key)
+/**
+ * Returns where a review error key links to: the entry's page with the review
+ * trail, or the in-page anchor of its card or species block. Undefined for an
+ * unknown key.
+ *
+ * @param {string} key - the error key.
+ * @param {{ pageAnchors: Set<string>, changeContext: { journeyId: string, changeLinkTrail: string[] } }} context -
+ * the anchors the page carries, and the journey and trail a page link carries.
+ */
+export const reviewErrorHref = (key, { pageAnchors, changeContext }) => {
+  const entry = entryById.get(key)
+  if (!entry) {
+    return speciesBlockHref(key)
+  }
+  return entry.page
+    ? pageHrefWithTrail(changeContext, entry.page.slug)
+    : entryHref(entry, pageAnchors)
 }
 
 const isEmptyRow = (row) => row.value?.empty === true
@@ -114,7 +135,7 @@ const blankEmptyValues = (card) => ({
 })
 
 const decorateCard = (card, cardErrors, { carriesAnchor }) => {
-  const known = cardById.get(card.id)
+  const known = entryById.get(card.id)
   if (!known) {
     return card
   }

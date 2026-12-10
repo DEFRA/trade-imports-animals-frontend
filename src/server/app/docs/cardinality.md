@@ -13,6 +13,8 @@ support:
 - `anyOfIds` — at least one listed in-scope leaf is filled per instance
 - `allOrNothingOfIds` — a scalar block is either empty or complete
 - `fulfilmentIndexCountEquals` — a nested record count matches a declared field
+- `fulfilmentIndexCountAtLeast` — a nested record count is no lower than a
+  declared field
 
 `groupInvariantErrors()` emits structured errors only while the group is in scope.
 Status and submit-readiness calculations consume those errors.
@@ -33,12 +35,11 @@ over the PARENT's stored values in
 a parent the gate does not name passes with no records at all. A gate carrying a
 `gatedParentGroup` projection, or an unindexed gate, is NOT supported here: it is
 read with an empty index map and stands the floor down for every parent,
-silently. The animalIdentifiers group is the exemplar — design release 1 asks for
-at least one identifier record per commodity line only on a consignment carrying
-more than one identified commodity line, which the `moreThanOne` combinator
-expresses over the identified-commodity allowlist. The gate counts lines whose
-commodity has an identifier set, not distinct species, so two lines of the same
-species satisfy it.
+silently. The animalIdentifiers group is the exemplar — its floor asks every
+commodity line whose code has identifiers for at least one identifier record,
+through an `allowListed` gate over the identified-commodity allowlist. The same group carries `fulfilmentIndexCountAtLeast` against the
+line's number of animals, which refuses a line holding fewer records than
+animals and leaves a line holding more alone.
 
 A leaf the floor reads through `admitsValue` must expose `metadata.values`, which
 the allowlist, pair-allowlist and complement shapes define. A pair-gated leaf is

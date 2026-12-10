@@ -19,23 +19,17 @@ export const speciesBlockHref = (key) =>
     ? `#${speciesBlockAnchor(key.slice(KEY_PREFIX.length))}`
     : undefined
 
-const messageFor = (line) => {
-  const name = speciesSentenceName(line.entry)
-  return hasAnimalCount(line)
-    ? copy.errors.species.noIdentifier(name)
-    : copy.errors.species.noCount(name)
-}
-
-const owesIdentifiers = ({ index }, evaluation) =>
+const owesCount = (line, evaluation) =>
+  !hasAnimalCount(line) &&
   entryOwesNestedRecord(
     evaluation,
     ['commodityLines'],
-    index,
+    line.index,
     'animalIdentifiers'
   )
 
 /**
- * The species the notification still owes a count or an identifier for.
+ * The species the notification still owes an animal count for.
  *
  * @param {object} answers - the nested answer POJO.
  * @param {object} evaluation - the request-level evaluator result.
@@ -45,6 +39,9 @@ const owesIdentifiers = ({ index }, evaluation) =>
 export const speciesErrors = (answers, evaluation) =>
   Object.fromEntries(
     linesOf(answers, evaluation)
-      .filter((line) => owesIdentifiers(line, evaluation))
-      .map((line) => [speciesErrorKey(line.index), messageFor(line)])
+      .filter((line) => owesCount(line, evaluation))
+      .map((line) => [
+        speciesErrorKey(line.index),
+        copy.errors.species.noCount(speciesSentenceName(line.entry))
+      ])
   )

@@ -151,8 +151,8 @@ describe('#entryOwesNestedRecord', () => {
     ).toEqual([true, true])
   })
 
-  it('Should owe no record when a single identified-code line holds no unit', () => {
-    expect(owedFlags([identifiedLine()])).toEqual([false])
+  it('Should owe a record to a single identified-code line holding no unit', () => {
+    expect(owedFlags([identifiedLine()])).toEqual([true])
   })
 
   it('Should owe no record to an identified-code line that holds a unit', () => {

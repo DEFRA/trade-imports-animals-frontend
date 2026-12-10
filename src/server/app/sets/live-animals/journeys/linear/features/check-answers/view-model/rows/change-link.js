@@ -10,11 +10,18 @@ import { copy as cy } from '../../copy/copy.cy.js'
 
 const copy = copyFor({ en, cy })
 
-export const changeHref = ({ journeyId, changeLinkTrail }, obligationId) =>
-  withTrail(
-    pagePath(journeyId, slugOfPage(pageOfObligation(obligationId))),
-    changeLinkTrail
-  )
+/**
+ * The path of the page with `slug`, carrying the review trail.
+ *
+ * @param {{ journeyId: string, changeLinkTrail: string[] }} changeContext - the
+ * journey and the trail the link carries.
+ * @param {string} slug - the page the link opens.
+ */
+export const pageHrefWithTrail = ({ journeyId, changeLinkTrail }, slug) =>
+  withTrail(pagePath(journeyId, slug), changeLinkTrail)
+
+export const changeHref = (changeContext, obligationId) =>
+  pageHrefWithTrail(changeContext, slugOfPage(pageOfObligation(obligationId)))
 
 /**
  * The Change action linking to the page with `slug`.
@@ -24,14 +31,10 @@ export const changeHref = ({ journeyId, changeLinkTrail }, obligationId) =>
  * @param {string} slug - the page the link opens.
  * @param {string} visuallyHiddenText - the text only a screen reader hears.
  */
-export const changeAction = (
-  { journeyId, changeLinkTrail },
-  slug,
-  visuallyHiddenText
-) => ({
+export const changeAction = (changeContext, slug, visuallyHiddenText) => ({
   items: [
     {
-      href: withTrail(pagePath(journeyId, slug), changeLinkTrail),
+      href: pageHrefWithTrail(changeContext, slug),
       text: copy.change,
       visuallyHiddenText
     }

@@ -12,6 +12,7 @@ import {
   expectStyle,
   govukPrimaryButtonStyleOf,
   measureReferenceElement,
+  errorSummaryLinks,
   openReviewFromHub,
   saveAndContinue,
   saveAndReturnToHub,
@@ -23,6 +24,7 @@ import {
 } from '../../../../../../../../../fit/live-animals-journey.js'
 import { copy as commoditiesCopy } from '../commodities/copy/copy.en.js'
 import { copy as transportCopy } from '../transport/copy/copy.en.js'
+import { copy as checkAnswersCopy } from '../check-answers/copy/copy.en.js'
 import { copy } from './copy/copy.en.js'
 import { copy as sharedCopy } from '../../../../../../shared/copy.en.js'
 
@@ -428,7 +430,7 @@ test.describe('hub feature — the Review and submit button', () => {
     await expectDraftReview(page)
   })
 
-  test('a single-species notification reaches the review with no identifier saved', async ({
+  test('a single-species notification with no identifier saved leaves identification to do and the review names it', async ({
     page
   }) => {
     test.slow()
@@ -436,11 +438,19 @@ test.describe('hub feature — the Review and submit button', () => {
     await completeAnswerSections(page, { skipAnimalIdentification: true })
 
     const identification = taskRow(page, copy.rows.animalIdentification.title)
-    await expect(identification).toContainText(copy.statuses.complete)
+    await expect(identification).toContainText(copy.statuses.toDo)
 
     await openReviewFromHub(page)
 
-    await expectDraftReview(page)
+    await expect(
+      errorSummaryLinks(
+        page,
+        checkAnswersCopy.errors.cards.animalIdentification,
+        {
+          exact: true
+        }
+      )
+    ).toHaveCount(1)
   })
 
   test('hub with nothing but the origin answered has no serious or critical axe violations', async ({
