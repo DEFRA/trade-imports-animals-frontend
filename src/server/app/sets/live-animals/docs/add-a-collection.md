@@ -264,6 +264,23 @@ Keeping it would describe the button by the error twice and leave an
 `aria-describedby` pointing at nothing once the error clears
 ([`oversize-validation/field-error.js`](../journeys/linear/features/documents/client/oversize-validation/field-error.js)).
 
+A page holds one error summary, so an oversize error the browser shows joins
+the list of a summary the server already rendered, and builds its own summary
+only when there is none. GOV.UK Frontend initialises error summaries once, as
+the page loads, so the bundle initialises a summary it builds itself; without
+that, the summary's link would not move focus to the field. Its auto-focus
+stays off, because the bundle focuses the summary's title in both cases: the
+summary it built and the one it added to
+([`oversize-validation/error-summary.js`](../journeys/linear/features/documents/client/oversize-validation/error-summary.js)).
+
+While a scan is still checking, the bundle polls for its status. Once every
+scan has settled, it opens the page again from the server, because a settled
+scan can change whether Continue is allowed and can add a virus error. It opens
+the page by its own address rather than reloading, because the page is also
+shown in answer to a POST, when Continue was refused. When the polling gives
+up, it shows the hint the server already rendered hidden
+([`scan-status/poll.js`](../journeys/linear/features/documents/client/scan-status/poll.js)).
+
 The upload service then returns the browser to this page on a GET carrying the
 correlation handle the session was opened under. That GET is where the entry
 is taken on: `claimReturnedUpload` reads back what was submitted, refuses it
