@@ -12,32 +12,34 @@ const partyFromPermanentAddress = (permanentAddress) =>
   })
 
 /**
- * The answers a single animal carries, in the order the notification sends
- * them. `key` is both the obligation's export name and the wire key; the
- * answer key the record stores is the obligation's own `name`. `toWire`
- * reshapes a stored value that the wire states differently.
+ * The answers a single animal carries, in the order the event sends them.
+ * `key` is the obligation's export name; the answer key the record stores is
+ * the obligation's own `name`, and the code it is sent under is the
+ * obligation's own `code`, both supplied by the set. `toWire` reshapes a stored
+ * value that the wire states differently. An obligation with no code is not a
+ * coded answer and reaches the event by its own route.
  */
 export const UNIT_ANSWERS = [
-  { key: 'microchip' },
-  { key: 'passport' },
-  { key: 'tattoo' },
   { key: 'earTag' },
+  { key: 'passport' },
+  { key: 'microchip' },
+  { key: 'tattoo' },
   { key: 'identificationNumber' },
   { key: 'flockId' },
   { key: 'legRing' },
   { key: 'markClip' },
   { key: 'uniqueCode' },
   { key: 'classification' },
-  { key: 'hatchingDate', toWire: isoDateFromDateParts },
-  { key: 'collectionDate', toWire: isoDateFromDateParts },
-  { key: 'productionDate', toWire: isoDateFromDateParts },
-  { key: 'horseName' },
   { key: 'birdBreed' },
   { key: 'eggMark' },
   { key: 'identificationMark' },
   { key: 'batchNumber' },
-  { key: 'identificationDetails' },
   { key: 'description' },
+  { key: 'identificationDetails' },
+  { key: 'collectionDate', toWire: isoDateFromDateParts },
+  { key: 'productionDate', toWire: isoDateFromDateParts },
+  { key: 'hatchingDate', toWire: isoDateFromDateParts },
+  { key: 'horseName' },
   { key: 'permanentAddress', toWire: partyFromPermanentAddress }
 ]
 

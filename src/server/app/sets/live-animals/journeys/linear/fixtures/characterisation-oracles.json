@@ -884,12 +884,13 @@
               "passport": "UK123456789",
               "animalIdentifiers": [
                 {
-                  "passport": "UK123456789",
-                  "tattoo": "AB1234",
-                  "earTag": "UK123456789012"
+                  "answers": {
+                    "EAR_TAG": "UK123456789012",
+                    "PASSPORT": "UK123456789",
+                    "TATTOO": "AB1234"
+                  }
                 },
                 {
-                  "microchip": "900123456789012",
                   "horseName": "Silver",
                   "permanentAddress": {
                     "name": "Owner",
@@ -898,6 +899,9 @@
                       "addressLine2": "Little Pasture",
                       "countryCode": "GB"
                     }
+                  },
+                  "answers": {
+                    "MICROCHIP": "900123456789012"
                   }
                 }
               ]
@@ -911,7 +915,9 @@
               "earTag": "UK000000000001",
               "animalIdentifiers": [
                 {
-                  "earTag": "UK000000000001"
+                  "answers": {
+                    "EAR_TAG": "UK000000000001"
+                  }
                 }
               ]
             }
@@ -1857,7 +1863,9 @@
               "earTag": "UK123456789012",
               "animalIdentifiers": [
                 {
-                  "earTag": "UK123456789012"
+                  "answers": {
+                    "EAR_TAG": "UK123456789012"
+                  }
                 }
               ]
             }
@@ -2193,7 +2201,9 @@
               "earTag": "UK123456789012",
               "animalIdentifiers": [
                 {
-                  "earTag": "UK123456789012"
+                  "answers": {
+                    "EAR_TAG": "UK123456789012"
+                  }
                 }
               ]
             }

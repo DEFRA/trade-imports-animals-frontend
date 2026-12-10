@@ -2,16 +2,34 @@ import { compact } from '../compact.js'
 import { obligationSet } from '../../../../../../model/obligations/manifest.js'
 import { UNIT_ANSWERS, toWireValue } from './unit-answers.js'
 
+const wireValuesOf = (unit, obligations, answers, keyOf) =>
+  Object.fromEntries(
+    answers.map((answer) => [
+      keyOf(obligations[answer.key]),
+      toWireValue(answer, unit[obligations[answer.key].name])
+    ])
+  )
+
 const animalIdentifierFrom = (unit) => {
   const obligations = obligationSet()
-  return compact(
-    Object.fromEntries(
-      UNIT_ANSWERS.map((answer) => [
-        answer.key,
-        toWireValue(answer, unit[obligations[answer.key].name])
-      ])
+  const isCoded = ({ key }) => Boolean(obligations[key].code)
+  const coded = compact(
+    wireValuesOf(
+      unit,
+      obligations,
+      UNIT_ANSWERS.filter(isCoded),
+      ({ code }) => code
     )
   )
+  return compact({
+    ...wireValuesOf(
+      unit,
+      obligations,
+      UNIT_ANSWERS.filter((answer) => !isCoded(answer)),
+      ({ name }) => name
+    ),
+    answers: Object.keys(coded).length > 0 ? coded : undefined
+  })
 }
 
 const commonNameFrom = (line) => line.speciesCommonName

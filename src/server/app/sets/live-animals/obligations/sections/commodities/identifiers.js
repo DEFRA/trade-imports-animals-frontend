@@ -216,6 +216,7 @@ export const unitRecord = {
 export const microchip = {
   id: MICROCHIP_ID,
   name: 'animalIdentifierMicrochip',
+  code: 'MICROCHIP',
   within: unitRecord,
   status: 'optional',
   applyTo: allowListed(commodityCode, microchipCommodityCodes, unitRecord, [
@@ -226,6 +227,7 @@ export const microchip = {
 export const passport = {
   id: PASSPORT_ID,
   name: 'animalIdentifierPassport',
+  code: 'PASSPORT',
   within: unitRecord,
   status: 'optional',
   applyTo: allowListed(commodityCode, passportCommodityCodes, unitRecord, [
@@ -236,6 +238,7 @@ export const passport = {
 export const tattoo = {
   id: TATTOO_ID,
   name: 'animalIdentifierTattoo',
+  code: 'TATTOO',
   within: unitRecord,
   status: 'optional',
   applyTo: allowListed(commodityCode, tattooCommodityCodes, unitRecord, [
@@ -246,6 +249,7 @@ export const tattoo = {
 export const earTag = {
   id: EAR_TAG_ID,
   name: 'animalIdentifierEarTag',
+  code: 'EAR_TAG',
   within: unitRecord,
   status: 'optional',
   applyTo: allowListed(commodityCode, earTagCommodityCodes, unitRecord, [
@@ -256,6 +260,7 @@ export const earTag = {
 export const identificationNumber = {
   id: IDENTIFICATION_NUMBER_ID,
   name: 'animalIdentifierIdentificationNumber',
+  code: 'IDENTIFICATION_NUMBER',
   within: unitRecord,
   status: 'optional',
   applyTo: allowListed(
@@ -269,6 +274,7 @@ export const identificationNumber = {
 export const flockId = {
   id: FLOCK_ID_ID,
   name: 'animalIdentifierFlockId',
+  code: 'FLOCK_ID',
   within: unitRecord,
   status: 'optional',
   applyTo: allowListed(commodityCode, flockIdCommodityCodes, unitRecord, [
@@ -279,6 +285,7 @@ export const flockId = {
 export const legRing = {
   id: LEG_RING_ID,
   name: 'animalIdentifierLegRing',
+  code: 'LEG_RING',
   within: unitRecord,
   status: 'optional',
   applyTo: allowListed(commodityCode, legRingCommodityCodes, unitRecord, [
@@ -289,6 +296,7 @@ export const legRing = {
 export const markClip = {
   id: MARK_CLIP_ID,
   name: 'animalIdentifierMarkClip',
+  code: 'MARK_CLIP',
   within: unitRecord,
   status: 'optional',
   applyTo: allowListed(commodityCode, markClipCommodityCodes, unitRecord, [
@@ -299,6 +307,7 @@ export const markClip = {
 export const uniqueCode = {
   id: UNIQUE_CODE_ID,
   name: 'animalIdentifierUniqueCode',
+  code: 'UNIQUE_CODE',
   within: unitRecord,
   status: 'optional',
   applyTo: allowListed(commodityCode, uniqueCodeCommodityCodes, unitRecord, [
@@ -309,6 +318,7 @@ export const uniqueCode = {
 export const classification = {
   id: CLASSIFICATION_ID,
   name: 'animalIdentifierClassification',
+  code: 'CLASSIFICATION',
   within: unitRecord,
   status: 'optional',
   applyTo: allowListed(
@@ -322,6 +332,7 @@ export const classification = {
 export const hatchingDate = {
   id: HATCHING_DATE_ID,
   name: 'animalIdentifierHatchingDate',
+  code: 'HATCHING_DATE',
   within: unitRecord,
   status: 'optional',
   applyTo: allowListed(commodityCode, hatchingDateCommodityCodes, unitRecord, [
@@ -346,6 +357,7 @@ export const horseName = {
 export const identificationDetails = {
   id: IDENTIFICATION_DETAILS_ID,
   name: 'identificationDetails',
+  code: 'IDENTIFICATION_DETAILS',
   within: unitRecord,
   status: 'optional',
   applyTo: notInUnionOf(
@@ -359,6 +371,7 @@ export const identificationDetails = {
 export const description = {
   id: DESCRIPTION_ID,
   name: 'description',
+  code: 'DESCRIPTION',
   within: unitRecord,
   status: 'optional',
   applyTo: notInUnionOf(commodityCode, codesWithNoDescription, unitRecord, [
@@ -369,6 +382,7 @@ export const description = {
 export const eggMark = {
   id: EGG_MARK_ID,
   name: 'eggMark',
+  code: 'EGG_MARK',
   within: unitRecord,
   status: 'optional',
   applyTo: allowListed(commodityCode, eggMarkCommodityCodes, unitRecord, [
@@ -379,6 +393,7 @@ export const eggMark = {
 export const identificationMark = {
   id: IDENTIFICATION_MARK_ID,
   name: 'identificationMark',
+  code: 'IDENTIFICATION_MARK',
   within: unitRecord,
   status: 'optional',
   applyTo: allowListed(
@@ -392,6 +407,7 @@ export const identificationMark = {
 export const batchNumber = {
   id: BATCH_NUMBER_ID,
   name: 'batchNumber',
+  code: 'BATCH_NUMBER',
   within: unitRecord,
   status: 'optional',
   applyTo: allowListed(commodityCode, batchNumberCommodityCodes, unitRecord, [
@@ -402,6 +418,7 @@ export const batchNumber = {
 export const birdBreed = {
   id: BIRD_BREED_ID,
   name: 'birdBreed',
+  code: 'BIRD_BREED',
   within: unitRecord,
   status: 'optional',
   applyTo: allowListed(commodityCode, birdBreedCommodityCodes, unitRecord, [
@@ -412,6 +429,7 @@ export const birdBreed = {
 export const collectionDate = {
   id: COLLECTION_DATE_ID,
   name: 'animalIdentifierCollectionDate',
+  code: 'COLLECTION_DATE',
   within: unitRecord,
   status: 'optional',
   applyTo: allowListed(
@@ -425,6 +443,7 @@ export const collectionDate = {
 export const productionDate = {
   id: PRODUCTION_DATE_ID,
   name: 'animalIdentifierProductionDate',
+  code: 'PRODUCTION_DATE',
   within: unitRecord,
   status: 'optional',
   applyTo: allowListed(

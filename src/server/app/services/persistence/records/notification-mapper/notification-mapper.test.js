@@ -186,7 +186,9 @@ describe('Mapper A — backend notification', () => {
             earTag: 'UK123456789012',
             passport: 'UK123456789',
             animalIdentifiers: [
-              { earTag: 'UK123456789012', passport: 'UK123456789' }
+              {
+                answers: { EAR_TAG: 'UK123456789012', PASSPORT: 'UK123456789' }
+              }
             ]
           }
         ]
@@ -240,7 +242,9 @@ describe('Mapper A — backend notification', () => {
       noOfPackages: '5',
       earTag: 'UK123456789012',
       passport: 'UK123456789',
-      animalIdentifiers: [{ earTag: 'UK123456789012', passport: 'UK123456789' }]
+      animalIdentifiers: [
+        { answers: { EAR_TAG: 'UK123456789012', PASSPORT: 'UK123456789' } }
+      ]
     })
   })
 
@@ -352,7 +356,7 @@ describe('Mapper A — commodities array from lines', () => {
         passport: 'UK-CAT-1',
         microchip: '900987654321098',
         animalIdentifiers: [
-          { passport: 'UK-CAT-1', microchip: '900987654321098' }
+          { answers: { PASSPORT: 'UK-CAT-1', MICROCHIP: '900987654321098' } }
         ]
       }
     ])
@@ -385,7 +389,7 @@ describe('Mapper A — commodities array from lines', () => {
             noOfAnimals: '1',
             noOfPackages: '1',
             earTag: 'UK1',
-            animalIdentifiers: [{ earTag: 'UK1' }]
+            animalIdentifiers: [{ answers: { EAR_TAG: 'UK1' } }]
           }
         ]
       }
@@ -409,10 +413,12 @@ describe('Mapper A — per-unit animal identifiers', () => {
       microchip: '900123456789012',
       animalIdentifiers: [
         expect.objectContaining({
-          earTag: 'UK123456789012',
-          passport: 'UK123456789',
-          microchip: '900123456789012',
-          tattoo: 'AB1234',
+          answers: {
+            EAR_TAG: 'UK123456789012',
+            PASSPORT: 'UK123456789',
+            MICROCHIP: '900123456789012',
+            TATTOO: 'AB1234'
+          },
           horseName: 'Dobbin',
           permanentAddress: expect.objectContaining({
             name: 'Owner',
@@ -426,8 +432,10 @@ describe('Mapper A — per-unit animal identifiers', () => {
           })
         }),
         {
-          earTag: 'UK000000000099',
-          passport: 'UK000000099'
+          answers: {
+            EAR_TAG: 'UK000000000099',
+            PASSPORT: 'UK000000099'
+          }
         }
       ]
     })
@@ -462,11 +470,13 @@ describe('Mapper A — the four kinds of answer the mapping asks of each animal'
 
     expect(notification.commodities[0].species[0].animalIdentifiers).toEqual([
       {
-        flockId: 'FLOCK-2026-001',
-        classification: 'LAYING_PULLETS',
-        hatchingDate: '2026-03-27',
-        description: 'Brown feathered',
-        identificationDetails: 'Hatchery batch 12'
+        answers: {
+          FLOCK_ID: 'FLOCK-2026-001',
+          CLASSIFICATION: 'LAYING_PULLETS',
+          DESCRIPTION: 'Brown feathered',
+          IDENTIFICATION_DETAILS: 'Hatchery batch 12',
+          HATCHING_DATE: '2026-03-27'
+        }
       }
     ])
   })
@@ -509,14 +519,16 @@ describe('Mapper A — the four kinds of answer the mapping asks of each animal'
 
     expect(notification.commodities[0].species[0].animalIdentifiers).toEqual([
       {
-        classification: 'FERTILIZED_EGGS',
-        eggMark: 'EGG-2026-001',
-        identificationMark: 'MARK-2026-001',
-        batchNumber: 'BATCH-2026-001',
-        description: 'Brown shelled',
-        collectionDate: '2026-03-01',
-        productionDate: '2026-03-02',
-        hatchingDate: '2026-03-27'
+        answers: {
+          CLASSIFICATION: 'FERTILIZED_EGGS',
+          EGG_MARK: 'EGG-2026-001',
+          IDENTIFICATION_MARK: 'MARK-2026-001',
+          BATCH_NUMBER: 'BATCH-2026-001',
+          DESCRIPTION: 'Brown shelled',
+          COLLECTION_DATE: '2026-03-01',
+          PRODUCTION_DATE: '2026-03-02',
+          HATCHING_DATE: '2026-03-27'
+        }
       }
     ])
   })
@@ -542,9 +554,11 @@ describe('Mapper A — the four kinds of answer the mapping asks of each animal'
 
     expect(notification.commodities[0].species[0].animalIdentifiers).toEqual([
       {
-        microchip: '900123456789012',
-        legRing: LEG_RING,
-        birdBreed: 'African grey'
+        answers: {
+          MICROCHIP: '900123456789012',
+          LEG_RING,
+          BIRD_BREED: 'African grey'
+        }
       }
     ])
   })
@@ -571,10 +585,12 @@ describe('Mapper A — the four kinds of answer the mapping asks of each animal'
 
     expect(notification.commodities[0].species[0].animalIdentifiers).toEqual([
       {
-        microchip: '900123456789012',
-        legRing: LEG_RING,
-        markClip: 'CLIP-7',
-        uniqueCode: 'UNIQ-9'
+        answers: {
+          MICROCHIP: '900123456789012',
+          LEG_RING,
+          MARK_CLIP: 'CLIP-7',
+          UNIQUE_CODE: 'UNIQ-9'
+        }
       }
     ])
   })
@@ -620,7 +636,7 @@ describe('Mapper A — the four kinds of answer the mapping asks of each animal'
     })
 
     expect(notification.commodities[0].species[0].animalIdentifiers).toEqual([
-      { earTag: 'UK1', identificationNumber: 'ID-0001' }
+      { answers: { EAR_TAG: 'UK1', IDENTIFICATION_NUMBER: 'ID-0001' } }
     ])
   })
 })
@@ -657,7 +673,7 @@ describe('Mapper A — per-unit permanent addresses', () => {
       noOfAnimals: '2',
       noOfPackages: '1',
       microchip: '900987654321098',
-      animalIdentifiers: [{ microchip: '900987654321098' }]
+      animalIdentifiers: [{ answers: { MICROCHIP: '900987654321098' } }]
     })
   })
 
@@ -682,8 +698,10 @@ describe('Mapper A — per-unit permanent addresses', () => {
 
     expect(notification.commodities[0].species[0].animalIdentifiers).toEqual([
       {
-        identificationDetails: 'Scar on left wing',
-        description: 'Dark plumage'
+        answers: {
+          DESCRIPTION: 'Dark plumage',
+          IDENTIFICATION_DETAILS: 'Scar on left wing'
+        }
       }
     ])
   })
@@ -691,6 +709,9 @@ describe('Mapper A — per-unit permanent addresses', () => {
   test('Should keep the scalar earTag/passport as first-unit-only while animalIdentifiers carries every unit', () => {
     const firstUnit = { earTag: 'FIRST-EAR-TAG', passport: 'FIRST-PASSPORT' }
     const secondUnit = { earTag: 'SECOND-EAR-TAG', passport: 'SECOND-PASSPORT' }
+    const codedUnit = ({ earTag, passport }) => ({
+      answers: { EAR_TAG: earTag, PASSPORT: passport }
+    })
     const notification = currentNotificationFrom({
       commodityLines: [
         {
@@ -712,7 +733,10 @@ describe('Mapper A — per-unit permanent addresses', () => {
 
     const species = notification.commodities[0].species[0]
     expect(species).toMatchObject(firstUnit)
-    expect(species.animalIdentifiers).toEqual([firstUnit, secondUnit])
+    expect(species.animalIdentifiers).toEqual([
+      codedUnit(firstUnit),
+      codedUnit(secondUnit)
+    ])
   })
 })
 
