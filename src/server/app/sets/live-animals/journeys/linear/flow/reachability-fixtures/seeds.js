@@ -75,6 +75,37 @@ const withOneLine = (id, row, line) => ({
   answers: { ...submitReadySeed, commodityLines: [lineOf(row, line)] }
 })
 
+const dateParts = (day, month) => ({ day, month, year: '2026' })
+
+const HATCHING_EGG_UNIT = {
+  animalIdentifierClassification: 'FERTILIZED_EGGS',
+  eggMark: 'EGG-2026-001',
+  identificationMark: 'MARK-2026-001',
+  batchNumber: 'BATCH-2026-001',
+  animalIdentifierCollectionDate: dateParts('1', '3'),
+  animalIdentifierProductionDate: dateParts('2', '3'),
+  animalIdentifierHatchingDate: dateParts('27', '3')
+}
+
+const FLOCK_UNIT = {
+  animalIdentifierFlockId: 'FLOCK-2026-001',
+  animalIdentifierClassification: 'LAYING_PULLETS',
+  animalIdentifierHatchingDate: dateParts('27', '3')
+}
+
+const RATITE_UNIT = {
+  animalIdentifierLegRing: 'GB2026-001234',
+  animalIdentifierMarkClip: 'MARK-001',
+  animalIdentifierUniqueCode: 'ANIMAL-001'
+}
+
+const DOCUMENT = {
+  accompanyingDocumentType: 'ITAHC',
+  accompanyingDocumentAttachmentType: 'PDF',
+  accompanyingDocumentReference: 'DOC-2026-001',
+  accompanyingDocumentDateOfIssue: dateParts('01', '06')
+}
+
 export const seedVariants = () => [
   { id: 'base', answers: submitReadySeed },
   withOneLine('horse-line', EQUUS_CABALUS_ROW, {
@@ -93,35 +124,11 @@ export const seedVariants = () => [
   }),
   withOneLine('flock-line', GALLUS_GALLUS_ROW, {
     numberOfAnimalsQuantity: '500',
-    animalIdentifiers: [
-      {
-        animalIdentifierFlockId: 'FLOCK-2026-001',
-        animalIdentifierClassification: 'LAYING_PULLETS',
-        animalIdentifierHatchingDate: { day: '27', month: '3', year: '2026' }
-      }
-    ]
+    animalIdentifiers: [FLOCK_UNIT]
   }),
   withOneLine('hatching-egg-line', HATCHING_EGGS_ROW, {
     numberOfAnimalsQuantity: '1000',
-    animalIdentifiers: [
-      {
-        animalIdentifierClassification: 'FERTILIZED_EGGS',
-        eggMark: 'EGG-2026-001',
-        identificationMark: 'MARK-2026-001',
-        batchNumber: 'BATCH-2026-001',
-        animalIdentifierCollectionDate: {
-          day: '1',
-          month: '3',
-          year: '2026'
-        },
-        animalIdentifierProductionDate: {
-          day: '2',
-          month: '3',
-          year: '2026'
-        },
-        animalIdentifierHatchingDate: { day: '27', month: '3', year: '2026' }
-      }
-    ]
+    animalIdentifiers: [HATCHING_EGG_UNIT]
   }),
   withOneLine('parrot-line', PSITTACIFORMES_ROW, {
     numberOfAnimalsQuantity: '2',
@@ -129,30 +136,10 @@ export const seedVariants = () => [
   }),
   withOneLine('ratite-line', STRUTHIO_ROW, {
     numberOfAnimalsQuantity: '3',
-    animalIdentifiers: [
-      {
-        animalIdentifierLegRing: 'GB2026-001234',
-        animalIdentifierMarkClip: 'MARK-001',
-        animalIdentifierUniqueCode: 'ANIMAL-001'
-      }
-    ]
+    animalIdentifiers: [RATITE_UNIT]
   }),
   {
     id: 'with-documents',
-    answers: {
-      ...submitReadySeed,
-      documents: [
-        {
-          accompanyingDocumentType: 'ITAHC',
-          accompanyingDocumentAttachmentType: 'PDF',
-          accompanyingDocumentReference: 'DOC-2026-001',
-          accompanyingDocumentDateOfIssue: {
-            day: '01',
-            month: '06',
-            year: '2026'
-          }
-        }
-      ]
-    }
+    answers: { ...submitReadySeed, documents: [DOCUMENT] }
   }
 ]
