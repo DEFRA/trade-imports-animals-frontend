@@ -3,6 +3,8 @@ import {
   EQUUS_CABALUS_ROW,
   FELIS_CATUS_ROW,
   GALLUS_GALLUS_ROW,
+  HATCHING_EGGS_ROW,
+  PSITTACIFORMES_ROW,
   SERPENTES_ROW,
   STRUTHIO_ROW,
   lineOf
@@ -98,6 +100,32 @@ export const seedVariants = () => [
         animalIdentifierHatchingDate: { day: '27', month: '3', year: '2026' }
       }
     ]
+  }),
+  withOneLine('hatching-egg-line', HATCHING_EGGS_ROW, {
+    numberOfAnimalsQuantity: '1000',
+    animalIdentifiers: [
+      {
+        animalIdentifierClassification: 'FERTILIZED_EGGS',
+        eggMark: 'EGG-2026-001',
+        identificationMark: 'MARK-2026-001',
+        batchNumber: 'BATCH-2026-001',
+        animalIdentifierCollectionDate: {
+          day: '1',
+          month: '3',
+          year: '2026'
+        },
+        animalIdentifierProductionDate: {
+          day: '2',
+          month: '3',
+          year: '2026'
+        },
+        animalIdentifierHatchingDate: { day: '27', month: '3', year: '2026' }
+      }
+    ]
+  }),
+  withOneLine('parrot-line', PSITTACIFORMES_ROW, {
+    numberOfAnimalsQuantity: '2',
+    animalIdentifiers: [{ birdBreed: 'African grey' }]
   }),
   withOneLine('ratite-line', STRUTHIO_ROW, {
     numberOfAnimalsQuantity: '3',

@@ -91,7 +91,13 @@ export const copy = {
       animalIdentifierUniqueCode: 'Cod unigryw',
       animalIdentifierClassification: 'Dosbarthiad',
       animalIdentifierHatchingDate: 'Dyddiad deor',
+      animalIdentifierCollectionDate: 'Dyddiad casglu',
+      animalIdentifierProductionDate: 'Dyddiad cynhyrchu',
       horseName: 'Enw’r ceffyl',
+      birdBreed: 'Brid yr aderyn',
+      eggMark: 'Marc yr wy',
+      identificationMark: 'Marc adnabod',
+      batchNumber: 'Rhif y swp',
       identificationDetails: 'Manylion adnabod',
       description: 'Disgrifiad'
     },
@@ -119,7 +125,7 @@ export const copy = {
       WILD_STOCKS_GAMETE: 'Gamet stoc gwyllt'
     },
     classificationSelectText: 'Dewiswch ddosbarthiad',
-    hatchingDateHint: sharedCopy.dateExample,
+    dateHint: sharedCopy.dateExample,
     table: {
       animalColumn: 'Anifail',
       actionsHidden: ACTIONS_HIDDEN
@@ -151,12 +157,20 @@ export const copy = {
         animalIdentifierUniqueCode:
           'Rhaid i’r cod unigryw fod yn 58 nod neu lai',
         horseName: 'Rhaid i enw’r ceffyl fod yn 58 nod neu lai',
+        birdBreed: 'Rhaid i frid yr aderyn fod yn 58 nod neu lai',
+        eggMark: 'Rhaid i farc yr wy fod yn 58 nod neu lai',
+        identificationMark: 'Rhaid i’r marc adnabod fod yn 58 nod neu lai',
+        batchNumber: 'Rhaid i rif y swp fod yn 58 nod neu lai',
         identificationDetails:
           'Rhaid i’r manylion adnabod fod yn 58 nod neu lai',
         description: 'Rhaid i’r disgrifiad fod yn 58 nod neu lai'
       },
       classificationNotAChoice: 'Dewiswch ddosbarthiad o’r rhestr',
-      hatchingDateInvalid: 'Rhowch ddyddiad deor go iawn',
+      dateInvalid: {
+        animalIdentifierHatchingDate: 'Rhowch ddyddiad deor go iawn',
+        animalIdentifierCollectionDate: 'Rhowch ddyddiad casglu go iawn',
+        animalIdentifierProductionDate: 'Rhowch ddyddiad cynhyrchu go iawn'
+      },
       atLeastOneIdentifier: 'Rhowch o leiaf un dynodwr ar gyfer yr anifail hwn',
       capReached: (cap) =>
         `Rydych eisoes wedi nodi manylion ar gyfer pob un o’r ${cap} anifail — tynnwch gofnod cyn ychwanegu un arall`

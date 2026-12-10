@@ -88,7 +88,13 @@ export const copy = {
       animalIdentifierUniqueCode: 'Unique code',
       animalIdentifierClassification: 'Classification',
       animalIdentifierHatchingDate: 'Hatching date',
+      animalIdentifierCollectionDate: 'Collection date',
+      animalIdentifierProductionDate: 'Production date',
       horseName: 'Horse name',
+      birdBreed: 'Bird breed',
+      eggMark: 'Egg mark',
+      identificationMark: 'Identification mark',
+      batchNumber: 'Batch number',
       identificationDetails: 'Identification details',
       description: 'Description'
     },
@@ -114,7 +120,7 @@ export const copy = {
       WILD_STOCKS_GAMETE: 'Wild stocks gamete'
     },
     classificationSelectText: 'Select a classification',
-    hatchingDateHint: sharedCopy.dateExample,
+    dateHint: sharedCopy.dateExample,
     table: {
       animalColumn: 'Animal',
       actionsHidden: 'Actions'
@@ -144,12 +150,20 @@ export const copy = {
         animalIdentifierMarkClip: 'Mark or clip must be 58 characters or less',
         animalIdentifierUniqueCode: 'Unique code must be 58 characters or less',
         horseName: 'Horse name must be 58 characters or less',
+        birdBreed: 'Bird breed must be 58 characters or less',
+        eggMark: 'Egg mark must be 58 characters or less',
+        identificationMark: 'Identification mark must be 58 characters or less',
+        batchNumber: 'Batch number must be 58 characters or less',
         identificationDetails:
           'Identification details must be 58 characters or less',
         description: 'Description must be 58 characters or less'
       },
       classificationNotAChoice: 'Select a classification from the list',
-      hatchingDateInvalid: 'Enter a real hatching date',
+      dateInvalid: {
+        animalIdentifierHatchingDate: 'Enter a real hatching date',
+        animalIdentifierCollectionDate: 'Enter a real collection date',
+        animalIdentifierProductionDate: 'Enter a real production date'
+      },
       atLeastOneIdentifier: 'Enter at least one identifier for this animal',
       capReached: (cap) =>
         `You have already entered details for all ${cap} animals — remove a record before adding another`

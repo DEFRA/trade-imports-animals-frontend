@@ -6,8 +6,12 @@ import {
   numberOfPackages,
   cph,
   containsUnweanedAnimals,
+  batchNumber,
+  birdBreed,
   description,
+  eggMark,
   identificationDetails,
+  identificationMark,
   classification,
   hatchingDate,
   identificationNumber,
@@ -26,7 +30,14 @@ import {
   unitRecord
 } from './index.js'
 import {
-  codesWithNoAdditionalDetails,
+  batchNumberCommodityCodes,
+  birdBreedCommodityCodes,
+  codesWithNoDescription,
+  codesWithNoIdentificationDetails,
+  collectionDateCommodityCodes,
+  eggMarkCommodityCodes,
+  identificationMarkCommodityCodes,
+  productionDateCommodityCodes,
   cphRequiredCommodityCodes,
   earTagCommodityCodes,
   flockIdCommodityCodes,
@@ -291,7 +302,7 @@ for (const { name, gate, values, gated } of UNIT_SCOPED_ALLOWLISTS) {
 }
 
 describe('the at-least-one-identifier floor', () => {
-  it('Should count every typed identifier and both free-text answers towards the floor', () => {
+  it('Should count every typed identifier and every free-text answer towards the floor', () => {
     expect([...unitRecord.requires.anyOfIds].sort()).toEqual(
       [
         microchip.id,
@@ -305,7 +316,11 @@ describe('the at-least-one-identifier floor', () => {
         markClip.id,
         uniqueCode.id,
         identificationDetails.id,
-        description.id
+        description.id,
+        birdBreed.id,
+        eggMark.id,
+        identificationMark.id,
+        batchNumber.id
       ].sort()
     )
   })
@@ -316,13 +331,18 @@ describe('the at-least-one-identifier floor', () => {
   })
 })
 
-describe('no-additional-details list → identificationDetails, description (unit-record-scoped)', () => {
+describe('the free-text answers each follow their own list (unit-record-scoped)', () => {
   const indexesFor = (obligation, code) => {
     const state = evaluate({
       [commodityCode.id]: { line1: code },
       [obligation.id]: { [UNIT_1_FULFILMENT_INDEX]: '' }
     })
     return state.obligations[obligation.id].fulfilmentIndexes ?? []
+  }
+
+  const codesWithout = {
+    identificationDetails: codesWithNoIdentificationDetails(),
+    description: codesWithNoDescription()
   }
 
   for (const obligation of [identificationDetails, description]) {
@@ -344,7 +364,7 @@ describe('no-additional-details list → identificationDetails, description (uni
       )
     })
 
-    for (const code of codesWithNoAdditionalDetails()) {
+    for (const code of codesWithout[obligation.name]) {
       it(`Should not put ${obligation.name} in scope for a unit under commodityCode = '${code}'`, () => {
         expect(indexesFor(obligation, code)).toEqual([])
       })
@@ -504,7 +524,10 @@ const EXPECTED = {
     '01059950',
     '01063300',
     '01063910',
-    '01063980'
+    '01063980',
+    '04071100',
+    '04071911',
+    '04071919'
   ],
   'hatching-date list': [
     '01051111',
@@ -512,9 +535,18 @@ const EXPECTED = {
     '01051300',
     '01051400',
     '01051500',
-    '01063980'
+    '01063980',
+    '04071100',
+    '04071911',
+    '04071919'
   ],
-  'no-additional-details list': [
+  'collection-date list': ['04071100', '04071911', '04071919'],
+  'production-date list': ['04071100', '04071911', '04071919'],
+  'egg-mark list': ['04071100', '04071911', '04071919'],
+  'identification-mark list': ['04071100', '04071911', '04071919'],
+  'batch-number list': ['04071100', '04071911', '04071919'],
+  'bird-breed list': ['01063200'],
+  'no-description list': [
     '0101',
     '0102',
     '0103',
@@ -524,6 +556,20 @@ const EXPECTED = {
     '01061900',
     '01063100',
     '01063200'
+  ],
+  'no-identification-details list': [
+    '0101',
+    '0102',
+    '0103',
+    '010410',
+    '010420',
+    '01061410',
+    '01061900',
+    '01063100',
+    '01063200',
+    '04071100',
+    '04071911',
+    '04071919'
   ],
   'horse-name list': [['0101', 'Equus cabalus']],
   'permanent-address list': [
@@ -551,9 +597,22 @@ const ALLOWLISTS_UNDER_TEST = [
   { name: 'unique-code list', values: uniqueCodeCommodityCodes() },
   { name: 'classification list', values: classificationCommodityCodes() },
   { name: 'hatching-date list', values: hatchingDateCommodityCodes() },
+  { name: 'collection-date list', values: collectionDateCommodityCodes() },
+  { name: 'production-date list', values: productionDateCommodityCodes() },
+  { name: 'egg-mark list', values: eggMarkCommodityCodes() },
   {
-    name: 'no-additional-details list',
-    values: codesWithNoAdditionalDetails()
+    name: 'identification-mark list',
+    values: identificationMarkCommodityCodes()
+  },
+  { name: 'batch-number list', values: batchNumberCommodityCodes() },
+  { name: 'bird-breed list', values: birdBreedCommodityCodes() },
+  {
+    name: 'no-description list',
+    values: codesWithNoDescription()
+  },
+  {
+    name: 'no-identification-details list',
+    values: codesWithNoIdentificationDetails()
   },
   { name: 'horse-name list', values: horseNameCodeSpecies() },
   { name: 'permanent-address list', values: permanentAddressCodeSpecies() }

@@ -17,6 +17,8 @@ const copy = copyFor({ en, cy }).identification
 
 const IDENTIFIER_MAX_MESSAGES = copy.errors.identifierMax
 
+const DATE_INVALID_MESSAGES = copy.errors.dateInvalid
+
 const MAX_TYPED_LENGTH = 58
 
 const fieldFor = (id, commodityCode) => {
@@ -34,7 +36,7 @@ const fieldFor = (id, commodityCode) => {
       id,
       label: copy.identifierLabels[id],
       kind,
-      hint: copy.hatchingDateHint
+      hint: copy.dateHint
     }
   }
   return { id, label: copy.identifierLabels[id], kind }
@@ -52,7 +54,7 @@ const checkFor = (field, index) => {
     return oneOf(name, field.choices, copy.errors.classificationNotAChoice)
   }
   if (field.kind === PICKED_FROM_A_CALENDAR) {
-    return dateText(name, copy.errors.hatchingDateInvalid)
+    return dateText(name, DATE_INVALID_MESSAGES[field.id])
   }
   return maxText(name, MAX_TYPED_LENGTH, IDENTIFIER_MAX_MESSAGES[field.id])
 }

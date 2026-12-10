@@ -1279,7 +1279,7 @@ describe(`${SUITE} — the hatching date`, () => {
     })
 
     expect(result.view.context.errors[HATCHING_DATE_FIELD_0]).toBe(
-      copy.identification.errors.hatchingDateInvalid
+      copy.identification.errors.dateInvalid.animalIdentifierHatchingDate
     )
     expect(result.view.statusCode).toBe(HTTP_STATUS_BAD_REQUEST)
     expect(typedValueOf(result.view, HATCHING_DATE_FIELD_0)).toBe('31/2/2026')
@@ -1311,9 +1311,7 @@ describe(`${SUITE} — the hatching date`, () => {
 
     expect(hatchingDate.datePicker.name).toBe(HATCHING_DATE_FIELD_0)
     expect(hatchingDate.datePicker.label.text).toBe(HATCHING_DATE_LABEL)
-    expect(hatchingDate.datePicker.hint.text).toBe(
-      copy.identification.hatchingDateHint
-    )
+    expect(hatchingDate.datePicker.hint.text).toBe(copy.identification.dateHint)
   })
 
   it('Should read a saved hatching date back in the saved-animals table as d/m/yyyy text', async () => {

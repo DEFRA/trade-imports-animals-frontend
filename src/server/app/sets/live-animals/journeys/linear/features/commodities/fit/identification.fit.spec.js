@@ -695,7 +695,7 @@ test.describe('animal identification hatching date', () => {
     )
 
     await expect(hatchingDate).toHaveAccessibleDescription(
-      copy.identification.hatchingDateHint
+      copy.identification.dateHint
     )
     for (const field of [
       'animalIdentifierFlockId',
@@ -710,9 +710,12 @@ test.describe('animal identification hatching date', () => {
     await saveAndContinue(page).click()
 
     await expect(
-      page.getByText(copy.identification.errors.hatchingDateInvalid, {
-        exact: true
-      })
+      page.getByText(
+        copy.identification.errors.dateInvalid.animalIdentifierHatchingDate,
+        {
+          exact: true
+        }
+      )
     ).toBeVisible()
 
     await speciesCard(page, GALLUS_GALLUS_ROW)

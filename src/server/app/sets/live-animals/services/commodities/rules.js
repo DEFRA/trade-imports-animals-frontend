@@ -19,11 +19,29 @@ const TATTOO = 'animalIdentifierTattoo'
 const UNIQUE_CODE = 'animalIdentifierUniqueCode'
 const HORSE_NAME = { name: 'horseName', species: HORSE_NAME_SPECIES }
 
-export const ADDITIONAL_DETAILS = ['description', 'identificationDetails']
+const DESCRIPTION = 'description'
+const IDENTIFICATION_DETAILS = 'identificationDetails'
+const EGG_MARK = 'eggMark'
+const IDENTIFICATION_MARK = 'identificationMark'
+const BATCH_NUMBER = 'batchNumber'
+const BIRD_BREED = 'birdBreed'
+
+export const ADDITIONAL_DETAILS = [DESCRIPTION, IDENTIFICATION_DETAILS]
+
+const HATCHING_EGG_DETAILS = [
+  EGG_MARK,
+  IDENTIFICATION_MARK,
+  DESCRIPTION,
+  BATCH_NUMBER
+]
 
 export const CLASSIFICATION = 'animalIdentifierClassification'
 
 export const HATCHING_DATE = 'animalIdentifierHatchingDate'
+
+export const COLLECTION_DATE = 'animalIdentifierCollectionDate'
+
+export const PRODUCTION_DATE = 'animalIdentifierProductionDate'
 
 export const POULTRY_CLASSIFICATIONS = [
   'BROILERS',
@@ -76,6 +94,12 @@ const GAME_BIRD_FLOCK = {
   dates: [HATCHING_DATE]
 }
 
+const HATCHING_EGGS = {
+  classifications: GAME_BIRD_CLASSIFICATIONS,
+  additionalDetails: HATCHING_EGG_DETAILS,
+  dates: [COLLECTION_DATE, PRODUCTION_DATE, HATCHING_DATE]
+}
+
 export const COMMODITY_FIELDS = {
   [HORSES_CODE]: { identifiers: [PASSPORT, MICROCHIP, HORSE_NAME] },
   [CATTLE_CODE]: { identifiers: [PASSPORT, EAR_TAG, IDENTIFICATION_NUMBER] },
@@ -102,7 +126,10 @@ export const COMMODITY_FIELDS = {
   [OTHER_LIVE_MAMMALS_CODE]: { identifiers: [PASSPORT, MICROCHIP, TATTOO] },
   '01062000': { additionalDetails: ADDITIONAL_DETAILS },
   '01063100': { identifiers: [MICROCHIP, LEG_RING] },
-  '01063200': { identifiers: [MICROCHIP, LEG_RING] },
+  '01063200': {
+    identifiers: [MICROCHIP, LEG_RING],
+    additionalDetails: [BIRD_BREED]
+  },
   '01063300': {
     identifiers: [MICROCHIP, LEG_RING, MARK_CLIP, UNIQUE_CODE],
     classifications: POULTRY_CLASSIFICATIONS,
@@ -114,7 +141,10 @@ export const COMMODITY_FIELDS = {
   },
   '01063980': GAME_BIRD_FLOCK,
   '01064100': { additionalDetails: ADDITIONAL_DETAILS },
-  '01064900': { additionalDetails: ADDITIONAL_DETAILS }
+  '01064900': { additionalDetails: ADDITIONAL_DETAILS },
+  '04071100': HATCHING_EGGS,
+  '04071911': HATCHING_EGGS,
+  '04071919': HATCHING_EGGS
 }
 
 export const identifierNameOf = (entry) =>
@@ -169,17 +199,42 @@ export const IDENTIFIED_CODES = Object.keys(COMMODITY_FIELDS).filter(
   (code) => identifiersOn(code).length > 0
 )
 
-export const CODES_WITH_NO_ADDITIONAL_DETAILS = Object.keys(
-  COMMODITY_FIELDS
-).filter((code) => additionalDetailsOn(code).length === 0)
+const codesAsked = (field) =>
+  Object.keys(COMMODITY_FIELDS).filter((code) =>
+    additionalDetailsOn(code).includes(field)
+  )
+
+const codesNotAsked = (field) =>
+  Object.keys(COMMODITY_FIELDS).filter(
+    (code) => !additionalDetailsOn(code).includes(field)
+  )
+
+export const CODES_WITH_NO_DESCRIPTION = codesNotAsked(DESCRIPTION)
+
+export const CODES_WITH_NO_IDENTIFICATION_DETAILS = codesNotAsked(
+  IDENTIFICATION_DETAILS
+)
+
+export const EGG_MARK_CODES = codesAsked(EGG_MARK)
+
+export const IDENTIFICATION_MARK_CODES = codesAsked(IDENTIFICATION_MARK)
+
+export const BATCH_NUMBER_CODES = codesAsked(BATCH_NUMBER)
+
+export const BIRD_BREED_CODES = codesAsked(BIRD_BREED)
 
 export const CLASSIFICATION_CODES = Object.keys(COMMODITY_FIELDS).filter(
   (code) => classificationsOn(code).length > 0
 )
 
-export const HATCHING_DATE_CODES = Object.keys(COMMODITY_FIELDS).filter(
-  (code) => datesOn(code).includes(HATCHING_DATE)
-)
+const codesAskedForDate = (date) =>
+  Object.keys(COMMODITY_FIELDS).filter((code) => datesOn(code).includes(date))
+
+export const HATCHING_DATE_CODES = codesAskedForDate(HATCHING_DATE)
+
+export const COLLECTION_DATE_CODES = codesAskedForDate(COLLECTION_DATE)
+
+export const PRODUCTION_DATE_CODES = codesAskedForDate(PRODUCTION_DATE)
 
 export const PACKAGE_COUNT_CODES = [
   HORSES_CODE,

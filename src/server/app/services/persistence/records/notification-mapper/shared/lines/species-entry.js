@@ -24,7 +24,13 @@ const animalIdentifierFrom = (unit) =>
     uniqueCode: unit.animalIdentifierUniqueCode,
     classification: unit.animalIdentifierClassification,
     hatchingDate: isoDateFromDateParts(unit.animalIdentifierHatchingDate),
+    collectionDate: isoDateFromDateParts(unit.animalIdentifierCollectionDate),
+    productionDate: isoDateFromDateParts(unit.animalIdentifierProductionDate),
     horseName: unit.horseName,
+    birdBreed: unit.birdBreed,
+    eggMark: unit.eggMark,
+    identificationMark: unit.identificationMark,
+    batchNumber: unit.batchNumber,
     identificationDetails: unit.identificationDetails,
     description: unit.description,
     permanentAddress: partyFromPermanentAddress(unit.permanentAddress)

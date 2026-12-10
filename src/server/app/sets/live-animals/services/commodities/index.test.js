@@ -6,7 +6,10 @@ import {
   datesFor,
   hatchingDateCommodityCodes,
   identificationFieldsFor,
-  codesWithNoAdditionalDetails,
+  codesWithNoDescription,
+  codesWithNoIdentificationDetails,
+  collectionDateCommodityCodes,
+  productionDateCommodityCodes,
   cphRequiredCommodityCodes,
   earTagCommodityCodes,
   flockIdCommodityCodes,
@@ -161,6 +164,27 @@ describe('#identificationFieldsFor', () => {
       'identificationDetails'
     ])
   })
+
+  it('Should give a hatching-egg code its classification, its four additional details and its three dates, and no identifier', () => {
+    expect(identificationFieldsFor('04071919')).toEqual([
+      'animalIdentifierClassification',
+      'eggMark',
+      'identificationMark',
+      'description',
+      'batchNumber',
+      'animalIdentifierCollectionDate',
+      'animalIdentifierProductionDate',
+      'animalIdentifierHatchingDate'
+    ])
+  })
+
+  it('Should give a parrot code its two identifiers then its bird breed', () => {
+    expect(identificationFieldsFor('01063200')).toEqual([
+      'animalIdentifierMicrochip',
+      'animalIdentifierLegRing',
+      'birdBreed'
+    ])
+  })
 })
 
 describe('#classificationsFor', () => {
@@ -211,7 +235,10 @@ describe('#classificationsFor', () => {
         '01059950',
         OSTRICHES_CODE,
         '01063910',
-        '01063980'
+        '01063980',
+        '04071100',
+        '04071911',
+        '04071919'
       ].sort()
     )
   })
@@ -226,9 +253,23 @@ describe('#datesFor', () => {
         '01051300',
         '01051400',
         '01051500',
-        '01063980'
+        '01063980',
+        '04071100',
+        '04071911',
+        '04071919'
       ].sort()
     )
+  })
+
+  it('Should list exactly the hatching-egg codes for the collection and production dates', () => {
+    for (const codes of [
+      collectionDateCommodityCodes(),
+      productionDateCommodityCodes()
+    ]) {
+      expect([...codes].sort()).toEqual(
+        ['04071100', '04071911', '04071919'].sort()
+      )
+    }
   })
 
   it('Should give a day-old-chick code the hatching date and a breeding code none', () => {
@@ -236,6 +277,14 @@ describe('#datesFor', () => {
       'animalIdentifierHatchingDate'
     ])
     expect(datesFor(POULTRY_BREEDING_CODE)).toEqual([])
+  })
+
+  it('Should give a hatching-egg code its three dates, in the order the mapping asks them', () => {
+    expect(datesFor('04071919')).toEqual([
+      'animalIdentifierCollectionDate',
+      'animalIdentifierProductionDate',
+      'animalIdentifierHatchingDate'
+    ])
   })
 })
 
@@ -366,8 +415,8 @@ describe('the identifier allowlists', () => {
     )
   })
 
-  it('Should ask neither free-text answer of exactly the mapped codes whose row carries no additional details', () => {
-    expect([...codesWithNoAdditionalDetails()].sort()).toEqual(
+  it('Should ask no description of exactly the mapped codes whose row carries none', () => {
+    expect([...codesWithNoDescription()].sort()).toEqual(
       [
         HORSES_CODE,
         CATTLE_CODE,
@@ -382,8 +431,28 @@ describe('the identifier allowlists', () => {
     )
   })
 
-  it('Should leave a code the mapping does not cover off the no-additional-details list, so it keeps both free-text answers', () => {
-    expect(codesWithNoAdditionalDetails()).not.toContain(
+  it('Should ask no identification details of the hatching-egg codes as well, whose row names an identification mark instead', () => {
+    expect([...codesWithNoIdentificationDetails()].sort()).toEqual(
+      [
+        HORSES_CODE,
+        CATTLE_CODE,
+        SWINE_CODE,
+        SHEEP_CODE,
+        GOAT_CODE,
+        '01061410',
+        OTHER_LIVE_MAMMALS_CODE,
+        '01063100',
+        '01063200',
+        '04071100',
+        '04071911',
+        '04071919'
+      ].sort()
+    )
+  })
+
+  it('Should leave a code the mapping does not cover off both lists, so it keeps both free-text answers', () => {
+    expect(codesWithNoDescription()).not.toContain(CODE_OUTSIDE_THE_MAPPING)
+    expect(codesWithNoIdentificationDetails()).not.toContain(
       CODE_OUTSIDE_THE_MAPPING
     )
   })

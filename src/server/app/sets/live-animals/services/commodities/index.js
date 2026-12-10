@@ -1,15 +1,22 @@
 import {
   ADDITIONAL_DETAILS,
+  BATCH_NUMBER_CODES,
+  BIRD_BREED_CODES,
   CLASSIFICATION,
   CLASSIFICATION_CODES,
-  CODES_WITH_NO_ADDITIONAL_DETAILS,
+  CODES_WITH_NO_DESCRIPTION,
+  CODES_WITH_NO_IDENTIFICATION_DETAILS,
+  COLLECTION_DATE_CODES,
   COMMODITY_DESCRIPTIONS,
   COMMODITY_FIELDS,
   COMMODITY_NAMES_BY_CODE,
   CPH_REQUIRED_CODES,
   EAR_TAG_CODES,
+  EGG_MARK_CODES,
   FLOCK_ID_CODES,
   HATCHING_DATE_CODES,
+  IDENTIFICATION_MARK_CODES,
+  PRODUCTION_DATE_CODES,
   IDENTIFICATION_NUMBER_CODES,
   LEG_RING_CODES,
   MARK_CLIP_CODES,
@@ -33,8 +40,22 @@ export const packageCountCommodityCodes = () => PACKAGE_COUNT_CODES
 export const identifiersFor = (code) =>
   (COMMODITY_FIELDS[code]?.identifiers ?? []).map(identifierNameOf)
 
-export const codesWithNoAdditionalDetails = () =>
-  CODES_WITH_NO_ADDITIONAL_DETAILS
+export const codesWithNoDescription = () => CODES_WITH_NO_DESCRIPTION
+
+export const codesWithNoIdentificationDetails = () =>
+  CODES_WITH_NO_IDENTIFICATION_DETAILS
+
+export const eggMarkCommodityCodes = () => EGG_MARK_CODES
+
+export const identificationMarkCommodityCodes = () => IDENTIFICATION_MARK_CODES
+
+export const batchNumberCommodityCodes = () => BATCH_NUMBER_CODES
+
+export const birdBreedCommodityCodes = () => BIRD_BREED_CODES
+
+export const collectionDateCommodityCodes = () => COLLECTION_DATE_CODES
+
+export const productionDateCommodityCodes = () => PRODUCTION_DATE_CODES
 
 const additionalDetailsFor = (code) =>
   code in COMMODITY_FIELDS

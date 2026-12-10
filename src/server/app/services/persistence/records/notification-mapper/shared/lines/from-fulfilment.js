@@ -13,7 +13,13 @@ const IDENTIFIER_KEYS = [
   'uniqueCode',
   'classification',
   'hatchingDate',
+  'collectionDate',
+  'productionDate',
   'horseName',
+  'birdBreed',
+  'eggMark',
+  'identificationMark',
+  'batchNumber',
   'identificationDetails',
   'description',
   'permanentAddress'
@@ -44,7 +50,19 @@ const unitFrom = (valueAt, identifiers, unitIndex) =>
       unitIndex
     ),
     animalIdentifierHatchingDate: valueAt(identifiers.hatchingDate, unitIndex),
+    animalIdentifierCollectionDate: valueAt(
+      identifiers.collectionDate,
+      unitIndex
+    ),
+    animalIdentifierProductionDate: valueAt(
+      identifiers.productionDate,
+      unitIndex
+    ),
     horseName: valueAt(identifiers.horseName, unitIndex),
+    birdBreed: valueAt(identifiers.birdBreed, unitIndex),
+    eggMark: valueAt(identifiers.eggMark, unitIndex),
+    identificationMark: valueAt(identifiers.identificationMark, unitIndex),
+    batchNumber: valueAt(identifiers.batchNumber, unitIndex),
     identificationDetails: valueAt(
       identifiers.identificationDetails,
       unitIndex

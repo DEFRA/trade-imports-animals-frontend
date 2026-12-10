@@ -1,10 +1,16 @@
 import {
+  batchNumberCommodityCodes,
+  birdBreedCommodityCodes,
   classificationCommodityCodes,
-  codesWithNoAdditionalDetails,
+  codesWithNoDescription,
+  codesWithNoIdentificationDetails,
+  collectionDateCommodityCodes,
   earTagCommodityCodes,
+  eggMarkCommodityCodes,
   flockIdCommodityCodes,
   hatchingDateCommodityCodes,
   horseNameCodeSpecies,
+  identificationMarkCommodityCodes,
   identificationNumberCommodityCodes,
   identifiedCommodityCodes,
   legRingCommodityCodes,
@@ -12,6 +18,7 @@ import {
   microchipCommodityCodes,
   passportCommodityCodes,
   permanentAddressCodeSpecies,
+  productionDateCommodityCodes,
   tattooCommodityCodes,
   uniqueCodeCommodityCodes
 } from '../../../services/commodities/index.js'
@@ -107,6 +114,42 @@ const descriptionReason = {
     'description applies on units of lines whose commodity asks for additional details, and on units of any commodity the mapping does not cover'
 }
 
+const collectionDateReason = {
+  code: 'obligation.collectionDate.applicable.becauseCollectionDateCommodity',
+  explanation:
+    'collectionDate applies on units of lines whose commodityCode is in the collection-date list'
+}
+
+const productionDateReason = {
+  code: 'obligation.productionDate.applicable.becauseProductionDateCommodity',
+  explanation:
+    'productionDate applies on units of lines whose commodityCode is in the production-date list'
+}
+
+const eggMarkReason = {
+  code: 'obligation.eggMark.applicable.becauseEggMarkCommodity',
+  explanation:
+    'eggMark applies on units of lines whose commodityCode is in the egg-mark list'
+}
+
+const identificationMarkReason = {
+  code: 'obligation.identificationMark.applicable.becauseIdentificationMarkCommodity',
+  explanation:
+    'identificationMark applies on units of lines whose commodityCode is in the identification-mark list'
+}
+
+const batchNumberReason = {
+  code: 'obligation.batchNumber.applicable.becauseBatchNumberCommodity',
+  explanation:
+    'batchNumber applies on units of lines whose commodityCode is in the batch-number list'
+}
+
+const birdBreedReason = {
+  code: 'obligation.birdBreed.applicable.becauseBirdBreedCommodity',
+  explanation:
+    'birdBreed applies on units of lines whose commodityCode is in the bird-breed list'
+}
+
 const permanentAddressReason = {
   code: 'obligation.permanentAddress.applicable.becausePermanentAddressLine',
   explanation:
@@ -133,6 +176,12 @@ const MARK_CLIP_ID = '6f6a7b8c-9dae-4fb6-8ac7-4b8c9daebfc6'
 const UNIQUE_CODE_ID = '7a7b8c9d-aebf-4ac7-8bd8-5c9daebfcad7'
 const CLASSIFICATION_ID = '7b8c9dae-bfca-4bd8-8ce9-6daebfcadbe8'
 const HATCHING_DATE_ID = '7c9daebf-cadb-4ce9-8dfa-7ebfcadbecf9'
+const COLLECTION_DATE_ID = '8a1c2e4f-6b8d-4a0c-9e2f-1b3d5f7a9c1e'
+const PRODUCTION_DATE_ID = '8b2d3f5a-7c9e-4b1d-8f3a-2c4e6a8b0d2f'
+const EGG_MARK_ID = '8c3e4a6b-8d0f-4c2e-9a4b-3d5f7b9c1e3a'
+const IDENTIFICATION_MARK_ID = '8d4f5b7c-9e1a-4d3f-8b5c-4e6a8c0d2f4b'
+const BATCH_NUMBER_ID = '8e5a6c8d-0f2b-4e4a-9c6d-5f7b9d1e3a5c'
+const BIRD_BREED_ID = '8f6b7d9e-1a3c-4f5b-8d7e-6a8c0e2f4b6d'
 
 export const unitRecord = {
   id: '385d6e7f-8091-4eb5-8234-8ef506172940',
@@ -151,7 +200,11 @@ export const unitRecord = {
       MARK_CLIP_ID,
       UNIQUE_CODE_ID,
       IDENTIFICATION_DETAILS_ID,
-      DESCRIPTION_ID
+      DESCRIPTION_ID,
+      EGG_MARK_ID,
+      IDENTIFICATION_MARK_ID,
+      BATCH_NUMBER_ID,
+      BIRD_BREED_ID
     ],
     errorCode: 'obligation.unitRecord.identifiersRequired',
     floorAppliesToParent: moreThanOne(
@@ -297,7 +350,7 @@ export const identificationDetails = {
   status: 'optional',
   applyTo: notInUnionOf(
     commodityCode,
-    codesWithNoAdditionalDetails,
+    codesWithNoIdentificationDetails,
     unitRecord,
     [identificationDetailsReason]
   )
@@ -308,11 +361,77 @@ export const description = {
   name: 'description',
   within: unitRecord,
   status: 'optional',
-  applyTo: notInUnionOf(
+  applyTo: notInUnionOf(commodityCode, codesWithNoDescription, unitRecord, [
+    descriptionReason
+  ])
+}
+
+export const eggMark = {
+  id: EGG_MARK_ID,
+  name: 'eggMark',
+  within: unitRecord,
+  status: 'optional',
+  applyTo: allowListed(commodityCode, eggMarkCommodityCodes, unitRecord, [
+    eggMarkReason
+  ])
+}
+
+export const identificationMark = {
+  id: IDENTIFICATION_MARK_ID,
+  name: 'identificationMark',
+  within: unitRecord,
+  status: 'optional',
+  applyTo: allowListed(
     commodityCode,
-    codesWithNoAdditionalDetails,
+    identificationMarkCommodityCodes,
     unitRecord,
-    [descriptionReason]
+    [identificationMarkReason]
+  )
+}
+
+export const batchNumber = {
+  id: BATCH_NUMBER_ID,
+  name: 'batchNumber',
+  within: unitRecord,
+  status: 'optional',
+  applyTo: allowListed(commodityCode, batchNumberCommodityCodes, unitRecord, [
+    batchNumberReason
+  ])
+}
+
+export const birdBreed = {
+  id: BIRD_BREED_ID,
+  name: 'birdBreed',
+  within: unitRecord,
+  status: 'optional',
+  applyTo: allowListed(commodityCode, birdBreedCommodityCodes, unitRecord, [
+    birdBreedReason
+  ])
+}
+
+export const collectionDate = {
+  id: COLLECTION_DATE_ID,
+  name: 'animalIdentifierCollectionDate',
+  within: unitRecord,
+  status: 'optional',
+  applyTo: allowListed(
+    commodityCode,
+    collectionDateCommodityCodes,
+    unitRecord,
+    [collectionDateReason]
+  )
+}
+
+export const productionDate = {
+  id: PRODUCTION_DATE_ID,
+  name: 'animalIdentifierProductionDate',
+  within: unitRecord,
+  status: 'optional',
+  applyTo: allowListed(
+    commodityCode,
+    productionDateCommodityCodes,
+    unitRecord,
+    [productionDateReason]
   )
 }
 

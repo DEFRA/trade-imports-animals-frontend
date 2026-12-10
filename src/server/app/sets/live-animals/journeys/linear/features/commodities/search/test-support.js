@@ -28,6 +28,22 @@ export const GAME_BIRDS_CODE = '01063980'
 export const POULTRY_DAY_OLD_CHICKS_CODE = '01051111'
 export const DOMESTIC_RABBITS_CODE = '01061410'
 export const PIGEONS_CODE = '01063910'
+export const PARROTS_CODE = '01063200'
+export const HATCHING_EGGS_CODE = '04071919'
+export const PSITTACIFORMES = 'Psittaciformes'
+export const PHASIANIDAE = 'Phasianidae'
+
+export const PSITTACIFORMES_ROW = {
+  commodityCode: PARROTS_CODE,
+  speciesLatinName: PSITTACIFORMES,
+  speciesCommonName: 'Parrots'
+}
+
+export const HATCHING_EGGS_ROW = {
+  commodityCode: HATCHING_EGGS_CODE,
+  speciesLatinName: PHASIANIDAE,
+  speciesCommonName: 'Pheasant'
+}
 export const CATTLE_HEADING = `Cattle (${CATTLE_CODE})`
 
 export const BISON_BISON_ROW = {
