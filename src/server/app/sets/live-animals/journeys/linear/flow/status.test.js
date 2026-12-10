@@ -24,7 +24,7 @@ import {
   BOS_TAURUS_ROW,
   EQUUS_CABALUS_ROW,
   FELIS_CATUS_ROW,
-  STRUTHIO_ROW
+  REPTILES_CODE
 } from '../features/commodities/search/test-support.js'
 
 const happyPath = completeNotification()
@@ -326,10 +326,7 @@ describe('statusOf — the multi-species identifier floor in isolation', () => {
   it('Should ask no record of a second species that carries no identifier of its own', () => {
     expect(
       facetStatus({
-        commodityLines: [
-          cowLine('5', []),
-          { commodityCode: STRUTHIO_ROW.commodityCode }
-        ]
+        commodityLines: [cowLine('5', []), { commodityCode: REPTILES_CODE }]
       })
     ).toBe(FULFILLED)
   })

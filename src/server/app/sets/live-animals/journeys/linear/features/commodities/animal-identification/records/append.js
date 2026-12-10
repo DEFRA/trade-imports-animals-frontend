@@ -3,10 +3,11 @@ import { copyFor } from '../../../../../../../../shared/copy.js'
 import { copy as en } from '../../copy/copy.en.js'
 import { copy as cy } from '../../copy/copy.cy.js'
 import { identifierCapOf } from '../line-cap.js'
+import { storedIdentifierValues } from '../identifier/fields.js'
 
 const copy = copyFor({ en, cy }).identification
 
-const unitFromForm = (form) => ({ ...form.values })
+const unitFromForm = (form) => storedIdentifierValues(form.values)
 
 const recordCapFailure = async (request, h, index) => {
   const { answers: current } = await state.get(request, h)

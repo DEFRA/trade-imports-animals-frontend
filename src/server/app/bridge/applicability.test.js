@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { appliesForGateValue } from './applicability.js'
+import {
+  COMMODITY_FIELDS,
+  OTHER_LIVE_MAMMALS_CODE
+} from '../sets/live-animals/services/commodities/rules.js'
 
 const EQUUS_CABALUS = 'Equus cabalus'
 
@@ -15,9 +19,13 @@ describe('#appliesForGateValue', () => {
     }
   })
 
-  it('Should apply the tattoo for cattle and pigs as well as cats, dogs and ferrets', () => {
-    for (const code of ['0102', '0103', '01061900']) {
-      expect(appliesForGateValue('animalIdentifierTattoo', code)).toBe(true)
+  it('Should apply the tattoo for cats, dogs and ferrets, and for no other code the mapping covers', () => {
+    expect(appliesForGateValue('animalIdentifierTattoo', '01061900')).toBe(true)
+    const otherCodes = Object.keys(COMMODITY_FIELDS).filter(
+      (mapped) => mapped !== OTHER_LIVE_MAMMALS_CODE
+    )
+    for (const code of otherCodes) {
+      expect(appliesForGateValue('animalIdentifierTattoo', code)).toBe(false)
     }
   })
 
@@ -68,7 +76,36 @@ describe('#appliesForGateValue', () => {
     )
   })
 
-  it('Should apply the two free-text fallback identifiers but no typed identifier for commodity code 01063300', () => {
+  it('Should apply four identifiers, a classification and both free-text answers, and nothing else, for commodity code 01063300', () => {
+    for (const field of [
+      'animalIdentifierMicrochip',
+      'animalIdentifierLegRing',
+      'animalIdentifierMarkClip',
+      'animalIdentifierUniqueCode',
+      'animalIdentifierClassification',
+      'description',
+      'identificationDetails'
+    ]) {
+      expect(appliesForGateValue(field, '01063300')).toBe(true)
+    }
+    for (const field of [
+      'animalIdentifierPassport',
+      'animalIdentifierTattoo',
+      'animalIdentifierEarTag',
+      'animalIdentifierIdentificationNumber',
+      'animalIdentifierFlockId',
+      'animalIdentifierHatchingDate',
+      'horseName',
+      'birdBreed',
+      'eggMark',
+      'identificationMark',
+      'batchNumber'
+    ]) {
+      expect(appliesForGateValue(field, '01063300')).toBe(false)
+    }
+  })
+
+  it('Should apply both free-text answers and no typed identifier for a commodity with none of its own', () => {
     for (const identifier of [
       'animalIdentifierMicrochip',
       'animalIdentifierPassport',
@@ -76,10 +113,10 @@ describe('#appliesForGateValue', () => {
       'animalIdentifierEarTag',
       'horseName'
     ]) {
-      expect(appliesForGateValue(identifier, '01063300')).toBe(false)
+      expect(appliesForGateValue(identifier, '01062000')).toBe(false)
     }
-    for (const identifier of ['identificationDetails', 'description']) {
-      expect(appliesForGateValue(identifier, '01063300')).toBe(true)
+    for (const identifier of ['description', 'identificationDetails']) {
+      expect(appliesForGateValue(identifier, '01062000')).toBe(true)
     }
   })
 

@@ -320,13 +320,15 @@ code comments. Commodity rules are in [Set-owned services](services.md).
   button comes first in the form so that Enter never presses a Remove button
   or the visible "Save and continue".
 - An identifier has one name, used both on the entry field and as the
-  saved-animals column heading, and no identifier field has a hint. Labels
-  are regular weight.
-- The saved-animals table has one column per identifier that species' panel
-  asks for, not per identifier the trader filled: the commodity's own
-  identifiers, or the two free-text fallback answers for a commodity that
-  declares none. The header row says which identifiers the line expects, and
-  an empty cell shows which are still missing.
+  saved-animals column heading. Labels are regular weight. No field has a hint
+  except the hatching date, which carries an example date as a date field must.
+- A field is asked in the form its kind calls for: a typed identifier as a text
+  input, a classification as a single-select, a date as a date picker.
+- The saved-animals table has one column per field that species' panel asks
+  for, not per field the trader filled: whichever of the commodity's
+  identifiers, classification, free-text answers and dates the mapping gives
+  it. The header row says which the line expects, and an empty cell shows which
+  are still missing.
 - Removing an identifier record is a POST on the card form with no GET, so a
   link cannot trigger it.
 - The page is skipped only when the notification holds no commodity line.

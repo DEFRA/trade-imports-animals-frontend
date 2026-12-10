@@ -115,7 +115,7 @@ describe('Mapper A PUT /notifications contract', () => {
               noOfAnimals: '1',
               noOfPackages: '5',
               earTag: 'UK123456789012',
-              animalIdentifiers: [{ earTag: 'UK123456789012' }]
+              animalIdentifiers: [{ answers: { EAR_TAG: 'UK123456789012' } }]
             }
           ]
         }

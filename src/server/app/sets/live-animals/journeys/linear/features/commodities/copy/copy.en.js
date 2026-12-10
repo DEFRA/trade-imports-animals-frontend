@@ -1,3 +1,4 @@
+import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
 import { withThousandsSeparators } from './thousands-separators.js'
 
 const plural = (count, noun) => `${count} ${noun}${count === 1 ? '' : 's'}`
@@ -76,14 +77,50 @@ export const copy = {
       change: 'Change'
     },
     identifierLabels: {
-      animalIdentifierMicrochip: 'Microchip',
+      animalIdentifierMicrochip: 'Microchip or transponder',
       animalIdentifierPassport: 'Passport',
       animalIdentifierTattoo: 'Tattoo',
       animalIdentifierEarTag: 'Ear tag',
+      animalIdentifierIdentificationNumber: 'Identification number',
+      animalIdentifierFlockId: 'Flock ID',
+      animalIdentifierLegRing: 'Leg ring or band',
+      animalIdentifierMarkClip: 'Mark or clip',
+      animalIdentifierUniqueCode: 'Unique code',
+      animalIdentifierClassification: 'Classification',
+      animalIdentifierHatchingDate: 'Hatching date',
+      animalIdentifierCollectionDate: 'Collection date',
+      animalIdentifierProductionDate: 'Production date',
       horseName: 'Horse name',
+      birdBreed: 'Bird breed',
+      eggMark: 'Egg mark',
+      identificationMark: 'Identification mark',
+      batchNumber: 'Batch number',
       identificationDetails: 'Identification details',
       description: 'Description'
     },
+    classifications: {
+      BROILERS: 'Broilers',
+      CLASS_A: 'Class A',
+      CLASS_B: 'Class B',
+      CROSS_BREED: 'Cross breed',
+      FARMED_STOCK_FERTILIZED_EGGS: 'Farmed stock fertilized eggs',
+      FARMED_STOCK_UNFERTILIZED_EGGS: 'Farmed stock unfertilized eggs',
+      FARMED_STOCKS: 'Farmed stocks',
+      FARMED_STOCKS_GAMETES: 'Farmed stocks gametes',
+      FERTILIZED_EGGS: 'Fertilized eggs',
+      GAMETES: 'Gametes',
+      GRANDPARENT: 'Grandparent',
+      LAYING_PULLETS: 'Laying pullets',
+      OTHERS: 'Others',
+      PARENTS: 'Parents',
+      PURE_BREED: 'Pure breed',
+      PURE_LINE: 'Pure line',
+      UNFERTILIZED_EGGS: 'Unfertilized eggs',
+      WILD_STOCKS: 'Wild stocks',
+      WILD_STOCKS_GAMETE: 'Wild stocks gamete'
+    },
+    classificationSelectText: 'Select a classification',
+    dateHint: sharedCopy.dateExample,
     table: {
       animalColumn: 'Animal',
       actionsHidden: 'Actions'
@@ -100,14 +137,32 @@ export const copy = {
     saveAndFinish: 'Save and finish',
     errors: {
       identifierMax: {
-        animalIdentifierMicrochip: 'Microchip must be 58 characters or less',
+        animalIdentifierMicrochip:
+          'Microchip or transponder must be 58 characters or less',
         animalIdentifierPassport: 'Passport must be 58 characters or less',
         animalIdentifierTattoo: 'Tattoo must be 58 characters or less',
         animalIdentifierEarTag: 'Ear tag must be 58 characters or less',
+        animalIdentifierIdentificationNumber:
+          'Identification number must be 58 characters or less',
+        animalIdentifierFlockId: 'Flock ID must be 58 characters or less',
+        animalIdentifierLegRing:
+          'Leg ring or band must be 58 characters or less',
+        animalIdentifierMarkClip: 'Mark or clip must be 58 characters or less',
+        animalIdentifierUniqueCode: 'Unique code must be 58 characters or less',
         horseName: 'Horse name must be 58 characters or less',
+        birdBreed: 'Bird breed must be 58 characters or less',
+        eggMark: 'Egg mark must be 58 characters or less',
+        identificationMark: 'Identification mark must be 58 characters or less',
+        batchNumber: 'Batch number must be 58 characters or less',
         identificationDetails:
           'Identification details must be 58 characters or less',
         description: 'Description must be 58 characters or less'
+      },
+      classificationNotAChoice: 'Select a classification from the list',
+      dateInvalid: {
+        animalIdentifierHatchingDate: 'Enter a real hatching date',
+        animalIdentifierCollectionDate: 'Enter a real collection date',
+        animalIdentifierProductionDate: 'Enter a real production date'
       },
       atLeastOneIdentifier: 'Enter at least one identifier for this animal',
       capReached: (cap) =>

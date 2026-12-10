@@ -300,7 +300,7 @@ test.describe('check-answers feature Permanent address subsection of the Consign
     await expect(identificationHeading).toHaveClass(/govuk-heading-s/)
     await expect(speciesBlock.getByRole('columnheader')).toHaveText([
       'Animal',
-      'Microchip'
+      'Microchip or transponder'
     ])
     await expect(speciesBlock.getByRole('cell').first()).toHaveText(
       'Felis catus 1'
