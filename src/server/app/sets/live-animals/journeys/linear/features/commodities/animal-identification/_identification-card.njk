@@ -1,6 +1,8 @@
 {% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "live-animals/journeys/linear/features/commodities/animal-identification/_species-card.njk" import speciesCard %}
+{% from "moj/components/date-picker/macro.njk" import mojDatePicker %}
 {% from "live-animals/journeys/linear/features/commodities/animal-identification/_saved-animals-table.njk" import savedAnimalsTable %}
 
 {% macro identificationCard(card, copy) %}
@@ -11,14 +13,26 @@
           <h4 class="govuk-heading-s">{{ card.counter }}</h4>
 
           {% for field in card.fields %}
-            {{ govukInput({
-              id: field.id,
-              name: field.id,
-              label: { text: field.label },
-              classes: "govuk-input--width-20",
-              value: field.value,
-              errorMessage: field.error and { text: field.error }
-            }) }}
+            {% if field.datePicker %}
+              {{ mojDatePicker(field.datePicker) }}
+            {% elif field.items %}
+              {{ govukSelect({
+                id: field.id,
+                name: field.id,
+                label: { text: field.label },
+                items: field.items,
+                errorMessage: field.error and { text: field.error }
+              }) }}
+            {% else %}
+              {{ govukInput({
+                id: field.id,
+                name: field.id,
+                label: { text: field.label },
+                classes: "govuk-input--width-20",
+                value: field.value,
+                errorMessage: field.error and { text: field.error }
+              }) }}
+            {% endif %}
           {% endfor %}
 
           {% if card.saveButtonText %}

@@ -14,8 +14,8 @@ release lowered the cap.
 
 Species come from MDM through reference-data. The rules in
 [`rules.js`](../services/commodities/rules.js) are set data: the identifier,
-package-count, permanent-address, unweaned, CPH-required and type rules. They must
-match MDM's spelling exactly.
+classification, additional-details, date, package-count, permanent-address,
+unweaned, CPH-required and type rules. They must match MDM's spelling exactly.
 
 ## Backend notification projections differ
 

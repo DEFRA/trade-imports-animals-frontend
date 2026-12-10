@@ -3,28 +3,38 @@ import {
   isRealDate
 } from '../../../../../../lib/validate/index.js'
 import { compact } from '../compact.js'
-import { toWireAddress } from '../../../../../address-book/to-wire-address.js'
+import { obligationSet } from '../../../../../../model/obligations/manifest.js'
+import { UNIT_ANSWERS, toWireValue } from './unit-answers.js'
 
-const partyFromPermanentAddress = (permanentAddress) =>
-  permanentAddress &&
-  compact({
-    name: permanentAddress.name,
-    phone: permanentAddress.phone,
-    email: permanentAddress.email,
-    address: toWireAddress(permanentAddress.address)
-  })
+const wireValuesOf = (unit, obligations, answers, keyOf) =>
+  Object.fromEntries(
+    answers.map((answer) => [
+      keyOf(obligations[answer.key]),
+      toWireValue(answer, unit[obligations[answer.key].name])
+    ])
+  )
 
-const animalIdentifierFrom = (unit) =>
-  compact({
-    microchip: unit.animalIdentifierMicrochip,
-    passport: unit.animalIdentifierPassport,
-    tattoo: unit.animalIdentifierTattoo,
-    earTag: unit.animalIdentifierEarTag,
-    horseName: unit.horseName,
-    identificationDetails: unit.identificationDetails,
-    description: unit.description,
-    permanentAddress: partyFromPermanentAddress(unit.permanentAddress)
+const animalIdentifierFrom = (unit) => {
+  const obligations = obligationSet()
+  const isCoded = ({ key }) => Boolean(obligations[key].code)
+  const coded = compact(
+    wireValuesOf(
+      unit,
+      obligations,
+      UNIT_ANSWERS.filter(isCoded),
+      ({ code }) => code
+    )
+  )
+  return compact({
+    ...wireValuesOf(
+      unit,
+      obligations,
+      UNIT_ANSWERS.filter((answer) => !isCoded(answer)),
+      ({ name }) => name
+    ),
+    answers: Object.keys(coded).length > 0 ? coded : undefined
   })
+}
 
 const commonNameFrom = (line) => line.speciesCommonName
 

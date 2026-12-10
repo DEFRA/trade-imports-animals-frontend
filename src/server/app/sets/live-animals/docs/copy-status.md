@@ -9,6 +9,16 @@ review the count and pluralisation strings in
 `journeys/linear/features/commodities/copy/copy.cy.js`, which are written as
 functions.
 
+The identification page's Welsh classification labels are machine drafts. A
+translator must review all nineteen in the `identification.classifications`
+block of the same file, which the single-select and the saved-animals table
+both read. They are poultry and game-bird husbandry terms, so the ones naming a
+breeding stage or an egg state need the most attention. The five identifier
+labels beside them — identification number, flock ID, leg ring or band, mark or
+clip and unique code — and their character-limit messages under
+`identification.errors.identifierMax` are machine drafts too, as is the hatching
+date's label and its invalid-date message.
+
 The transporter list's Welsh results count is a machine draft too. A
 translator must review it in
 `journeys/linear/features/transport/copy/copy.cy.js`, where it is a function of

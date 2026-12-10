@@ -59,7 +59,7 @@ import {
   BOS_TAURUS,
   BOS_TAURUS_ROW,
   FELIS_CATUS_ROW,
-  STRUTHIO_ROW,
+  SERPENTES_ROW,
   lineOf
 } from './sets/live-animals/journeys/linear/features/commodities/search/test-support.js'
 import { lineKey } from './sets/live-animals/journeys/linear/features/commodities/search/selection/line-key.js'
@@ -302,7 +302,7 @@ describe('controller <-> model commit contract', () => {
     expect('permanentAddress' in unit).toBe(false)
   })
 
-  it('Should append an animal identifier unit at depth-2 on a fallback line whose commodity declares no identifier, writing only the two free-text fallback answers', async () => {
+  it('Should append an animal identifier unit at depth-2 on a line whose commodity declares no identifier, writing only the two free-text answers', async () => {
     expect(animalIdentification.meta.collects).toEqual([])
     const post = postHandlerEndingWith(
       animalIdentification,
@@ -310,18 +310,20 @@ describe('controller <-> model commit contract', () => {
     )
     const result = await driveHandler(post, {
       seed: withOriginSaved({
-        commodityLines: [lineOf(STRUTHIO_ROW, { numberOfAnimalsQuantity: '2' })]
+        commodityLines: [
+          lineOf(SERPENTES_ROW, { numberOfAnimalsQuantity: '2' })
+        ]
       }),
       payload: {
         action: 'add:0',
-        'identificationDetails-0': 'Scar on left wing',
-        'description-0': 'Dark plumage'
+        'description-0': 'Dark banded scales',
+        'identificationDetails-0': 'Scar on left flank'
       }
     })
     const unit = result.after.commodityLines[0].animalIdentifiers[0]
     expect(unit).toEqual({
-      identificationDetails: 'Scar on left wing',
-      description: 'Dark plumage'
+      description: 'Dark banded scales',
+      identificationDetails: 'Scar on left flank'
     })
     expect('animalIdentifierMicrochip' in unit).toBe(false)
     expect('animalIdentifierPassport' in unit).toBe(false)

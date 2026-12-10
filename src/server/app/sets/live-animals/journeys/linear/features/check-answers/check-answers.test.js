@@ -61,8 +61,10 @@ import {
   BOS_TAURUS_ROW,
   EQUUS_CABALUS_ROW,
   FELIS_CATUS_ROW,
+  GALLUS_GALLUS_ROW,
   MUSTELA_PUTORIUS_FURO_ROW,
   OSTRICHES_CODE,
+  POULTRY_DAY_OLD_CHICKS_CODE,
   SUS_SCROFA_DOMESTICUS_ROW
 } from '../commodities/search/test-support.js'
 import { petConsignmentSeed } from '../../test-support.js'
@@ -866,9 +868,9 @@ describe(`${SUITE} — commodity selection and species blocks`, () => {
     )
     expect(
       block.identificationDetails.table.head.map((cell) => cell.text)
-    ).toEqual(['Animal', 'Ear tag', 'Passport'])
+    ).toEqual(['Animal', 'Passport', 'Ear tag'])
     expect(block.identificationDetails.table.rows).toEqual([
-      [{ text: 'Bos taurus 1' }, { text: 'UK1' }, { text: 'UK123456789' }]
+      [{ text: 'Bos taurus 1' }, { text: 'UK123456789' }, { text: 'UK1' }]
     ])
   })
 
@@ -1077,21 +1079,21 @@ describe(`${SUITE} — species identification details`, () => {
     )
     expect(identificationTableOf(card).head.map((cell) => cell.text)).toEqual([
       'Animal',
-      'Microchip',
       'Passport',
+      'Microchip or transponder',
       'Horse name'
     ])
     expect(identificationTableOf(card).rows).toEqual([
       [
         { text: 'Equus cabalus 1' },
-        { text: 'UK900123456789012' },
         { text: 'UK987654321' },
+        { text: 'UK900123456789012' },
         { text: 'Silver' }
       ]
     ])
   })
 
-  it("Should head a cattle line's identification details table with the tattoo when a unit carries one", async () => {
+  it("Should head a cattle line's identification details table with its passport and ear tag alone, while its animals hold a saved tattoo", async () => {
     const card = cardByTitle(
       await sectionsFor({
         ...fullSeed,
@@ -1113,21 +1115,15 @@ describe(`${SUITE} — species identification details`, () => {
     )
     expect(identificationTableOf(card).head.map((cell) => cell.text)).toEqual([
       'Animal',
-      'Ear tag',
       'Passport',
-      'Tattoo'
+      'Ear tag'
     ])
     expect(identificationTableOf(card).rows).toEqual([
-      [
-        { text: 'Bos taurus 1' },
-        { text: 'UK1' },
-        { text: 'UK123456789' },
-        { text: 'CT99' }
-      ]
+      [{ text: 'Bos taurus 1' }, { text: 'UK123456789' }, { text: 'UK1' }]
     ])
   })
 
-  it("Should head a pig line's identification details table with the tattoo when a unit carries one", async () => {
+  it("Should head a pig line's identification details table with the ear tag alone", async () => {
     const card = cardByTitle(
       await sectionsFor({
         ...fullSeed,
@@ -1135,12 +1131,7 @@ describe(`${SUITE} — species identification details`, () => {
           {
             ...SUS_SCROFA_DOMESTICUS_ROW,
             numberOfAnimalsQuantity: '1',
-            animalIdentifiers: [
-              {
-                animalIdentifierEarTag: 'UK100000000001',
-                animalIdentifierTattoo: 'PT77'
-              }
-            ]
+            animalIdentifiers: [{ animalIdentifierEarTag: 'UK100000000001' }]
           }
         ]
       }),
@@ -1148,14 +1139,49 @@ describe(`${SUITE} — species identification details`, () => {
     )
     expect(identificationTableOf(card).head.map((cell) => cell.text)).toEqual([
       'Animal',
-      'Ear tag',
-      'Tattoo'
+      'Ear tag'
+    ])
+    expect(identificationTableOf(card).rows).toEqual([
+      [{ text: 'Sus scrofa domesticus 1' }, { text: 'UK100000000001' }]
+    ])
+  })
+
+  it("Should read a day-old-chick line's classification by its label and its hatching date as d/m/yyyy text", async () => {
+    const card = cardByTitle(
+      await sectionsFor({
+        ...fullSeed,
+        commodityLines: [
+          {
+            ...GALLUS_GALLUS_ROW,
+            numberOfAnimalsQuantity: '1',
+            animalIdentifiers: [
+              {
+                animalIdentifierFlockId: 'FLOCK-2026-001',
+                animalIdentifierClassification: 'LAYING_PULLETS',
+                animalIdentifierHatchingDate: {
+                  day: '27',
+                  month: '3',
+                  year: '2026'
+                }
+              }
+            ]
+          }
+        ]
+      }),
+      POULTRY_DAY_OLD_CHICKS_CODE
+    )
+    expect(identificationTableOf(card).head.map((cell) => cell.text)).toEqual([
+      'Animal',
+      'Flock ID',
+      'Classification',
+      'Hatching date'
     ])
     expect(identificationTableOf(card).rows).toEqual([
       [
-        { text: 'Sus scrofa domesticus 1' },
-        { text: 'UK100000000001' },
-        { text: 'PT77' }
+        { text: 'Gallus gallus 1' },
+        { text: 'FLOCK-2026-001' },
+        { text: 'Laying pullets' },
+        { text: '27/3/2026' }
       ]
     ])
   })
@@ -1177,7 +1203,7 @@ describe(`${SUITE} — species identification details`, () => {
 
     expect(identificationTableOf(card).head.map((cell) => cell.text)).toEqual([
       'Animal',
-      'Microchip'
+      'Microchip or transponder'
     ])
     expect(identificationTableOf(card).rows).toEqual([
       [{ text: 'Felis catus 1' }, { text: CAT_1_MICROCHIP }],

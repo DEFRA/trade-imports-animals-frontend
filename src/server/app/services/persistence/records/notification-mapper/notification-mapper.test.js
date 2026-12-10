@@ -6,13 +6,21 @@ import {
   BISON_BISON,
   BOS_TAURUS,
   FELIS_CATUS,
+  GALLUS_GALLUS,
+  HATCHING_EGGS_CODE,
   OSTRICHES_CODE,
+  PARROTS_CODE,
+  PHASIANIDAE,
+  POULTRY_DAY_OLD_CHICKS_CODE,
+  PSITTACIFORMES,
   STRUTHIO
 } from '../../../../sets/live-animals/journeys/linear/features/commodities/search/test-support.js'
 import {
   CATTLE_CODE,
   OTHER_LIVE_MAMMALS_CODE
 } from '../../../../sets/live-animals/services/commodities/rules.js'
+
+const LEG_RING = 'GB2026-001234'
 
 const address = (name, line1) => ({
   name,
@@ -178,7 +186,9 @@ describe('Mapper A — backend notification', () => {
             earTag: 'UK123456789012',
             passport: 'UK123456789',
             animalIdentifiers: [
-              { earTag: 'UK123456789012', passport: 'UK123456789' }
+              {
+                answers: { EAR_TAG: 'UK123456789012', PASSPORT: 'UK123456789' }
+              }
             ]
           }
         ]
@@ -232,7 +242,9 @@ describe('Mapper A — backend notification', () => {
       noOfPackages: '5',
       earTag: 'UK123456789012',
       passport: 'UK123456789',
-      animalIdentifiers: [{ earTag: 'UK123456789012', passport: 'UK123456789' }]
+      animalIdentifiers: [
+        { answers: { EAR_TAG: 'UK123456789012', PASSPORT: 'UK123456789' } }
+      ]
     })
   })
 
@@ -380,7 +392,7 @@ describe('Mapper A — commodities array from lines', () => {
         passport: 'UK-CAT-1',
         microchip: '900987654321098',
         animalIdentifiers: [
-          { passport: 'UK-CAT-1', microchip: '900987654321098' }
+          { answers: { PASSPORT: 'UK-CAT-1', MICROCHIP: '900987654321098' } }
         ]
       }
     ])
@@ -413,7 +425,7 @@ describe('Mapper A — commodities array from lines', () => {
             noOfAnimals: '1',
             noOfPackages: '1',
             earTag: 'UK1',
-            animalIdentifiers: [{ earTag: 'UK1' }]
+            animalIdentifiers: [{ answers: { EAR_TAG: 'UK1' } }]
           }
         ]
       }
@@ -437,10 +449,12 @@ describe('Mapper A — per-unit animal identifiers', () => {
       microchip: '900123456789012',
       animalIdentifiers: [
         expect.objectContaining({
-          earTag: 'UK123456789012',
-          passport: 'UK123456789',
-          microchip: '900123456789012',
-          tattoo: 'AB1234',
+          answers: {
+            EAR_TAG: 'UK123456789012',
+            PASSPORT: 'UK123456789',
+            MICROCHIP: '900123456789012',
+            TATTOO: 'AB1234'
+          },
           horseName: 'Dobbin',
           permanentAddress: expect.objectContaining({
             name: 'Owner',
@@ -454,13 +468,216 @@ describe('Mapper A — per-unit animal identifiers', () => {
           })
         }),
         {
-          earTag: 'UK000000000099',
-          passport: 'UK000000099'
+          answers: {
+            EAR_TAG: 'UK000000000099',
+            PASSPORT: 'UK000000099'
+          }
         }
       ]
     })
   })
+})
 
+describe('Mapper A — the four kinds of answer the mapping asks of each animal', () => {
+  test('Should carry every identifier, the classification and the hatching date as an ISO date onto the species entry', () => {
+    const notification = currentNotificationFrom({
+      commodityLines: [
+        {
+          commodityCode: POULTRY_DAY_OLD_CHICKS_CODE,
+          speciesLatinName: GALLUS_GALLUS,
+          speciesCommonName: 'Chicken',
+          numberOfAnimalsQuantity: '1',
+          animalIdentifiers: [
+            {
+              animalIdentifierFlockId: 'FLOCK-2026-001',
+              animalIdentifierClassification: 'LAYING_PULLETS',
+              animalIdentifierHatchingDate: {
+                day: '27',
+                month: '3',
+                year: '2026'
+              },
+              description: 'Brown feathered',
+              identificationDetails: 'Hatchery batch 12'
+            }
+          ]
+        }
+      ]
+    })
+
+    expect(notification.commodities[0].species[0].animalIdentifiers).toEqual([
+      {
+        answers: {
+          FLOCK_ID: 'FLOCK-2026-001',
+          CLASSIFICATION: 'LAYING_PULLETS',
+          DESCRIPTION: 'Brown feathered',
+          IDENTIFICATION_DETAILS: 'Hatchery batch 12',
+          HATCHING_DATE: '2026-03-27'
+        }
+      }
+    ])
+  })
+
+  test("Should carry a hatching-egg line's marks, batch number and three dates onto the species entry", () => {
+    const notification = currentNotificationFrom({
+      commodityLines: [
+        {
+          commodityCode: HATCHING_EGGS_CODE,
+          speciesLatinName: PHASIANIDAE,
+          speciesCommonName: 'Pheasants & Partridges',
+          numberOfAnimalsQuantity: '1',
+          animalIdentifiers: [
+            {
+              animalIdentifierClassification: 'FERTILIZED_EGGS',
+              eggMark: 'EGG-2026-001',
+              identificationMark: 'MARK-2026-001',
+              batchNumber: 'BATCH-2026-001',
+              description: 'Brown shelled',
+              animalIdentifierCollectionDate: {
+                day: '1',
+                month: '3',
+                year: '2026'
+              },
+              animalIdentifierProductionDate: {
+                day: '2',
+                month: '3',
+                year: '2026'
+              },
+              animalIdentifierHatchingDate: {
+                day: '27',
+                month: '3',
+                year: '2026'
+              }
+            }
+          ]
+        }
+      ]
+    })
+
+    expect(notification.commodities[0].species[0].animalIdentifiers).toEqual([
+      {
+        answers: {
+          CLASSIFICATION: 'FERTILIZED_EGGS',
+          EGG_MARK: 'EGG-2026-001',
+          IDENTIFICATION_MARK: 'MARK-2026-001',
+          BATCH_NUMBER: 'BATCH-2026-001',
+          DESCRIPTION: 'Brown shelled',
+          COLLECTION_DATE: '2026-03-01',
+          PRODUCTION_DATE: '2026-03-02',
+          HATCHING_DATE: '2026-03-27'
+        }
+      }
+    ])
+  })
+
+  test("Should carry a parrot line's bird breed onto the species entry", () => {
+    const notification = currentNotificationFrom({
+      commodityLines: [
+        {
+          commodityCode: PARROTS_CODE,
+          speciesLatinName: PSITTACIFORMES,
+          speciesCommonName: 'Parrots',
+          numberOfAnimalsQuantity: '1',
+          animalIdentifiers: [
+            {
+              animalIdentifierMicrochip: '900123456789012',
+              animalIdentifierLegRing: LEG_RING,
+              birdBreed: 'African grey'
+            }
+          ]
+        }
+      ]
+    })
+
+    expect(notification.commodities[0].species[0].animalIdentifiers).toEqual([
+      {
+        answers: {
+          MICROCHIP: '900123456789012',
+          LEG_RING,
+          BIRD_BREED: 'African grey'
+        }
+      }
+    ])
+  })
+
+  test('Should carry the identifiers only the mapping now asks for onto the species entry', () => {
+    const notification = currentNotificationFrom({
+      commodityLines: [
+        {
+          commodityCode: OSTRICHES_CODE,
+          speciesLatinName: STRUTHIO,
+          speciesCommonName: 'Ostriches',
+          numberOfAnimalsQuantity: '1',
+          animalIdentifiers: [
+            {
+              animalIdentifierMicrochip: '900123456789012',
+              animalIdentifierLegRing: LEG_RING,
+              animalIdentifierMarkClip: 'CLIP-7',
+              animalIdentifierUniqueCode: 'UNIQ-9'
+            }
+          ]
+        }
+      ]
+    })
+
+    expect(notification.commodities[0].species[0].animalIdentifiers).toEqual([
+      {
+        answers: {
+          MICROCHIP: '900123456789012',
+          LEG_RING,
+          MARK_CLIP: 'CLIP-7',
+          UNIQUE_CODE: 'UNIQ-9'
+        }
+      }
+    ])
+  })
+
+  test('Should leave a blank hatching date off the species entry altogether', () => {
+    const notification = currentNotificationFrom({
+      commodityLines: [
+        {
+          commodityCode: POULTRY_DAY_OLD_CHICKS_CODE,
+          speciesLatinName: GALLUS_GALLUS,
+          speciesCommonName: 'Chicken',
+          numberOfAnimalsQuantity: '1',
+          animalIdentifiers: [
+            {
+              animalIdentifierFlockId: 'FLOCK-2026-002',
+              animalIdentifierHatchingDate: { day: '', month: '', year: '' }
+            }
+          ]
+        }
+      ]
+    })
+    const [unit] = notification.commodities[0].species[0].animalIdentifiers
+
+    expect(unit).not.toHaveProperty('hatchingDate')
+  })
+
+  test('Should carry a cattle line’s identification number onto the species entry', () => {
+    const notification = currentNotificationFrom({
+      commodityLines: [
+        {
+          commodityCode: CATTLE_CODE,
+          speciesLatinName: BOS_TAURUS,
+          speciesCommonName: DOMESTIC_CATTLE,
+          numberOfAnimalsQuantity: '1',
+          animalIdentifiers: [
+            {
+              animalIdentifierEarTag: 'UK1',
+              animalIdentifierIdentificationNumber: 'ID-0001'
+            }
+          ]
+        }
+      ]
+    })
+
+    expect(notification.commodities[0].species[0].animalIdentifiers).toEqual([
+      { answers: { EAR_TAG: 'UK1', IDENTIFICATION_NUMBER: 'ID-0001' } }
+    ])
+  })
+})
+
+describe('Mapper A — per-unit permanent addresses', () => {
   test('Should carry no record of which option the trader chose for a permanent address', () => {
     const notification = currentNotificationFrom(answersWithGaps())
     const [firstUnit] = notification.commodities[0].species[0].animalIdentifiers
@@ -492,7 +709,7 @@ describe('Mapper A — per-unit animal identifiers', () => {
       noOfAnimals: '2',
       noOfPackages: '1',
       microchip: '900987654321098',
-      animalIdentifiers: [{ microchip: '900987654321098' }]
+      animalIdentifiers: [{ answers: { MICROCHIP: '900987654321098' } }]
     })
   })
 
@@ -517,8 +734,10 @@ describe('Mapper A — per-unit animal identifiers', () => {
 
     expect(notification.commodities[0].species[0].animalIdentifiers).toEqual([
       {
-        identificationDetails: 'Scar on left wing',
-        description: 'Dark plumage'
+        answers: {
+          DESCRIPTION: 'Dark plumage',
+          IDENTIFICATION_DETAILS: 'Scar on left wing'
+        }
       }
     ])
   })
@@ -526,6 +745,9 @@ describe('Mapper A — per-unit animal identifiers', () => {
   test('Should keep the scalar earTag/passport as first-unit-only while animalIdentifiers carries every unit', () => {
     const firstUnit = { earTag: 'FIRST-EAR-TAG', passport: 'FIRST-PASSPORT' }
     const secondUnit = { earTag: 'SECOND-EAR-TAG', passport: 'SECOND-PASSPORT' }
+    const codedUnit = ({ earTag, passport }) => ({
+      answers: { EAR_TAG: earTag, PASSPORT: passport }
+    })
     const notification = currentNotificationFrom({
       commodityLines: [
         {
@@ -547,7 +769,10 @@ describe('Mapper A — per-unit animal identifiers', () => {
 
     const species = notification.commodities[0].species[0]
     expect(species).toMatchObject(firstUnit)
-    expect(species.animalIdentifiers).toEqual([firstUnit, secondUnit])
+    expect(species.animalIdentifiers).toEqual([
+      codedUnit(firstUnit),
+      codedUnit(secondUnit)
+    ])
   })
 })
 

@@ -30,6 +30,7 @@ import { declarationPage } from '../declaration/page.js'
 import {
   BOS_TAURUS_ROW,
   GALLUS_GALLUS_ROW,
+  SERPENTES_ROW,
   SUS_SCROFA_DOMESTICUS_ROW,
   lineOf
 } from '../commodities/search/test-support.js'
@@ -181,12 +182,26 @@ describe('GET /confirmation', () => {
     const { view } = await submittedView(
       withOriginSaved({
         commodityLines: [
-          lineOf(GALLUS_GALLUS_ROW, { numberOfAnimalsQuantity: '2' })
+          lineOf(SERPENTES_ROW, { numberOfAnimalsQuantity: '2' })
         ]
       })
     )
 
     expect(view.context.outstandingItems).toEqual([copy.outstanding.documents])
+  })
+
+  it('Should list the identifier item for a poultry line short of identified animals, now that poultry is asked for a flock ID', async () => {
+    const { view } = await submittedView(
+      withOriginSaved({
+        commodityLines: [
+          lineOf(GALLUS_GALLUS_ROW, { numberOfAnimalsQuantity: '2' })
+        ]
+      })
+    )
+
+    expect(view.context.outstandingItems).toContain(
+      copy.outstanding.completeIdentifiers
+    )
   })
 
   it('Should list only the identifier item when an ITAHC has been uploaded and a line is short of identified animals', async () => {

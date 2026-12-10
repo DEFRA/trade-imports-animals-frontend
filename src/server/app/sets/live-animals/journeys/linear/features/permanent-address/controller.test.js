@@ -300,7 +300,7 @@ describe('permanent-address — the card list', () => {
     const result = await driveHandler(get, { seed })
 
     expect(cardsFrom(result)[0].identifierLines).toEqual([
-      'Microchip: MICROCHIP-1'
+      'Microchip or transponder: MICROCHIP-1'
     ])
   })
 
