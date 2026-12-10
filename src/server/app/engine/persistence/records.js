@@ -11,6 +11,31 @@ export const STALE_CONCURRENCY_TOKEN = 'STALE_CONCURRENCY_TOKEN'
 export const isStaleConcurrencyRefusal = (error) =>
   error?.code === STALE_CONCURRENCY_TOKEN
 
+/**
+ * Refuses a post whose form was rendered from an older version of the
+ * notification than the one just loaded.
+ *
+ * @param {{ payload?: { concurrencyToken?: string } }} request - the post.
+ * @param {{ journeyId: string, concurrencyToken: number|null }} journey - the
+ * notification as loaded for this request.
+ * @throws {Error} with code `STALE_CONCURRENCY_TOKEN` when the posted token is
+ * not the notification's current one. A post with no token passes.
+ */
+export const assertPostedConcurrencyTokenIsCurrent = (request, journey) => {
+  const postedToken = request.payload?.concurrencyToken
+  if (postedToken == null || postedToken === '') {
+    return
+  }
+  if (Number(postedToken) !== journey.concurrencyToken) {
+    throw Object.assign(
+      new Error(
+        `Posted concurrency token ${postedToken} is not the current token of notification ${journey.journeyId}`
+      ),
+      { code: STALE_CONCURRENCY_TOKEN }
+    )
+  }
+}
+
 const unconfigured = () => {
   throw new Error('records not configured — call configureRecords() at boot')
 }

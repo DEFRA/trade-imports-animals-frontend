@@ -23,7 +23,12 @@ import { buildDispatch } from '../../../../../../flow/dispatch.js'
 import { hubPath, pagePath } from '../../../../../../shared/paths.js'
 import { addressesPage } from '../addresses/page.js'
 import { documentsPage } from './page.js'
-import { SURFACES, withTrail } from '../../../../../../shared/kit.js'
+import {
+  STALE_SAVE_LOG_MESSAGE,
+  SURFACES,
+  withTrail
+} from '../../../../../../shared/kit.js'
+import { messageNaming } from '../../../../../../../common/helpers/logging/message-naming.js'
 import { store } from '../../../../../../engine/store.js'
 import { registerJourneyCookie } from '../../../../../../engine/journey.js'
 import { configureRecords } from '../../../../../../engine/persistence/records.js'
@@ -290,18 +295,27 @@ const SAVE_AND_CONTINUE_LABEL = 'Save and continue'
 const SAVE_AND_RETURN_TO_OVERVIEW = { action: 'continue', exit: 'hub' }
 const SAVE_AND_RETURN_TO_OVERVIEW_LABEL = 'Save and return to overview'
 
+const UPLOAD_REGISTRATION_JOURNEY_ID = 'journey-1'
+
 let nextUploadSession = 0
 const registeredUpload = async (filename) => {
   nextUploadSession += 1
   const uploadId = randomUUID()
   await documentUploads.register({
-    journeyId: 'journey-1',
+    journeyId: UPLOAD_REGISTRATION_JOURNEY_ID,
     uploadId,
     correlationId: `correlation-${nextUploadSession}`
   })
   await documentUploads.scanStatus({ uploadId, filename })
   return uploadId
 }
+
+const registeredUploadIds = async () =>
+  (
+    await documentUploads.listByNotification({
+      journeyId: UPLOAD_REGISTRATION_JOURNEY_ID
+    })
+  ).map((held) => held.uploadId)
 
 const uncappedRouteMaxBytes = async () => {
   const server = Hapi.server()
@@ -1242,10 +1256,7 @@ describe('documents — removing one, and the document cap', () => {
       redirect: pagePath(result.journeyId, documentsPage.slug)
     })
     expect(result.after.documents).toEqual([keptBefore, keptAfter])
-    const heldUploads = await documentUploads.listByNotification({
-      journeyId: result.journeyId
-    })
-    expect(heldUploads.map((held) => held.uploadId)).not.toContain(uploadId)
+    expect(await registeredUploadIds()).not.toContain(uploadId)
   })
 
   it('Should return to the documents page and log once when the upload id is not held, deleting nothing', async () => {
@@ -1268,6 +1279,33 @@ describe('documents — removing one, and the document cap', () => {
         uploadId: 'up-deleted-in-another-tab'
       })
     )
+  })
+
+  it('Should return to the documents page with the stale-action message, keeping the document and its upload and logging once, when the notification changed after the delete page was shown', async () => {
+    const uploadId = await registeredUpload('itahc.pdf')
+    const seed = {
+      documents: [storedDocument({ uploadId, filename: 'itahc.pdf' })]
+    }
+    const result = await driveHandler(post, {
+      seed,
+      payload: {
+        ...removeDocumentPayload(uploadId),
+        concurrencyToken: '0'
+      },
+      pathOf: (journeyId) => pagePath(journeyId, documentsPage.slug)
+    })
+    expect(result.response).toEqual({
+      redirect: `${pagePath(result.journeyId, documentsPage.slug)}?staleAction=1`
+    })
+    expect(result.after).toEqual(seed)
+    expect(await registeredUploadIds()).toContain(uploadId)
+    expectOneLogged(result.logger, {
+      level: 'info',
+      fields: { event: { reference: result.journeyId } },
+      message: messageNaming(STALE_SAVE_LOG_MESSAGE, {
+        postedConcurrencyToken: '0'
+      })
+    })
   })
 
   it('Should return to the documents page when the removed key is not an upload id, deleting nothing', async () => {

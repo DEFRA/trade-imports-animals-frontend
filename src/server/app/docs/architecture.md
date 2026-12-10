@@ -170,7 +170,12 @@ folder, and backend calls in `services/`.
 Every journey page carries the journey's `concurrencyToken`: `kit.base()` puts
 it on the view and the template posts it back in a hidden field. A save whose
 token is stale throws `STALE_CONCURRENCY_TOKEN`. `kit.pageRoutes()` turns that
-into a redirect to the same page with `?staleAction=1`, and logs it. The
+into a redirect to the same page with `?staleAction=1`, and logs it. The save
+checks the token the request loaded, not the one posted, so a post that
+changes another service before it saves, such as Upload documents deleting a
+document's upload, first calls `assertPostedConcurrencyTokenIsCurrent()` with
+the journey it loaded. That throws the same refusal before anything is
+deleted, and `kit.pageRoutes()` answers it the same way. The
 declaration is the exception: it posts the token the review was rendered with,
 so it declares exactly what the trader reviewed. Every page carries the
 current token, so a posted token alone cannot prove the post came from the

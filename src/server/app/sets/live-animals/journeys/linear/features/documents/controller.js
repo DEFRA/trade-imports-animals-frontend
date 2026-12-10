@@ -294,6 +294,7 @@ const removeDocument = async (request, h, uploadId) => {
     )
     return backToPage(request, h)
   }
+  state.assertPostedConcurrencyTokenIsCurrent(request, pageState.journey)
   const uploadDeleted = await tryDeleteUpload(request, uploadId)
   if (!uploadDeleted) {
     return backToPage(request, h)
@@ -421,18 +422,7 @@ const post = async (request, h) => {
 }
 
 export const routes = [
-  {
-    method: 'GET',
-    path: pageRoutePath(page.slug),
-    options: pageRouteOptions(page),
-    handler: get
-  },
-  {
-    method: 'POST',
-    path: pageRoutePath(page.slug),
-    options: pageRouteOptions(page),
-    handler: post
-  },
+  ...kit.pageRoutes(page, { get, post }),
   {
     method: 'GET',
     path: pageRoutePath(`${page.slug}/status`),
