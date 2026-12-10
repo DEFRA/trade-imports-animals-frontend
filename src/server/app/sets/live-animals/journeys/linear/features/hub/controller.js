@@ -103,7 +103,7 @@ const buildCommodityTotals = (answers, evaluation) => {
   const lines = linesOf(answers, evaluation)
   return {
     animals: totalAnimalCount(lines) ?? 0,
-    packages: lines.length === 0 ? 0 : totalPackageCount(lines)
+    packages: totalPackageCount(lines) ?? 0
   }
 }
 

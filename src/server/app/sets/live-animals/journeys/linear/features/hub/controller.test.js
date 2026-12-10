@@ -125,7 +125,7 @@ describe('#handler — stored-answer validity demotes the hub tag', () => {
   })
 })
 
-describe('#handler — the packages total follows whether any commodity line answers it', () => {
+describe('#handler — the packages total sums the answered package counts, and reads 0 when none is answered', () => {
   useStubbedJourney(SET_ID, dispatchPages)
 
   it('Should read both totals as 0 when the notification holds no commodity line', async () => {
@@ -155,13 +155,15 @@ describe('#handler — the packages total follows whether any commodity line ans
     })
   })
 
-  it('Should leave the packages total absent, and the animals total a figure, when the line holds no number of packages', async () => {
+  it('Should read the packages total as 0, and the animals total as a figure, when the line holds no number of packages', async () => {
     const result = await driveHandler(getHandler, {
       seed: seedFromFranceWithCommodityLineOfAnimals(4)
     })
 
-    expect(result.view.context.commodityTotals.animals).toBe(4)
-    expect(result.view.context.commodityTotals.packages).toBeUndefined()
+    expect(result.view.context.commodityTotals).toEqual({
+      animals: 4,
+      packages: 0
+    })
   })
 })
 
