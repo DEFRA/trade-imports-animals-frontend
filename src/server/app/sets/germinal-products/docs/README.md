@@ -54,6 +54,24 @@ What differs in this set:
 
 The amend, cancel-amend, delete-notification and notification-actions features hold the set's own amend, cancel amendment, delete and copy pages. The amend page shows a summary of the notification and no status strip, the Commodity row of that summary names each commodity by its code, and the Number row is the total quantity. A submitted notification's view carries a view header, titled with its reference. A copy carries the trade answers (the PO approved reference number, origin with its region code, internal reference, the commodity line with its species names, temperature, import reason, purpose in the internal market, destination country, port of exit, certified for and the five parties) and leaves the quantities, identification, arrival, transport and documents to be given again.
 
+## Upload documents in the browser
+
+The client bundle,
+[`documents/client/index.js`](../journeys/linear/features/documents/client/index.js),
+turns the file input into a GOV.UK drop zone before anything else reads the
+page, because the drop zone renames the input and puts a button in front of
+it. That button takes over the field's id, while the input sits inside the
+drop zone's wrapper. So an oversize error the browser shows has to point at,
+and describe, the button, while the error class and the file itself still
+belong to the input; without the drop zone the two are one element
+([`oversize-validation/control.js`](../journeys/linear/features/documents/client/oversize-validation/control.js)).
+The error message goes above the whole drop zone, not inside it. When the
+browser shows its error, it first removes any error the server rendered with
+the same id, so it also drops that id from the button's `aria-describedby`.
+Keeping it would describe the button by the error twice and leave an
+`aria-describedby` pointing at nothing once the error clears
+([`oversize-validation/field-error.js`](../journeys/linear/features/documents/client/oversize-validation/field-error.js)).
+
 ## Platform guides used by this set
 
 - [Adding a set](../../../docs/add-a-set.md)
