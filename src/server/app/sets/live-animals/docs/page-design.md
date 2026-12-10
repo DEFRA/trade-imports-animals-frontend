@@ -742,6 +742,13 @@ code comments. Commodity rules are in [Set-owned services](services.md).
   of them. A page link is a GET carrying the search term, the page and the
   transporter the page holds as chosen, the same links the address pickers
   carry.
+- When the page holds a transporter as chosen, GOV.UK inset text between the
+  search box and the table reads "Selected transporter: <name>". The held
+  transporter is the `selected` value the request carries, else the saved
+  answer, looked up among every listed transporter, so the inset names it on a
+  page or a search that leaves its row out. It sits inside the results the
+  browser swaps in, so a page move or search brings the server's inset with
+  the rows. With nothing held as chosen the inset is absent.
 - A notification that holds a transporter opens the transporter page on that
   transporter alone, under "Selected transporter", with Change and Remove. The
   page shows the list instead when the request carries `selected`, `search` or

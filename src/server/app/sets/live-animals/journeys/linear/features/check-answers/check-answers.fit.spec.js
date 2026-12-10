@@ -24,6 +24,7 @@ import {
   chooseCountryOfOrigin,
   completeAnswerSections,
   expectNoSeriousOrCriticalViolations,
+  expectPageNotFoundAt,
   expectStyle,
   govukVisuallyHiddenStyleOf,
   identifyAnimalsByMicrochip,
@@ -1500,15 +1501,10 @@ test.describe('check-answers feature notification that does not exist', () => {
   }) => {
     await signIn(page)
 
-    const response = await page.goto(
+    await expectPageNotFoundAt(
+      page,
       `${BASE}/notifications/GBN-0000-0000-0000/notification-view`
     )
-
-    expect(response.status()).toBe(404)
-    await expect(
-      page.getByRole('heading', { level: 1, name: '404', exact: true })
-    ).toBeVisible()
-    await expect(page.getByText('Page not found')).toBeVisible()
   })
 })
 

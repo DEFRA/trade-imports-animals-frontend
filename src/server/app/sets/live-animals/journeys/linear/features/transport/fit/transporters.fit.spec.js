@@ -16,6 +16,7 @@ import {
   followErrorLinkToField,
   expectCaptionAboveHeading,
   expectNoSeriousOrCriticalViolations,
+  expectPageNotFoundAt,
   expectPageEndsWithPrimaryAlone,
   expectPageEndsWithPrimaryAndCancel,
   expectSearchBoxJoinedToItsButton,
@@ -42,6 +43,7 @@ import {
   searchByPressingEnter,
   signIn,
   signInWithOwnTransporterStore,
+  startNotificationAtOrigin,
   values,
   backLink,
   expectDraftReview,
@@ -746,9 +748,30 @@ const signInWithTransportersPastOnePage = async (page) => {
   await changeSelectedTransporter(page)
 }
 
+const selectedInListInsetOf = (page, name) =>
+  page.getByText(copy.transporters.selectedInList(name), { exact: true })
+
 test.describe('paging the transporter list', () => {
   test.beforeEach(async ({ page }) => {
     await signInWithTransportersPastOnePage(page)
+  })
+
+  test('names the transporter ticked on page one in an inset above the table on page two, which does not hold its row', async ({
+    page
+  }) => {
+    await page
+      .getByRole('radio', { name: cannedCommercialTransporter.name })
+      .check()
+
+    await nextPageLinkOf(page).click()
+
+    await expect(previousPageLinkOf(page)).toBeVisible()
+    await expect(
+      selectedInListInsetOf(page, cannedCommercialTransporter.name)
+    ).toBeVisible()
+    await expect(
+      transporterRow(page, cannedCommercialTransporter.name)
+    ).toHaveCount(0)
   })
 
   test('shows eight transporters a page with the paging links, and the rest on the next page, in the same document', async ({
@@ -862,6 +885,34 @@ test.describe('paging the transporter list', () => {
 
     await expectNoSeriousOrCriticalViolations(page, 'Paged transporter list')
   })
+
+  test('has no serious or critical axe violations on a second page with the selected-in-the-list inset showing', async ({
+    page
+  }) => {
+    await page
+      .getByRole('radio', { name: cannedCommercialTransporter.name })
+      .check()
+    await nextPageLinkOf(page).click()
+    await expect(
+      selectedInListInsetOf(page, cannedCommercialTransporter.name)
+    ).toBeVisible()
+
+    await expectNoSeriousOrCriticalViolations(
+      page,
+      'Second page of the transporter list, selected transporter named'
+    )
+  })
+})
+
+test.describe('the transporters/select address', () => {
+  test('shows the standard page not found with status 404', async ({
+    page
+  }) => {
+    await signIn(page)
+    await startNotificationAtOrigin(page)
+
+    await expectPageNotFoundAt(page, journeyUrl(page, 'transporters/select'))
+  })
 })
 
 test.describe('paging the transporter list without JavaScript', () => {
@@ -892,6 +943,23 @@ test.describe('paging the transporter list without JavaScript', () => {
 
     await expect(previousPageLinkOf(page)).toHaveCount(0)
     await expect(rowsOnThePage(page)).toHaveCount(TRANSPORTERS_A_PAGE)
+  })
+
+  test('names the saved transporter in an inset on a later page reached by the server', async ({
+    page
+  }) => {
+    await page
+      .getByRole('radio', { name: cannedCommercialTransporter.name })
+      .check()
+    await saveAndExpectTransporterChosen(page, cannedCommercialTransporter)
+    await changeSelectedTransporter(page)
+
+    await nextPageLinkOf(page).click()
+
+    await expect(previousPageLinkOf(page)).toBeVisible()
+    await expect(
+      selectedInListInsetOf(page, cannedCommercialTransporter.name)
+    ).toBeVisible()
   })
 
   test('saves the transporter held as chosen after moving to the next page', async ({

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 
+import { HTTP_STATUS_NOT_FOUND } from '../../../lib/http-status.js'
 import { addUtcMonths, formatDateText } from '../../../lib/validate/calendar.js'
 import { COUNTRY_LABELS } from '../../../services/countries/stub.js'
 import { PORTS } from '../../../services/ports/stub.js'
@@ -1721,6 +1722,22 @@ export const expectPageEndsWithPrimaryAlone = async (
  */
 export const selectedTransporterInset = (page) =>
   page.locator('[data-selected-transporter] .govuk-inset-text')
+
+/**
+ * Fails unless the address answers with the service's page not found at HTTP 404.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string} url - the address to open.
+ */
+export const expectPageNotFoundAt = async (page, url) => {
+  const response = await page.goto(url)
+
+  expect(response.status()).toBe(HTTP_STATUS_NOT_FOUND)
+  await expect(
+    page.getByRole('heading', { level: 1, name: '404', exact: true })
+  ).toBeVisible()
+  await expect(page.getByText('Page not found')).toBeVisible()
+}
 
 const transporterSearchBox = (page) =>
   page.getByLabel(transportCopy.transporters.search.label, { exact: true })

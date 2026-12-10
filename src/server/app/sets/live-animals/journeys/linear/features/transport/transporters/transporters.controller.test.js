@@ -730,7 +730,7 @@ describe('/transporters — paging the list', () => {
   )
 })
 
-describe('/transporters — paging and the chosen transporter', () => {
+describe('/transporters — paging and the selected-in-the-list transporter', () => {
   useStubbedJourney(SET_ID, dispatchPages)
   forgetAddedTransportersAroundEachTest()
 
@@ -825,6 +825,41 @@ describe('/transporters — paging and the chosen transporter', () => {
 
     expect(result.view.context.selectedId).toBe(GARCIA_ID)
     expect(checkedRowIdsOf(result.view.context)).toEqual([])
+  })
+
+  it('Should carry the selected-in-the-list transporter on a page that does not hold its row', async () => {
+    await seedAddedTransporters(ADDED_COUNT)
+    const rowOnPageOne = (await driveHandler(getHandler)).view.context
+      .transporterRows[0]
+
+    const result = await driveHandler(getHandler, {
+      query: { page: '2', selected: rowOnPageOne.id }
+    })
+
+    expect(result.view.context.selectedInList).toEqual({
+      id: rowOnPageOne.id,
+      name: rowOnPageOne.name
+    })
+    expect(checkedRowIdsOf(result.view.context)).toEqual([])
+  })
+
+  it('Should carry the selected-in-the-list transporter when the search leaves its row out', async () => {
+    await seedAddedTransporters(ADDED_COUNT)
+
+    const result = await driveHandler(getHandler, {
+      query: { search: SEARCH_MATCHING_ADDED, selected: GARCIA_ID }
+    })
+
+    expect(result.view.context.selectedInList).toEqual({
+      id: GARCIA_ID,
+      name: GARCIA_NAME
+    })
+  })
+
+  it('Should carry no selected-in-the-list transporter when nothing is selected', async () => {
+    const result = await driveHandler(getHandler)
+
+    expect(result.view.context.selectedInList).toBeUndefined()
   })
 
   it('Should hold the first of a repeated selected parameter as the transporter chosen', async () => {

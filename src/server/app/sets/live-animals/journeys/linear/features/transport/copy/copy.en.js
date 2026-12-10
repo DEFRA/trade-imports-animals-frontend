@@ -97,6 +97,7 @@ export const copy = {
     intro:
       'This is the person or company responsible for transporting the consignment.',
     resultsHeading: 'Select a transporter',
+    selectedInList: (name) => `Selected transporter: ${name}`,
     selected: {
       heading: 'Selected transporter',
       approvalNumber: (approvalNumber) => `Approval number: ${approvalNumber}`,

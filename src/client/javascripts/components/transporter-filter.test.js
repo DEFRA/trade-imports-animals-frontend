@@ -59,6 +59,7 @@ const listPageHtml = (url) => {
   const selectedId = url.searchParams.get('selected') ?? undefined
   const found = matchingTransporters(records, term)
   const list = listViewModel({
+    available: records,
     found,
     page: servedPageOf(
       pageAskedFor(url.searchParams.get('page')) ?? FIRST_PAGE,
@@ -80,6 +81,7 @@ const listPageHtml = (url) => {
     query: term,
     selectedId,
     page: list.page,
+    selectedInList: list.selectedInList,
     announcement: list.announcement,
     pagination: list.pagination,
     transporterRows: list.rows,

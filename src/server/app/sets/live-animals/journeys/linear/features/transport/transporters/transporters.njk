@@ -107,6 +107,10 @@
           <input type="hidden" name="selected" value="{{ selectedId }}" />
         {% endif %}
 
+        {% if selectedInList %}
+          {{ govukInsetText({ text: copy.selectedInList(selectedInList.name) }) }}
+        {% endif %}
+
         <div class="govuk-form-group{{ ' govuk-form-group--error' if errors.transporter }}">
           {{ govukFieldset({
             legend: {

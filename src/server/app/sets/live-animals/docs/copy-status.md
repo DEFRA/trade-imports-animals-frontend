@@ -17,6 +17,9 @@ the number shown and the total.
 The Welsh "Approval number: <value>" line of the selected transporter summary
 is a machine draft, a function of the value, in the same file.
 
+The Welsh "Selected transporter: <name>" inset above the transporter list's
+table is a machine draft, a function of the transporter name, in the same file.
+
 The transporter list's Welsh added-transporter banner text is a machine
 draft as well. A translator must review it in the same file, where it is a
 function of the sentence-cased transporter name.

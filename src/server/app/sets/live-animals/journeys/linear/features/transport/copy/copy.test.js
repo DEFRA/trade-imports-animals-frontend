@@ -37,6 +37,7 @@ describe('transport copy module', () => {
       language: 'English',
       bundle: copy,
       counted: 'Showing 8 out of 23 results',
+      selectedInList: 'Selected transporter: Astra',
       previous: 'Previous',
       next: 'Next'
     },
@@ -44,13 +45,15 @@ describe('transport copy module', () => {
       language: 'Welsh',
       bundle: copyCy,
       counted: 'Yn dangos 8 allan o 23 canlyniad',
+      selectedInList: 'Cludwr a ddewiswyd: Astra',
       previous: 'Blaenorol',
       next: 'Nesaf'
     }
   ])(
-    'Should word the transporter results count and the paging links in $language',
-    ({ bundle, counted, previous, next }) => {
+    'Should word the transporter results count, the selected-in-the-list line and the paging links in $language',
+    ({ bundle, counted, selectedInList, previous, next }) => {
       expect(bundle.transporters.resultsCount(8, 23)).toBe(counted)
+      expect(bundle.transporters.selectedInList('Astra')).toBe(selectedInList)
       expect(bundle.transporters.pagination).toEqual({ previous, next })
     }
   )

@@ -104,6 +104,7 @@ const listedContent = async (
       trail
     })
   const list = listViewModel({
+    available,
     found,
     page: servedPageNumber,
     selectedId,
@@ -114,6 +115,7 @@ const listedContent = async (
     query,
     selectedId,
     page: list.page,
+    selectedInList: list.selectedInList,
     announcement: list.announcement,
     pagination: list.pagination,
     transporterRows: list.rows,

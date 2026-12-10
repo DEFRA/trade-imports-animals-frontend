@@ -96,6 +96,7 @@ export const copy = {
     title: 'Manylion y cludwr',
     intro: 'Dyma’r person neu’r cwmni sy’n gyfrifol am gludo’r llwyth.',
     resultsHeading: 'Dewiswch gludwr',
+    selectedInList: (name) => `Cludwr a ddewiswyd: ${name}`,
     selected: {
       heading: 'Cludwr a ddewiswyd',
       approvalNumber: (approvalNumber) => `Rhif cymeradwyo: ${approvalNumber}`,
