@@ -1,6 +1,6 @@
 import { copyFor } from '../../../../../../../../shared/copy.js'
 import { journeyCopy } from '../../../journey-copy/journey-copy.js'
-import { dateText } from '../../../check-answers/view-model/rows/value-text.js'
+import { dayMonthYearText } from '../../../date-text.js'
 import { copy as documentsEn } from '../../copy/copy.en.js'
 import { copy as documentsCy } from '../../copy/copy.cy.js'
 import { cellText } from '../../view-model/fragments/text.js'
@@ -20,7 +20,8 @@ export const deleteDocumentSummaryRows = (entry) => [
   ),
   row(
     copy.dateOfIssueLabel,
-    dateText(entry.accompanyingDocumentDateOfIssue) ?? journeyCopy.notApplicable
+    dayMonthYearText(entry.accompanyingDocumentDateOfIssue) ??
+      journeyCopy.notApplicable
   ),
   row(copy.fileLabel, cellText(entry.filename))
 ]

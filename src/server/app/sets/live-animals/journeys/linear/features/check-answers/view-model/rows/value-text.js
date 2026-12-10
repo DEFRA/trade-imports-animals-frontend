@@ -19,10 +19,6 @@ export const valueText = (value) => {
   return value
 }
 
-/** A blank date comes back blank, not as "Not applicable". */
-export const dateText = (value) =>
-  isBlank(value) ? null : `${value.day}/${value.month}/${value.year}`
-
 /** The "Not applicable" cell, marked `empty: true`. */
 export const notApplicableCell = () => ({ text: NOT_APPLICABLE, empty: true })
 

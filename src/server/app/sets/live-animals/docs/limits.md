@@ -5,6 +5,11 @@
 The document collection has a maximum of fifteen entries. The set manifest declares
 the cardinality and the documents feature enforces it on its write path.
 
+The documents feature also stops offering the add form at the cap, but the
+manifest's `requires.maxEntries` is the rule that holds. It still refuses a
+notification saved over the cap after the fact, such as one saved before a
+release lowered the cap.
+
 ## Commodity rules are set data
 
 Species come from MDM through reference-data. The rules in

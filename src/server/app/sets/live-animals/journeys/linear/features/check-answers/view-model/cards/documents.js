@@ -7,7 +7,7 @@ import { copy as en } from '../../copy/copy.en.js'
 import { copy as cy } from '../../copy/copy.cy.js'
 import { changeAction, editableActions } from '../rows/change-link.js'
 import { row } from '../rows/summary-row.js'
-import { dateText } from '../rows/value-text.js'
+import { dayMonthYearText } from '../../../date-text.js'
 
 const copy = copyFor({ en, cy })
 const documentsCopy = copyFor({ en: documentsEn, cy: documentsCy })
@@ -32,7 +32,10 @@ const documentRows = (entry) => [
     copy.rows.documentType,
     documentsCopy.types[entry.accompanyingDocumentType]
   ),
-  row(copy.rows.dateOfIssue, dateText(entry.accompanyingDocumentDateOfIssue)),
+  row(
+    copy.rows.dateOfIssue,
+    dayMonthYearText(entry.accompanyingDocumentDateOfIssue)
+  ),
   row(copy.rows.attachment, entry.filename)
 ]
 

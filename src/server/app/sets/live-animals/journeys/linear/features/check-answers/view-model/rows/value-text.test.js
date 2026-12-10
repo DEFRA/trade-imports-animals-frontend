@@ -1,7 +1,7 @@
 import { copy as journeyEn } from '../../../journey-copy/copy/copy.en.js'
 import { describe, expect, it } from 'vitest'
 
-import { dateText, valueText } from './value-text.js'
+import { valueText } from './value-text.js'
 
 describe('#valueText', () => {
   it.each([undefined, null, '', '   '])(
@@ -22,15 +22,5 @@ describe('#valueText', () => {
 
   it('Should pass an answered string through untouched', () => {
     expect(valueText('Aberdeen Livestock Ltd')).toBe('Aberdeen Livestock Ltd')
-  })
-})
-
-describe('#dateText', () => {
-  it('Should read a blank date as null rather than "Not applicable"', () => {
-    expect(dateText(undefined)).toBeNull()
-  })
-
-  it('Should join a date as day/month/year', () => {
-    expect(dateText({ day: '27', month: '3', year: '2026' })).toBe('27/3/2026')
   })
 })

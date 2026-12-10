@@ -248,6 +248,22 @@ client bundle opens the page again by its own address when the browser hands
 back a copy it kept anyway. A browser that keeps the page despite the header and
 has no JavaScript is the one combination neither rule covers.
 
+The client bundle,
+[`documents/client/index.js`](../journeys/linear/features/documents/client/index.js),
+turns the file input into a GOV.UK drop zone before anything else reads the
+page, because the drop zone renames the input and puts a button in front of
+it. That button takes over the field's id, while the input sits inside the
+drop zone's wrapper. So an oversize error the browser shows has to point at,
+and describe, the button, while the error class and the file itself still
+belong to the input; without the drop zone the two are one element
+([`oversize-validation/control.js`](../journeys/linear/features/documents/client/oversize-validation/control.js)).
+The error message goes above the whole drop zone, not inside it. When the
+browser shows its error, it first removes any error the server rendered with
+the same id, so it also drops that id from the button's `aria-describedby`.
+Keeping it would describe the button by the error twice and leave an
+`aria-describedby` pointing at nothing once the error clears
+([`oversize-validation/field-error.js`](../journeys/linear/features/documents/client/oversize-validation/field-error.js)).
+
 The upload service then returns the browser to this page on a GET carrying the
 correlation handle the session was opened under. That GET is where the entry
 is taken on: `claimReturnedUpload` reads back what was submitted, refuses it
@@ -308,8 +324,12 @@ the file field where a session is open.
 Remove is a link to a confirmation page, [`documents/delete`](../journeys/linear/features/documents/delete/),
 that names the document being deleted. "Yes, delete" posts the remove action,
 keyed by the document's upload id, to the documents page, so the page form's
-crumb travels with it and no GET removes an entry. The branch first deletes
-the uploaded file through the upload service (`tryDeleteUpload`). If the upload
+crumb travels with it and no GET removes an entry. The branch first checks the
+posted concurrency token against the notification it loaded, so a delete page
+shown before another tab changed the notification deletes nothing: the
+refusal goes back to Upload documents with `?staleAction=1`, through
+`kit.pageRoutes()`. It then deletes the uploaded file through the upload
+service (`tryDeleteUpload`). If the upload
 service refuses the delete, the document is kept, a warning is logged and the
 trader is returned to Upload documents. Only then does it splice the
 instance out and reconcile, so anything left dangling out of scope is pruned

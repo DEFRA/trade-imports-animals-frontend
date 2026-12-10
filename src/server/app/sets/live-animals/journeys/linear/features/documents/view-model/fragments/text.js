@@ -1,5 +1,5 @@
 import { copyFor } from '../../../../../../../../shared/copy.js'
-import { dateText as dayMonthYearText } from '../../../check-answers/view-model/rows/value-text.js'
+import { dayMonthYearText } from '../../../date-text.js'
 import { copy as en } from '../../copy/copy.en.js'
 import { copy as cy } from '../../copy/copy.cy.js'
 

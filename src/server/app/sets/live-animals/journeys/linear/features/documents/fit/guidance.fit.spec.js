@@ -31,10 +31,7 @@ test.describe('document upload guidance', () => {
     for (const document of guidance.otherDocuments) {
       await expect(page.getByText(document, { exact: true })).toBeVisible()
     }
-    // The guidance introduces the form, so it must sit outside it.
     await expect(page.locator('form').getByText(intro)).toHaveCount(0)
-    // ...and before it: the trader reads what to attach without scrolling past
-    // the upload panel.
     await expect(
       page
         .locator('p.govuk-body', { hasText: intro })
@@ -45,8 +42,6 @@ test.describe('document upload guidance', () => {
   test('keeps the additional-documents table behind a closed expander', async ({
     page
   }) => {
-    // A closed <details> maps to a group with no accessible name, so match on
-    // the summary text it discloses.
     await expect(
       page.getByRole('group').filter({ hasText: additional.summary })
     ).toBeVisible()
