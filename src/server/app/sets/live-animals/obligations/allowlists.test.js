@@ -118,14 +118,15 @@ describe('package-count list → numberOfPackages (line-scoped)', () => {
     expect(fulfilmentIndexes).toEqual([])
   })
 
-  it('Should leave rabbits other than domestic, ratites and pigeons out of numberOfPackages scope, and no other served code', () => {
+  it('Should leave rabbits other than domestic, ratites, pigeons and hatching eggs out of numberOfPackages scope, and no other served code', () => {
     const codesOutOfScope = servedCommodityCodes.filter(
       (code) => !isInNumberOfPackagesScope(code)
     )
     expect([...codesOutOfScope].sort()).toEqual([
       '01061490',
       '01063300',
-      '01063910'
+      '01063910',
+      '04071919'
     ])
   })
 })

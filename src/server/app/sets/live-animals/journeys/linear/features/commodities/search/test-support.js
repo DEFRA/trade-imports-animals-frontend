@@ -42,7 +42,7 @@ export const PSITTACIFORMES_ROW = {
 export const HATCHING_EGGS_ROW = {
   commodityCode: HATCHING_EGGS_CODE,
   speciesLatinName: PHASIANIDAE,
-  speciesCommonName: 'Pheasant'
+  speciesCommonName: 'Pheasants & Partridges'
 }
 export const CATTLE_HEADING = `Cattle (${CATTLE_CODE})`
 
@@ -140,9 +140,11 @@ const ROWS_BY_LATIN_NAME = Object.fromEntries(
     EQUUS_CABALUS_ROW,
     FELIS_CATUS_ROW,
     GALLUS_GALLUS_ROW,
+    HATCHING_EGGS_ROW,
     MUSTELA_PUTORIUS_FURO_ROW,
     OVIS_ARIES_ROW,
     PHASIANUS_ROW,
+    PSITTACIFORMES_ROW,
     SERPENTES_ROW,
     STRUTHIO_ROW,
     SUS_SCROFA_DOMESTICUS_ROW

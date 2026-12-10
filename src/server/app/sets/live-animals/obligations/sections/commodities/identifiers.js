@@ -105,13 +105,13 @@ const horseNameReason = {
 const identificationDetailsReason = {
   code: 'obligation.identificationDetails.applicable.becauseAdditionalDetailsCommodity',
   explanation:
-    'identificationDetails applies on units of lines whose commodity asks for additional details, and on units of any commodity the mapping does not cover'
+    'identificationDetails applies on units of lines whose commodity asks for it, and on units of any commodity the mapping does not cover'
 }
 
 const descriptionReason = {
   code: 'obligation.description.applicable.becauseAdditionalDetailsCommodity',
   explanation:
-    'description applies on units of lines whose commodity asks for additional details, and on units of any commodity the mapping does not cover'
+    'description applies on units of lines whose commodity asks for it, and on units of any commodity the mapping does not cover'
 }
 
 const collectionDateReason = {

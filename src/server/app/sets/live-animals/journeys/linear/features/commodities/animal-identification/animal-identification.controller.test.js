@@ -50,10 +50,14 @@ import {
   FELIS_CATUS_ROW,
   GALLUS_GALLUS,
   GALLUS_GALLUS_ROW,
+  HATCHING_EGGS_CODE,
   MUSTELA_PUTORIUS_FURO,
   OSTRICHES_CODE,
   OVIS_ARIES,
+  PARROTS_CODE,
+  PHASIANIDAE,
   PIGEONS_CODE,
+  PSITTACIFORMES,
   POULTRY_DAY_OLD_CHICKS_CODE,
   REPTILES_CODE,
   STRUTHIO,
@@ -79,6 +83,7 @@ const EAR_TAG_FIELD_0 = 'animalIdentifierEarTag-0'
 const EAR_TAG_FIELD_1 = 'animalIdentifierEarTag-1'
 const IDENTIFICATION_NUMBER_0 = 'animalIdentifierIdentificationNumber-0'
 const MICROCHIP_LABEL = 'Microchip or transponder'
+const LEG_RING_LABEL = 'Leg ring or band'
 const IDENTIFICATION_NUMBER_LABEL = 'Identification number'
 const IDENTIFICATION_DETAILS_LABEL = 'Identification details'
 const CLASSIFICATION_FIELD_0 = 'animalIdentifierClassification-0'
@@ -1018,6 +1023,178 @@ describe(`${SUITE} — Remove`, () => {
   })
 })
 
+const MATRIX = [
+  {
+    commodityCode: '0102',
+    speciesLatinName: BOS_TAURUS,
+    fieldIds: [PASSPORT_FIELD_0, EAR_TAG_FIELD_0, IDENTIFICATION_NUMBER_0],
+    columnHeadings: [
+      'Animal',
+      'Passport',
+      'Ear tag',
+      IDENTIFICATION_NUMBER_LABEL
+    ]
+  },
+  {
+    commodityCode: '0101',
+    speciesLatinName: EQUUS_CABALUS,
+    fieldIds: [PASSPORT_FIELD_0, MICROCHIP_FIELD_0, 'horseName-0'],
+    columnHeadings: [
+      'Animal',
+      'Passport',
+      MICROCHIP_LABEL,
+      copy.identification.identifierLabels.horseName
+    ]
+  },
+  {
+    commodityCode: '0101',
+    speciesLatinName: EQUUS_ASINUS,
+    fieldIds: [PASSPORT_FIELD_0, MICROCHIP_FIELD_0],
+    columnHeadings: ['Animal', 'Passport', 'Microchip or transponder']
+  },
+  {
+    commodityCode: '0103',
+    speciesLatinName: SUS_SCROFA_DOMESTICUS,
+    fieldIds: [EAR_TAG_FIELD_0, IDENTIFICATION_NUMBER_0],
+    columnHeadings: ['Animal', 'Ear tag', IDENTIFICATION_NUMBER_LABEL]
+  },
+  {
+    commodityCode: '010410',
+    speciesLatinName: OVIS_ARIES,
+    fieldIds: [EAR_TAG_FIELD_0, IDENTIFICATION_NUMBER_0],
+    columnHeadings: ['Animal', 'Ear tag', IDENTIFICATION_NUMBER_LABEL]
+  },
+  {
+    commodityCode: '010420',
+    speciesLatinName: CAPRA_HIRCUS,
+    fieldIds: [MICROCHIP_FIELD_0, EAR_TAG_FIELD_0, IDENTIFICATION_NUMBER_0],
+    columnHeadings: [
+      'Animal',
+      MICROCHIP_LABEL,
+      'Ear tag',
+      'Identification number'
+    ]
+  },
+  {
+    commodityCode: '01061900',
+    speciesLatinName: FELIS_CATUS,
+    fieldIds: [PASSPORT_FIELD_0, MICROCHIP_FIELD_0, TATTOO_FIELD_0],
+    columnHeadings: ['Animal', 'Passport', MICROCHIP_LABEL, 'Tattoo']
+  },
+  {
+    commodityCode: '01061900',
+    speciesLatinName: 'Canis familiaris',
+    fieldIds: [PASSPORT_FIELD_0, MICROCHIP_FIELD_0, TATTOO_FIELD_0],
+    columnHeadings: ['Animal', 'Passport', MICROCHIP_LABEL, 'Tattoo']
+  },
+  {
+    commodityCode: '01061900',
+    speciesLatinName: MUSTELA_PUTORIUS_FURO,
+    fieldIds: [PASSPORT_FIELD_0, MICROCHIP_FIELD_0, TATTOO_FIELD_0],
+    columnHeadings: ['Animal', 'Passport', MICROCHIP_LABEL, 'Tattoo']
+  },
+  {
+    commodityCode: '01061900',
+    speciesLatinName: 'Equus burchelli',
+    fieldIds: [PASSPORT_FIELD_0, MICROCHIP_FIELD_0, TATTOO_FIELD_0],
+    columnHeadings: ['Animal', 'Passport', MICROCHIP_LABEL, 'Tattoo']
+  },
+  {
+    commodityCode: REPTILES_CODE,
+    speciesLatinName: 'Testudines',
+    fieldIds: FREE_TEXT_FIELDS_0,
+    columnHeadings: FREE_TEXT_COLUMN_HEADINGS
+  },
+  {
+    commodityCode: DOMESTIC_RABBITS_CODE,
+    speciesLatinName: 'Oryctolagus cuniculus',
+    fieldIds: [MICROCHIP_FIELD_0],
+    columnHeadings: ['Animal', MICROCHIP_LABEL]
+  },
+  {
+    commodityCode: PIGEONS_CODE,
+    speciesLatinName: 'Columba spp.',
+    fieldIds: [CLASSIFICATION_FIELD_0, ...FREE_TEXT_FIELDS_0],
+    columnHeadings: [
+      'Animal',
+      CLASSIFICATION_LABEL,
+      'Description',
+      IDENTIFICATION_DETAILS_LABEL
+    ]
+  },
+  {
+    commodityCode: PARROTS_CODE,
+    speciesLatinName: PSITTACIFORMES,
+    fieldIds: [MICROCHIP_FIELD_0, 'animalIdentifierLegRing-0', 'birdBreed-0'],
+    columnHeadings: ['Animal', MICROCHIP_LABEL, LEG_RING_LABEL, 'Bird breed']
+  },
+  {
+    commodityCode: HATCHING_EGGS_CODE,
+    speciesLatinName: PHASIANIDAE,
+    fieldIds: [
+      CLASSIFICATION_FIELD_0,
+      'eggMark-0',
+      'identificationMark-0',
+      DESCRIPTION_FIELD_0,
+      'batchNumber-0',
+      'animalIdentifierCollectionDate-0',
+      'animalIdentifierProductionDate-0',
+      HATCHING_DATE_FIELD_0
+    ],
+    columnHeadings: [
+      'Animal',
+      CLASSIFICATION_LABEL,
+      'Egg mark',
+      'Identification mark',
+      'Description',
+      'Batch number',
+      'Collection date',
+      'Production date',
+      HATCHING_DATE_LABEL
+    ]
+  },
+  {
+    commodityCode: POULTRY_DAY_OLD_CHICKS_CODE,
+    speciesLatinName: GALLUS_GALLUS,
+    fieldIds: [
+      'animalIdentifierFlockId-0',
+      CLASSIFICATION_FIELD_0,
+      ...FREE_TEXT_FIELDS_0,
+      HATCHING_DATE_FIELD_0
+    ],
+    columnHeadings: [
+      'Animal',
+      'Flock ID',
+      CLASSIFICATION_LABEL,
+      'Description',
+      IDENTIFICATION_DETAILS_LABEL,
+      HATCHING_DATE_LABEL
+    ]
+  },
+  {
+    commodityCode: OSTRICHES_CODE,
+    speciesLatinName: STRUTHIO,
+    fieldIds: [
+      MICROCHIP_FIELD_0,
+      'animalIdentifierLegRing-0',
+      'animalIdentifierMarkClip-0',
+      'animalIdentifierUniqueCode-0',
+      CLASSIFICATION_FIELD_0,
+      ...FREE_TEXT_FIELDS_0
+    ],
+    columnHeadings: [
+      'Animal',
+      MICROCHIP_LABEL,
+      LEG_RING_LABEL,
+      'Mark or clip',
+      'Unique code',
+      CLASSIFICATION_LABEL,
+      'Description',
+      IDENTIFICATION_DETAILS_LABEL
+    ]
+  }
+]
+
 describe(`${SUITE} — identifier render matrix — model metadata per commodity code`, () => {
   setupIdentificationEngine()
 
@@ -1035,147 +1212,6 @@ describe(`${SUITE} — identifier render matrix — model metadata per commodity
       columnHeadings: savedAnimalsColumns(card)
     }
   }
-
-  const MATRIX = [
-    {
-      commodityCode: '0102',
-      speciesLatinName: BOS_TAURUS,
-      fieldIds: [PASSPORT_FIELD_0, EAR_TAG_FIELD_0, IDENTIFICATION_NUMBER_0],
-      columnHeadings: [
-        'Animal',
-        'Passport',
-        'Ear tag',
-        IDENTIFICATION_NUMBER_LABEL
-      ]
-    },
-    {
-      commodityCode: '0101',
-      speciesLatinName: EQUUS_CABALUS,
-      fieldIds: [PASSPORT_FIELD_0, MICROCHIP_FIELD_0, 'horseName-0'],
-      columnHeadings: [
-        'Animal',
-        'Passport',
-        MICROCHIP_LABEL,
-        copy.identification.identifierLabels.horseName
-      ]
-    },
-    {
-      commodityCode: '0101',
-      speciesLatinName: EQUUS_ASINUS,
-      fieldIds: [PASSPORT_FIELD_0, MICROCHIP_FIELD_0],
-      columnHeadings: ['Animal', 'Passport', 'Microchip or transponder']
-    },
-    {
-      commodityCode: '0103',
-      speciesLatinName: SUS_SCROFA_DOMESTICUS,
-      fieldIds: [EAR_TAG_FIELD_0, IDENTIFICATION_NUMBER_0],
-      columnHeadings: ['Animal', 'Ear tag', IDENTIFICATION_NUMBER_LABEL]
-    },
-    {
-      commodityCode: '010410',
-      speciesLatinName: OVIS_ARIES,
-      fieldIds: [EAR_TAG_FIELD_0, IDENTIFICATION_NUMBER_0],
-      columnHeadings: ['Animal', 'Ear tag', IDENTIFICATION_NUMBER_LABEL]
-    },
-    {
-      commodityCode: '010420',
-      speciesLatinName: CAPRA_HIRCUS,
-      fieldIds: [MICROCHIP_FIELD_0, EAR_TAG_FIELD_0, IDENTIFICATION_NUMBER_0],
-      columnHeadings: [
-        'Animal',
-        MICROCHIP_LABEL,
-        'Ear tag',
-        'Identification number'
-      ]
-    },
-    {
-      commodityCode: '01061900',
-      speciesLatinName: FELIS_CATUS,
-      fieldIds: [PASSPORT_FIELD_0, MICROCHIP_FIELD_0, TATTOO_FIELD_0],
-      columnHeadings: ['Animal', 'Passport', MICROCHIP_LABEL, 'Tattoo']
-    },
-    {
-      commodityCode: '01061900',
-      speciesLatinName: 'Canis familiaris',
-      fieldIds: [PASSPORT_FIELD_0, MICROCHIP_FIELD_0, TATTOO_FIELD_0],
-      columnHeadings: ['Animal', 'Passport', MICROCHIP_LABEL, 'Tattoo']
-    },
-    {
-      commodityCode: '01061900',
-      speciesLatinName: MUSTELA_PUTORIUS_FURO,
-      fieldIds: [PASSPORT_FIELD_0, MICROCHIP_FIELD_0, TATTOO_FIELD_0],
-      columnHeadings: ['Animal', 'Passport', MICROCHIP_LABEL, 'Tattoo']
-    },
-    {
-      commodityCode: '01061900',
-      speciesLatinName: 'Equus burchelli',
-      fieldIds: [PASSPORT_FIELD_0, MICROCHIP_FIELD_0, TATTOO_FIELD_0],
-      columnHeadings: ['Animal', 'Passport', MICROCHIP_LABEL, 'Tattoo']
-    },
-    {
-      commodityCode: REPTILES_CODE,
-      speciesLatinName: 'Testudines',
-      fieldIds: FREE_TEXT_FIELDS_0,
-      columnHeadings: FREE_TEXT_COLUMN_HEADINGS
-    },
-    {
-      commodityCode: DOMESTIC_RABBITS_CODE,
-      speciesLatinName: 'Oryctolagus cuniculus',
-      fieldIds: [MICROCHIP_FIELD_0],
-      columnHeadings: ['Animal', MICROCHIP_LABEL]
-    },
-    {
-      commodityCode: PIGEONS_CODE,
-      speciesLatinName: 'Columba spp.',
-      fieldIds: [CLASSIFICATION_FIELD_0, ...FREE_TEXT_FIELDS_0],
-      columnHeadings: [
-        'Animal',
-        CLASSIFICATION_LABEL,
-        'Description',
-        IDENTIFICATION_DETAILS_LABEL
-      ]
-    },
-    {
-      commodityCode: POULTRY_DAY_OLD_CHICKS_CODE,
-      speciesLatinName: GALLUS_GALLUS,
-      fieldIds: [
-        'animalIdentifierFlockId-0',
-        CLASSIFICATION_FIELD_0,
-        ...FREE_TEXT_FIELDS_0,
-        HATCHING_DATE_FIELD_0
-      ],
-      columnHeadings: [
-        'Animal',
-        'Flock ID',
-        CLASSIFICATION_LABEL,
-        'Description',
-        IDENTIFICATION_DETAILS_LABEL,
-        HATCHING_DATE_LABEL
-      ]
-    },
-    {
-      commodityCode: OSTRICHES_CODE,
-      speciesLatinName: STRUTHIO,
-      fieldIds: [
-        MICROCHIP_FIELD_0,
-        'animalIdentifierLegRing-0',
-        'animalIdentifierMarkClip-0',
-        'animalIdentifierUniqueCode-0',
-        CLASSIFICATION_FIELD_0,
-        ...FREE_TEXT_FIELDS_0
-      ],
-      columnHeadings: [
-        'Animal',
-        MICROCHIP_LABEL,
-        'Leg ring or band',
-        'Mark or clip',
-        'Unique code',
-        CLASSIFICATION_LABEL,
-        'Description',
-        IDENTIFICATION_DETAILS_LABEL
-      ]
-    }
-  ]
 
   it.each(MATRIX)(
     'Should render $fieldIds and head $columnHeadings for $commodityCode $speciesLatinName',

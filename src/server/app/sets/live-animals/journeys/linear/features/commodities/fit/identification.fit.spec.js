@@ -8,6 +8,7 @@ import {
   FELIS_CATUS_ROW,
   MUSTELA_PUTORIUS_FURO_ROW,
   GALLUS_GALLUS_ROW,
+  HATCHING_EGGS_ROW,
   OVIS_ARIES_ROW,
   PHASIANUS_ROW,
   PHONE_VIEWPORT,
@@ -57,6 +58,7 @@ const DEFAULT_ANIMALS_COUNT = '1'
 const FIRST_LINE_ENTRY_LABEL_SELECTOR = 'label[for$="-0"]'
 const IDENTIFICATION_DETAILS_VALUE = 'Scar on left flank'
 const DESCRIPTION_VALUE = 'Dark banded scales'
+const EGG_MARK_VALUE = 'EGG-2026-001'
 
 const addLines = async (page, speciesWithCounts) => {
   await openCommodityDetails(
@@ -745,6 +747,43 @@ test.describe('animal identification hatching date', () => {
         { exact: true }
       )
     ).toHaveCount(0)
+  })
+
+  test('asks a hatching-egg line for a classification, four marks and three dates, in the order the mapping asks them, and saves a record by its egg mark alone', async ({
+    page
+  }) => {
+    await openIdentification(page, [[HATCHING_EGGS_ROW]])
+
+    await expect(page.locator(FIRST_LINE_ENTRY_LABEL_SELECTOR)).toHaveText(
+      entryLabelsOf([
+        'animalIdentifierClassification',
+        'eggMark',
+        'identificationMark',
+        'description',
+        'batchNumber',
+        'animalIdentifierCollectionDate',
+        'animalIdentifierProductionDate',
+        'animalIdentifierHatchingDate'
+      ])
+    )
+    for (const date of [
+      'animalIdentifierCollectionDate',
+      'animalIdentifierProductionDate',
+      'animalIdentifierHatchingDate'
+    ]) {
+      await expect(page.locator(`#${date}-0`)).toHaveAccessibleDescription(
+        copy.identification.dateHint
+      )
+    }
+
+    const card = await saveSoleAnimalAndReopenCard(
+      page,
+      HATCHING_EGGS_ROW,
+      'eggMark',
+      EGG_MARK_VALUE
+    )
+
+    await expect(card.getByRole('cell', { name: EGG_MARK_VALUE })).toBeVisible()
   })
 })
 
