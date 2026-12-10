@@ -11,6 +11,7 @@ import { documentUploadSessions } from '../../../../../../services/cdp-uploader/
 import { recordSubmittedUpload } from '../../../../../../services/cdp-uploader/stub.js'
 import { documentUploads } from '../../../../../../services/document-uploads/index.js'
 import * as documents from './controller.js'
+import { removeActionFor } from './contracts/remove-action.js'
 import { RETURNED_HANDLE_QUERY } from './contracts/upload-session.js'
 import { documentsPage as page } from './page.js'
 import { ALLOWED_MIME_TYPES, MAX_FILE_SIZE_BYTES } from './upload-config.js'
@@ -118,3 +119,16 @@ export const documentsLineFields = ({
 })
 
 export const documentsLine = (upload) => ecsLine(documentsLineFields(upload))
+
+export const storedDocument = (overrides = {}) => ({
+  uploadId: randomUUID(),
+  accompanyingDocumentType: 'VETERINARY_HEALTH_CERTIFICATE',
+  accompanyingDocumentAttachmentType: 'PDF',
+  accompanyingDocumentReference: 'GBHC1234567890',
+  accompanyingDocumentDateOfIssue: { day: '12', month: '12', year: '2025' },
+  ...overrides
+})
+
+export const removeDocumentPayload = (uploadId) => ({
+  action: removeActionFor(uploadId)
+})

@@ -60,7 +60,6 @@
       <input type="hidden" name="uploadSession" value="{{ uploadSession }}" />
     {% endif %}
     {% if pendingDocumentRemoval %}
-      <input type="hidden" name="retryRemoveIndex" value="{{ pendingDocumentRemoval.index }}" />
       <input type="hidden" name="retryRemoveUploadId" value="{{ pendingDocumentRemoval.uploadId }}" />
     {% endif %}
     {% if unsavedDocument.correlationId %}

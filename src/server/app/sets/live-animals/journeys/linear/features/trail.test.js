@@ -32,7 +32,11 @@ import * as documents from './documents/controller.js'
 import { lineKey } from './commodities/search/selection/line-key.js'
 import { STORED_SEARCH_ROWS } from './commodities/search/selection/rows.js'
 import { FELIS_CATUS_ROW, lineOf } from './commodities/search/test-support.js'
-import { driveReturnFromUpload } from './documents/test-support.js'
+import {
+  driveReturnFromUpload,
+  removeDocumentPayload,
+  storedDocument
+} from './documents/test-support.js'
 
 const IMPLICIT_SUBMIT = 'implicit-submit'
 const IDENTIFICATION_SLUG = 'commodities/identification'
@@ -136,12 +140,13 @@ describe('trail — the trail survives the internal loop navigation', () => {
   })
 
   it('Should carry the trail through a documents remove round-trip', async () => {
+    const stored = storedDocument({ accompanyingDocumentReference: 'GBHC1' })
     const { journeyId, response, after } = await driveHandler(
       postHandlerOf(documents),
       {
         startingFrom: [{ query: reviewChangeLinkQuery() }],
-        payload: { action: 'remove:0' },
-        seed: { documents: [{ accompanyingDocumentReference: 'GBHC1' }] }
+        payload: removeDocumentPayload(stored.uploadId),
+        seed: { documents: [stored] }
       }
     )
     expect(response).toEqual({

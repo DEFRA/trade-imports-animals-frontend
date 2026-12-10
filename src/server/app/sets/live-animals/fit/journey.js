@@ -45,6 +45,7 @@ import { copy as checkAnswersCopy } from '../journeys/linear/features/check-answ
 import { copy as commoditiesCopy } from '../journeys/linear/features/commodities/copy/copy.en.js'
 import { copy as dashboardCopy } from '../journeys/linear/features/dashboard/copy/copy.en.js'
 import { copy as documentsCopy } from '../journeys/linear/features/documents/copy/copy.en.js'
+import { copy as deleteDocumentCopy } from '../journeys/linear/features/documents/delete/copy/copy.en.js'
 import { copy as hubCopy } from '../journeys/linear/features/hub/copy/copy.en.js'
 import { copy as importReasonCopy } from '../journeys/linear/features/import-reason/copy/copy.en.js'
 import { copy as originCopy } from '../journeys/linear/features/origin/copy/copy.en.js'
@@ -926,6 +927,36 @@ export const addDocument = async (page, entry) => {
     .fill(`${issued.day}/${issued.month}/${issued.year}`)
   await setUploadFile(page, entry.filename)
   await page.getByRole('button', { name: documentsCopy.addAnother }).click()
+}
+
+export const removeLinkIn = (container, reference) =>
+  container.getByRole('link', {
+    name: `${documentsCopy.remove} ${reference}`,
+    exact: true
+  })
+
+export const removeLinkFor = (page, reference) =>
+  removeLinkIn(documentRowFor(page, reference), reference)
+
+export const openDeleteDocument = async (page, reference) => {
+  await removeLinkFor(page, reference).click()
+  await expect(
+    page.getByRole('heading', { name: deleteDocumentCopy.title, level: 1 })
+  ).toBeVisible()
+}
+
+export const confirmDeleteDocument = async (page) => {
+  await page
+    .getByRole('button', { name: deleteDocumentCopy.confirmButton })
+    .click()
+  await expect(
+    page.getByRole('heading', { name: documentsCopy.title, level: 1 })
+  ).toBeVisible()
+}
+
+export const removeDocument = async (page, reference) => {
+  await openDeleteDocument(page, reference)
+  await confirmDeleteDocument(page)
 }
 
 export const save = async (page) => {

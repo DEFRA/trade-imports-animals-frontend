@@ -17,8 +17,12 @@ import { copy as sharedCy } from '../../../../../../shared/copy.cy.js'
 import { documentUploads } from '../../../../../../services/document-uploads/index.js'
 import { atDocumentCapacity } from './contracts/max-documents.js'
 import { DOCUMENTS_REFUSAL } from './contracts/documents-refusal.js'
-import { isRemoveAction, removeIndexOf } from './contracts/remove-action.js'
-import { UPLOAD_ID_PATTERN, ownsUpload } from './contracts/upload-id.js'
+import { isRemoveAction, removedUploadIdOf } from './contracts/remove-action.js'
+import {
+  UPLOAD_ID_PATTERN,
+  heldUpload,
+  ownsUpload
+} from './contracts/upload-id.js'
 import { copy as en } from './copy/copy.en.js'
 import { copy as cy } from './copy/copy.cy.js'
 import {
@@ -161,7 +165,10 @@ const claimReturnedUpload = async (request, h, pageState, correlationId) => {
   if (claimed.errors || claimed.summaryErrors) {
     return renderRefusedClaim(request, h, pageState, claimed)
   }
-  if (claimed.entry && !isAlreadySaved(pageState, claimed.entry.uploadId)) {
+  if (
+    claimed.entry &&
+    !ownsUpload(pageState.answers, pageState.evaluation, claimed.entry.uploadId)
+  ) {
     const { failure } = await saveClaimedEntry(
       request,
       h,
@@ -203,14 +210,6 @@ const getFile = async (request, h) => {
 const backToPage = (request, h) =>
   h.redirect(documentsPageHref(request, request.params.journeyId))
 
-const isAlreadySaved = (pageState, uploadId) =>
-  pageState.documents.some(
-    ({ entry: document }) => document.uploadId === uploadId
-  )
-
-const documentAt = (answers, evaluation, index) =>
-  state.collectionView(answers, ['documents'], evaluation)[index]?.entry
-
 const renderRemovalLeftToRetry = async (
   request,
   h,
@@ -250,77 +249,71 @@ const retryProjectionSave = async (
   return backToPage(request, h)
 }
 
-const postRemove = async (request, h, index, { retryUploadId = null } = {}) => {
-  const pageState = await loadPage(request, h)
-  const retryIndex = retryUploadId
-    ? pageState.documents.findIndex(
-        ({ entry: document }) => document.uploadId === retryUploadId
-      )
-    : index
-  if (retryUploadId && retryIndex === -1) {
-    request.logger.info(
+const tryDeleteUpload = async (request, uploadId) => {
+  try {
+    await documentUploads.remove(uploadId)
+    return true
+  } catch (err) {
+    request.logger.warn(
       ...documentsLogArguments(
-        {
-          journeyId: request.params.journeyId,
-          uploadId: retryUploadId,
-          index
-        },
-        'Document already removed: saving the notification without it'
+        { err, journeyId: request.params.journeyId, uploadId },
+        'Document not removed: upload service failed, document kept'
       )
     )
-    return retryProjectionSave(request, h, pageState, {
-      index,
-      uploadId: retryUploadId
-    })
+    return false
   }
+}
 
-  const entry = documentAt(pageState.answers, pageState.evaluation, retryIndex)
-  if (!entry) {
-    request.logger.info(
-      ...documentsLogArguments(
-        {
-          journeyId: request.params.journeyId,
-          reason: DOCUMENTS_REFUSAL.noDocumentAtIndex,
-          index
-        },
-        'Document removal refused: no document at the index'
-      )
-    )
-    return h.response().code(HTTP_STATUS_BAD_REQUEST)
-  }
-
-  if (entry.uploadId && !retryUploadId) {
-    try {
-      await documentUploads.remove(entry.uploadId)
-    } catch (err) {
-      request.logger.warn(
-        ...documentsLogArguments(
-          {
-            err,
-            journeyId: request.params.journeyId,
-            uploadId: entry.uploadId
-          },
-          'Document not removed: upload service failed, document kept'
-        )
-      )
-      return backToPage(request, h)
-    }
-  }
-  const pendingDocumentRemoval = { index, uploadId: entry.uploadId }
+const saveRemoval = async (request, h, pageState, index, uploadId) => {
+  const pendingDocumentRemoval = { uploadId }
   const { failure } = await kit.recoverableSave(
     request,
     async () => {
-      await state.removeEntry(request, h, 'documents', retryIndex)
+      await state.removeEntry(request, h, 'documents', index)
     },
     () =>
       renderRemovalLeftToRetry(request, h, pageState, pendingDocumentRemoval),
     { action: 'remove-document', ...pendingDocumentRemoval }
   )
-  if (failure) {
-    return failure
-  }
+  return failure ?? backToPage(request, h)
+}
 
-  return backToPage(request, h)
+const removeDocument = async (request, h, uploadId) => {
+  const pageState = await loadPage(request, h)
+  const held = heldUpload(pageState.answers, pageState.evaluation, uploadId)
+  if (!held) {
+    request.logger.info(
+      ...documentsLogArguments(
+        {
+          journeyId: request.params.journeyId,
+          uploadId,
+          reason: DOCUMENTS_REFUSAL.uploadNotHeld
+        },
+        'Document removal skipped: upload not held by the journey'
+      )
+    )
+    return backToPage(request, h)
+  }
+  const uploadDeleted = await tryDeleteUpload(request, uploadId)
+  if (!uploadDeleted) {
+    return backToPage(request, h)
+  }
+  return saveRemoval(request, h, pageState, held.index, uploadId)
+}
+
+const retryRemoval = async (request, h, uploadId) => {
+  const pageState = await loadPage(request, h)
+  const held = heldUpload(pageState.answers, pageState.evaluation, uploadId)
+  if (held) {
+    return saveRemoval(request, h, pageState, held.index, uploadId)
+  }
+  request.logger.info(
+    ...documentsLogArguments(
+      { journeyId: request.params.journeyId, uploadId },
+      'Document already removed: saving the notification without it'
+    )
+  )
+  return retryProjectionSave(request, h, pageState, { uploadId })
 }
 
 const continueToNextPage = async (request, h, pageState, saveChoice) =>
@@ -416,12 +409,10 @@ const post = async (request, h) => {
     payload.retryRemoveUploadId &&
     UPLOAD_ID_PATTERN.test(payload.retryRemoveUploadId)
   ) {
-    return postRemove(request, h, Number(payload.retryRemoveIndex), {
-      retryUploadId: payload.retryRemoveUploadId
-    })
+    return retryRemoval(request, h, payload.retryRemoveUploadId)
   }
   if (isRemoveAction(action)) {
-    return postRemove(request, h, removeIndexOf(action))
+    return removeDocument(request, h, removedUploadIdOf(action))
   }
   if (startsADocument(payload)) {
     return refuseUnaddedDocument(request, h, payload)

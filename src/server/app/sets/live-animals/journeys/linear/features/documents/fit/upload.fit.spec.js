@@ -1,4 +1,5 @@
 import { REVIEW_SLUG } from '../../check-answers/page.js'
+import { documentsPage } from '../page.js'
 import { expect, test } from '@playwright/test'
 import {
   describeCalendarPosition,
@@ -13,6 +14,8 @@ import {
   LANDINGS,
   openDatePicker,
   openDocuments,
+  removeDocument,
+  removeLinkIn,
   PHONE_VIEWPORT,
   saveAndReturnToHub,
   setUploadFile,
@@ -75,18 +78,13 @@ const expectSaveAndContinueOutsideCard = async (page) => {
 
 const actionsCellOf = (row) => row.getByRole('cell').last()
 
-const expectViewFileAndRemoveInCell = async (actionsCell) => {
+const expectViewFileAndRemoveInCell = async (actionsCell, reference) => {
   await expect(
     actionsCell.getByRole('link', {
       name: `${copy.viewFile} ${copy.viewFileHidden(1)}`
     })
   ).toBeVisible()
-  await expect(
-    actionsCell.getByRole('button', {
-      name: `${copy.remove} ${copy.removeHidden(1)}`,
-      exact: true
-    })
-  ).toBeVisible()
+  await expect(removeLinkIn(actionsCell, reference)).toBeVisible()
 }
 
 const LONG_REFERENCE = 'R'.repeat(REFERENCE_MAX_LENGTH)
@@ -310,7 +308,7 @@ test.describe('document upload page', () => {
     page
   }) => {
     await page.goto(
-      withTrail(journeyUrl(page, 'accompanying-documents'), [REVIEW_SLUG])
+      withTrail(journeyUrl(page, documentsPage.slug), [REVIEW_SLUG])
     )
     await backLink(page).click()
 
@@ -786,12 +784,15 @@ test.describe('document upload saved rows', () => {
       copy.table.actionsHidden
     ])
     const actionsCell = actionsCellOf(row)
-    await expectViewFileAndRemoveInCell(actionsCell)
+    await expectViewFileAndRemoveInCell(
+      actionsCell,
+      validDocument.accompanyingDocumentReference
+    )
 
     await page.setViewportSize(PHONE_VIEWPORT)
     await expectStackedOnSameRightEdge(
       actionsCell.getByRole('link', { name: copy.viewFile }),
-      actionsCell.getByRole('button', { name: copy.remove }),
+      removeLinkIn(actionsCell, validDocument.accompanyingDocumentReference),
       'View file and Remove'
     )
   })
@@ -841,12 +842,7 @@ test.describe('document upload saved rows', () => {
       page,
       validDocument.accompanyingDocumentReference
     )
-    await row
-      .getByRole('button', {
-        name: `${copy.remove} ${copy.removeHidden(1)}`,
-        exact: true
-      })
-      .click()
+    await removeDocument(page, validDocument.accompanyingDocumentReference)
     await expect(row).toHaveCount(0)
     await expectNoDocumentsAdded(page)
   })
@@ -978,7 +974,8 @@ test.describe('document upload page without JavaScript', () => {
         page.getByRole('link', { name: copy.refreshStatus }).click()
     })
     await expectViewFileAndRemoveInCell(
-      actionsCellOf(documentRowFor(page, LONG_REFERENCE))
+      actionsCellOf(documentRowFor(page, LONG_REFERENCE)),
+      LONG_REFERENCE
     )
   })
 

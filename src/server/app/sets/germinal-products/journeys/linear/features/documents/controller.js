@@ -161,7 +161,10 @@ const claimReturnedUpload = async (request, h, pageState, correlationId) => {
   if (claimed.errors || claimed.summaryErrors) {
     return renderRefusedClaim(request, h, pageState, claimed)
   }
-  if (claimed.entry && !isAlreadySaved(pageState, claimed.entry.uploadId)) {
+  if (
+    claimed.entry &&
+    !ownsUpload(pageState.answers, pageState.evaluation, claimed.entry.uploadId)
+  ) {
     const { failure } = await saveClaimedEntry(
       request,
       h,
@@ -202,11 +205,6 @@ const getFile = async (request, h) => {
 
 const backToPage = (request, h) =>
   h.redirect(documentsPageHref(request, request.params.journeyId))
-
-const isAlreadySaved = (pageState, uploadId) =>
-  pageState.documents.some(
-    ({ entry: document }) => document.uploadId === uploadId
-  )
 
 const documentAt = (answers, evaluation, index) =>
   state.collectionView(answers, ['documents'], evaluation)[index]?.entry

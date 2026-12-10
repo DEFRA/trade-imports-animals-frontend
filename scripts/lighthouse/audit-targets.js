@@ -33,6 +33,10 @@ export const SKIPPED = new Map([
     'file download — needs an uploadId that only a real upload produces'
   ],
   [
+    '/notifications/{journeyId}/accompanying-documents/{uploadId}/delete',
+    'delete confirmation — needs an uploadId that only a real upload produces'
+  ],
+  [
     '/notifications/{journeyId}/cancel-amend',
     'amend lifecycle — only reachable on a notification put into amend, and the page exists only to confirm a destructive POST'
   ],

@@ -27,7 +27,7 @@ describe('#copy', () => {
   it('Should carry the pre-form guidance the trader needs to act on', () => {
     const { guidance } = copy
     expect(guidance.intro).toBe(
-      'You must attach an ITAHC if this consignment requires one. If you do not have it now, you can add it later. All documents should be uploaded before the consignment arrives at the UK port. Documents must be in English and you must upload all pages.'
+      'You must attach a health certificate if this consignment requires one. If you do not have it now, you can add it later. All documents should be uploaded before the consignment arrives at the UK port. Documents must be in English and you must upload all pages.'
     )
     expect(guidance.otherDocumentsLead).toBe(
       'Other documents you may need to attach include:'

@@ -7,7 +7,7 @@ export const copy = {
   title: 'Uwchlwytho dogfennau',
   guidance: {
     intro:
-      'Rhaid i chi atodi ITAHC os oes angen un ar y llwyth hwn. Os nad yw gennych nawr, gallwch ei ychwanegu yn nes ymlaen. Dylid uwchlwytho pob dogfen cyn i’r llwyth gyrraedd porthladd yn y DU. Rhaid i ddogfennau fod yn Saesneg a rhaid i chi uwchlwytho pob tudalen.',
+      'Rhaid i chi atodi tystysgrif iechyd os oes angen un ar y llwyth hwn. Os nad yw gennych nawr, gallwch ei ychwanegu yn nes ymlaen. Dylid uwchlwytho pob dogfen cyn i’r llwyth gyrraedd porthladd yn y DU. Rhaid i ddogfennau fod yn Saesneg a rhaid i chi uwchlwytho pob tudalen.',
     otherDocumentsLead:
       'Mae dogfennau eraill y gallai fod angen i chi eu hatodi yn cynnwys:',
     otherDocuments: [
@@ -93,7 +93,6 @@ export const copy = {
     OTHER: 'Dogfennau ategol eraill'
   },
   remove: 'Tynnu',
-  removeHidden: (documentNumber) => `dogfen ${documentNumber}`,
   viewFile: 'Gweld y ffeil',
   viewFileHidden: (documentNumber) => `ar gyfer dogfen ${documentNumber}`,
   refreshStatus: 'Adnewyddu statws y sgan firws',

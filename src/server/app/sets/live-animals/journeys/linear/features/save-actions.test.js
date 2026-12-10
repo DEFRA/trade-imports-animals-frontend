@@ -23,6 +23,10 @@ import * as importReason from './import-reason/controller.js'
 import * as consignmentDetails from './commodities/consignment-details/consignment-details.controller.js'
 import * as animalIdentification from './commodities/animal-identification/animal-identification.controller.js'
 import * as documents from './documents/controller.js'
+import {
+  removeDocumentPayload,
+  storedDocument
+} from './documents/test-support.js'
 import * as cphNumber from './cph-number/controller.js'
 import {
   BOS_TAURUS_ROW,
@@ -201,14 +205,15 @@ describe('save actions — hub exit semantics', () => {
     })
     expect(exit.response).toEqual({ redirect: hubPath(exit.journeyId) })
 
+    const kept = storedDocument({
+      accompanyingDocumentReference: 'GBHC1111111111'
+    })
+    const removed = storedDocument({
+      accompanyingDocumentReference: 'GBHC2222222222'
+    })
     const removal = await driveHandler(postHandlerOf(documents), {
-      payload: { action: 'remove:1' },
-      seed: {
-        documents: [
-          { accompanyingDocumentReference: 'GBHC1111111111' },
-          { accompanyingDocumentReference: 'GBHC2222222222' }
-        ]
-      }
+      payload: removeDocumentPayload(removed.uploadId),
+      seed: { documents: [kept, removed] }
     })
     expect(removal.response).toEqual({
       redirect: pagePath(removal.journeyId, 'accompanying-documents')

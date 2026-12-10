@@ -9,6 +9,8 @@ import {
   expectOverview,
   expectStackedOnSameRightEdge,
   openDocuments,
+  removeDocument,
+  removeLinkIn,
   PHONE_VIEWPORT,
   saveAndContinue,
   saveAndReturnToHub,
@@ -29,9 +31,12 @@ test.describe('document scan-status rendering', () => {
     page
   }) => {
     test.slow()
-    const document = documentNamed('SCAN-SAFE-0001', 'itahc-scan.pdf')
-    await addDocument(page, document)
-    const row = documentRowFor(page, document.accompanyingDocumentReference)
+    const uploadedDocument = documentNamed('SCAN-SAFE-0001', 'itahc-scan.pdf')
+    await addDocument(page, uploadedDocument)
+    const row = documentRowFor(
+      page,
+      uploadedDocument.accompanyingDocumentReference
+    )
     const statusCell = row.locator('[data-upload-id]')
     await expect(statusCell).toHaveAttribute(
       'data-scan-status',
@@ -39,7 +44,7 @@ test.describe('document scan-status rendering', () => {
     )
     await expect(row).toContainText(copy.scanTags.scanning)
     await expect(statusCell).toContainText(
-      copy.scanStatusHidden(document.accompanyingDocumentReference)
+      copy.scanStatusHidden(uploadedDocument.accompanyingDocumentReference)
     )
 
     await saveAndReturnToHub(page).click()
@@ -48,7 +53,7 @@ test.describe('document scan-status rendering', () => {
     await openFromOverviewRow(page, hubCopy.rows.documents.title)
     const reopenedRow = documentRowFor(
       page,
-      document.accompanyingDocumentReference
+      uploadedDocument.accompanyingDocumentReference
     )
     const reopenedStatusCell = reopenedRow.locator('[data-upload-id]')
     await expect(reopenedRow).toContainText(copy.scanTags.complete)
@@ -57,7 +62,7 @@ test.describe('document scan-status rendering', () => {
       SCAN_STATUS.COMPLETE
     )
     await expect(reopenedStatusCell).toContainText(
-      copy.scanStatusHidden(document.accompanyingDocumentReference)
+      copy.scanStatusHidden(uploadedDocument.accompanyingDocumentReference)
     )
     await expect(
       reopenedRow.getByRole('link', {
@@ -70,26 +75,27 @@ test.describe('document scan-status rendering', () => {
     page
   }) => {
     test.slow()
-    const document = documentNamed('SCAN-VIRUS-0001', 'virus-invoice.pdf')
-    await addDocument(page, document)
-    const row = documentRowFor(page, document.accompanyingDocumentReference)
+    const uploadedDocument = documentNamed(
+      'SCAN-VIRUS-0001',
+      'virus-invoice.pdf'
+    )
+    await addDocument(page, uploadedDocument)
+    const row = documentRowFor(
+      page,
+      uploadedDocument.accompanyingDocumentReference
+    )
     await expect(row).toContainText(copy.scanTags.scanning)
     await expect(row).toContainText(copy.scanTags.virusFound)
     await expect(
-      errorSummaryLinks(page, copy.errors.rejected(document.filename))
+      errorSummaryLinks(page, copy.errors.rejected(uploadedDocument.filename))
     ).toBeVisible()
     await expect(row.getByRole('link', { name: copy.viewFile })).toHaveCount(0)
 
     await saveAndContinue(page).click()
     await expect(
-      errorSummaryLinks(page, copy.errors.rejected(document.filename))
+      errorSummaryLinks(page, copy.errors.rejected(uploadedDocument.filename))
     ).toBeVisible()
-    await row
-      .getByRole('button', {
-        name: `${copy.remove} ${copy.removeHidden(1)}`,
-        exact: true
-      })
-      .click()
+    await removeDocument(page, uploadedDocument.accompanyingDocumentReference)
     await expect(row).toHaveCount(0)
     await saveAndReturnToHub(page).click()
     await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible()
@@ -99,10 +105,10 @@ test.describe('document scan-status rendering', () => {
     page
   }) => {
     test.slow()
-    const document = documentNamed('SCAN-AXE-0001', 'itahc-axe.pdf')
-    await addDocument(page, document)
+    const uploadedDocument = documentNamed('SCAN-AXE-0001', 'itahc-axe.pdf')
+    await addDocument(page, uploadedDocument)
     await expect(
-      documentRowFor(page, document.accompanyingDocumentReference)
+      documentRowFor(page, uploadedDocument.accompanyingDocumentReference)
     ).toContainText(copy.scanTags.complete)
 
     await expectNoSeriousOrCriticalViolations(page, 'Documents, scan complete')
@@ -145,7 +151,7 @@ test.describe('document scan-status polling', () => {
     const settledActions = settlingRow.getByRole('cell').last()
     await expectStackedOnSameRightEdge(
       settledActions.getByRole('link', { name: copy.viewFile }),
-      settledActions.getByRole('button', { name: copy.remove }),
+      removeLinkIn(settledActions, settling.accompanyingDocumentReference),
       'View file and Remove on a row the client rebuilt'
     )
   })

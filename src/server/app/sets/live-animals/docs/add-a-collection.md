@@ -204,8 +204,8 @@ controller builds its own rows over those facts.
 
 [`journeys/linear/features/documents/controller.js`](../journeys/linear/features/documents/controller.js) is
 the page the flow knows about. It declares the group it collects and renders
-both the entry form and the read-back table on one page, with a per-row Remove
-button:
+both the entry form and the read-back table on one page, with a per-row Remove link to
+the document's confirmation page:
 
 ```js
 export const meta = { ...page, collects: ['documents'] }
@@ -256,7 +256,7 @@ by the page's own rules — the field rules, the file, and the collection's cap
 another is followed by a redirect back to the page's clean path. Save and
 continue and Save and return to overview go through
 `leavePage` on the returned request. A reload adds nothing twice, because
-`isAlreadySaved` stops a second append.
+`ownsUpload` stops a second append.
 
 ```js
 await state.appendEntry(request, h, 'documents', claimed.entry)
@@ -276,7 +276,7 @@ rather than reporting it. The failing render names the upload in
 field, and a POST carrying that field runs the whole take-on again before any
 other action on the page — safe to repeat because the claim endpoint replaces a
 claimed document's details rather than adding a second document, and because
-`isAlreadySaved` stops a second append. Continue is held back until the
+`ownsUpload` stops a second append. Continue is held back until the
 notification lists every upload the service holds as claimed
 (`handlers/unsaved-claim.js`), so the two cannot disagree about what the
 notification contains while the trader carries on. Where the page cannot read
@@ -305,29 +305,35 @@ buttons post to the page. A payload there holding a started entry
 is refused the same way by `refuseUnaddedDocument`, with "Upload a document" on
 the file field where a session is open.
 
-Remove is a branch of the same POST — a submit button named
-`action`, so the page form's crumb travels with it and no GET removes an
-entry. It splices the instance out and reconciles, so anything left
-dangling out of scope is pruned too:
+Remove is a link to a confirmation page, [`documents/delete`](../journeys/linear/features/documents/delete/),
+that names the document being deleted. "Yes, delete" posts the remove action,
+keyed by the document's upload id, to the documents page, so the page form's
+crumb travels with it and no GET removes an entry. The branch first deletes
+the uploaded file through the upload service (`tryDeleteUpload`). If the upload
+service refuses the delete, the document is kept, a warning is logged and the
+trader is returned to Upload documents. Only then does it splice the
+instance out and reconcile, so anything left dangling out of scope is pruned
+too:
 
 ```js
 await state.removeEntry(request, h, 'documents', index)
 ```
 
-Look the instance up before writing and refuse an index the collection has no
-entry for, so a forged or stale index is rejected rather than acted on —
+The branch looks the document up by its upload id before writing. An id the
+notification does not hold, whether another tab deleted the document or the
+key was forged, redirects back to the documents page with one logged line, so a
+stale action is never acted on against a different document.
+
 [`animal-identification/remove/post-remove.js`](../journeys/linear/features/commodities/animal-identification/remove/post-remove.js)
 looks the unit up before the write and refuses a missing one with one logged
 refusal and a bad request.
 
-The documents collection still keys its `remove:<index>` action by
-position — each entry has no stable value of its own to carry on the
-action, only its place in the list. An identifier unit's removal carries
-its species line's key and the unit's position within that line, because
-a commodity line does have a stable value: the line's key picks out the
-line, and the unit's position stays positional within it, the same
-convention [`page-design.md`](page-design.md) states for Commodity
-details.
+A document is keyed by its upload id because each entry has a stable value of
+its own to carry. An identifier unit's removal carries its species line's key
+and the unit's position within that line, because a commodity line does have a
+stable value: the line's key picks out the line, and the unit's position stays
+positional within it, the same convention [`page-design.md`](page-design.md)
+states for Commodity details.
 
 `appendEntry` / `updateEntry` / `removeEntry` are the top-level convenience
 forms; each delegates to the `…At` form with a single-segment path

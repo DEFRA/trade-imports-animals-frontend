@@ -102,7 +102,7 @@ export const render = async ({
         addForm.addFormClosed
       ),
       copy,
-      rows: documentRows(documents, journey.journeyId),
+      rows: documentRows(request, documents, journey.journeyId),
       additionalDocumentRows: copy.guidance.additional.rows.map((row) => [
         { text: row.consignment },
         { text: row.documents }
