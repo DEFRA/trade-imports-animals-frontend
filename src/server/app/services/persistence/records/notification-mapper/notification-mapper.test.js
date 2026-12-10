@@ -7,14 +7,20 @@ import {
   BOS_TAURUS,
   FELIS_CATUS,
   GALLUS_GALLUS,
+  HATCHING_EGGS_CODE,
   OSTRICHES_CODE,
+  PARROTS_CODE,
+  PHASIANIDAE,
   POULTRY_DAY_OLD_CHICKS_CODE,
+  PSITTACIFORMES,
   STRUTHIO
 } from '../../../../sets/live-animals/journeys/linear/features/commodities/search/test-support.js'
 import {
   CATTLE_CODE,
   OTHER_LIVE_MAMMALS_CODE
 } from '../../../../sets/live-animals/services/commodities/rules.js'
+
+const LEG_RING = 'GB2026-001234'
 
 const address = (name, line1) => ({
   name,
@@ -465,6 +471,84 @@ describe('Mapper A — the four kinds of answer the mapping asks of each animal'
     ])
   })
 
+  test("Should carry a hatching-egg line's marks, batch number and three dates onto the species entry", () => {
+    const notification = currentNotificationFrom({
+      commodityLines: [
+        {
+          commodityCode: HATCHING_EGGS_CODE,
+          speciesLatinName: PHASIANIDAE,
+          speciesCommonName: 'Pheasants & Partridges',
+          numberOfAnimalsQuantity: '1',
+          animalIdentifiers: [
+            {
+              animalIdentifierClassification: 'FERTILIZED_EGGS',
+              eggMark: 'EGG-2026-001',
+              identificationMark: 'MARK-2026-001',
+              batchNumber: 'BATCH-2026-001',
+              description: 'Brown shelled',
+              animalIdentifierCollectionDate: {
+                day: '1',
+                month: '3',
+                year: '2026'
+              },
+              animalIdentifierProductionDate: {
+                day: '2',
+                month: '3',
+                year: '2026'
+              },
+              animalIdentifierHatchingDate: {
+                day: '27',
+                month: '3',
+                year: '2026'
+              }
+            }
+          ]
+        }
+      ]
+    })
+
+    expect(notification.commodities[0].species[0].animalIdentifiers).toEqual([
+      {
+        classification: 'FERTILIZED_EGGS',
+        eggMark: 'EGG-2026-001',
+        identificationMark: 'MARK-2026-001',
+        batchNumber: 'BATCH-2026-001',
+        description: 'Brown shelled',
+        collectionDate: '2026-03-01',
+        productionDate: '2026-03-02',
+        hatchingDate: '2026-03-27'
+      }
+    ])
+  })
+
+  test("Should carry a parrot line's bird breed onto the species entry", () => {
+    const notification = currentNotificationFrom({
+      commodityLines: [
+        {
+          commodityCode: PARROTS_CODE,
+          speciesLatinName: PSITTACIFORMES,
+          speciesCommonName: 'Parrots',
+          numberOfAnimalsQuantity: '1',
+          animalIdentifiers: [
+            {
+              animalIdentifierMicrochip: '900123456789012',
+              animalIdentifierLegRing: LEG_RING,
+              birdBreed: 'African grey'
+            }
+          ]
+        }
+      ]
+    })
+
+    expect(notification.commodities[0].species[0].animalIdentifiers).toEqual([
+      {
+        microchip: '900123456789012',
+        legRing: LEG_RING,
+        birdBreed: 'African grey'
+      }
+    ])
+  })
+
   test('Should carry the identifiers only the mapping now asks for onto the species entry', () => {
     const notification = currentNotificationFrom({
       commodityLines: [
@@ -476,7 +560,7 @@ describe('Mapper A — the four kinds of answer the mapping asks of each animal'
           animalIdentifiers: [
             {
               animalIdentifierMicrochip: '900123456789012',
-              animalIdentifierLegRing: 'GB2026-001234',
+              animalIdentifierLegRing: LEG_RING,
               animalIdentifierMarkClip: 'CLIP-7',
               animalIdentifierUniqueCode: 'UNIQ-9'
             }
@@ -488,7 +572,7 @@ describe('Mapper A — the four kinds of answer the mapping asks of each animal'
     expect(notification.commodities[0].species[0].animalIdentifiers).toEqual([
       {
         microchip: '900123456789012',
-        legRing: 'GB2026-001234',
+        legRing: LEG_RING,
         markClip: 'CLIP-7',
         uniqueCode: 'UNIQ-9'
       }

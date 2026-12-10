@@ -1,40 +1,18 @@
 import { compact } from '../compact.js'
-import { isoDateFromDateParts } from '../../../../../../lib/validate/index.js'
-import { toWireAddress } from '../../../../../address-book/to-wire-address.js'
+import { obligationSet } from '../../../../../../model/obligations/manifest.js'
+import { UNIT_ANSWERS, toWireValue } from './unit-answers.js'
 
-const partyFromPermanentAddress = (permanentAddress) =>
-  permanentAddress &&
-  compact({
-    name: permanentAddress.name,
-    phone: permanentAddress.phone,
-    email: permanentAddress.email,
-    address: toWireAddress(permanentAddress.address)
-  })
-
-const animalIdentifierFrom = (unit) =>
-  compact({
-    microchip: unit.animalIdentifierMicrochip,
-    passport: unit.animalIdentifierPassport,
-    tattoo: unit.animalIdentifierTattoo,
-    earTag: unit.animalIdentifierEarTag,
-    identificationNumber: unit.animalIdentifierIdentificationNumber,
-    flockId: unit.animalIdentifierFlockId,
-    legRing: unit.animalIdentifierLegRing,
-    markClip: unit.animalIdentifierMarkClip,
-    uniqueCode: unit.animalIdentifierUniqueCode,
-    classification: unit.animalIdentifierClassification,
-    hatchingDate: isoDateFromDateParts(unit.animalIdentifierHatchingDate),
-    collectionDate: isoDateFromDateParts(unit.animalIdentifierCollectionDate),
-    productionDate: isoDateFromDateParts(unit.animalIdentifierProductionDate),
-    horseName: unit.horseName,
-    birdBreed: unit.birdBreed,
-    eggMark: unit.eggMark,
-    identificationMark: unit.identificationMark,
-    batchNumber: unit.batchNumber,
-    identificationDetails: unit.identificationDetails,
-    description: unit.description,
-    permanentAddress: partyFromPermanentAddress(unit.permanentAddress)
-  })
+const animalIdentifierFrom = (unit) => {
+  const obligations = obligationSet()
+  return compact(
+    Object.fromEntries(
+      UNIT_ANSWERS.map((answer) => [
+        answer.key,
+        toWireValue(answer, unit[obligations[answer.key].name])
+      ])
+    )
+  )
+}
 
 const commonNameFrom = (line) => line.speciesCommonName
 

@@ -1,75 +1,22 @@
 import { obligationSet } from '../../../../../../model/obligations/manifest.js'
 import { compact } from '../compact.js'
-
-const IDENTIFIER_KEYS = [
-  'microchip',
-  'passport',
-  'tattoo',
-  'earTag',
-  'identificationNumber',
-  'flockId',
-  'legRing',
-  'markClip',
-  'uniqueCode',
-  'classification',
-  'hatchingDate',
-  'collectionDate',
-  'productionDate',
-  'horseName',
-  'birdBreed',
-  'eggMark',
-  'identificationMark',
-  'batchNumber',
-  'identificationDetails',
-  'description',
-  'permanentAddress'
-]
+import { UNIT_ANSWER_KEYS, UNIT_ANSWERS } from './unit-answers.js'
 
 const animalCountText = (value) =>
   typeof value === 'number' ? String(value) : value
 
 const identifiersFrom = (obligations) =>
-  Object.fromEntries(IDENTIFIER_KEYS.map((key) => [key, obligations[key]]))
+  Object.fromEntries(UNIT_ANSWER_KEYS.map((key) => [key, obligations[key]]))
 
 const unitFrom = (valueAt, identifiers, unitIndex) =>
-  compact({
-    animalIdentifierMicrochip: valueAt(identifiers.microchip, unitIndex),
-    animalIdentifierPassport: valueAt(identifiers.passport, unitIndex),
-    animalIdentifierTattoo: valueAt(identifiers.tattoo, unitIndex),
-    animalIdentifierEarTag: valueAt(identifiers.earTag, unitIndex),
-    animalIdentifierIdentificationNumber: valueAt(
-      identifiers.identificationNumber,
-      unitIndex
-    ),
-    animalIdentifierFlockId: valueAt(identifiers.flockId, unitIndex),
-    animalIdentifierLegRing: valueAt(identifiers.legRing, unitIndex),
-    animalIdentifierMarkClip: valueAt(identifiers.markClip, unitIndex),
-    animalIdentifierUniqueCode: valueAt(identifiers.uniqueCode, unitIndex),
-    animalIdentifierClassification: valueAt(
-      identifiers.classification,
-      unitIndex
-    ),
-    animalIdentifierHatchingDate: valueAt(identifiers.hatchingDate, unitIndex),
-    animalIdentifierCollectionDate: valueAt(
-      identifiers.collectionDate,
-      unitIndex
-    ),
-    animalIdentifierProductionDate: valueAt(
-      identifiers.productionDate,
-      unitIndex
-    ),
-    horseName: valueAt(identifiers.horseName, unitIndex),
-    birdBreed: valueAt(identifiers.birdBreed, unitIndex),
-    eggMark: valueAt(identifiers.eggMark, unitIndex),
-    identificationMark: valueAt(identifiers.identificationMark, unitIndex),
-    batchNumber: valueAt(identifiers.batchNumber, unitIndex),
-    identificationDetails: valueAt(
-      identifiers.identificationDetails,
-      unitIndex
-    ),
-    description: valueAt(identifiers.description, unitIndex),
-    permanentAddress: valueAt(identifiers.permanentAddress, unitIndex)
-  })
+  compact(
+    Object.fromEntries(
+      UNIT_ANSWERS.map(({ key }) => [
+        identifiers[key].name,
+        valueAt(identifiers[key], unitIndex)
+      ])
+    )
+  )
 
 const lineFrom = ({
   obligations,

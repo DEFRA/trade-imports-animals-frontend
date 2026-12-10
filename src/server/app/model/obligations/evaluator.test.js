@@ -878,7 +878,7 @@ describe('horseName (gatedBy allowListedPairs(commodityCode, speciesLatinName, h
   })
 })
 
-describe('a commodity asked for the two free-text answers', () => {
+describe('identifier scope follows the commodity’s own mapping', () => {
   it('puts the identifier types an ostrich line is not asked for out of scope', () => {
     const result = evaluator.evaluate({
       [commodityCode.id]: { [LINE_OSTRICHES]: OSTRICHES_CODE },

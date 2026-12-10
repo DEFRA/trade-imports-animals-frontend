@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { appliesForGateValue } from './applicability.js'
+import {
+  COMMODITY_FIELDS,
+  OTHER_LIVE_MAMMALS_CODE
+} from '../sets/live-animals/services/commodities/rules.js'
 
 const EQUUS_CABALUS = 'Equus cabalus'
 
@@ -15,9 +19,12 @@ describe('#appliesForGateValue', () => {
     }
   })
 
-  it('Should apply the tattoo for cats, dogs and ferrets, and for no other commodity', () => {
+  it('Should apply the tattoo for cats, dogs and ferrets, and for no other code the mapping covers', () => {
     expect(appliesForGateValue('animalIdentifierTattoo', '01061900')).toBe(true)
-    for (const code of ['0102', '0103']) {
+    const otherCodes = Object.keys(COMMODITY_FIELDS).filter(
+      (mapped) => mapped !== OTHER_LIVE_MAMMALS_CODE
+    )
+    for (const code of otherCodes) {
       expect(appliesForGateValue('animalIdentifierTattoo', code)).toBe(false)
     }
   })
@@ -69,20 +76,32 @@ describe('#appliesForGateValue', () => {
     )
   })
 
-  it('Should apply a microchip and both free-text answers, and no other typed identifier, for commodity code 01063300', () => {
-    expect(appliesForGateValue('animalIdentifierMicrochip', '01063300')).toBe(
-      true
-    )
-    for (const identifier of [
+  it('Should apply four identifiers, a classification and both free-text answers, and nothing else, for commodity code 01063300', () => {
+    for (const field of [
+      'animalIdentifierMicrochip',
+      'animalIdentifierLegRing',
+      'animalIdentifierMarkClip',
+      'animalIdentifierUniqueCode',
+      'animalIdentifierClassification',
+      'description',
+      'identificationDetails'
+    ]) {
+      expect(appliesForGateValue(field, '01063300')).toBe(true)
+    }
+    for (const field of [
       'animalIdentifierPassport',
       'animalIdentifierTattoo',
       'animalIdentifierEarTag',
-      'horseName'
+      'animalIdentifierIdentificationNumber',
+      'animalIdentifierFlockId',
+      'animalIdentifierHatchingDate',
+      'horseName',
+      'birdBreed',
+      'eggMark',
+      'identificationMark',
+      'batchNumber'
     ]) {
-      expect(appliesForGateValue(identifier, '01063300')).toBe(false)
-    }
-    for (const identifier of ['description', 'identificationDetails']) {
-      expect(appliesForGateValue(identifier, '01063300')).toBe(true)
+      expect(appliesForGateValue(field, '01063300')).toBe(false)
     }
   })
 
