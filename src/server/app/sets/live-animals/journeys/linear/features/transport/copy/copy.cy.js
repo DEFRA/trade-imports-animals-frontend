@@ -96,6 +96,13 @@ export const copy = {
     title: 'Manylion y cludwr',
     intro: 'Dyma’r person neu’r cwmni sy’n gyfrifol am gludo’r llwyth.',
     resultsHeading: 'Dewiswch gludwr',
+    selected: {
+      heading: 'Cludwr a ddewiswyd',
+      approvalNumber: (approvalNumber) => `Rhif cymeradwyo: ${approvalNumber}`,
+      change: 'Newid',
+      remove: 'Dileu',
+      hiddenSuffix: 'cludwr'
+    },
     guidance: {
       authorisationLead:
         'Rhaid i’ch cludwr feddu ar awdurdodiad cludo dilys, a roddwyd gan DAERA neu APHA yn y DU os ydynt yn:',

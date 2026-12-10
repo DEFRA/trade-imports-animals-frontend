@@ -8,6 +8,8 @@ import {
   authenticatedCredentials,
   driveHandler,
   expectOneLogged,
+  loggedBackendRefusal,
+  refusingSavesAfterTheFirst,
   reviewChangeLinkQuery,
   useStubbedJourney,
   withFlowOnlyAnswers
@@ -16,8 +18,7 @@ import { flowOnlyAnswersCookie } from '../../../../../../engine/persistence/sess
 import {
   COMMERCIAL,
   PRIVATE,
-  parties,
-  partiesFor
+  parties
 } from '../../../../../../services/transporters/index.js'
 import {
   createTransporter,
@@ -25,12 +26,17 @@ import {
 } from '../../../../../../services/transporters/stub/index.js'
 import { FELIS_CATUS_ROW } from '../commodities/search/test-support.js'
 import { transporterAddPage } from './page.js'
+import { listedTransporters } from './transporters/listed-transporters.js'
 import { OWN_TRANSPORTER_TYPE_REDIRECT_MESSAGE } from './own-transporter-type.js'
 import {
   CANCEL_ACTION,
   CANCEL_LOG_MESSAGE
 } from './transporter-details-save.js'
-import { TRANSPORTER_ADD_IN_PROGRESS } from './transporter-add-session.js'
+import {
+  JUST_ADDED_TRANSPORTER_NAME,
+  TRANSPORTER_ADD_IN_PROGRESS
+} from './transporter-add-session.js'
+import { SAVE_FALLBACK_LOG_MESSAGE } from '../../../../../../shared/kit.js'
 
 export const transitAppliesSeed = Object.freeze({
   countryOfOrigin: 'FR',
@@ -45,7 +51,7 @@ export const transitAppliesSeedWithout = (answerName, overrides = {}) => {
 }
 
 export const addedTransportersOf = async (organisationId) => {
-  const available = await partiesFor(organisationId)
+  const available = await listedTransporters(organisationId)
   return available.filter(
     (record) => !parties().some((shipped) => shipped.id === record.id)
   )
@@ -288,3 +294,75 @@ export const itCarriesTheTrailOnBack = (getHandler, { seed = {}, backSlug }) =>
       withTrail(pagePath(result.journeyId, backSlug), [REVIEW_SLUG])
     )
   })
+
+export const itLandsOnTheListWhenTheNotificationRefusesTheAddedTransporterId =
+  ({
+    setId,
+    dispatchPages,
+    postHandler,
+    transporterType,
+    answerKey,
+    payload,
+    enteredName
+  }) => {
+    describe(`saving the ${transporterType} form when the notification refuses the address book record id`, () => {
+      useStubbedJourney(setId, dispatchPages)
+      forgetAddedTransportersAroundEachTest()
+
+      it('Should land on the list with the new record chosen, the banner cleared and one line logged', async () => {
+        const result = await driveHandler(postHandler, {
+          seed: { transporterType },
+          payload,
+          startingFrom: [
+            refusingSavesAfterTheFirst(
+              loggedBackendRefusal('save the transporter')
+            )
+          ]
+        })
+
+        const [kept] = await addedTransportersOf(
+          authenticatedCredentials.organisationId
+        )
+        expect(kept.name).toBe(enteredName)
+        expect(result.after[answerKey].name).toBe(enteredName)
+        expect(result.after[answerKey].id).toBeUndefined()
+        expect(result.response).toEqual({
+          redirect: `${pagePath(result.journeyId, 'transporters')}?selected=${kept.id}`
+        })
+        expect(
+          result.cookies[flowOnlyAnswersCookie()][result.journeyId][
+            JUST_ADDED_TRANSPORTER_NAME
+          ]
+        ).toBeNull()
+        expectOneLogged(result.logger, {
+          level: 'info',
+          fields: { event: { reference: result.journeyId } },
+          message: `${SAVE_FALLBACK_LOG_MESSAGE} for transporterId ${kept.id}`
+        })
+      })
+    })
+  }
+
+export const itKeepsTheAddressBookRecordIdOnTheSavedTransporter = ({
+  setId,
+  dispatchPages,
+  postHandler,
+  transporterType,
+  answerKey,
+  seed,
+  payload
+}) => {
+  describe(`/transporters/add/${transporterType} holds the address book record id on the saved transporter`, () => {
+    useStubbedJourney(setId, dispatchPages)
+    forgetAddedTransportersAroundEachTest()
+
+    it('Should leave the saved answer holding the id the address book returned', async () => {
+      const result = await driveHandler(postHandler, { seed, payload })
+
+      const [kept] = await addedTransportersOf(
+        authenticatedCredentials.organisationId
+      )
+      expect(result.after[answerKey].id).toBe(kept.id)
+    })
+  })
+}

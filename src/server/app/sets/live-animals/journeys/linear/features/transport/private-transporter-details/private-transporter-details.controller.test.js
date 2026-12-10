@@ -25,6 +25,8 @@ import {
   itCancelsTheAddForEveryStoredType,
   itCarriesTheTrailOnASaveFromAChangeLink,
   itCarriesTheTrailOnBack,
+  itKeepsTheAddressBookRecordIdOnTheSavedTransporter,
+  itLandsOnTheListWhenTheNotificationRefusesTheAddedTransporterId,
   itOpensOnlyForOwnTransporterType,
   itRemembersAndShowsARefusedSavesValues
 } from '../test-support.js'
@@ -420,4 +422,24 @@ describe('GET /transporters/add/private — showing a refused save’s entered v
       'The saved country is no longer available. Select a country from the list.'
     )
   })
+})
+
+itKeepsTheAddressBookRecordIdOnTheSavedTransporter({
+  setId: SET_ID,
+  dispatchPages,
+  postHandler,
+  transporterType: PRIVATE,
+  answerKey: 'privateTransporter',
+  seed: { transporterType: PRIVATE },
+  payload: RECORD
+})
+
+itLandsOnTheListWhenTheNotificationRefusesTheAddedTransporterId({
+  setId: SET_ID,
+  dispatchPages,
+  postHandler,
+  transporterType: PRIVATE,
+  answerKey: 'privateTransporter',
+  payload: RECORD,
+  enteredName: RECORD.nameOrOrganisationName
 })

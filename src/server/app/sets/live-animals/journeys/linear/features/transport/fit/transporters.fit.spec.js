@@ -20,7 +20,12 @@ import {
   expectPageEndsWithPrimaryAndCancel,
   expectSearchBoxJoinedToItsButton,
   expectStyle,
-  expectTransporterListShowsAddedBanner,
+  expectSelectedTransporter,
+  expectSelectedTransporterUnderAddedBanner,
+  expectTransporterList,
+  changeSelectedTransporter,
+  removeSelectedTransporter,
+  selectedTransporterInset,
   govukVisuallyHiddenStyleOf,
   journeyFormOf,
   journeyUrl,
@@ -28,6 +33,7 @@ import {
   openNotificationView,
   openTransporterList,
   openTransporterType,
+  reviewCardFor,
   rowFor,
   saveAndExpectTransporterChosen,
   saveTransporterFromList,
@@ -45,7 +51,6 @@ import {
 } from '../../../../../fit/journey.js'
 import { copy as checkAnswersCopy } from '../../check-answers/copy/copy.en.js'
 import { copy as hubCopy } from '../../hub/copy/copy.en.js'
-import { sentenceCasedTransporterName } from '../transporter-add-session.js'
 import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
 import { countriesOriginEntries } from '../../../../../../../services/_capture/fixtures.js'
 import { compareLabels } from '../../../../../../../services/countries/country-labels.js'
@@ -92,8 +97,29 @@ const transporterRow = (page, name) =>
     .getByRole('row')
     .filter({ has: page.getByRole('cell', { name, exact: true }) })
 
+const viewDetailsHrefOf = (page, name) =>
+  transporterRow(page, name)
+    .getByRole('link', {
+      name: `${copy.transporters.viewDetails} ${name}`,
+      exact: true
+    })
+    .getAttribute('href')
+
+const pathAndQueryOf = (page) => {
+  const { pathname, search } = new URL(page.url())
+  return `${pathname}${search}`
+}
+
 const rowsOnThePage = (page) =>
   page.getByRole('row').filter({ has: page.getByRole('radio') })
+
+const transportTaskRowOf = (page) =>
+  page.getByRole('listitem').filter({
+    has: page.getByText(hubCopy.rows.transporter.title, { exact: true })
+  })
+
+const expectNoTransporterChecked = (page) =>
+  expect(page.getByRole('radio', { checked: true })).toHaveCount(0)
 
 const searchBoxOf = (page) =>
   page.getByLabel(copy.transporters.search.label, { exact: true })
@@ -381,21 +407,16 @@ test.describe('transporter list page', () => {
     await answerTransporterType(page, PRIVATE)
     await fillPrivateTransporter(page)
     await saveAndContinue(page).click()
-    const listUrl = `${journeyUrl(page, 'transporters')}?from=overview`
+    await changeSelectedTransporter(page)
 
     const addedName = validPrivateTransporter.nameOrOrganisationName
-    const link = transporterRow(page, addedName).getByRole('link', {
-      name: `${copy.transporters.viewDetails} ${addedName}`,
-      exact: true
-    })
-
-    const href = await link.getAttribute('href')
+    const href = await viewDetailsHrefOf(page, addedName)
     const detailsUrl = new URL(href)
     expect(detailsUrl.origin).toBe(
       new URL(config.get('tradeImportsInsFrontend.baseUrl')).origin
     )
     expect(detailsUrl.pathname).toMatch(/^\/address-book\/transporter\/[^/]+$/)
-    expect(detailsUrl.searchParams.get('return')).toBe(listUrl)
+    expect(detailsUrl.searchParams.get('return')).toBe(pathAndQueryOf(page))
   })
 
   test('tags an approved transporter green and a newly added one magenta', async ({
@@ -467,6 +488,11 @@ test.describe('picking a transporter on the list', () => {
     await expect(
       page.getByRole('heading', { name: copy.transporters.title })
     ).toBeVisible()
+    await expectSelectedTransporter(
+      page,
+      handTypedTransporter.nameOrOrganisationName
+    )
+    await changeSelectedTransporter(page)
     await expect(
       page.getByRole('radio', {
         name: handTypedTransporter.nameOrOrganisationName
@@ -518,15 +544,15 @@ test.describe('a View details link on a list opened from the review', () => {
 
     const listUrlFromReview = `${journeyUrl(page, 'transporters')}?from=notification-view`
     await page.goto(listUrlFromReview)
+    await changeSelectedTransporter(page)
 
-    const addedName = validPrivateTransporter.nameOrOrganisationName
-    const link = transporterRow(page, addedName).getByRole('link', {
-      name: `${copy.transporters.viewDetails} ${addedName}`,
-      exact: true
-    })
-    const href = await link.getAttribute('href')
+    const href = await viewDetailsHrefOf(
+      page,
+      validPrivateTransporter.nameOrOrganisationName
+    )
 
-    expect(new URL(href).searchParams.get('return')).toBe(listUrlFromReview)
+    expect(new URL(href).searchParams.get('return')).toBe(pathAndQueryOf(page))
+    expect(page.url()).toContain('from=notification-view')
   })
 })
 
@@ -708,6 +734,7 @@ const signInWithTransportersPastOnePage = async (page) => {
   await answerTransporterType(page, PRIVATE)
   for (const [index, name] of ADDED_TRANSPORTER_NAMES.entries()) {
     if (index > 0) {
+      await changeSelectedTransporter(page)
       await addTransporterOfTypeFromList(page, PRIVATE)
     }
     await fillPrivateTransporter(page, {
@@ -716,6 +743,7 @@ const signInWithTransportersPastOnePage = async (page) => {
     })
     await saveAndContinue(page).click()
   }
+  await changeSelectedTransporter(page)
 }
 
 test.describe('paging the transporter list', () => {
@@ -791,8 +819,40 @@ test.describe('paging the transporter list', () => {
     await rowOnSecondPage.getByRole('radio').check()
 
     await saveAndExpectTransporterChosen(page, { name: chosenName })
+    await changeSelectedTransporter(page)
 
     await expect(previousPageLinkOf(page)).toBeVisible()
+    await expect(page.getByRole('radio', { name: chosenName })).toBeChecked()
+  })
+
+  test('hands View details a return to this page of the list with the saved transporter chosen', async ({
+    page
+  }) => {
+    const savedTransporterId = await page
+      .getByRole('radio', { name: cannedCommercialTransporter.name })
+      .inputValue()
+    await page
+      .getByRole('radio', { name: cannedCommercialTransporter.name })
+      .check()
+    await saveAndExpectTransporterChosen(page, cannedCommercialTransporter)
+    await changeSelectedTransporter(page)
+
+    await nextPageLinkOf(page).click()
+    await expect(previousPageLinkOf(page)).toBeVisible()
+
+    const href = await rowsOnThePage(page)
+      .first()
+      .getByRole('link', {
+        name: new RegExp(`^${copy.transporters.viewDetails}`)
+      })
+      .getAttribute('href')
+
+    const returnUrl = new URL(
+      new URL(href, 'http://localhost').searchParams.get('return'),
+      'http://localhost'
+    )
+    expect(returnUrl.searchParams.get('page')).toBe('2')
+    expect(returnUrl.searchParams.get('selected')).toBe(savedTransporterId)
   })
 
   test('has no serious or critical axe violations with the paging links shown', async ({
@@ -1021,9 +1081,11 @@ test.describe('adding a transporter that is not on the list', () => {
     await answerTransporterType(page, PRIVATE)
     await fillPrivateTransporter(page, handTypedTransporter)
     await saveAndContinue(page).click()
+    await changeSelectedTransporter(page)
     await addTransporterOfTypeFromList(page, COMMERCIAL)
     await fillCommercialTransporter(page)
     await saveAndContinue(page).click()
+    await changeSelectedTransporter(page)
     await addTransporterOfTypeFromList(page, PRIVATE)
 
     for (const label of [
@@ -1206,6 +1268,11 @@ test.describe('choosing the type of a transporter that is not on the list', () =
     await answerTransporterType(page, PRIVATE)
     await fillPrivateTransporter(page, reusedTransporter)
     await saveAndContinue(page).click()
+    await expectSelectedTransporter(
+      page,
+      reusedTransporter.nameOrOrganisationName
+    )
+    await changeSelectedTransporter(page)
 
     const row = transporterRow(page, reusedTransporter.nameOrOrganisationName)
     await expect(row).toHaveCount(1)
@@ -1450,7 +1517,7 @@ test.describe('private transporter persistence', () => {
 })
 
 test.describe('saving an added transporter', () => {
-  test('lands on the transporter list opened from the review, whose Back link opens the review', async ({
+  test('lands on the transporter page opened from the review, naming the added transporter in the summary, whose Back link opens the review', async ({
     page
   }) => {
     await signInWithOwnTransporterStore(page)
@@ -1462,9 +1529,9 @@ test.describe('saving an added transporter', () => {
     await fillPrivateTransporter(page, handTypedTransporter)
     await saveAndContinue(page).click()
 
-    await expectTransporterListShowsAddedBanner(
+    await expectSelectedTransporterUnderAddedBanner(
       page,
-      sentenceCasedTransporterName(handTypedTransporter.nameOrOrganisationName)
+      handTypedTransporter.nameOrOrganisationName
     )
     await expect(backLink(page)).toHaveAttribute(
       'href',
@@ -1474,7 +1541,7 @@ test.describe('saving an added transporter', () => {
     await expectDraftReview(page)
   })
 
-  test('lands on the transporter list with the new transporter first and checked, under the named success banner', async ({
+  test('lands on the summary of the new transporter under the named success banner, and Change shows it first and checked', async ({
     page
   }) => {
     await signInWithOwnTransporterStore(page)
@@ -1482,10 +1549,11 @@ test.describe('saving an added transporter', () => {
     await fillPrivateTransporter(page, handTypedTransporter)
     await saveAndContinue(page).click()
 
-    await expectTransporterListShowsAddedBanner(
+    await expectSelectedTransporterUnderAddedBanner(
       page,
-      sentenceCasedTransporterName(handTypedTransporter.nameOrOrganisationName)
+      handTypedTransporter.nameOrOrganisationName
     )
+    await changeSelectedTransporter(page)
     const firstRow = page
       .getByRole('row')
       .filter({ has: page.getByRole('radio') })
@@ -1499,7 +1567,7 @@ test.describe('saving an added transporter', () => {
     await expect(firstRow.getByRole('radio')).toBeChecked()
   })
 
-  test('reloading the list afterwards shows the same rows with no banner', async ({
+  test('reloading the page afterwards shows the same summary with no banner', async ({
     page
   }) => {
     await signInWithOwnTransporterStore(page)
@@ -1512,11 +1580,10 @@ test.describe('saving an added transporter', () => {
     await expect(
       page.getByText(copy.transporters.addedBanner.title)
     ).toHaveCount(0)
-    await expect(
-      page.getByRole('radio', {
-        name: handTypedTransporter.nameOrOrganisationName
-      })
-    ).toBeChecked()
+    await expectSelectedTransporter(
+      page,
+      handTypedTransporter.nameOrOrganisationName
+    )
   })
 })
 
@@ -1532,6 +1599,8 @@ test.describe('cancelling an add form', () => {
     await fillsPrivateNameThenCancelsToDashboard(page)
 
     await page.goto(transporterListUrl)
+    await expectSelectedTransporter(page, cannedPrivateTransporter.name)
+    await changeSelectedTransporter(page)
     await expect(
       page.getByRole('radio', { name: cannedPrivateTransporter.name })
     ).toBeChecked()
@@ -1546,11 +1615,6 @@ test.describe('cancelling an add form', () => {
   test('changing the type on the way in and cancelling leaves the previously chosen transporter selected and the transport task complete', async ({
     page
   }) => {
-    const transportTaskRow = () =>
-      page.getByRole('listitem').filter({
-        has: page.getByText(hubCopy.rows.transporter.title, { exact: true })
-      })
-
     await signInWithOwnTransporterStore(page)
     await openTransporterList(page)
     await page
@@ -1558,7 +1622,9 @@ test.describe('cancelling an add form', () => {
       .check()
     await saveAndReturnToHub(page).click()
     await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible()
-    await expect(transportTaskRow()).toContainText(hubCopy.statuses.complete)
+    await expect(transportTaskRowOf(page)).toContainText(
+      hubCopy.statuses.complete
+    )
 
     const transporterListUrl = journeyUrl(page, 'transporters')
     const hubUrl = journeyUrl(page)
@@ -1567,6 +1633,8 @@ test.describe('cancelling an add form', () => {
     await fillsPrivateNameThenCancelsToDashboard(page)
 
     await page.goto(transporterListUrl)
+    await expectSelectedTransporter(page, cannedCommercialTransporter.name)
+    await changeSelectedTransporter(page)
     await expect(
       page.getByRole('radio', { name: cannedCommercialTransporter.name })
     ).toBeChecked()
@@ -1578,7 +1646,9 @@ test.describe('cancelling an add form', () => {
     ).toHaveCount(0)
 
     await page.goto(hubUrl)
-    await expect(transportTaskRow()).toContainText(hubCopy.statuses.complete)
+    await expect(transportTaskRowOf(page)).toContainText(
+      hubCopy.statuses.complete
+    )
   })
 })
 
@@ -1614,16 +1684,16 @@ test.describe('saving and cancelling the private form without JavaScript', () =>
     await signInWithOwnTransporterStore(page)
   })
 
-  test('a complete save lands on the transporter list under the named banner', async ({
+  test('a complete save lands on the summary of the new transporter under the named banner', async ({
     page
   }) => {
     await answerTransporterType(page, PRIVATE)
     await fillPrivateTransporter(page, handTypedTransporter)
     await saveAndContinue(page).click()
 
-    await expectTransporterListShowsAddedBanner(
+    await expectSelectedTransporterUnderAddedBanner(
       page,
-      sentenceCasedTransporterName(handTypedTransporter.nameOrOrganisationName)
+      handTypedTransporter.nameOrOrganisationName
     )
   })
 
@@ -1677,5 +1747,192 @@ test.describe('transporter pages accessibility', () => {
       page,
       'Private transporter details'
     )
+  })
+})
+
+test.describe('the selected transporter summary', () => {
+  test.beforeEach(async ({ page }) => {
+    await signIn(page)
+  })
+
+  test('names a saved commercial transporter with its address, approval number and type, in place of the list', async ({
+    page
+  }) => {
+    await saveTransporterFromList(page, cannedCommercialTransporter)
+
+    const summary = selectedTransporterInset(page)
+    await expect(summary).toContainText(
+      addressSummary(cannedCommercialTransporter.address)
+    )
+    await expect(summary).toContainText(
+      copy.transporters.selected.approvalNumber(
+        cannedCommercialTransporter.approvalNumber
+      )
+    )
+    await expect(summary).toContainText(copy.transporters.types[COMMERCIAL])
+    await expect(searchBoxOf(page)).toHaveCount(0)
+  })
+
+  test('says the approval number is not applicable for a saved private transporter', async ({
+    page
+  }) => {
+    await saveTransporterFromList(page, cannedPrivateTransporter)
+
+    const summary = selectedTransporterInset(page)
+    await expect(summary).toContainText(
+      copy.transporters.selected.approvalNumber(journeyEn.notApplicable)
+    )
+    await expect(summary).toContainText(copy.transporters.types[PRIVATE])
+  })
+
+  test('shows the list and no summary when nothing is saved and after a refused pick', async ({
+    page
+  }) => {
+    await openTransporterList(page)
+    await expectTransporterList(page)
+
+    await submitTransporterNotOnTheList(page)
+    await expectTransporterList(page)
+  })
+
+  test('shows the list with the saved transporter checked after Change', async ({
+    page
+  }) => {
+    await saveTransporterFromList(page, cannedPrivateTransporter)
+    await changeSelectedTransporter(page)
+    await expect(
+      page.getByRole('radio', { name: cannedPrivateTransporter.name })
+    ).toBeChecked()
+  })
+
+  test('keeps the same transporter when Save and continue is chosen from the summary', async ({
+    page
+  }) => {
+    await saveTransporterFromList(page, cannedCommercialTransporter)
+
+    await saveAndContinue(page).click()
+
+    await expect(page).not.toHaveURL(/\/transporters/)
+    await page.goto(journeyUrl(page, 'transporters'))
+    await expectSelectedTransporter(page, cannedCommercialTransporter.name)
+  })
+
+  test('leaves only the private transporter when a private one is chosen after a commercial one', async ({
+    page
+  }) => {
+    await saveTransporterFromList(page, cannedCommercialTransporter)
+    await changeSelectedTransporter(page)
+    await page
+      .getByRole('radio', { name: cannedPrivateTransporter.name })
+      .check()
+    await saveAndReturnToHub(page).click()
+
+    await page.goto(journeyUrl(page, 'transporters'))
+
+    const summary = selectedTransporterInset(page)
+    await expect(summary).toContainText(cannedPrivateTransporter.name)
+    await expect(summary).toContainText(copy.transporters.types[PRIVATE])
+    await expect(summary).toContainText(
+      copy.transporters.selected.approvalNumber(journeyEn.notApplicable)
+    )
+    await expect(summary).not.toContainText(cannedCommercialTransporter.name)
+
+    await openNotificationView(page)
+    const transportCard = reviewCardFor(
+      page,
+      checkAnswersCopy.cards.transportDetails
+    )
+    await expect(transportCard).toContainText(cannedPrivateTransporter.name)
+    await expect(transportCard).not.toContainText(
+      cannedCommercialTransporter.name
+    )
+  })
+
+  test('removes the transporter at once, leaving the list with nothing checked, no banner, and the transport task not complete', async ({
+    page
+  }) => {
+    await saveTransporterFromList(page, cannedCommercialTransporter)
+
+    await removeSelectedTransporter(page)
+
+    await expectNoTransporterChecked(page)
+    await expect(
+      page.getByText(copy.transporters.addedBanner.title)
+    ).toHaveCount(0)
+    await page.goto(journeyUrl(page))
+    await expect(transportTaskRowOf(page)).toContainText(hubCopy.statuses.toDo)
+  })
+
+  test('refuses Save and continue after Remove until a transporter is chosen', async ({
+    page
+  }) => {
+    await saveTransporterFromList(page, cannedPrivateTransporter)
+    await removeSelectedTransporter(page)
+
+    await saveAndContinue(page).click()
+
+    await expect(errorSummary(page)).toContainText(
+      copy.transporters.errors.transporterRequired
+    )
+  })
+
+  test('has no serious or critical axe violations with the summary showing, after Change and after Remove', async ({
+    page
+  }) => {
+    await saveTransporterFromList(page, cannedPrivateTransporter)
+    await expectNoSeriousOrCriticalViolations(page, 'Selected transporter')
+
+    await changeSelectedTransporter(page)
+    await expectNoSeriousOrCriticalViolations(
+      page,
+      'Transporter list after Change'
+    )
+
+    await saveAndReturnToHub(page).click()
+    await page.goto(journeyUrl(page, 'transporters'))
+    await removeSelectedTransporter(page)
+    await expectNoSeriousOrCriticalViolations(
+      page,
+      'Transporter list after Remove'
+    )
+  })
+})
+
+test.describe('the selected transporter summary without JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test.beforeEach(async ({ page }) => {
+    await signIn(page)
+  })
+
+  test('Change shows the list with the saved transporter checked', async ({
+    page
+  }) => {
+    await saveTransporterFromList(page, cannedPrivateTransporter)
+
+    await changeSelectedTransporter(page)
+
+    await expect(
+      page.getByRole('radio', { name: cannedPrivateTransporter.name })
+    ).toBeChecked()
+  })
+
+  test('Remove shows the list with nothing checked', async ({ page }) => {
+    await saveTransporterFromList(page, cannedPrivateTransporter)
+
+    await removeSelectedTransporter(page)
+
+    await expectNoTransporterChecked(page)
+  })
+
+  test('a search from the list reached by Change shows the list, not the summary', async ({
+    page
+  }) => {
+    await saveTransporterFromList(page, cannedPrivateTransporter)
+    await changeSelectedTransporter(page)
+
+    await searchTransporters(page, cannedPrivateTransporter.name)
+
+    await expectTransporterList(page)
   })
 })

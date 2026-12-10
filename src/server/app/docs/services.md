@@ -87,10 +87,12 @@ The `address-book` client keeps four facts out of its code:
 
 [`transporters`](../services/transporters/index.js) holds the transporters the
 service ships and the ones an organisation adds for itself. The address book
-is the store for an organisation's own transporters: `partiesFor` reads them
-from it through a client and stub in the shape `services/address-book/` sets,
-ahead of the shipped list; `saveTransporter` writes a journey form's save to
-it. The address book carries a transporter's approval number; the journey's
+is the store for an organisation's own transporters: `addedTransporters`
+reads them from it, newest first, through a client and stub in the shape
+`services/address-book/` sets, and `parties` lists the shipped ones. Which of
+them a set's transporter list holds is that set's own rule;
+`saveTransporter` writes a journey form's save to it. The address book
+carries a transporter's approval number; the journey's
 own record never persists it outside that write.
 
 - The shipped list is the only local fixture left, read synchronously.

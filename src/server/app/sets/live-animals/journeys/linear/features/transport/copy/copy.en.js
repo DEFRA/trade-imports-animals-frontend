@@ -97,6 +97,13 @@ export const copy = {
     intro:
       'This is the person or company responsible for transporting the consignment.',
     resultsHeading: 'Select a transporter',
+    selected: {
+      heading: 'Selected transporter',
+      approvalNumber: (approvalNumber) => `Approval number: ${approvalNumber}`,
+      change: 'Change',
+      remove: 'Remove',
+      hiddenSuffix: 'transporter'
+    },
     guidance: {
       authorisationLead:
         'Your transporter must hold a valid transporter authorisation, issued by DAERA or APHA in the UK if they are:',

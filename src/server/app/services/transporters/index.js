@@ -18,46 +18,18 @@ export {
 
 const transporterStore = () => (isStubMode() ? stub : client)
 
-/** Two records are the same transporter when they carry the same name,
- * however it happens to be typed. The list matches a stored answer to a row
- * by this key, and a transporter the organisation adds under a name the
- * service already ships replaces that row rather than sitting beside it. */
+/** A transporter's name with its case and spacing folded, so the same name
+ * typed two ways gives one key. */
 export const nameKey = (name) => name.trim().replace(/\s+/gu, ' ').toLowerCase()
 
 /** Every transporter the service ships, commercial and private together. */
 export const parties = () => TRANSPORTER_OPTIONS
 
-const firstOfEachName = (records) => {
-  const seenNames = new Set()
-  return records.filter((record) => {
-    const key = nameKey(record.name)
-    if (seenNames.has(key)) {
-      return false
-    }
-    seenNames.add(key)
-    return true
-  })
-}
-
-/** Every transporter this organisation can pick: the ones it has added for
- * itself in the address book, then the ones the service ships.
- *
- * An added record replaces a shipped one of the same name rather than sitting
- * beside it: the list's "one name means one row" holds across the join too,
- * so a trader who adds a transporter the service already ships sees the one
- * row they added, not two rows a pick cannot tell apart. The same rule holds
- * between two added records: the newest of the name wins, the address book's
- * own listing order. */
-export const partiesFor = async (orgId) => {
+/** Every transporter this organisation has added for itself in the address
+ * book, as list rows, newest first. */
+export const addedTransporters = async (orgId) => {
   const wireTransporters = await transporterStore().listTransporters(orgId)
-  const added = firstOfEachName(
-    await Promise.all(wireTransporters.map(transporterRowOf))
-  )
-  const addedNames = new Set(added.map((record) => nameKey(record.name)))
-  return [
-    ...added,
-    ...parties().filter((record) => !addedNames.has(nameKey(record.name)))
-  ]
+  return Promise.all(wireTransporters.map(transporterRowOf))
 }
 
 /** Saves a transporter a journey form collected to the organisation's

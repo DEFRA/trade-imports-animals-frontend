@@ -14,6 +14,9 @@ translator must review it in
 `journeys/linear/features/transport/copy/copy.cy.js`, where it is a function of
 the number shown and the total.
 
+The Welsh "Approval number: <value>" line of the selected transporter summary
+is a machine draft, a function of the value, in the same file.
+
 The transporter list's Welsh added-transporter banner text is a machine
 draft as well. A translator must review it in the same file, where it is a
 function of the sentence-cased transporter name.

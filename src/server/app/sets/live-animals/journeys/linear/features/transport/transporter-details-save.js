@@ -9,6 +9,7 @@ import { dashboardPath, pagePath } from '../../../../../../shared/paths.js'
 import * as kit from '../../../../../../shared/kit.js'
 import { redirectUnlessOwnTransporterType } from './own-transporter-type.js'
 import { transportersPage } from './page.js'
+import { listHref } from './transporters/list-view-model.js'
 import {
   clearedEnteredTransporterPatch,
   clearEnteredTransporter,
@@ -43,6 +44,75 @@ const rememberWhatWasEntered = async (request, h, transporterType, values) => {
     values
   )
 }
+
+const rerenderFormAfterFailedSave = async (
+  request,
+  h,
+  { transporterType, values, render }
+) => {
+  await state.commit(request, h, justAddedTransporterNamePatch(null))
+  const { journey } = await state.get(request, h)
+  await rememberWhatWasEntered(request, h, transporterType, values)
+  return (
+    await render(request, h, journey, values, { recoverableError: true })
+  ).code(HTTP_STATUS_INTERNAL_SERVER_ERROR)
+}
+
+const saveEnteredTransporter = (request, h, entered) => {
+  const { transporterType, values, record, saveTransporterToAddressBook } =
+    entered
+  return kit.recoverableSave(
+    request,
+    async () => {
+      const { flowOnlyAnswers } = await state.get(request, h)
+      await state.commit(request, h, {
+        transporterType,
+        ...(await record(values)),
+        ...clearedEnteredTransporterPatch(flowOnlyAnswers, transporterType),
+        ...justAddedTransporterNamePatch(values.nameOrOrganisationName)
+      })
+      return saveTransporterToAddressBook(request, values)
+    },
+    () => rerenderFormAfterFailedSave(request, h, entered),
+    { transporterType }
+  )
+}
+
+const redirectToListWithAddedTransporterChosen = async (
+  request,
+  h,
+  addressBookTransporterId
+) => {
+  await state.commit(request, h, justAddedTransporterNamePatch(null))
+  return h.redirect(
+    listHref(request.params.journeyId, {
+      selectedId: addressBookTransporterId,
+      trail: kit.requestTrail(request)
+    })
+  )
+}
+
+const commitAddressBookTransporterId = (
+  request,
+  h,
+  { transporterType, values, record },
+  addressBookTransporterId
+) =>
+  kit.recoverableSave(
+    request,
+    async () =>
+      state.commit(request, h, {
+        transporterType,
+        ...(await record(values, addressBookTransporterId))
+      }),
+    () =>
+      redirectToListWithAddedTransporterChosen(
+        request,
+        h,
+        addressBookTransporterId
+      ),
+    { transporterId: addressBookTransporterId }
+  )
 
 export const saveTransporterDetails =
   ({
@@ -79,31 +149,27 @@ export const saveTransporterDetails =
       ).code(HTTP_STATUS_BAD_REQUEST)
     }
 
-    const { failure } = await kit.recoverableSave(
+    const entered = {
+      transporterType,
+      values,
+      record,
+      render,
+      saveTransporterToAddressBook
+    }
+    const { value: addressBookTransporter, failure: saveFailure } =
+      await saveEnteredTransporter(request, h, entered)
+    if (saveFailure) {
+      return saveFailure
+    }
+
+    const { failure: idFailure } = await commitAddressBookTransporterId(
       request,
-      async () => {
-        const { flowOnlyAnswers } = await state.get(request, h)
-        await state.commit(request, h, {
-          transporterType,
-          ...(await record(values)),
-          ...clearedEnteredTransporterPatch(flowOnlyAnswers, transporterType),
-          ...justAddedTransporterNamePatch(values.nameOrOrganisationName)
-        })
-        await saveTransporterToAddressBook(request, values)
-      },
-      async () => {
-        await state.commit(request, h, justAddedTransporterNamePatch(null))
-        const { journey } = await state.get(request, h)
-        await rememberWhatWasEntered(request, h, transporterType, values)
-        return (
-          await render(request, h, journey, values, {
-            recoverableError: true
-          })
-        ).code(HTTP_STATUS_INTERNAL_SERVER_ERROR)
-      }
+      h,
+      entered,
+      addressBookTransporter.id
     )
-    if (failure) {
-      return failure
+    if (idFailure) {
+      return idFailure
     }
 
     return h.redirect(

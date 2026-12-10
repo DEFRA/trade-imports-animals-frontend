@@ -381,6 +381,7 @@ const fullSeed = {
   transitedCountries: ['FR', 'BE'],
   transporterType: 'Commercial',
   commercialTransporter: {
+    id: 'garcia-livestock-transport',
     name: 'García Livestock Transport SL',
     approvalNumber: 'ES-T2-45001294',
     address: {

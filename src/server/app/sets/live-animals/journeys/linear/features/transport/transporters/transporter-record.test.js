@@ -8,10 +8,10 @@ import {
   commercialAddress,
   privateAddress
 } from '../../../../../../../services/transporters/test-support.js'
-import { transporterAnswer } from './transporter-record.js'
+import { idEntryOf, transporterAnswer } from './transporter-record.js'
 
 describe('#transporterAnswer', () => {
-  it('Should answer a private pick with the private transporter alone', () => {
+  it('Should answer a private pick with the private transporter alone, holding the record id', () => {
     const record = {
       id: 'aberdeen-livestock',
       type: PRIVATE,
@@ -24,6 +24,7 @@ describe('#transporterAnswer', () => {
     expect(answer).toEqual({
       transporterType: PRIVATE,
       privateTransporter: {
+        id: 'aberdeen-livestock',
         name: 'Aberdeen Livestock Ltd',
         address: privateAddress
       }
@@ -33,7 +34,7 @@ describe('#transporterAnswer', () => {
     expect(answer.privateTransporter.address).not.toBe(record.address)
   })
 
-  it('Should answer a commercial pick with the approval number and nothing private', () => {
+  it('Should answer a commercial pick with the record id, the approval number and nothing private', () => {
     const record = {
       id: 'garcia-livestock-transport',
       type: COMMERCIAL,
@@ -47,6 +48,7 @@ describe('#transporterAnswer', () => {
     expect(answer).toEqual({
       transporterType: COMMERCIAL,
       commercialTransporter: {
+        id: 'garcia-livestock-transport',
         name: 'García Livestock Transport SL',
         address: commercialAddress,
         approvalNumber: 'ES-T2-45001294'
@@ -54,5 +56,15 @@ describe('#transporterAnswer', () => {
     })
     expect(answer).not.toHaveProperty('privateTransporter')
     expect(answer.commercialTransporter.address).not.toBe(record.address)
+  })
+})
+
+describe('#idEntryOf', () => {
+  it('Should hold the id once the address book has given one', () => {
+    expect(idEntryOf('abc')).toEqual({ id: 'abc' })
+  })
+
+  it('Should hold nothing before the address book has given one', () => {
+    expect(idEntryOf(undefined)).toEqual({})
   })
 })

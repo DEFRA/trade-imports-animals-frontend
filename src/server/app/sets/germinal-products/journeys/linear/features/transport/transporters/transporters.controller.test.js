@@ -51,7 +51,7 @@ import {
   TRANSPORTER_TYPE_RESTART
 } from '../transporter-add-session.js'
 import { copy } from '../copy/copy.en.js'
-import { WIRE_PRIVATE } from '../../../../../../../services/transporters/wire-types.js'
+import { haulierWire } from '../../../../../../../services/transporters/test-support.js'
 
 import * as transporters from './transporters.controller.js'
 
@@ -439,20 +439,6 @@ describe('germinal /transporters — searching the list', () => {
 describe('germinal /transporters with a transporter the organisation added', () => {
   const ORG = authenticatedCredentials.organisationId
   const ANOTHER_ORG = '5900002'
-  const HAULIER_NAME = 'Dupont Transport SARL'
-
-  const haulierWire = () => ({
-    type: WIRE_PRIVATE,
-    name: HAULIER_NAME,
-    addressLine1: '10 Rue de la Ferme',
-    addressLine2: '',
-    townOrCity: 'Calais',
-    county: 'Pas-de-Calais',
-    postcode: '62100',
-    countryCode: 'FR',
-    phone: '+33 3 21 00 00 00',
-    email: 'transport@dupont.example.fr'
-  })
 
   useStubbedJourney(SET_ID, dispatchPages)
   forgetAddedTransportersAroundEachTest()
@@ -464,7 +450,7 @@ describe('germinal /transporters with a transporter the organisation added', () 
 
     const [first] = result.view.context.transporterRows
     expect(first.id).toBe(kept.id)
-    expect(first.name).toBe(HAULIER_NAME)
+    expect(first.name).toBe(haulierWire().name)
     expect(first.type).toBe(PRIVATE)
     expect(first.status).toEqual({ text: 'New', classes: 'govuk-tag--magenta' })
     expect(first.approvalNumberText).toBe('Not applicable')
@@ -488,7 +474,7 @@ describe('germinal /transporters with a transporter the organisation added', () 
 
     expect(result.view).toBeUndefined()
     expect(result.after.transporterType).toBe(PRIVATE)
-    expect(result.after.privateTransporter.name).toBe(HAULIER_NAME)
+    expect(result.after.privateTransporter.name).toBe(haulierWire().name)
     expect(result.after.privateTransporter.address.townOrCity).toBe('Calais')
     expect(result.response.redirect).toBeTruthy()
   })
@@ -499,7 +485,7 @@ describe('germinal /transporters with a transporter the organisation added', () 
     const result = await driveHandler(getHandler, {
       seed: {
         transporterType: PRIVATE,
-        privateTransporter: { name: HAULIER_NAME }
+        privateTransporter: { name: haulierWire().name }
       }
     })
 
@@ -538,7 +524,7 @@ describe('germinal /transporters with a transporter the organisation added', () 
     expect(rowFor(result.view.context, kept.id)).toBeUndefined()
     expect(
       result.view.context.transporterRows.some(
-        (row) => row.name === HAULIER_NAME
+        (row) => row.name === haulierWire().name
       )
     ).toBe(false)
     expect(result.view.context.transporterRows).toHaveLength(parties().length)
@@ -768,5 +754,33 @@ describe('germinal /transporters — the address book unavailable while a stored
         }
       })
     ])
+  })
+})
+
+describe('/transporters — two transporters the organisation added under one name', () => {
+  const ORG = authenticatedCredentials.organisationId
+
+  useStubbedJourney(SET_ID, dispatchPages)
+  forgetAddedTransportersAroundEachTest()
+
+  it('Should list one row of the name, the newest record, and check it for a notification holding that name', async () => {
+    await seedOrganisationTransporter(ORG, haulierWire())
+    const newest = await seedOrganisationTransporter(
+      ORG,
+      haulierWire({ addressLine1: '22 Avenue des Fermes' })
+    )
+
+    const result = await driveHandler(getHandler, {
+      seed: {
+        transporterType: PRIVATE,
+        privateTransporter: { name: haulierWire().name }
+      }
+    })
+
+    const rowsOfTheName = result.view.context.transporterRows.filter(
+      (row) => row.name === haulierWire().name
+    )
+    expect(rowsOfTheName.map((row) => row.id)).toEqual([newest.id])
+    expect(checkedRowIdsOf(result.view.context)).toEqual([newest.id])
   })
 })

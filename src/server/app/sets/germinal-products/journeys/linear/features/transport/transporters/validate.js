@@ -9,12 +9,13 @@ import * as transporters from '../../../../../../../services/transporters/index.
 import { organisationIdOf } from '../../../../../../../../common/helpers/organisation-id.js'
 import { copy as en } from '../copy/copy.en.js'
 import { copy as cy } from '../copy/copy.cy.js'
+import { listedTransporters } from './listed-transporters.js'
 
 const copy = copyFor({ en, cy }).transporters
 
 const availableRecordsFor = async (request, organisationId) => {
   try {
-    return await transporters.partiesFor(organisationId)
+    return await listedTransporters(organisationId)
   } catch (err) {
     request.logger.warn(
       ...journeyLogArguments(

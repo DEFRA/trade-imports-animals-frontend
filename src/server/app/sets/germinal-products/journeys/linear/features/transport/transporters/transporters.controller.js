@@ -29,6 +29,7 @@ import {
   transporterRows,
   transporterTableRows
 } from './rows.js'
+import { listedTransporters } from './listed-transporters.js'
 import { validation } from './validate.js'
 
 export const meta = {
@@ -41,7 +42,7 @@ const view = `${TEMPLATES}/features/transport/transporters/transporters`
 const copy = copyFor({ en, cy }).transporters
 
 const availableTransporters = async (request) =>
-  transporters.partiesFor(organisationIdOf(request))
+  listedTransporters(organisationIdOf(request))
 
 const isSearchAction = (payload) => payload.action === 'search'
 

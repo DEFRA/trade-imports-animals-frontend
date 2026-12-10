@@ -24,6 +24,8 @@ import {
   itCancelsTheAddForEveryStoredType,
   itCarriesTheTrailOnASaveFromAChangeLink,
   itCarriesTheTrailOnBack,
+  itKeepsTheAddressBookRecordIdOnTheSavedTransporter,
+  itLandsOnTheListWhenTheNotificationRefusesTheAddedTransporterId,
   itOpensOnlyForOwnTransporterType,
   itRemembersAndShowsARefusedSavesValues
 } from '../test-support.js'
@@ -211,6 +213,7 @@ describe('/transporters/add/commercial', () => {
     })
 
     expect(result.after.commercialTransporter).toEqual({
+      id: expect.any(String),
       name: RECORD.nameOrOrganisationName,
       address: {
         addressLine1: RECORD.addressLine1,
@@ -409,4 +412,24 @@ itRemembersAndShowsARefusedSavesValues({
       address: { addressLine1: RECORD.addressLine1 }
     }
   }
+})
+
+itKeepsTheAddressBookRecordIdOnTheSavedTransporter({
+  setId: SET_ID,
+  dispatchPages,
+  postHandler,
+  transporterType: COMMERCIAL,
+  answerKey: 'commercialTransporter',
+  seed: commercialSeed(),
+  payload: { ...RECORD, country: NORTHERN_IRELAND }
+})
+
+itLandsOnTheListWhenTheNotificationRefusesTheAddedTransporterId({
+  setId: SET_ID,
+  dispatchPages,
+  postHandler,
+  transporterType: COMMERCIAL,
+  answerKey: 'commercialTransporter',
+  payload: { ...RECORD, country: NORTHERN_IRELAND },
+  enteredName: RECORD.nameOrOrganisationName
 })

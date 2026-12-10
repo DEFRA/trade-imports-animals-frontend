@@ -269,6 +269,24 @@ export const refusingSaves = (failure) => ({
   handlerRecords: recordsRejectingSaves(failure)
 })
 
+/** A starting state for `driveHandler`: the records store accepts the first
+ * save the handler makes and refuses every later one with `failure`. */
+export const refusingSavesAfterTheFirst = (failure) => {
+  let savesMade = 0
+  return {
+    handlerRecords: {
+      ...recordsStub,
+      replaceFulfilment: async (...args) => {
+        savesMade += 1
+        if (savesMade > 1) {
+          throw failure
+        }
+        return recordsStub.replaceFulfilment(...args)
+      }
+    }
+  }
+}
+
 /** Starting states for `driveHandler`: an amendment of a submitted notification, opened from a Change link. */
 export const amendmentOpenedFromChangeLink = () => [
   amendmentOpened(),

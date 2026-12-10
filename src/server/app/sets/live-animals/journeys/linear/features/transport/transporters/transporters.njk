@@ -2,6 +2,7 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/error-message/macro.njk" import govukErrorMessage %}
 {% from "govuk/components/fieldset/macro.njk" import govukFieldset %}
+{% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
 {% from "govuk/components/pagination/macro.njk" import govukPagination %}
 {% from "govuk/components/table/macro.njk" import govukTable %}
 {% from "submitted-search/macro.njk" import appSubmittedSearch %}
@@ -32,6 +33,26 @@
     <input type="hidden" name="crumb" value="{{ crumb }}" />
     <input type="hidden" name="concurrencyToken" value="{{ concurrencyToken }}" />
 
+    {% if selectedTransporter %}
+    {% set selectedTransporterHtml %}
+      <p class="govuk-body"><strong>{{ selectedTransporter.name }}</strong></p>
+      {% if selectedTransporter.addressText %}
+        <p class="govuk-body">{{ selectedTransporter.addressText }}</p>
+      {% endif %}
+      <p class="govuk-body">{{ selectedTransporter.approvalNumberText }}</p>
+      <p class="govuk-body">{{ selectedTransporter.typeText }}</p>
+      <p class="govuk-body">
+        <a href="{{ changeHref }}" class="govuk-link govuk-!-margin-right-3">{{ copy.selected.change }}<span class="govuk-visually-hidden"> {{ copy.selected.hiddenSuffix }}</span></a>
+        {{ removeButtonHtml | safe }}
+      </p>
+    {% endset %}
+
+    <div data-selected-transporter>
+      <h2 class="govuk-heading-m">{{ copy.selected.heading }}</h2>
+      {{ govukInsetText({ html: selectedTransporterHtml }) }}
+    </div>
+    <input type="hidden" name="selected" value="{{ selectedId }}" />
+    {% else %}
     {% set transporterListHtml %}
       {% if errors.transporter %}
         {{ govukErrorMessage({ id: "transporter-error", text: errors.transporter }) }}
@@ -102,6 +123,7 @@
         {% endif %}
       </div>
     </div>
+    {% endif %}
 
     {{ saveActions({
       hubHref: hubHref,

@@ -49,6 +49,7 @@ import { copy as importReasonCopy } from '../journeys/linear/features/import-rea
 import { copy as originCopy } from '../journeys/linear/features/origin/copy/copy.en.js'
 import { copy as pickerCopy } from '../journeys/linear/features/addresses/party-picker/copy/copy.en.js'
 import { copy as transportCopy } from '../journeys/linear/features/transport/copy/copy.en.js'
+import { sentenceCasedTransporterName } from '../journeys/linear/features/transport/transporter-add-session.js'
 import {
   COMMERCIAL,
   PRIVATE,
@@ -1431,7 +1432,8 @@ export const cannedCommercialTransporter = parties().find(
 
 /**
  * Saves the transporter list with a pick, returns to the overview and expects
- * the transporter list to show that transporter chosen.
+ * the transporter page to name that transporter in its "Selected transporter"
+ * summary.
  *
  * @param {import('@playwright/test').Page} page
  * @param {{ name: string }} transporter - the listed transporter picked.
@@ -1439,15 +1441,14 @@ export const cannedCommercialTransporter = parties().find(
 export const saveAndExpectTransporterChosen = async (page, transporter) => {
   await saveAndExpectOverview(page)
   await page.goto(journeyUrl(page, 'transporters'))
-  await expect(
-    page.getByRole('radio', { name: transporter.name })
-  ).toBeChecked()
+  await expectSelectedTransporter(page, transporter.name)
 }
 
 /**
  * Picks a transporter from the transporter list of a fresh notification
  * arriving by air, saves it, returns to the overview and expects the
- * transporter list to show that transporter chosen.
+ * transporter page to name that transporter in its "Selected transporter"
+ * summary.
  *
  * @param {import('@playwright/test').Page} page
  * @param {{ name: string }} transporter - the listed transporter to pick.
@@ -1714,13 +1715,99 @@ export const expectPageEndsWithPrimaryAlone = async (
 }
 
 /**
- * Fails unless the transporter list is showing, under the success banner
- * naming the given transporter.
+ * The "Selected transporter" summary of the transporter page.
  *
  * @param {import('@playwright/test').Page} page
- * @param {string} name - the sentence-cased name the banner reads.
  */
-export const expectTransporterListShowsAddedBanner = async (page, name) => {
+export const selectedTransporterInset = (page) =>
+  page.locator('[data-selected-transporter] .govuk-inset-text')
+
+const transporterSearchBox = (page) =>
+  page.getByLabel(transportCopy.transporters.search.label, { exact: true })
+
+/**
+ * Fails unless the transporter page shows the "Selected transporter" summary
+ * naming the given transporter, and neither the search box nor the list.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string} transporterName - the name the summary reads.
+ */
+export const expectSelectedTransporter = async (page, transporterName) => {
+  await expect(
+    page.getByRole('heading', {
+      name: transportCopy.transporters.selected.heading
+    })
+  ).toBeVisible()
+  await expect(selectedTransporterInset(page)).toContainText(transporterName)
+  await expect(transporterSearchBox(page)).toHaveCount(0)
+  await expect(
+    page.getByRole('button', { name: transportCopy.transporters.add })
+  ).toHaveCount(0)
+  await expect(page.getByRole('radio')).toHaveCount(0)
+}
+
+/**
+ * Fails unless the transporter page shows the search box, the Add a
+ * transporter button and the list, and no "Selected transporter" summary.
+ *
+ * @param {import('@playwright/test').Page} page
+ */
+export const expectTransporterList = async (page) => {
+  await expect(
+    page.getByRole('heading', {
+      name: transportCopy.transporters.selected.heading
+    })
+  ).toHaveCount(0)
+  await expect(transporterSearchBox(page)).toBeVisible()
+  await expect(
+    page.getByRole('heading', {
+      name: transportCopy.transporters.resultsHeading
+    })
+  ).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: transportCopy.transporters.add })
+  ).toBeVisible()
+}
+
+/**
+ * Chooses Change on the "Selected transporter" summary and expects the list.
+ *
+ * @param {import('@playwright/test').Page} page
+ */
+export const changeSelectedTransporter = async (page) => {
+  await page
+    .getByRole('link', {
+      name: `${transportCopy.transporters.selected.change} ${transportCopy.transporters.selected.hiddenSuffix}`
+    })
+    .click()
+  await expectTransporterList(page)
+}
+
+/**
+ * Chooses Remove on the "Selected transporter" summary and expects the list.
+ *
+ * @param {import('@playwright/test').Page} page
+ */
+export const removeSelectedTransporter = async (page) => {
+  await page
+    .getByRole('button', {
+      name: `${transportCopy.transporters.selected.remove} ${transportCopy.transporters.selected.hiddenSuffix}`
+    })
+    .click()
+  await expectTransporterList(page)
+}
+
+/**
+ * Fails unless the transporter page shows the "Selected transporter" summary
+ * of the given transporter, under the success banner naming it.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string} transporterName - the name the summary reads.
+ */
+export const expectSelectedTransporterUnderAddedBanner = async (
+  page,
+  transporterName
+) => {
   await expect(
     page.getByRole('heading', { name: transportCopy.transporters.title })
   ).toBeVisible()
@@ -1728,6 +1815,11 @@ export const expectTransporterListShowsAddedBanner = async (page, name) => {
     page.getByText(transportCopy.transporters.addedBanner.title)
   ).toBeVisible()
   await expect(
-    page.getByText(transportCopy.transporters.addedBanner.text(name))
+    page.getByText(
+      transportCopy.transporters.addedBanner.text(
+        sentenceCasedTransporterName(transporterName)
+      )
+    )
   ).toBeVisible()
+  await expectSelectedTransporter(page, transporterName)
 }

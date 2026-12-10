@@ -16,14 +16,14 @@ import { flowOnlyAnswersCookie } from '../../../../../../engine/persistence/sess
 import {
   COMMERCIAL,
   PRIVATE,
-  parties,
-  partiesFor
+  parties
 } from '../../../../../../services/transporters/index.js'
 import {
   createTransporter,
   forgetStubTransporters
 } from '../../../../../../services/transporters/stub/index.js'
 import { transporterAddPage } from './page.js'
+import { listedTransporters } from './transporters/listed-transporters.js'
 import { OWN_TRANSPORTER_TYPE_REDIRECT_MESSAGE } from './own-transporter-type.js'
 import {
   CANCEL_ACTION,
@@ -32,7 +32,7 @@ import {
 import { TRANSPORTER_ADD_IN_PROGRESS } from './transporter-add-session.js'
 
 export const addedTransportersOf = async (organisationId) => {
-  const available = await partiesFor(organisationId)
+  const available = await listedTransporters(organisationId)
   return available.filter(
     (record) => !parties().some((shipped) => shipped.id === record.id)
   )

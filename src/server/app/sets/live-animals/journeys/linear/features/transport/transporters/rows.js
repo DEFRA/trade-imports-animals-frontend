@@ -18,7 +18,7 @@ const STATUS_CLASSES = {
   [NEW]: 'govuk-tag--magenta'
 }
 
-const approvalNumberTextOf = (record) =>
+export const approvalNumberTextOf = (record) =>
   record.approvalNumber ?? journeyCopy.notApplicable
 
 const searchTextOf = (record) =>

@@ -441,9 +441,9 @@ set-up in the test file:
   return to dashboard", offering no overview return control;
   `signInWithOwnTransporterStore` signs a test in as an organisation no
   other test shares, so a test asserting the transporter list's row order
-  reads only what it added itself; `expectTransporterListShowsAddedBanner`
-  proves the transporter list is showing under the success banner naming a
-  given transporter, so the two add forms' fit specs share one assertion
+  reads only what it added itself; `expectSelectedTransporterUnderAddedBanner`
+  proves the "Selected transporter" summary names a given transporter under
+  the success banner naming it, so the two add forms' fit specs share one assertion
   rather than each repeating it; `PHONE_VIEWPORT` is the narrow screen every overflow check uses;
   `answerOriginDetails` takes the country, region code and internal reference
   to type, each defaulting to the happy-path fixture; `urlUnderBase` anchors a
