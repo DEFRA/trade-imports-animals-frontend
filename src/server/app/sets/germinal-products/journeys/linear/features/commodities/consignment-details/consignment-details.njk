@@ -1,0 +1,46 @@
+{% extends "shared/layout.njk" %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "germinal-products/journeys/linear/features/commodities/consignment-details/_selected-commodities-table.njk" import selectedCommoditiesTable %}
+{% from "germinal-products/journeys/linear/features/commodities/consignment-details/_line-questions.njk" import lineQuestionGroup %}
+{% from "shared/save-actions.njk" import implicitSubmitButton, saveActions %}
+{% from "shared/section-caption.njk" import sectionCaption %}
+
+{% block journeyContent %}
+  {% include "shared/error-summary.njk" %}
+
+  {{ sectionCaption(caption) }}
+  <h1 class="govuk-heading-l">{{ copy.title }}</h1>
+
+  <form method="post" novalidate>
+    <input type="hidden" name="crumb" value="{{ crumb }}" />
+    <input type="hidden" name="concurrencyToken" value="{{ concurrencyToken }}" />
+
+    {{ implicitSubmitButton({ text: sharedCopy.saveActions.saveAndContinue }) }}
+
+    {{ selectedCommoditiesTable(selectedTable, selectedCommoditiesCopy) }}
+
+    <p class="govuk-body govuk-!-margin-bottom-7">
+      <a class="govuk-link" href="{{ addHref }}">{{ copy.addAnother }}</a>
+    </p>
+
+    {% for group in groups %}
+      {% if not loop.first %}
+        <hr class="govuk-section-break govuk-section-break--visible govuk-!-margin-top-7 govuk-!-margin-bottom-7" />
+      {% endif %}
+      {{ lineQuestionGroup(group) }}
+    {% endfor %}
+
+    <hr class="govuk-section-break govuk-section-break--visible govuk-!-margin-top-7 govuk-!-margin-bottom-7" />
+    {{ govukRadios({
+      name: temperature.name,
+      fieldset: {
+        legend: { text: temperature.legend, classes: "govuk-label" }
+      },
+      hint: { text: temperature.hint },
+      errorMessage: temperature.error and { text: temperature.error },
+      items: temperature.items
+    }) }}
+
+    {{ saveActions({ hubHref: hubHref, copy: sharedCopy.saveActions }) }}
+  </form>
+{% endblock %}

@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { entryComplete, entryOwesNestedRecord } from './collection-complete.js'
 import { valueAt } from '../lib/path.js'
 import { evaluateAnswers } from './evaluation.js'
-import { commodityLine, completeCommodityLine } from '../engine/test-support.js'
+import {
+  commodityLine,
+  completeCommodityLine
+} from '../sets/live-animals/test-support.js'
 
 const address = {
   name: 'Owner',

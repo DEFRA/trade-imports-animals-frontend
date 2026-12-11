@@ -1,3 +1,4 @@
+import { REVIEW_SLUG } from './check-answers/page.js'
 import { SET_ID } from '../../../set.js'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
@@ -22,7 +23,7 @@ import {
   withOriginSaved
 } from '../../../test-support.js'
 import { dispatchPages } from './index.js'
-import { CYA_SLUG, withTrail } from '../../../../../shared/kit.js'
+import { withTrail } from '../../../../../shared/kit.js'
 
 import * as commoditiesSearch from './commodities/search/search.controller.js'
 import * as consignmentDetails from './commodities/consignment-details/consignment-details.controller.js'
@@ -31,7 +32,11 @@ import * as documents from './documents/controller.js'
 import { lineKey } from './commodities/search/selection/line-key.js'
 import { STORED_SEARCH_ROWS } from './commodities/search/selection/rows.js'
 import { FELIS_CATUS_ROW, lineOf } from './commodities/search/test-support.js'
-import { driveReturnFromUpload } from './documents/test-support.js'
+import {
+  driveReturnFromUpload,
+  removeDocumentPayload,
+  storedDocument
+} from './documents/test-support.js'
 
 const IMPLICIT_SUBMIT = 'implicit-submit'
 const IDENTIFICATION_SLUG = 'commodities/identification'
@@ -43,7 +48,7 @@ const lineSeed = withOriginSaved({
 
 const savableLineCountPayload = { 'numberOfAnimalsQuantity-0': '1' }
 
-const fromReview = (path) => withTrail(path, [CYA_SLUG])
+const fromReview = (path) => withTrail(path, [REVIEW_SLUG])
 
 beforeAll(() => {
   configureRecords(SET_ID, recordsStub)
@@ -67,7 +72,7 @@ describe('trail — the trail survives the internal loop navigation', () => {
     )
     expect(response).toEqual({
       redirect: withTrail(pagePath(journeyId, 'import-reason'), [
-        CYA_SLUG,
+        REVIEW_SLUG,
         'commodities'
       ])
     })
@@ -83,7 +88,7 @@ describe('trail — the trail survives the internal loop navigation', () => {
     )
     const { addHref, groups } = view.context
     expect(addHref).toBe(
-      `${pagePath(journeyId, 'commodities')}?return=consignment-details&from=${CYA_SLUG}`
+      `${pagePath(journeyId, 'commodities')}?return=consignment-details&from=${REVIEW_SLUG}`
     )
     expect(groups[0].index).toBe(0)
   })
@@ -135,12 +140,13 @@ describe('trail — the trail survives the internal loop navigation', () => {
   })
 
   it('Should carry the trail through a documents remove round-trip', async () => {
+    const stored = storedDocument({ accompanyingDocumentReference: 'GBHC1' })
     const { journeyId, response, after } = await driveHandler(
       postHandlerOf(documents),
       {
         startingFrom: [{ query: reviewChangeLinkQuery() }],
-        payload: { action: 'remove:0' },
-        seed: { documents: [{ accompanyingDocumentReference: 'GBHC1' }] }
+        payload: removeDocumentPayload(stored.uploadId),
+        seed: { documents: [stored] }
       }
     )
     expect(response).toEqual({
@@ -191,7 +197,7 @@ describe('trail — Save and continue goes on to the next page that applies', ()
 
       expect(fromReviewLink.response).toEqual({
         redirect: withTrail(pagePath(fromReviewLink.journeyId, nextSlug), [
-          CYA_SLUG,
+          REVIEW_SLUG,
           savedSlug
         ])
       })

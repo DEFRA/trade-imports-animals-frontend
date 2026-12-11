@@ -35,8 +35,6 @@ export const copy = {
     title: 'There is a problem',
     body: 'Sorry, there is a problem with the service. Your answers on this page have been saved. Try again in a few minutes.'
   },
-  dateExample: 'For example, 27/3/2026',
-  notApplicable: 'Not applicable',
   errorPage: {
     notFound: 'Page not found',
     forbidden: 'Forbidden',
@@ -47,16 +45,6 @@ export const copy = {
   staleActionRejected: {
     title: 'The notification has been updated',
     body: 'This notification was updated since you opened it. Review the details and try again.'
-  },
-  notificationActions: {
-    copy: {
-      text: 'Copy as new'
-    },
-    delete: {
-      text: 'Delete',
-      successTitle: 'Notification deleted',
-      successBody: 'The notification has been deleted.'
-    }
   },
   saveActions: {
     saveAndContinue: 'Save and continue',
@@ -69,19 +57,6 @@ export const copy = {
     amend: 'Amend',
     cancelAmend: 'Cancel amend',
     deleted: 'Deleted'
-  },
-  addressHandshake: {
-    addNewAddress: 'Add a new address',
-    addedBanner: {
-      title: 'Success',
-      text: (name) => `${name} address added to your address book`
-    },
-    errors: {
-      notFound:
-        'The address could not be found in your address book. Select another address or try adding it again.',
-      unavailable:
-        'The address book could not be reached. Your answers on this page have been saved. Try again in a few minutes.'
-    }
   }
 }
 

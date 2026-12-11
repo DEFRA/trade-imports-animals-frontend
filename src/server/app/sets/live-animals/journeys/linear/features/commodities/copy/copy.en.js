@@ -1,4 +1,4 @@
-import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
+import { copy as journeyCopy } from '../../journey-copy/copy/copy.en.js'
 import { withThousandsSeparators } from './thousands-separators.js'
 
 const plural = (count, noun) => `${count} ${noun}${count === 1 ? '' : 's'}`
@@ -120,7 +120,7 @@ export const copy = {
       WILD_STOCKS_GAMETE: 'Wild stocks gamete'
     },
     classificationSelectText: 'Select a classification',
-    dateHint: sharedCopy.dateExample,
+    dateHint: journeyCopy.dateExample,
     table: {
       animalColumn: 'Animal',
       actionsHidden: 'Actions'

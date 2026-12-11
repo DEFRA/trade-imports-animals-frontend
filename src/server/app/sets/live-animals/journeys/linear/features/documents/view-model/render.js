@@ -1,5 +1,5 @@
 import * as kit from '../../../../../../../shared/kit.js'
-import { MAX_POLL_ATTEMPTS, SCAN_STATUS } from '../scan-poll.js'
+import { MAX_POLL_ATTEMPTS, SCAN_STATUS } from '../scan/scan-poll.js'
 import {
   ACCEPT_ATTRIBUTE,
   MAX_FILE_SIZE_BYTES,
@@ -102,7 +102,7 @@ export const render = async ({
         addForm.addFormClosed
       ),
       copy,
-      rows: documentRows(documents, journey.journeyId),
+      rows: documentRows(request, documents, journey.journeyId),
       additionalDocumentRows: copy.guidance.additional.rows.map((row) => [
         { text: row.consignment },
         { text: row.documents }

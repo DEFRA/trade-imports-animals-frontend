@@ -21,8 +21,12 @@ import {
   backendRefusalLine,
   recordEcsLogLines
 } from '../../../../../common/test-helpers/ecs-log-lines.js'
+import { withSetContext } from '../../../../shared/set-context.js'
+import { SET_ID as GERMINAL_PRODUCTS } from '../../../../sets/germinal-products/set.js'
 import { mapStatus, records } from './index.js'
 
+const LIVE_ANIMALS_CATEGORY = 'live-animals'
+const GERMINAL_PRODUCTS_CATEGORY = 'germinal-products'
 const DEFAULT_TEST_ORG = '5900001'
 const LIST_TEST_ORG = '5900042'
 
@@ -50,12 +54,14 @@ const actor = {
 
 const canonical = ({
   referenceNumber = journeyId,
+  category = LIVE_ANIMALS_CATEGORY,
   fulfilments = [],
   status = 'DRAFT',
   submittedAt = null,
   concurrencyToken = 0
 } = {}) => ({
   referenceNumber,
+  category,
   fulfilments,
   status,
   created: createdAt,
@@ -99,7 +105,7 @@ describe('real records adapter — canonical fulfilment boundary', () => {
       { method: 'POST', url: notificationsUrl }
     ])
     expect(await jsonOf(requests[0])).toEqual({
-      notification: { fulfilments: [] }
+      notification: { category: LIVE_ANIMALS_CATEGORY, fulfilments: [] }
     })
     expect(created).toEqual({
       journeyId,
@@ -118,7 +124,7 @@ describe('real records adapter — canonical fulfilment boundary', () => {
     await asDefaultOrganisation(() => records.create(actor))
 
     expect(await jsonOf(fetchMocker.requests()[0])).toEqual({
-      notification: { fulfilments: [] },
+      notification: { category: LIVE_ANIMALS_CATEGORY, fulfilments: [] },
       actor
     })
   })
@@ -219,6 +225,99 @@ describe('real records adapter — canonical fulfilment boundary', () => {
 
     expect(loaded).toBeUndefined()
     expect(ecsLog.linesBesideExternalCalls()).toEqual([])
+  })
+})
+
+describe('real records adapter — set category', () => {
+  const ecsLog = recordEcsLogLines()
+
+  beforeEach(() => {
+    fetchMocker.resetMocks()
+  })
+
+  it('Should answer another set notification as not found and log one warn line with the journey as event.reference and the organisation, stored category and requesting set in the message', async () => {
+    fetchMocker.mockResponse(
+      JSON.stringify(canonical({ category: GERMINAL_PRODUCTS_CATEGORY }))
+    )
+
+    const loaded = await asDefaultOrganisation(() =>
+      records.load({ journeyId })
+    )
+
+    expect(loaded).toBeUndefined()
+    expect(ecsLog.linesBesideExternalCalls()).toEqual([
+      {
+        ...ECS_PLATFORM_FIELDS,
+        'log.level': 'warn',
+        message: `Backend returned a notification of another set, answered as not found for organisationId ${DEFAULT_TEST_ORG}, category ${GERMINAL_PRODUCTS_CATEGORY}, setId ${LIVE_ANIMALS_CATEGORY}`,
+        event: { reference: journeyId }
+      }
+    ])
+  })
+
+  it('Should answer a live animals notification as not found inside the germinal products set and log one warn line with the journey as event.reference and the organisation, stored category and requesting set in the message', async () => {
+    fetchMocker.mockResponse(
+      JSON.stringify(canonical({ category: LIVE_ANIMALS_CATEGORY }))
+    )
+
+    const loaded = await withSetContext(GERMINAL_PRODUCTS, () =>
+      asDefaultOrganisation(() => records.load({ journeyId }))
+    )
+
+    expect(loaded).toBeUndefined()
+    expect(ecsLog.linesBesideExternalCalls()).toEqual([
+      {
+        ...ECS_PLATFORM_FIELDS,
+        'log.level': 'warn',
+        message: `Backend returned a notification of another set, answered as not found for organisationId ${DEFAULT_TEST_ORG}, category ${LIVE_ANIMALS_CATEGORY}, setId ${GERMINAL_PRODUCTS_CATEGORY}`,
+        event: { reference: journeyId }
+      }
+    ])
+  })
+
+  it('Should treat a notification with no category as not found rather than assume a set', async () => {
+    fetchMocker.mockResponse(JSON.stringify(canonical({ category: null })))
+
+    const loaded = await asDefaultOrganisation(() =>
+      records.load({ journeyId })
+    )
+
+    expect(loaded).toBeUndefined()
+  })
+
+  it('Should list in the germinal products category inside the germinal products set', async () => {
+    fetchMocker.mockResponse(
+      JSON.stringify({
+        content: [],
+        page: 1,
+        size: 20,
+        totalElements: 0,
+        totalPages: 0
+      })
+    )
+
+    await withSetContext(GERMINAL_PRODUCTS, () =>
+      asDefaultOrganisation(() => records.list({}))
+    )
+
+    expect(fetchMocker.requests()[0].url).toBe(
+      `${notificationsUrl}?page=1&sort=arrivalDate,desc&category=germinal-products`
+    )
+  })
+
+  it('Should create in the germinal products category inside the germinal products set', async () => {
+    fetchMocker.mockResponse(
+      JSON.stringify(canonical({ category: GERMINAL_PRODUCTS_CATEGORY })),
+      { status: 200 }
+    )
+
+    await withSetContext(GERMINAL_PRODUCTS, () =>
+      asDefaultOrganisation(() => records.create())
+    )
+
+    expect(await jsonOf(fetchMocker.requests()[0])).toEqual({
+      notification: { category: GERMINAL_PRODUCTS_CATEGORY, fulfilments: [] }
+    })
   })
 })
 
@@ -492,7 +591,7 @@ describe('real records adapter — lifecycle and list', () => {
 
     const [request] = fetchMocker.requests()
     expect(request.url).toBe(
-      `${notificationsUrl}?page=1&sort=createdAt,asc&referenceNumber=${journeyId}`
+      `${notificationsUrl}?page=1&sort=createdAt,asc&category=live-animals&referenceNumber=${journeyId}`
     )
     expect(request.method).toBe('GET')
   })

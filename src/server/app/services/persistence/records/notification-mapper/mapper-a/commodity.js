@@ -8,7 +8,7 @@ import { speciesEntryFromLine } from '../shared/lines/species-entry.js'
 import { speciesLines } from '../shared/lines/species-lines.js'
 import { totalOf } from '../shared/lines/total.js'
 
-const commodityNameForGroup = (group) => {
+const commodityLabelForGroup = (group) => {
   const firstLine = group[0]
   const code = firstLine.commodityCode
   const fromCatalogue = commodityNameFor(code)
@@ -22,23 +22,26 @@ const commodityNameForGroup = (group) => {
   return code
 }
 
-const commodityEntryFromGroup = (group) => {
+const commodityEntryFromGroup = (group, { temperature }) => {
   const species = speciesLines(group).map(speciesEntryFromLine)
   const firstLine = group[0]
   const code = firstLine.commodityCode
   return compact({
-    name: commodityNameForGroup(group),
+    name: commodityLabelForGroup(group),
     commodityCode: code,
     description: commodityDescriptionFor(code),
     totalNoOfAnimals: totalOf(group, 'numberOfAnimalsQuantity'),
     totalNoOfPackages: totalOf(group, 'numberOfPackages'),
+    temperature,
     species: species.length > 0 ? species : undefined
   })
 }
 
-export const commoditiesFromLines = (lines) => {
+export const commoditiesFromLines = (lines, { temperature } = {}) => {
   if (!Array.isArray(lines) || lines.length === 0) {
     return undefined
   }
-  return groupLinesByCommodityCode(lines).map(commodityEntryFromGroup)
+  return groupLinesByCommodityCode(lines).map((group) =>
+    commodityEntryFromGroup(group, { temperature })
+  )
 }

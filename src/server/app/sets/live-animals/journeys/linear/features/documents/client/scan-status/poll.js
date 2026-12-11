@@ -1,4 +1,8 @@
-import { POLL_ACTION, POLL_INTERVAL_MS, pollDecision } from '../../scan-poll.js'
+import {
+  POLL_ACTION,
+  POLL_INTERVAL_MS,
+  pollDecision
+} from '../../scan/scan-poll.js'
 import { announcer, readScanCopy } from './announce.js'
 import { STATUS_ENDPOINT } from './page.js'
 import { applyStatusUpdates, pendingCells } from './status-cell.js'
@@ -18,7 +22,6 @@ const readStatuses = async () => {
   }
 }
 
-// The server already renders the hint; polling only unhides it.
 const showTimedOutHint = () => {
   const hint = document.getElementById('js-timeout-message')
   if (hint) {
@@ -26,9 +29,6 @@ const showTimedOutHint = () => {
   }
 }
 
-// A settled scan changes the Continue state and may add virus errors, so
-// re-render from the server. The page is also reachable by POST (a blocked
-// Continue), so navigate to its GET href rather than reloading.
 const goToSettledPage = () => {
   const href = announcer()?.dataset.settledHref
   if (href) {

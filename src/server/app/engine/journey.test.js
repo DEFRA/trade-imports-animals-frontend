@@ -32,12 +32,12 @@ import {
   authenticatedActor,
   authenticatedCredentials,
   backendJourneyId,
-  backendNotification,
-  completeNotification,
+  backendNotification as backendNotificationOfCategory,
   expectOneLogged,
   journeyRequest,
   recordingH
 } from './test-support.js'
+import { completeNotification } from '../sets/live-animals/test-support.js'
 import { obligationSet } from '../model/obligations/manifest.js'
 
 const { countryOfOrigin, carriedOnCopy } = obligationSet()
@@ -46,6 +46,9 @@ const fetchMocker = createFetchMock(vi)
 fetchMocker.enableMocks()
 
 const jsonOf = (request) => request.clone().json()
+
+const backendNotification = (fields = {}) =>
+  backendNotificationOfCategory({ category: SET_ID, ...fields })
 
 const submittedJourney = async () => {
   const journey = await store.create()
@@ -603,7 +606,7 @@ describe('#listKnownJourneys against the backend', () => {
 
     const [backendRequest] = fetchMocker.requests()
     expect(backendRequest.url).toBe(
-      `${notificationsUrl}?page=2&sort=arrivalDate,desc`
+      `${notificationsUrl}?page=2&sort=arrivalDate,desc&category=live-animals`
     )
     expect(backendRequest.headers.get('Trade-Imports-Organisation-Id')).toBe(
       sessionOrg
@@ -626,7 +629,7 @@ describe('backend requests carry the authenticated actor', () => {
     )
 
     expect(await jsonOf(fetchMocker.requests()[0])).toEqual({
-      notification: { fulfilments: [] },
+      notification: { category: 'live-animals', fulfilments: [] },
       actor: authenticatedActor
     })
   })

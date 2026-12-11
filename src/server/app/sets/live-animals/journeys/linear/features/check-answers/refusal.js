@@ -1,13 +1,13 @@
 import * as state from '../../../../../../engine/index.js'
-import { cardStoredErrors } from '../../flow/stored-answers.js'
+import { cardStoredErrors } from '../../../../../../flow/stored-answers.js'
 import { REVIEW_CARDS } from './view-model/incomplete-cards.js'
 import { invalidPartyErrors } from './view-model/invalid-parties.js'
-import { toArray } from './view-model/rows/value-text.js'
+import { toArray } from '../../../../../../lib/to-array.js'
 import {
   hasRejectedDocuments,
   withScanStatus
 } from '../documents/scan/status.js'
-import { SCAN_STATUS } from '../documents/scan-poll.js'
+import { SCAN_STATUS } from '../documents/scan/scan-poll.js'
 import { logRefusal } from '../../../../../../shared/kit.js'
 import { copyFor } from '../../../../../../shared/copy.js'
 import { copy as en } from '../documents/copy/copy.en.js'

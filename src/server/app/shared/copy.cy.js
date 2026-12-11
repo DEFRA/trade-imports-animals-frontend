@@ -36,8 +36,6 @@ export const copy = {
     title: 'Mae problem',
     body: "Mae'n ddrwg gennym, mae problem gyda'r gwasanaeth. Mae eich atebion ar y dudalen hon wedi'u cadw. Rhowch gynnig arall arni ymhen ychydig funudau."
   },
-  dateExample: 'Er enghraifft, 27/3/2026',
-  notApplicable: 'Amherthnasol',
   errorPage: {
     notFound: 'Heb ddod o hyd i’r dudalen',
     forbidden: 'Gwaharddedig',
@@ -48,16 +46,6 @@ export const copy = {
   staleActionRejected: {
     title: 'Mae’r hysbysiad wedi cael ei ddiweddaru',
     body: 'Cafodd yr hysbysiad hwn ei ddiweddaru ers i chi ei agor. Adolygwch y manylion a rhowch gynnig arall arni.'
-  },
-  notificationActions: {
-    copy: {
-      text: 'Copïo fel un newydd'
-    },
-    delete: {
-      text: 'Dileu',
-      successTitle: "Hysbysiad wedi'i ddileu",
-      successBody: "Mae'r hysbysiad wedi cael ei ddileu."
-    }
   },
   saveActions: {
     saveAndContinue: 'Cadw a pharhau',
@@ -70,20 +58,6 @@ export const copy = {
     amend: 'Diwygio',
     cancelAmend: 'Canslo diwygio',
     deleted: "Wedi'i ddileu"
-  },
-  addressHandshake: {
-    addNewAddress: 'Ychwanegu cyfeiriad newydd',
-    addedBanner: {
-      title: 'Llwyddiant',
-      text: (name) =>
-        `Mae cyfeiriad ${name} wedi'i ychwanegu at eich llyfr cyfeiriadau`
-    },
-    errors: {
-      notFound:
-        "Ni ellid dod o hyd i'r cyfeiriad yn eich llyfr cyfeiriadau. Dewiswch gyfeiriad arall neu ceisiwch ei ychwanegu eto.",
-      unavailable:
-        "Ni ellid cyrchu'r llyfr cyfeiriadau. Mae eich atebion ar y dudalen hon wedi'u cadw. Rhowch gynnig arall arni ymhen ychydig funudau."
-    }
   }
 }
 

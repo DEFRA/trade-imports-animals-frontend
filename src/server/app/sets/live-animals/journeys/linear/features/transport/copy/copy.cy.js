@@ -1,4 +1,4 @@
-import { copy as sharedCopy } from '../../../../../../../shared/copy.cy.js'
+import { copy as journeyCopy } from '../../journey-copy/copy/copy.cy.js'
 
 const SELECT_A_COUNTRY = 'Dewiswch wlad'
 
@@ -8,7 +8,7 @@ export const copy = {
     title: 'Manylion cyrraedd',
     arrivalDate: {
       label: 'Dyddiad cyrraedd y porthladd mynediad',
-      hint: `Y dyddiad cyrraedd disgwyliedig yn y porthladd mynediad. ${sharedCopy.dateExample}`
+      hint: `Y dyddiad cyrraedd disgwyliedig yn y porthladd mynediad. ${journeyCopy.dateExample}`
     },
     port: {
       label: 'Porthladd mynediad',
@@ -96,6 +96,14 @@ export const copy = {
     title: 'Manylion y cludwr',
     intro: 'Dyma’r person neu’r cwmni sy’n gyfrifol am gludo’r llwyth.',
     resultsHeading: 'Dewiswch gludwr',
+    selectedInList: (name) => `Cludwr a ddewiswyd: ${name}`,
+    selected: {
+      heading: 'Cludwr a ddewiswyd',
+      approvalNumber: (approvalNumber) => `Rhif cymeradwyo: ${approvalNumber}`,
+      change: 'Newid',
+      remove: 'Dileu',
+      hiddenSuffix: 'cludwr'
+    },
     guidance: {
       authorisationLead:
         'Rhaid i’ch cludwr feddu ar awdurdodiad cludo dilys, a roddwyd gan DAERA neu APHA yn y DU os ydynt yn:',

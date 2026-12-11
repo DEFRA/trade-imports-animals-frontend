@@ -18,9 +18,6 @@ const buildErrorMessageEl = (id, message, hiddenPrefix) => {
   return errorMessage
 }
 
-// Strip the error id token: any server-rendered error element with the same
-// id was removed above, so keeping the token would duplicate the join and
-// leave a dangling idref once the client error clears.
 const applyControlErrorState = (input, control, errorId) => {
   const previousDescribedby = (control.getAttribute(ARIA_DESCRIBEDBY) ?? '')
     .split(/\s+/)

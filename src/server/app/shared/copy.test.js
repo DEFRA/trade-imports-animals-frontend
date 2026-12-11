@@ -112,13 +112,6 @@ describe('save-actions copy', () => {
   })
 })
 
-describe('not-applicable copy', () => {
-  it('Should carry the Not applicable label in English and Welsh', () => {
-    expect(sharedEn.notApplicable).toBe('Not applicable')
-    expect(sharedCy.notApplicable).toBe('Amherthnasol')
-  })
-})
-
 describe('shared copy module', () => {
   itHoldsCopyAtEveryLeaf(sharedEn, sharedCy)
 })

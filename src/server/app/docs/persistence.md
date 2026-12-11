@@ -105,13 +105,22 @@ submitted snapshot on each save while amending, to work out `answersDifferFromSu
 A commodity line is one CN code with one species and its own counts and nested
 identifier records. The backend commodity is one complement per CN code, holding
 a species array. The mapper groups the lines by CN code and sums the counts up
-to the complement totals as numbers, as the backend's own lodash sum does. The
-per-species counts stay the raw string answers.
+to the complement totals. Each total is the exact sum of the answered counts,
+sent as digit text, and a commodity none of whose lines answers a count sends no
+total. The per-species counts stay the raw string answers.
 
 Every records call carries the signed-in organisation in
 `Trade-Imports-Organisation-Id`. The backend stores it as the owner on create and
 answers another organisation's notification as not found (403 on the fulfilments
 read, which the adapter treats as not found).
+
+Every notification carries a category, which is the id of the set that created
+it. Create and list send the active set's id as the category. The fulfilments
+read returns the stored category, and the real adapter answers a notification
+whose category is not the active set's as not found, logging one warn line with
+the organisation id, the stored category and the requesting set. The backend
+returns `live-animals` for a record that holds none. In stub mode the store is
+keyed by set, so a draft of one set is not found in the other.
 
 A replace-fulfilment write sends the signed-in actor beside the notification,
 because the backend uses the actor's organisation to resolve referenced parties
@@ -128,8 +137,9 @@ lookup.
 
 ## Boot wiring
 
-Each set's gateway — today
-[`routes-live-animals.js`](../routes-live-animals.js), which
+Each set's gateway —
+[`routes-live-animals.js`](../routes-live-animals.js) and
+[`routes-germinal-products.js`](../routes-germinal-products.js), which
 [`routes.js`](../routes.js) re-exports — passes the mode-selected records and
 session adapters to `configureRecords()` and `configureSession()` under its own
 set id, then registers the configured journey cookie names before adding routes.

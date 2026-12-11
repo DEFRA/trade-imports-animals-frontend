@@ -16,7 +16,7 @@ import {
   signIn,
   startNotification,
   errorSummaryLinks
-} from '../../../../../../../../../fit/live-animals-journey.js'
+} from '../../../../fit/journey.js'
 import * as certification from '../../../../../../services/certification-purposes/index.js'
 import { validatorDefaults } from '../../../../../../shared/copy.en.js'
 import { copy } from './copy/copy.en.js'

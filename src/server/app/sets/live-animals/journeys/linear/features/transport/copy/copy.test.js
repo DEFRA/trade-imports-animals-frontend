@@ -1,3 +1,5 @@
+import { copy as journeyCy } from '../../journey-copy/copy/copy.cy.js'
+import { copy as journeyEn } from '../../journey-copy/copy/copy.en.js'
 import { SET_ID } from '../../../../../set.js'
 import { describe, expect, test } from 'vitest'
 
@@ -14,8 +16,6 @@ import * as transitCountries from '../transit-countries/transit-countries.contro
 import * as transporters from '../transporters/transporters.controller.js'
 import { copy } from './copy.en.js'
 import { copy as copyCy } from './copy.cy.js'
-import { copy as sharedEn } from '../../../../../../../shared/copy.en.js'
-import { copy as sharedCy } from '../../../../../../../shared/copy.cy.js'
 
 describe('transport copy module', () => {
   itHoldsCopyAtEveryLeaf(copy, copyCy, ['sample', 'sample'])
@@ -37,6 +37,7 @@ describe('transport copy module', () => {
       language: 'English',
       bundle: copy,
       counted: 'Showing 8 out of 23 results',
+      selectedInList: 'Selected transporter: Astra',
       previous: 'Previous',
       next: 'Next'
     },
@@ -44,13 +45,15 @@ describe('transport copy module', () => {
       language: 'Welsh',
       bundle: copyCy,
       counted: 'Yn dangos 8 allan o 23 canlyniad',
+      selectedInList: 'Cludwr a ddewiswyd: Astra',
       previous: 'Blaenorol',
       next: 'Nesaf'
     }
   ])(
-    'Should word the transporter results count and the paging links in $language',
-    ({ bundle, counted, previous, next }) => {
+    'Should word the transporter results count, the selected-in-the-list line and the paging links in $language',
+    ({ bundle, counted, selectedInList, previous, next }) => {
       expect(bundle.transporters.resultsCount(8, 23)).toBe(counted)
+      expect(bundle.transporters.selectedInList('Astra')).toBe(selectedInList)
       expect(bundle.transporters.pagination).toEqual({ previous, next })
     }
   )
@@ -209,10 +212,10 @@ describe('transport copy module', () => {
 
   test('Should end the arrival date hint with the shared date example in both languages', () => {
     expect(
-      copy.portOfEntry.arrivalDate.hint.endsWith(sharedEn.dateExample)
+      copy.portOfEntry.arrivalDate.hint.endsWith(journeyEn.dateExample)
     ).toBe(true)
     expect(
-      copyCy.portOfEntry.arrivalDate.hint.endsWith(sharedCy.dateExample)
+      copyCy.portOfEntry.arrivalDate.hint.endsWith(journeyCy.dateExample)
     ).toBe(true)
   })
 

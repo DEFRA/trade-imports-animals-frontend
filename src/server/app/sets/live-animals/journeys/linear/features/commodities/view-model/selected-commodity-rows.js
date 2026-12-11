@@ -34,6 +34,25 @@ export const buildSelectedCommodityRows = (lines) =>
       : [commodityRow(group)]
   )
 
+const latinNamesOf = (lines) =>
+  lines.map(({ entry }) => speciesDisplayName(entry)).join(', ')
+
+const commodityRowLabel = ({ code, lines, perSpecies }) =>
+  perSpecies
+    ? lines[0].entry.speciesCommonName ||
+      speciesDisplayName(lines[0].entry) ||
+      code
+    : (commodities.commodityNameFor(code) ?? code)
+
+const commodityRowSummaryLabel = (row) => {
+  const latinNames = latinNamesOf(row.lines)
+  const label = commodityRowLabel(row)
+  return latinNames ? `${label} (${latinNames})` : label
+}
+
+export const commoditySummaryLabel = (lines) =>
+  buildSelectedCommodityRows(lines).map(commodityRowSummaryLabel).join(', ')
+
 const speciesHtml = (labels) => labels.map(escapeHtml).join(',<br>')
 
 const selectedCommodityCells = ({ code, labels }) => [
@@ -50,11 +69,6 @@ export const buildSelectedCommoditiesTable = (rows, headings) => ({
 
 const rowLabel = ({ code, labels }) => `${code} ${labels.join(', ')}`
 
-const changeLink = (row, copy, changeHref) => {
-  const hiddenName = visuallyHiddenText(` ${rowLabel(row)}`)
-  return `<a class="govuk-link" href="${escapeHtml(changeHref)}">${escapeHtml(copy.change)}${hiddenName}</a>`
-}
-
 export const buildRemovableCommoditiesTable = (rows, headings, copy) => {
   const table = buildSelectedCommoditiesTable(rows, headings)
   return {
@@ -70,9 +84,15 @@ export const buildRemovableCommoditiesTable = (rows, headings, copy) => {
   }
 }
 
+const changeLink = (row, copy, changeHref) => {
+  const hiddenName = visuallyHiddenText(` ${rowLabel(row)}`)
+  return `<a class="govuk-link" href="${escapeHtml(changeHref)}">${escapeHtml(copy.change)}${hiddenName}</a>`
+}
+
 export const buildChangeableCommoditiesTable = (
   rows,
   headings,
+  countHeading,
   copy,
   changeHref
 ) => {
@@ -80,33 +100,13 @@ export const buildChangeableCommoditiesTable = (
   return {
     head: [
       ...table.head,
-      { text: headings.numberOfAnimals },
+      { text: countHeading },
       hiddenActionsHeading(headings.actionsHidden)
     ],
     rows: table.rows.map((cells, position) => [
       ...cells,
-      { text: rows[position].animals },
+      { text: rows[position].count },
       actionsCell(changeLink(rows[position], copy, changeHref))
     ])
   }
 }
-
-const latinNamesOf = (lines) =>
-  lines.map(({ entry }) => speciesDisplayName(entry)).join(', ')
-
-const commodityRowLabel = ({ code, lines, perSpecies }) =>
-  perSpecies
-    ? lines[0].entry.speciesCommonName ||
-      speciesDisplayName(lines[0].entry) ||
-      code
-    : (commodities.commodityNameFor(code) ?? code)
-
-const commodityRowSummaryLabel = (row) => {
-  const latinNames = latinNamesOf(row.lines)
-  return latinNames
-    ? `${commodityRowLabel(row)} (${latinNames})`
-    : commodityRowLabel(row)
-}
-
-export const commoditySummaryLabel = (lines) =>
-  buildSelectedCommodityRows(lines).map(commodityRowSummaryLabel).join(', ')

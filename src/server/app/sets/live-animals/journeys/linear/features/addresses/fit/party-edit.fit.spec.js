@@ -10,7 +10,7 @@ import {
   unlockSections,
   values,
   followErrorLinkToField
-} from '../../../../../../../../../../fit/live-animals-journey.js'
+} from '../../../../../fit/journey.js'
 import { copy } from '../copy/copy.en.js'
 import { copy as hubCopy } from '../../hub/copy/copy.en.js'
 import { copy as editCopy } from '../party-edit/copy/copy.en.js'
@@ -31,7 +31,7 @@ const openConsignorEdit = async (page) => {
     .check()
   await saveAndContinue(page).click()
   await addressesSection(page, CONSIGNOR.title)
-    .getByRole('link', { name: copy.hub.editDetails })
+    .getByRole('link', { name: copy.page.editDetails })
     .click()
   await expect(
     page.getByRole('heading', { name: editCopy.title })
@@ -64,7 +64,7 @@ test.describe('edit a copied address', () => {
     await page.getByRole('button', { name: editCopy.save }).click()
 
     await expect(
-      page.getByRole('heading', { name: copy.hub.title })
+      page.getByRole('heading', { name: copy.page.title })
     ).toBeVisible()
     await expect(addressesSection(page, CONSIGNOR.title)).toContainText(
       EDITED_NAME
@@ -89,7 +89,7 @@ test.describe('edit a copied address', () => {
     await page.getByRole('button', { name: editCopy.cancel }).click()
 
     await expect(
-      page.getByRole('heading', { name: copy.hub.title })
+      page.getByRole('heading', { name: copy.page.title })
     ).toBeVisible()
     await expect(addressesSection(page, CONSIGNOR.title)).toContainText(
       partyPickerName(values.consignor)

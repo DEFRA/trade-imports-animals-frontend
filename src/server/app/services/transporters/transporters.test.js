@@ -6,6 +6,7 @@ import * as addressBook from '../address-book/index.js'
 import { addressCountries } from '../countries/index.js'
 import * as transportReference from '../transport-reference/index.js'
 import { WIRE_PRIVATE } from './wire-types.js'
+import { haulierWire } from './test-support.js'
 
 const partiesOfType = (type) =>
   transporters.parties().filter((record) => record.type === type)
@@ -122,7 +123,7 @@ describe('separation from the address book', () => {
       email: 'ops@separation-haulage.example.com'
     })
 
-    const [found] = (await transporters.partiesFor('5900001')).filter(
+    const [found] = (await transporters.addedTransporters('5900001')).filter(
       (record) => record.id === kept.id
     )
 
@@ -131,70 +132,45 @@ describe('separation from the address book', () => {
   })
 })
 
-// A transporter a trader types in has to live in the address book, or the
-// same nine fields are retyped on the next one.
-describe('the transporters an organisation has added for itself', () => {
+describe('#addedTransporters', () => {
   const ORG = '5900001'
   const ANOTHER_ORG = '5900002'
-  const HAULIER_NAME = 'Jean Dupont'
-
-  const haulierWire = (overrides = {}) => ({
-    type: WIRE_PRIVATE,
-    name: HAULIER_NAME,
-    addressLine1: '10 Rue de la Ferme',
-    addressLine2: '',
-    townOrCity: 'Calais',
-    county: 'Pas-de-Calais',
-    postcode: '62100',
-    countryCode: 'FR',
-    phone: '+33 3 21 00 00 00',
-    email: 'jean.dupont@example.fr',
-    ...overrides
-  })
 
   beforeEach(forgetStubTransporters)
   afterEach(forgetStubTransporters)
 
-  test('Should offer only the transporters the service ships to an organisation that has added nothing', async () => {
-    expect(await transporters.partiesFor(ORG)).toEqual(transporters.parties())
+  test('Should return nothing for an organisation that has added nothing', async () => {
+    expect(await transporters.addedTransporters(ORG)).toEqual([])
   })
 
-  test('Should put a transporter it has added ahead of the ones the service ships', async () => {
-    await createTransporter(ORG, haulierWire())
-
-    const [first, ...rest] = await transporters.partiesFor(ORG)
-    expect(first.name).toBe(HAULIER_NAME)
-    expect(first.type).toBe(transporters.PRIVATE)
-    expect(first.status).toBe(transporters.NEW)
-    expect(rest).toEqual(transporters.parties())
-  })
-
-  test('Should give an added transporter an id of its own, so the list can pick it', async () => {
+  test('Should return a transporter the organisation added as a new private row with an id of its own', async () => {
     const kept = await createTransporter(ORG, haulierWire())
 
-    expect(kept.id).toBeTruthy()
+    const [row] = await transporters.addedTransporters(ORG)
+
+    expect(row.id).toBe(kept.id)
+    expect(row.name).toBe(haulierWire().name)
+    expect(row.type).toBe(transporters.PRIVATE)
+    expect(row.status).toBe(transporters.NEW)
     expect(transporters.parties().map((record) => record.id)).not.toContain(
       kept.id
     )
-    const found = (await transporters.partiesFor(ORG)).find(
-      (record) => record.id === kept.id
-    )
-    expect(found.name).toBe(HAULIER_NAME)
   })
 
-  test('Should list the newest addition first', async () => {
+  test('Should return the newest addition first', async () => {
     await createTransporter(ORG, haulierWire())
     await createTransporter(ORG, haulierWire({ name: 'Marie Leclerc' }))
 
-    const list = await transporters.partiesFor(ORG)
-    expect(list.slice(0, 2).map((record) => record.name)).toEqual([
+    const rows = await transporters.addedTransporters(ORG)
+
+    expect(rows.map((record) => record.name)).toEqual([
       'Marie Leclerc',
-      HAULIER_NAME
+      haulierWire().name
     ])
   })
 
-  test('Should keep only the newest record when the organisation has added the same name twice', async () => {
-    await createTransporter(
+  test('Should return both records when the organisation has added the same name twice', async () => {
+    const older = await createTransporter(
       ORG,
       haulierWire({ addressLine1: '10 Rue de la Ferme' })
     )
@@ -203,45 +179,14 @@ describe('the transporters an organisation has added for itself', () => {
       haulierWire({ addressLine1: '22 Avenue des Fermes' })
     )
 
-    const list = await transporters.partiesFor(ORG)
-    const matches = list.filter((record) => record.name === HAULIER_NAME)
-    expect(matches).toHaveLength(1)
-    expect(matches[0].id).toBe(newest.id)
-    expect(matches[0].address.addressLine1).toBe('22 Avenue des Fermes')
+    const rows = await transporters.addedTransporters(ORG)
+
+    expect(rows.map((record) => record.id)).toEqual([newest.id, older.id])
   })
 
-  // The address book holds "Jean Dupont" and "Aberdeen Livestock Ltd" as
-  // separate records, however their names are typed, so the list's own
-  // de-duplication is what keeps one row per name.
-  test('Should replace a shipped transporter the organisation has added under the same name', async () => {
-    const shipped = transporters
-      .parties()
-      .find((record) => record.name === 'Aberdeen Livestock Ltd')
-    const kept = await createTransporter(
-      ORG,
-      haulierWire({ name: '  aberdeen   LIVESTOCK ltd  ' })
-    )
+  test('Should keep the transporters one organisation added off every other organisation', async () => {
+    await createTransporter(ORG, haulierWire())
 
-    const list = await transporters.partiesFor(ORG)
-    expect(
-      list.filter(
-        (record) =>
-          record.name.trim().toLowerCase().replace(/\s+/gu, ' ') ===
-          'aberdeen livestock ltd'
-      )
-    ).toHaveLength(1)
-    expect(list.some((record) => record.id === shipped.id)).toBe(false)
-    expect(list[0].id).toBe(kept.id)
-    expect(list).toHaveLength(transporters.parties().length)
-  })
-
-  test('Should keep the transporters one organisation added off every other list', async () => {
-    const kept = await createTransporter(ORG, haulierWire())
-
-    const anotherOrgList = await transporters.partiesFor(ANOTHER_ORG)
-    expect(anotherOrgList).toEqual(transporters.parties())
-    expect(
-      anotherOrgList.find((record) => record.id === kept.id)
-    ).toBeUndefined()
+    expect(await transporters.addedTransporters(ANOTHER_ORG)).toEqual([])
   })
 })

@@ -20,7 +20,6 @@ import {
   amendmentOpened,
   authenticatedCredentials,
   driveHandler,
-  itahcAnswers,
   expectOneLogged,
   journeyRequest,
   stubH
@@ -38,6 +37,7 @@ import {
 import { blankValuesFor } from '../commodities/animal-identification/identifier/fields.js'
 import {
   cattleLine,
+  itahcAnswers,
   seedFromFranceWithCattle,
   seedFromFranceWithOneEarTaggedCattle,
   withOriginSaved

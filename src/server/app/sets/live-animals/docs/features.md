@@ -30,7 +30,7 @@ A page at `agreed` or `readyForLive` is signed off.
 
 ## Collecting controllers
 
-[`journeys/linear/features/import-reason/controller.js`](../journeys/linear/features/import-reason/controller.js)
+[`journeys/linear/features/additional-details/controller.js`](../journeys/linear/features/additional-details/controller.js)
 is a complete collecting page. A controller normally owns:
 
 - `meta: { ...page, collects: [...] }`
@@ -50,9 +50,10 @@ call the evaluator or service persistence adapters directly.
 
 User-facing text lives in English and Welsh copy modules beside the feature. A
 template extends `shared/layout.njk`. The layout resolves from the
-`src/server/app` Nunjucks root, while the feature view name starts with the journey
-prefix from [`journeys/linear/config.js`](../journeys/linear/config.js):
-`live-animals/journeys/linear`.
+`src/server/app` Nunjucks root. A feature's own template is named under the
+journey prefix from [`journeys/linear/config.js`](../journeys/linear/config.js):
+`live-animals/journeys/linear`. Every page this set shows lives in its own
+feature folder, complete, even when another set shows the same page.
 
 [`src/server/app/copy-convention.test.js`](../../../copy-convention.test.js) requires
 a complete copy folder for a templated feature.
@@ -88,7 +89,7 @@ A feature folder is not automatically a flow section or a hub row.
 
 - `journeys/linear/flow/flow.js` defines the journey's one page order, the order
   Overview lists its tasks in, which Save and continue follows.
-- `journeys/linear/flow/task-rows.js` groups pages into hub work items and decides
+- `journeys/linear/flow/task-rows.js` groups pages into hub work items; the platform's `rowStatus` in `flow/section-status.js` decides
   when a notification is ready to submit. It decides nothing about where Save and
   continue goes.
 - `journeys/linear/features/hub/controller.js` derives its groups from the flow sections, one per section that holds a task row's first page.

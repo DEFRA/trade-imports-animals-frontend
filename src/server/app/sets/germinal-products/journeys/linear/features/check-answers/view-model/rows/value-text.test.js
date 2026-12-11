@@ -1,0 +1,26 @@
+import { copy as journeyEn } from '../../../journey-copy/copy/copy.en.js'
+import { describe, expect, it } from 'vitest'
+
+import { valueText } from './value-text.js'
+
+describe('#valueText', () => {
+  it.each([undefined, null, '', '   '])(
+    'Should read a blank value as "Not applicable": %o',
+    (value) => {
+      expect(valueText(value)).toBe(journeyEn.notApplicable)
+    }
+  )
+
+  it('Should read an object whose every value is blank as "Not applicable"', () => {
+    expect(valueText({ day: '', month: null })).toBe(journeyEn.notApplicable)
+  })
+
+  it('Should render a number as its own digits, so zero survives', () => {
+    expect(valueText(0)).toBe('0')
+    expect(valueText(12)).toBe('12')
+  })
+
+  it('Should pass an answered string through untouched', () => {
+    expect(valueText('Aberdeen Livestock Ltd')).toBe('Aberdeen Livestock Ltd')
+  })
+})

@@ -87,10 +87,12 @@ The `address-book` client keeps four facts out of its code:
 
 [`transporters`](../services/transporters/index.js) holds the transporters the
 service ships and the ones an organisation adds for itself. The address book
-is the store for an organisation's own transporters: `partiesFor` reads them
-from it through a client and stub in the shape `services/address-book/` sets,
-ahead of the shipped list; `saveTransporter` writes a journey form's save to
-it. The address book carries a transporter's approval number; the journey's
+is the store for an organisation's own transporters: `addedTransporters`
+reads them from it, newest first, through a client and stub in the shape
+`services/address-book/` sets, and `parties` lists the shipped ones. Which of
+them a set's transporter list holds is that set's own rule;
+`saveTransporter` writes a journey form's save to it. The address book
+carries a transporter's approval number; the journey's
 own record never persists it outside that write.
 
 - The shipped list is the only local fixture left, read synchronously.
@@ -135,10 +137,12 @@ The live-animals commodities service is documented in the
 | `tradeImportsInsFrontend.baseUrl`       | `TRADE_IMPORTS_INS_FRONTEND_URL`    | `http://localhost:3002`                                       |
 
 `tradeImportsInsFrontend.baseUrl` is browser-visible (the service navigation's
-Address book link, the address handshake, the party pickers' 'View' links and
-the transporter list's 'View details' links, which carry the page's own
-`/live-animals` path for the INS address book to resolve against its animals
-frontend URL, and the origin page's Back link to the
+Address book link; the address handshake, which carries the page's own set path
+and the set's journey type (`gbn-ag` or `gbn-ag-germinal-products`); the party
+pickers' 'View' links, which carry the page's own set path; the live-animals
+transporter list's 'View details' links, which carry the live-animals set path
+and belong to live animals only, for the INS address book to resolve against
+its animals frontend URL; and the origin page's Back link to the
 INS type question, which carries the notification's reference as
 `notification-id` and its type as `current-notification-type`), so under the
 workspace stack it stays `localhost` while the backend, reference-data and address-book URLs use

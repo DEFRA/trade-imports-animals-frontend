@@ -24,7 +24,7 @@ import {
   urlUnderBase,
   errorSummaryLinks,
   backLink
-} from '../../../../../../../../../fit/live-animals-journey.js'
+} from '../../../../fit/journey.js'
 import { copy as sharedCopy } from '../../../../../../shared/copy.en.js'
 import { copy as checkAnswersCopy } from '../check-answers/copy/copy.en.js'
 import { copy as documentsCopy } from '../documents/copy/copy.en.js'

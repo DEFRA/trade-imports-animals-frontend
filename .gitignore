@@ -27,3 +27,6 @@ blob-report/
 .scannerwork/
 
 workareas/
+
+# Playwright sign-in state (session cookies)
+/playwright/.auth/

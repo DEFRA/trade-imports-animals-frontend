@@ -26,7 +26,7 @@ import {
 } from '../commodities/search/test-support.js'
 import { hubPath, pagePath } from '../../../../../../shared/paths.js'
 import { TRAIL_START, withTrail } from '../../../../../../shared/kit.js'
-import { itSendsBackToWhereTheTraderCameFrom } from '../../test-support.js'
+import { itSendsBackToWhereTheTraderCameFrom } from '../../../../../../engine/back-link-test-support.js'
 import { validatorDefaults } from '../../../../../../shared/copy.en.js'
 import { dispatchPages } from '../index.js'
 

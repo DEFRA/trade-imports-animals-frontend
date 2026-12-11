@@ -81,9 +81,13 @@ const inFieldOrder = (errors) =>
     ])
   )
 
-export const documentAddErrors = (payload, bare, fileError) => {
+export const documentAddErrors = (payload, parsedValues, fileError) => {
   const { errors } = validate(fields(), payload)
-  return inFieldOrder({ ...errors, ...presenceErrors(bare), ...fileError })
+  return inFieldOrder({
+    ...errors,
+    ...presenceErrors(parsedValues),
+    ...fileError
+  })
 }
 
 export const capacityExceededError = () => [

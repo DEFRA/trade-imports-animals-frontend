@@ -1,3 +1,7 @@
+import {
+  isoDateFromDateParts,
+  isRealDate
+} from '../../../../../../lib/validate/index.js'
 import { compact } from '../compact.js'
 import { obligationSet } from '../../../../../../model/obligations/manifest.js'
 import { UNIT_ANSWERS, toWireValue } from './unit-answers.js'
@@ -34,6 +38,13 @@ const animalIdentifierFrom = (unit) => {
 
 const commonNameFrom = (line) => line.speciesCommonName
 
+const dateOnlyFrom = (dateAnswer) => {
+  const { day, month, year } = dateAnswer ?? {}
+  return isRealDate(Number(year), Number(month), Number(day))
+    ? isoDateFromDateParts(dateAnswer)
+    : undefined
+}
+
 export const speciesEntryFromLine = (line) => {
   const identifierUnits = line.animalIdentifiers ?? []
   const firstUnit = identifierUnits[0] ?? {}
@@ -44,6 +55,12 @@ export const speciesEntryFromLine = (line) => {
     commonName: commonNameFrom(line),
     noOfAnimals: line.numberOfAnimalsQuantity,
     noOfPackages: line.numberOfPackages,
+    quantity: line.quantity,
+    totalGrossWeight: line.totalGrossWeight,
+    donorNameOrId: line.donorNameOrId,
+    collectionDate: dateOnlyFrom(line.collectionDate),
+    productionDate: dateOnlyFrom(line.productionDate),
+    identificationMark: line.identificationMark,
     earTag: firstUnit.animalIdentifierEarTag,
     passport: firstUnit.animalIdentifierPassport,
     microchip: firstUnit.animalIdentifierMicrochip,

@@ -259,7 +259,7 @@ flow section or task row does not add a config entry.
 This set's gateway,
 [`src/server/app/routes-live-animals.js`](../../../routes-live-animals.js) (the
 [`routes.js`](../../../routes.js) barrel only re-exports it), already imports the
-journey's `sections`, `taskRows`, `rowStatus`, `insTypeQuestionUrl`,
+journey's `sections`, `taskRows`, its entry page, the platform's `rowStatus`, `insTypeQuestionUrl`,
 `FLOW_ONLY_KEYS`, `entryGuardTarget` and `LAYOUT`. It passes them to
 [`configureJourneyFlow()`](../../../flow/journey-flow.js). Because it injects the
 whole exported arrays, adding a section or task row to the existing modules needs no
@@ -355,7 +355,7 @@ set-up in the test file.
 The controller-test helpers are listed in [Test support](add-a-page.md#test-support), with `useStubbedJourney` as the set-up.
 
 - browser tests:
-  [`fit/live-animals-journey.js`](../../../../../../fit/live-animals-journey.js)
+  [`fit/journey.js`](../fit/journey.js)
   — journey steps such as `startNotification`, `answerOriginEntry`,
   `selectSpecies`, `chooseTypeAheadOption` and `choosePortOfEntry`. A new
   section adds its own `answer<Section>` step here and to
@@ -409,7 +409,7 @@ Add axe coverage for every new page in both states:
 - validation error state after the error summary appears
 
 Call `expectNoSeriousOrCriticalViolations(page, subject)` from
-[`fit/live-animals-journey.js`](../../../../../../fit/live-animals-journey.js).
+[`fit/journey.js`](../fit/journey.js).
 Do not build `AxeBuilder` in a spec.
 
 Add or extend the hub axe test when the new row or a new group heading changes

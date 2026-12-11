@@ -1,11 +1,13 @@
+import { copy as journeyEn } from '../journey-copy/copy/copy.en.js'
 import { expect, test } from '@playwright/test'
 import {
+  amendFromList,
+  deleteFromReview,
+  formSubmittedBy,
   addDocument,
   amendChangeOriginAndOpenCancel,
-  amendFromList,
   backLink,
   changeOriginOnAmendment,
-  deleteFromReview,
   openDocuments,
   submitCompleteNotification,
   BASE,
@@ -22,6 +24,7 @@ import {
   chooseCountryOfOrigin,
   completeAnswerSections,
   expectNoSeriousOrCriticalViolations,
+  expectPageNotFoundAt,
   expectStyle,
   govukVisuallyHiddenStyleOf,
   identifyAnimalsByMicrochip,
@@ -36,7 +39,6 @@ import {
   reviewCardFor,
   viewHeaderTag,
   formControls,
-  formSubmittedBy,
   reviewFootControls,
   INFECTED_DOCUMENT_FILE_NAME,
   STILL_SCANNING_DOCUMENT_FILE_NAME,
@@ -61,7 +63,7 @@ import {
   urlUnderBase,
   values,
   withoutJavaScript
-} from '../../../../../../../../../fit/live-animals-journey.js'
+} from '../../../../fit/journey.js'
 import { copy as amendCopy } from '../amend/copy/copy.en.js'
 import { copy as importReasonCopy } from '../import-reason/copy/copy.en.js'
 import { copy as dashboardCopy } from '../dashboard/copy/copy.en.js'
@@ -104,7 +106,7 @@ const headerControls = (page) => formControls(headerButtonGroup(page))
 
 const clickCopyAsNew = (page) =>
   headerControls(page)
-    .getByText(sharedCopy.notificationActions.copy.text, { exact: true })
+    .getByText(journeyEn.notificationActions.copy.text, { exact: true })
     .click()
 
 const headerFormSubmittedBy = (page, buttonName) =>
@@ -157,7 +159,7 @@ const expectCopyAsNewOpensDifferentDraftWithoutJavaScript = (
   withoutJavaScript(page, browser, async (noJs) => {
     await noJs
       .getByRole('button', {
-        name: sharedCopy.notificationActions.copy.text,
+        name: journeyEn.notificationActions.copy.text,
         exact: true
       })
       .click()
@@ -222,14 +224,14 @@ test.describe('check-answers feature summary rows', () => {
     await openNotificationView(page)
 
     await expect(rowFor(page, copy.rows.internalReference)).toContainText(
-      sharedCopy.notApplicable
+      journeyEn.notApplicable
     )
     await expectOnlyHiddenMissing(
       page,
       answerCellFor(page, copy.rows.arrivalDate)
     )
     await expect(rowFor(page, copy.rows.arrivalDate)).not.toContainText(
-      sharedCopy.notApplicable
+      journeyEn.notApplicable
     )
   })
 })
@@ -527,7 +529,7 @@ test.describe('check-answers feature documents section', () => {
     ).toBeVisible()
     await expect(
       rowFor(page, copy.rows.documentReference).getByRole('definition')
-    ).toHaveText(sharedCopy.notApplicable)
+    ).toHaveText(journeyEn.notApplicable)
 
     const changeLink = cardChangeLink(page, copy.hidden.document(1))
     await expect(changeLink).toHaveAttribute(
@@ -752,7 +754,7 @@ test.describe('check-answers feature change links', () => {
     )
     await openNotificationView(page)
     await expect(rowFor(page, copy.rows.internalReference)).toContainText(
-      sharedCopy.notApplicable
+      journeyEn.notApplicable
     )
   })
 
@@ -763,7 +765,9 @@ test.describe('check-answers feature change links', () => {
     await openNotificationView(page)
 
     await expect(
-      page.getByRole('link', { name: new RegExp(`^${copy.change}\\b`) })
+      page.getByRole('link', {
+        name: new RegExp(`^${copy.change}\\b`)
+      })
     ).toHaveText(
       [
         copy.hidden.cards.originOfImport,
@@ -795,7 +799,7 @@ test.describe('check-answers feature change links', () => {
     await changeLink.click()
 
     await expect(
-      page.getByRole('heading', { level: 1, name: addressesCopy.hub.title })
+      page.getByRole('heading', { level: 1, name: addressesCopy.page.title })
     ).toBeVisible()
   })
 })
@@ -854,7 +858,7 @@ test.describe('check-answers feature navigation and submission', () => {
     await openReviewFromHub(page)
 
     await expect(answerCellFor(page, copy.rows.transitedCountries)).toHaveText(
-      sharedCopy.notApplicable
+      journeyEn.notApplicable
     )
     await expect(
       page
@@ -923,7 +927,7 @@ test.describe('check-answers feature navigation and submission', () => {
       cannedPrivateTransporter.address.country
     )
     await expect(answerCellFor(page, copy.rows.approvalNumber)).toHaveText(
-      sharedCopy.notApplicable
+      journeyEn.notApplicable
     )
   })
 })
@@ -941,7 +945,7 @@ test.describe('check-answers feature unfinished notification', () => {
 
     const card = page.locator(ARRIVAL_DETAILS_ANCHOR)
 
-    await expect(card.getByText(sharedCopy.notApplicable)).toHaveCount(0)
+    await expect(card.getByText(journeyEn.notApplicable)).toHaveCount(0)
     for (const label of ARRIVAL_DETAILS_ROW_LABELS) {
       await expectOnlyHiddenMissing(page, answerCellFor(page, label))
     }
@@ -1113,8 +1117,8 @@ test.describe('check-answers feature draft notification reached from Review and 
     page
   }) => {
     await expect(headerControls(page)).toHaveText([
-      sharedCopy.notificationActions.copy.text,
-      sharedCopy.notificationActions.delete.text
+      journeyEn.notificationActions.copy.text,
+      journeyEn.notificationActions.delete.text
     ])
   })
 
@@ -1123,7 +1127,7 @@ test.describe('check-answers feature draft notification reached from Review and 
   }) => {
     const { form, submitButtons } = await headerFormSubmittedBy(
       page,
-      sharedCopy.notificationActions.copy.text
+      journeyEn.notificationActions.copy.text
     )
 
     await expect(form).toHaveAttribute('action', /\/copy$/)
@@ -1133,7 +1137,7 @@ test.describe('check-answers feature draft notification reached from Review and 
       'copyOrigin'
     ])
     await expect(submitButtons).toHaveText([
-      sharedCopy.notificationActions.copy.text
+      journeyEn.notificationActions.copy.text
     ])
   })
 
@@ -1307,8 +1311,8 @@ test.describe('check-answers feature submitted notification', () => {
   }) => {
     await expect(headerControls(page)).toHaveText([
       copy.viewHeader.amend,
-      sharedCopy.notificationActions.copy.text,
-      sharedCopy.notificationActions.delete.text
+      journeyEn.notificationActions.copy.text,
+      journeyEn.notificationActions.delete.text
     ])
     await expect(
       page.getByRole('button', { name: copy.submit.button })
@@ -1320,7 +1324,7 @@ test.describe('check-answers feature submitted notification', () => {
   }) => {
     const copyAsNew = await headerFormSubmittedBy(
       page,
-      sharedCopy.notificationActions.copy.text
+      journeyEn.notificationActions.copy.text
     )
 
     await expect(
@@ -1336,11 +1340,11 @@ test.describe('check-answers feature submitted notification', () => {
       'copyOrigin'
     ])
     await expect(copyAsNew.submitButtons).toHaveText([
-      sharedCopy.notificationActions.copy.text
+      journeyEn.notificationActions.copy.text
     ])
     await expect(
       headerButtonGroup(page).getByRole('button', {
-        name: sharedCopy.notificationActions.delete.text,
+        name: journeyEn.notificationActions.delete.text,
         exact: true
       })
     ).toHaveAttribute('href', /\/delete$/)
@@ -1482,11 +1486,12 @@ test.describe('check-answers feature submitted notification', () => {
     ).toBeVisible()
     await expect(
       rowFor(page, copy.rows.documentReference).getByRole('definition')
-    ).toHaveText(sharedCopy.notApplicable)
+    ).toHaveText(journeyEn.notApplicable)
   })
 
   test('offers no Change links', async ({ page }) => {
-    await expect(page.getByRole('link', { name: copy.change })).toHaveCount(0)
+    const changeLinks = page.getByRole('link', { name: copy.change })
+    await expect(changeLinks).toHaveCount(0)
   })
 })
 
@@ -1496,15 +1501,10 @@ test.describe('check-answers feature notification that does not exist', () => {
   }) => {
     await signIn(page)
 
-    const response = await page.goto(
+    await expectPageNotFoundAt(
+      page,
       `${BASE}/notifications/GBN-0000-0000-0000/notification-view`
     )
-
-    expect(response.status()).toBe(404)
-    await expect(
-      page.getByRole('heading', { level: 1, name: '404', exact: true })
-    ).toBeVisible()
-    await expect(page.getByText('Page not found')).toBeVisible()
   })
 })
 
@@ -1558,7 +1558,7 @@ test.describe('check-answers feature amendment review', () => {
     await expect(reviewFootControls(page)).toHaveText([
       copy.submit.button,
       sharedCopy.journeyStrip.cancelAmend,
-      sharedCopy.notificationActions.delete.text
+      journeyEn.notificationActions.delete.text
     ])
     await expect(
       page

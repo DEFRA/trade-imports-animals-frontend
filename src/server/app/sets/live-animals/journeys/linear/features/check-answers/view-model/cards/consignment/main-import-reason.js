@@ -2,24 +2,17 @@ import * as countries from '../../../../../../../../../services/countries/index.
 import * as importReasonPurpose from '../../../../../../../../../services/import-reason-purpose/index.js'
 import * as ports from '../../../../../../../../../services/ports/index.js'
 import { copyFor } from '../../../../../../../../../shared/copy.js'
+import { importReasonPage } from '../../../../import-reason/page.js'
 import { copy as en } from '../../../copy/copy.en.js'
 import { copy as cy } from '../../../copy/copy.cy.js'
-import { importReasonPage } from '../../../../import-reason/page.js'
-import {
-  destinationCountryApplies,
-  exitDateApplies,
-  exitsAsTransit,
-  portOfExitApplies,
-  purposeApplies
-} from '../../applicability.js'
 import { changeAction, editableActions } from '../../rows/change-link.js'
 import { row } from '../../rows/summary-row.js'
-import { dateText } from '../../rows/value-text.js'
+import { dayMonthYearText } from '../../../../date-text.js'
 
 const copy = copyFor({ en, cy })
 
 const destinationCountryRows = async (answers, scope) =>
-  destinationCountryApplies(answers, scope)
+  scope.has('destinationCountry')
     ? [
         row(
           copy.rows.destinationCountry,
@@ -29,15 +22,15 @@ const destinationCountryRows = async (answers, scope) =>
     : []
 
 const exitDateRows = (answers, scope) =>
-  exitDateApplies(answers, scope)
-    ? [row(copy.rows.exitDate, dateText(answers.exitDate))]
+  scope.has('exitDate')
+    ? [row(copy.rows.exitDate, dayMonthYearText(answers.exitDate))]
     : []
 
 const portLabelOf = async (answers) =>
   (await ports.label(answers.portOfExit)) ?? answers.portOfExit
 
 const portRows = async (answers, scope) =>
-  portOfExitApplies(answers, scope)
+  scope.has('portOfExit')
     ? [row(copy.rows.portOfExit, await portLabelOf(answers))]
     : []
 
@@ -53,9 +46,20 @@ const otherExitRows = async (answers, scope) => [
 ]
 
 const exitRows = (answers, scope) =>
-  exitsAsTransit(answers)
+  answers.reasonForImport === 'transit'
     ? transitExitRows(answers, scope)
     : otherExitRows(answers, scope)
+
+const purposeRows = (answers, scope) =>
+  scope.has('purposeInInternalMarket')
+    ? [
+        row(
+          copy.rows.purpose,
+          importReasonPurpose.purposeLabel(answers.purposeInInternalMarket) ??
+            ''
+        )
+      ]
+    : []
 
 export const mainImportReasonCard = async ({
   journeyId,
@@ -79,15 +83,7 @@ export const mainImportReasonCard = async ({
       copy.rows.mainImportReason,
       importReasonPurpose.reasonLabel(answers.reasonForImport) ?? ''
     ),
-    ...(purposeApplies(answers, scope)
-      ? [
-          row(
-            copy.rows.purpose,
-            importReasonPurpose.purposeLabel(answers.purposeInInternalMarket) ??
-              ''
-          )
-        ]
-      : []),
+    ...purposeRows(answers, scope),
     ...(await exitRows(answers, scope))
   ]
 })

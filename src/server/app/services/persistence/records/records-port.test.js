@@ -8,7 +8,7 @@ import {
 } from '../../../engine/persistence/records.js'
 import { obligationSet } from '../../../model/obligations/manifest.js'
 import { assembleFulfilments } from '../../../bridge/assemble-fulfilments.js'
-import { itahcAnswers } from '../../../engine/test-support.js'
+import { itahcAnswers } from '../../../sets/live-animals/test-support.js'
 
 const { countryOfOrigin } = obligationSet()
 

@@ -30,7 +30,7 @@ import {
   unlockSections,
   values,
   backLink
-} from '../../../../../../../../../../fit/live-animals-journey.js'
+} from '../../../../../fit/journey.js'
 import {
   countryAndSubdivisionEntriesNamedWithCountry,
   portsOfEntry

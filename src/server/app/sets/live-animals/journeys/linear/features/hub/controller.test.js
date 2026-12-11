@@ -1,13 +1,13 @@
-import { SET_ID } from '../../../../set.js'
+import { SET_BASE, SET_ID } from '../../../../set.js'
 import { describe, expect, it } from 'vitest'
 
 import {
-  completeNotification,
   driveHandler,
   useStubbedJourney
 } from '../../../../../../engine/test-support.js'
 import { dispatchPages } from '../index.js'
 import {
+  completeNotification,
   seedFromFranceWithCommodityLineOfAnimals,
   seedFromFranceWithOneEarTaggedCattle,
   withOriginSaved
@@ -17,15 +17,16 @@ import {
   GALLUS_GALLUS_ROW,
   lineOf
 } from '../commodities/search/test-support.js'
-import { readDateAnswer } from '../../../../../../shared/kit.js'
-import { formatDateText } from '../../../../../../lib/validate/calendar.js'
+import { TEMPLATES } from '../../config.js'
+import { notificationViewPage } from '../check-answers/page.js'
 import { arrivalWindow } from '../transport/port-of-entry/arrival-window.js'
+import { formatDateText } from '../../../../../../lib/validate/calendar.js'
+import { readDateAnswer } from '../../../../../../shared/kit.js'
 import { routes } from './controller.js'
 import { copy } from './copy/copy.en.js'
 
 const getHandler = routes.find((route) => route.method === 'GET').handler
 
-const ARRIVAL_DETAILS_TITLE = copy.rows.arrivalDetails.title
 const COMPLETE = copy.statuses.complete
 const TO_DO = copy.statuses.toDo
 
@@ -33,40 +34,8 @@ const rowsOf = (groups) => groups.flatMap((group) => group.items)
 const rowByTitle = (groups, title) =>
   rowsOf(groups).find((item) => item.title.text === title)
 
-const STALE_PORT = 'GB ZZZ'
-const KNOWN_PORT = 'GB ABD'
-const latestArrivalDate = arrivalWindow().max
-const arrivalDetailsAnswers = {
-  portOfEntry: STALE_PORT,
-  arrivalDateAtPort: readDateAnswer(
-    { arrivalDateAtPort: formatDateText(latestArrivalDate) },
-    'arrivalDateAtPort'
-  ),
-  meansOfTransport: 'ROAD_VEHICLE',
-  transportIdentification: 'FR-892-LK',
-  transportDocumentReference: 'CMR-2026-884721'
-}
-
-describe('#handler — stored-answer validity demotes the hub tag', () => {
+describe('#handler — stored-answer validity demotes the identification tag', () => {
   useStubbedJourney(SET_ID, dispatchPages)
-
-  it('Should read To do for a row whose stored answer no longer passes its own page rules, even though every field is present', async () => {
-    const result = await driveHandler(getHandler, {
-      seed: arrivalDetailsAnswers
-    })
-    const row = rowByTitle(result.view.context.groups, ARRIVAL_DETAILS_TITLE)
-
-    expect(row.status.tag.text).toBe(TO_DO)
-  })
-
-  it('Should read Complete for the same row once its stored port is one the reader still offers', async () => {
-    const result = await driveHandler(getHandler, {
-      seed: { ...arrivalDetailsAnswers, portOfEntry: KNOWN_PORT }
-    })
-    const row = rowByTitle(result.view.context.groups, ARRIVAL_DETAILS_TITLE)
-
-    expect(row.status.tag.text).toBe(COMPLETE)
-  })
 
   it('Should read Identification details To do for a stored animal record carrying no identifier, and Complete for one carrying an ear tag', async () => {
     const identificationStatusOf = async (seed) => {
@@ -150,9 +119,25 @@ describe('#handler — the packages total sums the answered package counts, and 
     })
 
     expect(result.view.context.commodityTotals).toEqual({
-      animals: 3,
-      packages: 2
+      animals: '3',
+      packages: '2'
     })
+  })
+
+  it('Should show the animals total of a line of 9223372036854775807 animals exactly, grouped in thousands', async () => {
+    const result = await driveHandler(getHandler, {
+      seed: withOriginSaved({
+        commodityLines: [
+          lineOf(BOS_TAURUS_ROW, {
+            numberOfAnimalsQuantity: '9223372036854775807'
+          })
+        ]
+      })
+    })
+
+    expect(result.view.context.commodityTotals.animals).toBe(
+      '9,223,372,036,854,775,807'
+    )
   })
 
   it('Should read the packages total as 0, and the animals total as a figure, when the line holds no number of packages', async () => {
@@ -161,26 +146,9 @@ describe('#handler — the packages total sums the answered package counts, and 
     })
 
     expect(result.view.context.commodityTotals).toEqual({
-      animals: 4,
+      animals: '4',
       packages: 0
     })
-  })
-})
-
-describe('#handler — every task link carries the mark that it was opened from Overview', () => {
-  useStubbedJourney(SET_ID, dispatchPages)
-
-  it('Should link every task row to its page with exactly the Overview mark added', async () => {
-    const result = await driveHandler(getHandler, {
-      seed: completeNotification()
-    })
-    const items = rowsOf(result.view.context.groups)
-
-    expect(items.length).toBeGreaterThan(0)
-    for (const item of items) {
-      const [pagePathOfRow] = item.href.split('?')
-      expect(item.href).toBe(`${pagePathOfRow}?from=overview`)
-    }
   })
 })
 
@@ -225,5 +193,119 @@ describe('#handler — Overview lists the journey in its page order', () => {
       [copy.groups.documents, [copy.rows.documents.title]],
       [copy.groups['consignment-parties'], [copy.rows.addresses.title]]
     ])
+  })
+})
+
+describe('#handler — Commodity details demotes a stored count or number of packages of 0 and leaves blank optional numbers unflagged', () => {
+  useStubbedJourney(SET_ID, dispatchPages)
+
+  const commodityDetailsStatusOf = async (line) => {
+    const result = await driveHandler(getHandler, {
+      seed: withOriginSaved({ commodityLines: [lineOf(BOS_TAURUS_ROW, line)] })
+    })
+    return rowByTitle(
+      result.view.context.groups,
+      copy.rows.consignmentDetails.title
+    ).status.tag.text
+  }
+
+  it('Should not flag a blank number of packages, while a line with no count is still To do', async () => {
+    expect(
+      await commodityDetailsStatusOf({ numberOfAnimalsQuantity: '3' })
+    ).toBe(COMPLETE)
+    expect(await commodityDetailsStatusOf({})).toBe(TO_DO)
+  })
+
+  it('Should read To do for a stored count of 0 beside a valid number of packages', async () => {
+    expect(
+      await commodityDetailsStatusOf({
+        numberOfAnimalsQuantity: '0',
+        numberOfPackages: '2'
+      })
+    ).toBe(TO_DO)
+  })
+
+  it('Should read To do for a stored number of packages of 0 beside a count', async () => {
+    expect(
+      await commodityDetailsStatusOf({
+        numberOfAnimalsQuantity: '3',
+        numberOfPackages: '0'
+      })
+    ).toBe(TO_DO)
+  })
+})
+
+const STALE_PORT = 'GB ZZZ'
+const KNOWN_PORT = 'GB ABD'
+const arrivalDetailsAnswers = {
+  portOfEntry: STALE_PORT,
+  arrivalDateAtPort: readDateAnswer(
+    { arrivalDateAtPort: formatDateText(arrivalWindow().max) },
+    'arrivalDateAtPort'
+  ),
+  meansOfTransport: 'ROAD_VEHICLE',
+  transportIdentification: 'FR-892-LK',
+  transportDocumentReference: 'CMR-2026-884721'
+}
+
+describe('#handler — row status, links and view', () => {
+  useStubbedJourney(SET_ID, dispatchPages)
+
+  it('Should read To do for a row whose stored answer no longer passes its own page rules, even though every field is present', async () => {
+    const result = await driveHandler(getHandler, {
+      seed: arrivalDetailsAnswers
+    })
+
+    expect(
+      rowByTitle(result.view.context.groups, copy.rows.arrivalDetails.title)
+        .status.tag.text
+    ).toBe(TO_DO)
+  })
+
+  it('Should read Complete for the same row once its stored port is one the reader still offers', async () => {
+    const result = await driveHandler(getHandler, {
+      seed: { ...arrivalDetailsAnswers, portOfEntry: KNOWN_PORT }
+    })
+
+    expect(
+      rowByTitle(result.view.context.groups, copy.rows.arrivalDetails.title)
+        .status.tag.text
+    ).toBe(COMPLETE)
+  })
+
+  it('Should link every task row to its page with exactly the Overview mark added', async () => {
+    const result = await driveHandler(getHandler, {
+      seed: completeNotification()
+    })
+    const items = rowsOf(result.view.context.groups)
+
+    expect(items.length).toBeGreaterThan(0)
+    for (const item of items) {
+      const [pagePathOfRow] = item.href.split('?')
+      expect(item.href).toBe(`${pagePathOfRow}?from=overview`)
+    }
+  })
+
+  it('Should link the review with the Overview mark and the dashboard to the set root', async () => {
+    const result = await driveHandler(getHandler, {
+      seed: completeNotification()
+    })
+    const { reviewHref, dashboardHref } = result.view.context
+
+    expect(reviewHref).toMatch(
+      new RegExp(`/${notificationViewPage.slug}\\?from=overview$`)
+    )
+    expect(dashboardHref).toBe(SET_BASE)
+  })
+
+  it('Should render the overview template with the overview copy and commodity totals', async () => {
+    const result = await driveHandler(getHandler, {})
+
+    expect(result.view.view).toBe(`${TEMPLATES}/features/hub/template`)
+    expect(result.view.context.heading).toBe(copy.title)
+    expect(result.view.context.commodityTotals).toEqual({
+      animals: 0,
+      packages: 0
+    })
   })
 })

@@ -41,7 +41,15 @@ export const listHref = (journeyId, { query, page, selectedId, trail }) => {
   return withTrail(search ? `${path}?${search}` : path, trail)
 }
 
+const selectedInListOf = (available, selectedId) => {
+  const selected = selectedId
+    ? available.find((record) => record.id === selectedId)
+    : undefined
+  return selected && { id: selected.id, name: selected.name }
+}
+
 export const listViewModel = ({
+  available,
   found,
   page,
   selectedId,
@@ -53,6 +61,7 @@ export const listViewModel = ({
   })
   return {
     page,
+    selectedInList: selectedInListOf(available, selectedId),
     rows,
     tableRows: transporterTableRows(rows, { returnPath }),
     pagination: paginationLinks(

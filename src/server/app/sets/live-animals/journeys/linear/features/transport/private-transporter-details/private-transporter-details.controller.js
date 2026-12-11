@@ -24,6 +24,7 @@ import {
 import { saveTransporterDetails } from '../transporter-details-save.js'
 import { redirectUnlessOwnTransporterType } from '../own-transporter-type.js'
 import { storedEnteredTransporter } from '../transporter-add-session.js'
+import { idEntryOf } from '../transporters/transporter-record.js'
 import { copy as en } from '../copy/copy.en.js'
 import { copy as cy } from '../copy/copy.cy.js'
 
@@ -197,8 +198,11 @@ const privateTransporter = async (values) => ({
   }
 })
 
-const privateTransporterRecord = async (values) => ({
-  privateTransporter: await privateTransporter(values)
+const privateTransporterRecord = async (values, addressBookId) => ({
+  privateTransporter: {
+    ...idEntryOf(addressBookId),
+    ...(await privateTransporter(values))
+  }
 })
 
 const saveTransporterToAddressBook = async (request, values) =>

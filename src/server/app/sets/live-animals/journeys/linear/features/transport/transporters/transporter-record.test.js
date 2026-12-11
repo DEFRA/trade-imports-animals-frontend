@@ -4,26 +4,14 @@ import {
   COMMERCIAL,
   PRIVATE
 } from '../../../../../../../services/transporters/index.js'
-import { transporterAnswer } from './transporter-record.js'
-
-const privateAddress = {
-  addressLine1: '12 Harbour Road',
-  addressLine2: '',
-  townOrCity: 'Aberdeen',
-  county: 'Aberdeenshire',
-  postcode: 'AB11 5DQ',
-  country: 'United Kingdom'
-}
-
-const commercialAddress = {
-  addressLine1: '43 East Hague Extension',
-  addressLine2: 'Delectus sitodio p. Laborum Odio tempor',
-  addressLine3: 'Quasoccaecat ut ear, 30055',
-  country: 'Switzerland'
-}
+import {
+  commercialAddress,
+  privateAddress
+} from '../../../../../../../services/transporters/test-support.js'
+import { idEntryOf, transporterAnswer } from './transporter-record.js'
 
 describe('#transporterAnswer', () => {
-  it('Should answer a private pick with the private transporter alone', () => {
+  it('Should answer a private pick with the private transporter alone, holding the record id', () => {
     const record = {
       id: 'aberdeen-livestock',
       type: PRIVATE,
@@ -36,6 +24,7 @@ describe('#transporterAnswer', () => {
     expect(answer).toEqual({
       transporterType: PRIVATE,
       privateTransporter: {
+        id: 'aberdeen-livestock',
         name: 'Aberdeen Livestock Ltd',
         address: privateAddress
       }
@@ -45,7 +34,7 @@ describe('#transporterAnswer', () => {
     expect(answer.privateTransporter.address).not.toBe(record.address)
   })
 
-  it('Should answer a commercial pick with the approval number and nothing private', () => {
+  it('Should answer a commercial pick with the record id, the approval number and nothing private', () => {
     const record = {
       id: 'garcia-livestock-transport',
       type: COMMERCIAL,
@@ -59,6 +48,7 @@ describe('#transporterAnswer', () => {
     expect(answer).toEqual({
       transporterType: COMMERCIAL,
       commercialTransporter: {
+        id: 'garcia-livestock-transport',
         name: 'García Livestock Transport SL',
         address: commercialAddress,
         approvalNumber: 'ES-T2-45001294'
@@ -66,5 +56,15 @@ describe('#transporterAnswer', () => {
     })
     expect(answer).not.toHaveProperty('privateTransporter')
     expect(answer.commercialTransporter.address).not.toBe(record.address)
+  })
+})
+
+describe('#idEntryOf', () => {
+  it('Should hold the id once the address book has given one', () => {
+    expect(idEntryOf('abc')).toEqual({ id: 'abc' })
+  })
+
+  it('Should hold nothing before the address book has given one', () => {
+    expect(idEntryOf(undefined)).toEqual({})
   })
 })

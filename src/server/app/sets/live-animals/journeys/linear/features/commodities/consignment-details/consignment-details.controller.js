@@ -1,9 +1,16 @@
 import { journeyEventFields } from '../../../../../../../../common/helpers/logging/log-fields.js'
 import { messageNaming } from '../../../../../../../../common/helpers/logging/message-naming.js'
 import { TEMPLATES } from '../../../config.js'
-import { HTTP_STATUS_BAD_REQUEST } from '../../../../../../../lib/http-status.js'
+import {
+  HTTP_STATUS_BAD_REQUEST,
+  HTTP_STATUS_INTERNAL_SERVER_ERROR
+} from '../../../../../../../lib/http-status.js'
 import * as state from '../../../../../../../engine/index.js'
-import { validate } from '../../../../../../../lib/validate/index.js'
+import {
+  compose,
+  pageValidation,
+  validate
+} from '../../../../../../../lib/validate/index.js'
 import * as kit from '../../../../../../../shared/kit.js'
 import { copyFor } from '../../../../../../../shared/copy.js'
 import { consignmentDetailsPage as page } from '../page.js'
@@ -11,14 +18,11 @@ import {
   commodityQuestionHref,
   commodityQuestionPath
 } from '../commodity-question-detour.js'
-import { lineKey } from '../search/selection/line-key.js'
 import { copy as en } from '../copy/copy.en.js'
 import { copy as cy } from '../copy/copy.cy.js'
-import { copy as sharedEn } from '../../../../../../../shared/copy.en.js'
-import { copy as sharedCy } from '../../../../../../../shared/copy.cy.js'
-import { packagesApply } from '../../check-answers/view-model/applicability.js'
-import { animalsField, fieldsFor, packagesField } from './fields.js'
 import { linesOf } from '../lines.js'
+import { buildRemovableCommoditiesTable } from '../view-model/selected-commodity-rows.js'
+import { lineFieldOf, lineQuestions } from './fields.js'
 import {
   isRemoveAction,
   isRemoveSpeciesAction,
@@ -29,20 +33,65 @@ import { postRemove, postRemoveSpecies } from './remove/post-remove.js'
 import { countDropIssues } from './validation/count-drop.js'
 import { buildGroups } from './view-model/groups.js'
 import { buildSelectedRows } from './view-model/selected-rows.js'
-import { buildRemovableCommoditiesTable } from '../view-model/selected-commodity-rows.js'
 import {
   payloadValues,
+  questionsAskedOf,
   storedValues,
   survivorForm
 } from './view-model/values.js'
 
-export const meta = { ...page, collects: [] }
 const view = `${TEMPLATES}/features/commodities/consignment-details/consignment-details`
 
 const localisedCopy = copyFor({ en, cy })
 const copy = localisedCopy.consignmentDetails
 const selectedCommoditiesCopy = localisedCopy.selectedCommodities
-const sharedCopy = copyFor({ en: sharedEn, cy: sharedCy })
+
+const fieldChecksFor = (lines, reading) =>
+  compose(
+    ...lineQuestions.flatMap((question) =>
+      lines
+        .filter(({ entry }) => question.appliesTo(entry))
+        .map(({ index }) =>
+          question.check(lineFieldOf(question, index), reading)
+        )
+    )
+  )
+
+const storedLinesOf = (answers) =>
+  (answers.commodityLines ?? []).map((entry, index) => ({ entry, index }))
+
+export const meta = {
+  ...page,
+  collects: [],
+  validation: pageValidation({
+    fields: ({ lines }, { stored }) => fieldChecksFor(lines, { stored }),
+    fromPayload: (payload) => payload,
+    fromAnswers: (answers) => {
+      const lines = storedLinesOf(answers)
+      return { lines, ...storedValues(lines) }
+    }
+  })
+}
+
+const patchOf = (lines, cleaned) => ({
+  commodityLines: lines.map(({ index, entry }) => ({
+    ...entry,
+    ...Object.fromEntries(
+      questionsAskedOf(entry).map((question) => [
+        question.name,
+        cleaned[lineFieldOf(question, index)] ?? ''
+      ])
+    )
+  }))
+})
+
+const issuesAsErrors = (issues) =>
+  Object.fromEntries(issues.map((issue) => [issue.field, issue.text]))
+
+const issuesAsErrorSummary = (issues) => ({
+  titleText: kit.sharedCopy.errorSummary.title,
+  errorList: issues.map(({ text, href }) => ({ text, href }))
+})
 
 const selectedCommoditiesContext = (lines) => {
   const selectedRows = buildSelectedRows(lines)
@@ -63,13 +112,15 @@ const render = ({
   lines,
   values,
   errors = {},
-  errorSummary = null
+  errorSummary = null,
+  recoverableError = false
 }) =>
   h.view(view, {
     ...kit.base(copy.title, {
       backLink: kit.trailBackLink(request),
       journey: current.journey,
-      page
+      page,
+      recoverableError
     }),
     copy,
     selectedCommoditiesCopy,
@@ -106,27 +157,62 @@ const get = async (request, h) => {
   })
 }
 
-const renderAfterRemoval = async (request, h, postedLines, payload, action) => {
+const renderAfterRemoval = async (
+  request,
+  h,
+  { postedLines, payload, action }
+) => {
   const current = await state.get(request, h)
   const { answers, evaluation } = current
-  const lines = linesOf(answers, evaluation)
-  const { values, missingCountKeys } = survivorForm(postedLines, payload, lines)
-  if (missingCountKeys.length > 0) {
+  const survivors = linesOf(answers, evaluation)
+  const { values, missingAnswerKeys, missingAnswerQuestions } = survivorForm({
+    postedLines,
+    payload,
+    survivors
+  })
+  if (missingAnswerKeys.length > 0) {
     request.logger.warn(
       journeyEventFields({ journeyId: request.params.journeyId }),
       messageNaming(
-        'A removal post named no count the page renders for a surviving line: its stored value is shown',
-        { action, lineKeys: missingCountKeys }
+        'A removal post named no answer the page renders for a surviving line: its stored value is shown',
+        {
+          action,
+          lineKeys: missingAnswerKeys,
+          questions: missingAnswerQuestions
+        }
       )
     )
   }
-  return render({
+  return render({ request, h, current, lines: survivors, values })
+}
+
+const saveAnswers = async (request, h, { current, lines, values, cleaned }) => {
+  const { value: committed, failure } = await kit.recoverableSave(
+    request,
+    () => state.commit(request, h, patchOf(lines, cleaned)),
+    () =>
+      render({
+        request,
+        h,
+        current,
+        lines,
+        values,
+        recoverableError: true
+      }).code(HTTP_STATUS_INTERNAL_SERVER_ERROR)
+  )
+  return failure ?? h.redirect(kit.nextTarget(request, page, committed.scope))
+}
+
+const postRemoval = (action, { request, h, lines, payload }) => {
+  const removal = {
     request,
     h,
-    current,
-    lines,
-    values
-  })
+    renderSurvivors: () =>
+      renderAfterRemoval(request, h, { postedLines: lines, payload, action })
+  }
+  return isRemoveSpeciesAction(action)
+    ? postRemoveSpecies({ ...removal, key: removeKeyOf(action) })
+    : postRemove({ ...removal, commodityCode: removeCodeOf(action) })
 }
 
 const post = async (request, h) => {
@@ -135,62 +221,33 @@ const post = async (request, h) => {
   const lines = linesOf(answers, evaluation)
   const payload = request.payload ?? {}
   const action = (payload.action ?? '').toString()
-  const renderSurvivors = () =>
-    renderAfterRemoval(request, h, lines, payload, action)
-  if (isRemoveSpeciesAction(action)) {
-    return postRemoveSpecies(
-      request,
-      h,
-      removeKeyOf(action),
-      lineKey,
-      renderSurvivors
-    )
+  if (isRemoveSpeciesAction(action) || isRemoveAction(action)) {
+    return postRemoval(action, { request, h, lines, payload })
   }
-  if (isRemoveAction(action)) {
-    return postRemove(
-      request,
-      h,
-      removeCodeOf(action),
-      lineKey,
-      renderSurvivors
-    )
-  }
+
   const values = payloadValues(payload, lines)
-  const { errors } = validate(fieldsFor(lines), payload)
+  const { value: cleaned, errors } = validate(
+    fieldChecksFor(lines, { stored: false }),
+    payload
+  )
   if (errors) {
     return renderRefusal({ request, h, current, lines, values, errors })
   }
 
   const issues = countDropIssues(request, lines, values)
   if (issues.length > 0) {
-    const countDropErrors = Object.fromEntries(
-      issues.map((issue) => [issue.field, issue.text])
-    )
     return renderRefusal({
       request,
       h,
       current,
       lines,
       values,
-      errors: countDropErrors,
-      errorSummary: {
-        titleText: sharedCopy.errorSummary.title,
-        errorList: issues.map(({ text, href }) => ({ text, href }))
-      }
+      errors: issuesAsErrors(issues),
+      errorSummary: issuesAsErrorSummary(issues)
     })
   }
 
-  for (const { index, entry } of lines) {
-    await state.updateEntryAt(request, h, ['commodityLines'], index, {
-      ...entry,
-      numberOfAnimalsQuantity: values[animalsField(index)],
-      ...(packagesApply(entry.commodityCode)
-        ? { numberOfPackages: values[packagesField(index)] }
-        : {})
-    })
-  }
-  const { scope } = await state.get(request, h)
-  return h.redirect(kit.nextTarget(request, page, scope))
+  return saveAnswers(request, h, { current, lines, values, cleaned })
 }
 
 export const routes = kit.pageRoutes(page, { get, post })

@@ -8,10 +8,11 @@ import { isStaleConcurrencyRefusal } from '../../../../../../engine/index.js'
 import { copyJourney } from '../../../../../../engine/journey.js'
 import { HTTP_STATUS_INTERNAL_SERVER_ERROR } from '../../../../../../lib/http-status.js'
 import * as kit from '../../../../../../shared/kit.js'
-import { renderNotificationView } from '../check-answers/controller.js'
 import { reviewHref } from '../check-answers/review-href.js'
+import { notificationActionSlugs } from './notification-action-slugs.js'
+import { currentSetId } from '../../../../../../shared/set-context.js'
+import { renderNotificationView } from '../check-answers/controller.js'
 import { renderDashboard } from '../dashboard/controller.js'
-import { notificationActionSlugs } from '../../flow/notification-action-slugs.js'
 import { notificationActionsPage } from './page.js'
 
 const copyStartedFromNotificationView = (request) =>
@@ -24,7 +25,7 @@ const recoverCopy = (request, h) =>
 
 const staleCopyRedirectTarget = (request) =>
   copyStartedFromNotificationView(request)
-    ? reviewHref(request.params.journeyId, { changed: true })
+    ? reviewHref(request.params.journeyId, { staleAction: true })
     : `${dashboardPath()}?staleAction=1`
 
 const copyPost = async (request, h) => {
@@ -52,6 +53,7 @@ const copyPost = async (request, h) => {
           {
             journeyId: request.params.journeyId,
             reason: 'stale-concurrency-token',
+            setId: currentSetId(),
             copyOrigin: request.payload?.copyOrigin,
             postedConcurrencyToken: request.payload?.concurrencyToken
           },

@@ -10,6 +10,7 @@ import { records as recordsStub } from '../../../../../../services/persistence/r
 import { records as realRecords } from '../../../../../../services/persistence/records/real/index.js'
 import { configureReadyForCheckYourAnswers } from '../../../../../../engine/read.js'
 import {
+  driveHandler,
   expectOneLogged,
   expectNoRefusalLogged,
   fetchMock,
@@ -28,7 +29,12 @@ import {
 import { dispatchPages } from '../index.js'
 
 import * as declaration from './controller.js'
-import { continueRequest, reviewedState } from './test-support.js'
+import {
+  continueRequest,
+  declarationRoutesFromReview,
+  reviewedState
+} from './test-support.js'
+import { copy as declarationCopy } from './copy/copy.en.js'
 import { flowOnlyAnswersCookie } from '../../../../../../engine/persistence/session.js'
 
 const post = postHandlerOf(declaration)
@@ -540,5 +546,21 @@ describe('#declaration submit against the real records adapter', () => {
         journeyId: result.journeyId
       })
     })
+  })
+})
+
+describe('declaration reached from the review', () => {
+  useStubbedJourney(SET_ID, dispatchPages)
+  beforeEach(() => {
+    configureReadyForCheckYourAnswers(SET_ID, () => true)
+  })
+
+  it('Should supply the declaration copy and the shared chrome copy', async () => {
+    const result = await driveHandler(declarationRoutesFromReview[0].handler)
+    expect(result.view.context.copy).toEqual(declarationCopy)
+    expect(result.view.context.pageTitle).toBe(declarationCopy.title)
+    expect(result.view.context.sharedCopy.errorSummary.title).toBe(
+      'There is a problem'
+    )
   })
 })

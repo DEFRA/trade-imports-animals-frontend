@@ -7,6 +7,10 @@ import {
   PRIVATE
 } from '../../../../../../../services/transporters/index.js'
 import {
+  commercialAddress,
+  privateAddress
+} from '../../../../../../../services/transporters/test-support.js'
+import {
   matchingTransporters,
   transporterRows,
   transporterTableRows
@@ -22,8 +26,8 @@ const commercial = {
   name: 'García Livestock Transport SL',
   approvalNumber: COMMERCIAL_APPROVAL_NUMBER,
   address: {
-    addressLine1: '43 East Hague Extension',
-    country: 'Switzerland'
+    addressLine1: commercialAddress.addressLine1,
+    country: commercialAddress.country
   }
 }
 
@@ -32,12 +36,7 @@ const privateRecord = {
   type: PRIVATE,
   status: APPROVED,
   name: 'Aberdeen Livestock Ltd',
-  address: {
-    addressLine1: '12 Harbour Road',
-    townOrCity: 'Aberdeen',
-    postcode: 'AB11 5DQ',
-    country: 'United Kingdom'
-  }
+  address: { ...privateAddress, addressLine2: null, county: null }
 }
 
 const newPrivateRecord = {

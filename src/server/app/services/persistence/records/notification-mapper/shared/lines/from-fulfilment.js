@@ -1,5 +1,5 @@
 import { obligationSet } from '../../../../../../model/obligations/manifest.js'
-import { compact } from '../compact.js'
+import { compact, unlessBlank } from '../compact.js'
 import { UNIT_ANSWER_KEYS, UNIT_ANSWERS } from './unit-answers.js'
 
 const animalCountText = (value) =>
@@ -33,6 +33,16 @@ const lineFrom = ({
       valueAt(obligations.numberOfAnimals, lineIndex)
     ),
     numberOfPackages: valueAt(obligations.numberOfPackages, lineIndex),
+    quantity: unlessBlank(valueAt(obligations.quantity, lineIndex)),
+    totalGrossWeight: unlessBlank(
+      valueAt(obligations.totalGrossWeight, lineIndex)
+    ),
+    donorNameOrId: unlessBlank(valueAt(obligations.donorNameOrId, lineIndex)),
+    collectionDate: unlessBlank(valueAt(obligations.collectionDate, lineIndex)),
+    productionDate: unlessBlank(valueAt(obligations.productionDate, lineIndex)),
+    identificationMark: unlessBlank(
+      valueAt(obligations.identificationMark, lineIndex)
+    ),
     animalIdentifiers:
       unitIndexes.length > 0
         ? unitIndexes.map((unitIndex) =>
@@ -51,6 +61,12 @@ export const commodityLinesFromFulfilment = (reader) => {
     obligations.speciesCommonName,
     obligations.numberOfAnimals,
     obligations.numberOfPackages,
+    obligations.quantity,
+    obligations.totalGrossWeight,
+    obligations.donorNameOrId,
+    obligations.collectionDate,
+    obligations.productionDate,
+    obligations.identificationMark,
     ...identifierObligations
   ]
   const recordsByObligation = new Map(

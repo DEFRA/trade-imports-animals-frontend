@@ -84,22 +84,20 @@ const render = async (
     })
   })
 
-const putStoredAnswersThroughPageRules = (answers) =>
-  validation.onStored(answers)
-
 const get = async (request, h) => {
   const current = await state.get(request, h)
-  const { values, errors } = await putStoredAnswersThroughPageRules(
-    current.answers
-  )
+  const { values, errors } = await validation.onStored(current.answers)
   return render(request, h, current, values, { errors })
 }
 
 const post = async (request, h) => {
-  const { values, answers, errors } = await validation.onSubmit(
+  const { values, answers, errors, refusal } = await validation.onSubmit(
     request.payload ?? {}
   )
   if (hasErrors(errors)) {
+    if (refusal) {
+      kit.logRefusal(request, { fieldErrors: errors, ...refusal })
+    }
     const current = await state.get(request, h)
     return (await render(request, h, current, values, { errors })).code(
       HTTP_STATUS_BAD_REQUEST

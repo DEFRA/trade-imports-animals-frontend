@@ -1,0 +1,131 @@
+{% extends "shared/layout.njk" %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+{% from "shared/save-actions.njk" import saveActions %}
+{% from "shared/section-caption.njk" import sectionCaption %}
+
+{% block journeyContent %}
+  {% include "shared/error-summary.njk" %}
+
+  {{ sectionCaption(caption) }}
+  <h1 class="govuk-heading-l">{{ copy.title }}</h1>
+
+  {% call govukNotificationBanner({ titleText: copy.guidanceBannerTitle }) %}
+    <h2 class="govuk-notification-banner__heading">{{ copy.guidanceTitle }}</h2>
+    <p class="govuk-body">{{ guidance.authorisationLead }}</p>
+    <ul class="govuk-list govuk-list--bullet">
+      {% for condition in guidance.authorisationConditions %}
+        <li>{{ condition }}</li>
+      {% endfor %}
+    </ul>
+    <p class="govuk-body">
+      <a href="{{ guidance.linkHref }}" class="govuk-link" rel="noreferrer noopener" target="_blank">{{ guidance.linkText }}</a>
+    </p>
+    <p class="govuk-body">{{ guidance.daeraValid }}</p>
+    <p class="govuk-body">{{ guidance.euNotValid }}</p>
+  {% endcall %}
+
+  <form method="post" novalidate>
+    <input type="hidden" name="crumb" value="{{ crumb }}" />
+    <input type="hidden" name="concurrencyToken" value="{{ concurrencyToken }}" />
+
+    {{ govukInput({
+      id: "approvalNumber", name: "approvalNumber",
+      label: { text: copy.fields.approvalNumber },
+      classes: "govuk-!-width-two-thirds",
+      value: values.approvalNumber,
+      errorMessage: errors.approvalNumber and { text: errors.approvalNumber }
+    }) }}
+
+    {{ govukInput({
+      id: "nameOrOrganisationName", name: "nameOrOrganisationName",
+      label: { text: copy.fields.nameOrOrganisationName },
+      autocomplete: "name",
+      value: values.nameOrOrganisationName,
+      errorMessage: errors.nameOrOrganisationName and { text: errors.nameOrOrganisationName }
+    }) }}
+
+    {{ govukInput({
+      id: "addressLine1", name: "addressLine1",
+      label: { text: copy.fields.addressLine1 },
+      autocomplete: "address-line1",
+      value: values.addressLine1,
+      errorMessage: errors.addressLine1 and { text: errors.addressLine1 }
+    }) }}
+
+    {{ govukInput({
+      id: "addressLine2", name: "addressLine2",
+      label: { text: copy.fields.addressLine2 },
+      autocomplete: "address-line2",
+      value: values.addressLine2,
+      errorMessage: errors.addressLine2 and { text: errors.addressLine2 }
+    }) }}
+
+    {{ govukInput({
+      id: "townOrCity", name: "townOrCity",
+      label: { text: copy.fields.townOrCity },
+      classes: "govuk-!-width-two-thirds",
+      autocomplete: "address-level2",
+      value: values.townOrCity,
+      errorMessage: errors.townOrCity and { text: errors.townOrCity }
+    }) }}
+
+    {{ govukInput({
+      id: "county", name: "county",
+      label: { text: copy.fields.county },
+      classes: "govuk-!-width-two-thirds",
+      value: values.county,
+      errorMessage: errors.county and { text: errors.county }
+    }) }}
+
+    {{ govukInput({
+      id: "postcode", name: "postcode",
+      label: { text: copy.fields.postcode },
+      classes: "govuk-input--width-10",
+      autocomplete: "postal-code",
+      value: values.postcode,
+      errorMessage: errors.postcode and { text: errors.postcode }
+    }) }}
+
+    {# The disabled control carries no value to the server, so the hidden
+       field beside it posts the one the page fixed. #}
+    {{ govukSelect({
+      id: "country", name: "country",
+      label: { text: copy.fields.country },
+      items: [{ value: country, text: copy.country, selected: true }],
+      disabled: true,
+      errorMessage: errors.country and { text: errors.country }
+    }) }}
+    <input type="hidden" name="country" value="{{ country }}" />
+
+    <h2 class="govuk-heading-m">{{ copy.contactHeading }}</h2>
+
+    {{ govukInput({
+      id: "email", name: "email",
+      label: { text: copy.fields.email },
+      type: "email",
+      autocomplete: "email",
+      value: values.email,
+      errorMessage: errors.email and { text: errors.email }
+    }) }}
+
+    {{ govukInput({
+      id: "phone", name: "phone",
+      label: { text: copy.fields.phone },
+      hint: { text: copy.telephoneHint },
+      type: "tel",
+      classes: "govuk-input--width-20",
+      autocomplete: "tel",
+      value: values.phone,
+      errorMessage: errors.phone and { text: errors.phone }
+    }) }}
+
+    {{ saveActions({
+      hubHref: hubHref,
+      copy: sharedCopy.saveActions,
+      showReturnControls: false,
+      secondary: { text: copy.cancelAndReturnToDashboard, name: "action", value: "cancel" }
+    }) }}
+  </form>
+{% endblock %}

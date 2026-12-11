@@ -7,7 +7,6 @@ import { TEMPLATES } from '../../config.js'
 import * as state from '../../../../../../engine/index.js'
 import {
   cancelAmendControl,
-  CYA_SLUG,
   errorSummary,
   journeyStrip,
   pageRoutes,
@@ -17,7 +16,7 @@ import {
   sharedCopy
 } from '../../../../../../shared/kit.js'
 import { copyFor } from '../../../../../../shared/copy.js'
-import { notificationViewPage as page } from './page.js'
+import { notificationViewPage as page, REVIEW_SLUG } from './page.js'
 import { copy as en } from './copy/copy.en.js'
 import { copy as cy } from './copy/copy.cy.js'
 import { buildSections } from './view-model/index.js'
@@ -31,10 +30,10 @@ import {
   REVIEW_CARDS,
   withCardErrors
 } from './view-model/incomplete-cards.js'
-import { cardStoredErrors } from '../../flow/stored-answers.js'
+import { cardStoredErrors } from '../../../../../../flow/stored-answers.js'
 import { partiesFromStoredAnswers } from '../addresses/frozen-parties.js'
 import { permanentAddressesFromStoredAnswers } from '../permanent-address/saved-addresses.js'
-import { partyOf } from '../addresses/parties.js'
+import { PARTIES, partyOf } from '../addresses/parties.js'
 import { partyEditHref } from '../addresses/party-edit/edit-href.js'
 import { documentScanCardErrors, unlistedSpeciesErrors } from './refusal.js'
 import { recordReviewed } from './reviewed.js'
@@ -81,7 +80,7 @@ const reviewErrorSummary = (
           ? partyEditHref(
               journeyId,
               partyOf(key.slice(PARTY_KEY_PREFIX.length)),
-              CYA_SLUG,
+              REVIEW_SLUG,
               reviewPageTrail
             )
           : (reviewErrorAnchorHref(key, pageAnchors) ??
@@ -127,7 +126,7 @@ const renderCya = async (
     disableAutoFocus = true
   }
 ) => {
-  const changeLinkTrail = trailPlus(request, CYA_SLUG)
+  const changeLinkTrail = trailPlus(request, REVIEW_SLUG)
   const reviewPageTrail = requestTrail(request)
   const sections = withCardErrors(
     await buildSections({
@@ -198,7 +197,7 @@ export const renderNotificationView = async (
   const hidesAnswerErrors =
     readOnly || (journey.status === state.AMEND && !refused)
   const [parties, permanentAddresses] = await Promise.all([
-    partiesFromStoredAnswers(answers),
+    partiesFromStoredAnswers(PARTIES, answers),
     permanentAddressesFromStoredAnswers(answers, evaluation)
   ])
   const invalidCardErrors = hidesAnswerErrors

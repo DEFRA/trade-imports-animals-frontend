@@ -1,3 +1,4 @@
+import { REVIEW_SLUG } from '../../check-answers/page.js'
 import { ecsLine } from '../../../../../../../../common/test-helpers/ecs-log-lines.js'
 import { journeyEventFields } from '../../../../../../../../common/helpers/logging/log-fields.js'
 import { messageNaming } from '../../../../../../../../common/helpers/logging/message-naming.js'
@@ -27,7 +28,7 @@ import {
   HTTP_STATUS_INTERNAL_SERVER_ERROR
 } from '../../../../../../../lib/http-status.js'
 import { hubPath, pagePath } from '../../../../../../../shared/paths.js'
-import { CYA_SLUG, withTrail } from '../../../../../../../shared/kit.js'
+import { withTrail } from '../../../../../../../shared/kit.js'
 import {
   COMMERCIAL,
   PRIVATE,
@@ -38,7 +39,7 @@ import { transporterAddPage } from '../page.js'
 import {
   itSendsBackToWhereTheTraderCameFrom,
   itSendsBackToWhereTheTraderCameFromOnRefusal
-} from '../../../test-support.js'
+} from '../../../../../../../engine/back-link-test-support.js'
 import {
   expectRecoverableSaveFailureKeepingValues,
   forgetAddedTransportersAroundEachTest,
@@ -51,10 +52,12 @@ import {
   TRANSPORTER_TYPE_RESTART
 } from '../transporter-add-session.js'
 import { copy } from '../copy/copy.en.js'
-import { WIRE_PRIVATE } from '../../../../../../../services/transporters/wire-types.js'
+import { haulierWire } from '../../../../../../../services/transporters/test-support.js'
 
 import { TRANSPORTERS_A_PAGE } from './page-size.js'
+import { transporterAnswer } from './transporter-record.js'
 import * as transporters from './transporters.controller.js'
+import { REMOVE_ACTION } from './transporters.controller.js'
 
 const GARCIA_ID = 'garcia-livestock-transport'
 const GARCIA_NAME = 'García Livestock Transport SL'
@@ -62,6 +65,8 @@ const ABERDEEN_ID = 'aberdeen-livestock'
 const ABERDEEN_NAME = 'Aberdeen Livestock Ltd'
 const ROMANIAN_ID = 'romanian-agri-exports'
 const NOT_ON_THE_LIST = 'not-a-transporter'
+const SAVE_TRANSPORTER_OPERATION = 'save the transporter'
+const TRANSPORTER_FIELD_HREF = '#transporter'
 
 const handlerFor = (method) =>
   transporters.routes.find((route) => route.method === method).handler
@@ -147,9 +152,10 @@ describe('/transporters', () => {
 
   it('Should re-check the commercial transporter already on the notification', async () => {
     const result = await driveHandler(getHandler, {
+      query: { page: '1' },
       seed: {
         transporterType: COMMERCIAL,
-        commercialTransporter: { name: GARCIA_NAME }
+        commercialTransporter: { id: GARCIA_ID, name: GARCIA_NAME }
       }
     })
 
@@ -158,9 +164,10 @@ describe('/transporters', () => {
 
   it('Should re-check the private transporter already on the notification', async () => {
     const result = await driveHandler(getHandler, {
+      query: { page: '1' },
       seed: {
         transporterType: PRIVATE,
-        privateTransporter: { name: ABERDEEN_NAME }
+        privateTransporter: { id: ABERDEEN_ID, name: ABERDEEN_NAME }
       }
     })
 
@@ -224,7 +231,7 @@ describe('/transporters', () => {
     const { response } = await driveHandler(postHandler, {
       payload: { transporter: GARCIA_ID },
       startingFrom: [
-        refusingSaves(loggedBackendRefusal('save the transporter'))
+        refusingSaves(loggedBackendRefusal(SAVE_TRANSPORTER_OPERATION))
       ]
     })
 
@@ -241,7 +248,7 @@ describe('/transporters', () => {
         transporter: ABERDEEN_ID
       },
       startingFrom: [
-        refusingSaves(loggedBackendRefusal('save the transporter'))
+        refusingSaves(loggedBackendRefusal(SAVE_TRANSPORTER_OPERATION))
       ]
     })
 
@@ -332,7 +339,7 @@ describe('/transporters — searching the list', () => {
     const result = await driveHandler(postHandler, {
       seed: {
         transporterType: COMMERCIAL,
-        commercialTransporter: { name: GARCIA_NAME }
+        commercialTransporter: { id: GARCIA_ID, name: GARCIA_NAME }
       },
       payload: { action: 'search', search: 'garcia' }
     })
@@ -399,7 +406,7 @@ describe('/transporters — searching the list', () => {
     })
 
     expect(result.view.context.errorSummary.errorList[0].href).toBe(
-      '#transporter'
+      TRANSPORTER_FIELD_HREF
     )
   })
 
@@ -423,7 +430,7 @@ describe('/transporters — searching the list', () => {
       ABERDEEN_ID
     ])
     expect(result.view.context.errorSummary.errorList[0].href).toBe(
-      '#transporter'
+      TRANSPORTER_FIELD_HREF
     )
   })
 
@@ -438,26 +445,9 @@ describe('/transporters — searching the list', () => {
   })
 })
 
-const wireTransporterNamed = (name) => ({
-  type: WIRE_PRIVATE,
-  name,
-  addressLine1: '10 Rue de la Ferme',
-  addressLine2: '',
-  townOrCity: 'Calais',
-  county: 'Pas-de-Calais',
-  postcode: '62100',
-  countryCode: 'FR',
-  phone: '+33 3 21 00 00 00',
-  email: 'transport@dupont.example.fr'
-})
-
 describe('/transporters with a transporter the organisation added', () => {
   const ORG = authenticatedCredentials.organisationId
   const ANOTHER_ORG = '5900002'
-  const HAULIER_NAME = 'Dupont Transport SARL'
-
-  const haulierWire = () => wireTransporterNamed(HAULIER_NAME)
-
   useStubbedJourney(SET_ID, dispatchPages)
   forgetAddedTransportersAroundEachTest()
 
@@ -468,7 +458,7 @@ describe('/transporters with a transporter the organisation added', () => {
 
     const [first] = result.view.context.transporterRows
     expect(first.id).toBe(kept.id)
-    expect(first.name).toBe(HAULIER_NAME)
+    expect(first.name).toBe(haulierWire().name)
     expect(first.type).toBe(PRIVATE)
     expect(first.status).toEqual({ text: 'New', classes: 'govuk-tag--magenta' })
     expect(first.approvalNumberText).toBe('Not applicable')
@@ -492,7 +482,7 @@ describe('/transporters with a transporter the organisation added', () => {
 
     expect(result.view).toBeUndefined()
     expect(result.after.transporterType).toBe(PRIVATE)
-    expect(result.after.privateTransporter.name).toBe(HAULIER_NAME)
+    expect(result.after.privateTransporter.name).toBe(haulierWire().name)
     expect(result.after.privateTransporter.address.townOrCity).toBe('Calais')
     expect(result.response.redirect).toBeTruthy()
   })
@@ -501,9 +491,10 @@ describe('/transporters with a transporter the organisation added', () => {
     const kept = await seedOrganisationTransporter(ORG, haulierWire())
 
     const result = await driveHandler(getHandler, {
+      query: { page: '1' },
       seed: {
         transporterType: PRIVATE,
-        privateTransporter: { name: HAULIER_NAME }
+        privateTransporter: { id: kept.id, name: haulierWire().name }
       }
     })
 
@@ -542,7 +533,7 @@ describe('/transporters with a transporter the organisation added', () => {
     expect(rowFor(result.view.context, kept.id)).toBeUndefined()
     expect(
       result.view.context.transporterRows.some(
-        (row) => row.name === HAULIER_NAME
+        (row) => row.name === haulierWire().name
       )
     ).toBe(false)
     expect(result.view.context.transporterRows).toHaveLength(parties().length)
@@ -556,7 +547,7 @@ const seedAddedTransporters = async (count) => {
   for (let index = 1; index <= count; index += 1) {
     await seedOrganisationTransporter(
       authenticatedCredentials.organisationId,
-      wireTransporterNamed(`Hill Haulage ${index}`)
+      haulierWire({ name: `Hill Haulage ${index}` })
     )
   }
 }
@@ -739,7 +730,7 @@ describe('/transporters — paging the list', () => {
   )
 })
 
-describe('/transporters — paging and the chosen transporter', () => {
+describe('/transporters — paging and the selected-in-the-list transporter', () => {
   useStubbedJourney(SET_ID, dispatchPages)
   forgetAddedTransportersAroundEachTest()
 
@@ -753,7 +744,7 @@ describe('/transporters — paging and the chosen transporter', () => {
   const notificationHolding = (row) => ({
     transporterType: row.type,
     [row.type === COMMERCIAL ? 'commercialTransporter' : 'privateTransporter']:
-      { name: row.name }
+      { id: row.id, name: row.name }
   })
 
   it('Should open on the page holding the transporter already on the notification, with its radio checked', async () => {
@@ -761,6 +752,7 @@ describe('/transporters — paging and the chosen transporter', () => {
     const rowOnSecondPage = await firstRowOfPageTwo()
 
     const result = await driveHandler(getHandler, {
+      query: { search: '' },
       seed: notificationHolding(rowOnSecondPage)
     })
 
@@ -833,6 +825,41 @@ describe('/transporters — paging and the chosen transporter', () => {
 
     expect(result.view.context.selectedId).toBe(GARCIA_ID)
     expect(checkedRowIdsOf(result.view.context)).toEqual([])
+  })
+
+  it('Should carry the selected-in-the-list transporter on a page that does not hold its row', async () => {
+    await seedAddedTransporters(ADDED_COUNT)
+    const rowOnPageOne = (await driveHandler(getHandler)).view.context
+      .transporterRows[0]
+
+    const result = await driveHandler(getHandler, {
+      query: { page: '2', selected: rowOnPageOne.id }
+    })
+
+    expect(result.view.context.selectedInList).toEqual({
+      id: rowOnPageOne.id,
+      name: rowOnPageOne.name
+    })
+    expect(checkedRowIdsOf(result.view.context)).toEqual([])
+  })
+
+  it('Should carry the selected-in-the-list transporter when the search leaves its row out', async () => {
+    await seedAddedTransporters(ADDED_COUNT)
+
+    const result = await driveHandler(getHandler, {
+      query: { search: SEARCH_MATCHING_ADDED, selected: GARCIA_ID }
+    })
+
+    expect(result.view.context.selectedInList).toEqual({
+      id: GARCIA_ID,
+      name: GARCIA_NAME
+    })
+  })
+
+  it('Should carry no selected-in-the-list transporter when nothing is selected', async () => {
+    const result = await driveHandler(getHandler)
+
+    expect(result.view.context.selectedInList).toBeUndefined()
   })
 
   it('Should hold the first of a repeated selected parameter as the transporter chosen', async () => {
@@ -910,7 +937,9 @@ describe('GET /transporters — the Add a transporter link', () => {
     })
 
     expect(result.view.context.addHref).toBe(
-      withTrail(pagePath(result.journeyId, transporterAddPage.slug), [CYA_SLUG])
+      withTrail(pagePath(result.journeyId, transporterAddPage.slug), [
+        REVIEW_SLUG
+      ])
     )
   })
 })
@@ -1006,7 +1035,7 @@ describe('GET /transporters — an unfinished add', () => {
     const result = await driveHandler(getHandler, {
       seed: {
         transporterType: PRIVATE,
-        privateTransporter: { name: ABERDEEN_NAME }
+        privateTransporter: { id: ABERDEEN_ID, name: ABERDEEN_NAME }
       }
     })
 
@@ -1018,7 +1047,7 @@ describe('GET /transporters — an unfinished add', () => {
     const result = await driveHandler(getHandler, {
       seed: {
         transporterType: COMMERCIAL,
-        commercialTransporter: { name: GARCIA_NAME }
+        commercialTransporter: { id: GARCIA_ID, name: GARCIA_NAME }
       }
     })
 
@@ -1084,9 +1113,10 @@ describe('/transporters — the address book unavailable while a stored pick is 
     })
 
     const result = await driveHandler(getHandler, {
+      query: { page: '1' },
       seed: {
         transporterType: COMMERCIAL,
-        commercialTransporter: { name: GARCIA_NAME }
+        commercialTransporter: { id: GARCIA_ID, name: GARCIA_NAME }
       }
     })
 
@@ -1109,5 +1139,278 @@ describe('/transporters — the address book unavailable while a stored pick is 
         }
       })
     ])
+  })
+})
+
+const savedAnswerOf = (id) =>
+  transporterAnswer(parties().find((record) => record.id === id))
+
+describe('GET /transporters — a transporter already on the notification', () => {
+  useStubbedJourney(SET_ID, dispatchPages)
+
+  it('Should show the saved transporter on its own, with the address, the approval number and the type, and no list', async () => {
+    const result = await driveHandler(getHandler, {
+      seed: savedAnswerOf(GARCIA_ID)
+    })
+
+    expect(result.view.context.selectedTransporter).toEqual({
+      name: GARCIA_NAME,
+      addressText:
+        '43 East Hague Extension, Delectus sitodio p. Laborum Odio tempor, Quasoccaecat ut ear, 30055, Switzerland',
+      approvalNumberText: 'Approval number: ES-T2-45001294',
+      typeText: 'Commercial'
+    })
+    expect(result.view.context.transporterRows).toBeUndefined()
+  })
+
+  it('Should say the approval number is not applicable for a private transporter', async () => {
+    const result = await driveHandler(getHandler, {
+      seed: savedAnswerOf(ABERDEEN_ID)
+    })
+
+    expect(result.view.context.selectedTransporter).toMatchObject({
+      approvalNumberText: 'Approval number: Not applicable',
+      typeText: 'Private'
+    })
+  })
+
+  it('Should link Change to the list with the saved transporter chosen', async () => {
+    const result = await driveHandler(getHandler, {
+      seed: savedAnswerOf(GARCIA_ID),
+      startingFrom: [{ query: reviewChangeLinkQuery() }]
+    })
+
+    expect(result.view.context.changeHref).toBe(
+      withTrail(
+        `${pagePath(result.journeyId, 'transporters')}?selected=${GARCIA_ID}`,
+        [REVIEW_SLUG]
+      )
+    )
+  })
+
+  it('Should carry the saved id in the form so Save and continue keeps the same transporter', async () => {
+    const result = await driveHandler(getHandler, {
+      seed: savedAnswerOf(GARCIA_ID)
+    })
+
+    expect(result.view.context.selectedId).toBe(GARCIA_ID)
+  })
+
+  it.each([
+    { query: { selected: GARCIA_ID } },
+    { query: { search: 'garcia' } },
+    { query: { page: '1' } }
+  ])(
+    'Should show the list, not the summary, when the query carries $query',
+    async ({ query }) => {
+      const result = await driveHandler(getHandler, {
+        seed: savedAnswerOf(GARCIA_ID),
+        query
+      })
+
+      expect(result.view.context.selectedTransporter).toBeUndefined()
+      expect(result.view.context.transporterRows.length).toBeGreaterThan(0)
+    }
+  )
+
+  it('Should show the list with the no-longer-available error when the saved transporter holds no id', async () => {
+    const result = await driveHandler(getHandler, {
+      seed: {
+        transporterType: COMMERCIAL,
+        commercialTransporter: { name: GARCIA_NAME }
+      }
+    })
+
+    expect(result.view.context.selectedTransporter).toBeUndefined()
+    expect(result.view.context.errors.transporter).toBe(
+      copy.transporters.errors.transporterNoLongerAvailable
+    )
+    expect(checkedRowIdsOf(result.view.context)).toEqual([])
+  })
+})
+
+describe('GET /transporters — an added transporter the notification could not record the id of', () => {
+  useStubbedJourney(SET_ID, dispatchPages)
+  forgetAddedTransportersAroundEachTest()
+
+  it('Should check the added transporter and show the no-longer-available error in the problem summary', async () => {
+    const added = await seedOrganisationTransporter(
+      authenticatedCredentials.organisationId,
+      haulierWire()
+    )
+
+    const result = await driveHandler(getHandler, {
+      query: { selected: added.id },
+      seed: {
+        transporterType: PRIVATE,
+        privateTransporter: { name: haulierWire().name }
+      }
+    })
+
+    expect(checkedRowIdsOf(result.view.context)).toEqual([added.id])
+    expect(result.view.context.errorSummary.errorList).toEqual([
+      {
+        text: copy.transporters.errors.transporterNoLongerAvailable,
+        href: TRANSPORTER_FIELD_HREF
+      }
+    ])
+  })
+})
+
+describe('/transporters — two transporters the organisation added under one name', () => {
+  const ORG = authenticatedCredentials.organisationId
+
+  useStubbedJourney(SET_ID, dispatchPages)
+  forgetAddedTransportersAroundEachTest()
+
+  it('Should list both and check only the one the notification holds', async () => {
+    const older = await seedOrganisationTransporter(ORG, haulierWire())
+    const newer = await seedOrganisationTransporter(ORG, {
+      ...haulierWire(),
+      addressLine1: '22 Avenue des Fermes'
+    })
+
+    const result = await driveHandler(getHandler, {
+      query: { search: '' },
+      seed: {
+        transporterType: PRIVATE,
+        privateTransporter: { id: older.id, name: haulierWire().name }
+      }
+    })
+
+    expect(idsOf(result.view.context).slice(0, 2)).toEqual([newer.id, older.id])
+    expect(checkedRowIdsOf(result.view.context)).toEqual([older.id])
+  })
+})
+
+describe('POST /transporters — what a pick commits', () => {
+  useStubbedJourney(SET_ID, dispatchPages)
+
+  it.each([
+    { id: GARCIA_ID, answerKey: 'commercialTransporter' },
+    { id: ABERDEEN_ID, answerKey: 'privateTransporter' }
+  ])(
+    'Should commit the id of the picked record on the $answerKey',
+    async ({ id, answerKey }) => {
+      const result = await driveHandler(postHandler, {
+        payload: { action: 'save', transporter: id }
+      })
+
+      expect(result.after[answerKey].id).toBe(id)
+    }
+  )
+
+  it('Should leave only the private transporter when a private pick replaces a commercial one', async () => {
+    const result = await driveHandler(postHandler, {
+      payload: { action: 'save', transporter: ABERDEEN_ID },
+      seed: savedAnswerOf(GARCIA_ID)
+    })
+
+    expect(result.after.transporterType).toBe(PRIVATE)
+    expect(result.after.privateTransporter.id).toBe(ABERDEEN_ID)
+    expect(result.after.commercialTransporter).toBeUndefined()
+  })
+
+  it('Should keep the same transporter when Save and continue is chosen from the summary', async () => {
+    const result = await driveHandler(postHandler, {
+      payload: { action: 'save', selected: GARCIA_ID },
+      seed: savedAnswerOf(GARCIA_ID)
+    })
+
+    expect(result.after.commercialTransporter.id).toBe(GARCIA_ID)
+    expect(result.response.redirect).toBeTruthy()
+  })
+
+  it('Should keep the transporter the notification held, with no banner, after a recoverable save failure', async () => {
+    const result = await driveHandler(postHandler, {
+      payload: { action: 'save', transporter: GARCIA_ID },
+      seed: savedAnswerOf(ABERDEEN_ID),
+      startingFrom: [
+        refusingSaves(loggedBackendRefusal(SAVE_TRANSPORTER_OPERATION))
+      ]
+    })
+
+    expect(result.response.statusCode).toBe(HTTP_STATUS_INTERNAL_SERVER_ERROR)
+    expect(result.response.context.successBanner).toBeNull()
+    expect(result.after.transporterType).toBe(PRIVATE)
+    expect(result.after.privateTransporter.id).toBe(ABERDEEN_ID)
+    expect(result.after.commercialTransporter).toBeUndefined()
+  })
+})
+
+describe('POST /transporters — Remove', () => {
+  useStubbedJourney(SET_ID, dispatchPages)
+
+  it('Should clear the transporter and go back to the list carrying the trail, logging once', async () => {
+    const result = await driveHandler(postHandler, {
+      payload: { action: REMOVE_ACTION },
+      seed: savedAnswerOf(GARCIA_ID),
+      startingFrom: [{ query: reviewChangeLinkQuery() }]
+    })
+
+    expect(result.after.transporterType).toBeUndefined()
+    expect(result.after.commercialTransporter).toBeUndefined()
+    expect(result.after.privateTransporter).toBeUndefined()
+    expect(result.response).toEqual({
+      redirect: withTrail(pagePath(result.journeyId, 'transporters'), [
+        REVIEW_SLUG
+      ])
+    })
+    expectOneLogged(result.logger, {
+      level: 'info',
+      fields: journeyEventFields({ journeyId: result.journeyId }),
+      message: messageNaming('Transporter removed from the notification', {
+        transporterType: COMMERCIAL
+      })
+    })
+  })
+
+  it('Should show the summary of the transporter still held at 500 when the save is refused', async () => {
+    const result = await driveHandler(postHandler, {
+      payload: { action: REMOVE_ACTION },
+      seed: savedAnswerOf(GARCIA_ID),
+      startingFrom: [
+        refusingSaves(loggedBackendRefusal(SAVE_TRANSPORTER_OPERATION))
+      ]
+    })
+
+    expect(result.response.statusCode).toBe(HTTP_STATUS_INTERNAL_SERVER_ERROR)
+    expect(result.response.context.recoverableError).toBe(true)
+    expect(result.response.context.selectedTransporter.name).toBe(GARCIA_NAME)
+    expect(result.after.commercialTransporter.id).toBe(GARCIA_ID)
+  })
+})
+
+describe('GET /transporters — the View details return', () => {
+  useStubbedJourney(SET_ID, dispatchPages)
+  forgetAddedTransportersAroundEachTest()
+
+  it('Should return to the list the trader left: the page, the chosen transporter and the trail', async () => {
+    await seedAddedTransporters(ADDED_COUNT)
+    const { view: pageTwo } = await driveHandler(getHandler, {
+      query: { page: '2' }
+    })
+    const chosen = pageTwo.context.transporterRows[0]
+
+    const result = await driveHandler(getHandler, {
+      query: { selected: chosen.id },
+      seed: {
+        transporterType: PRIVATE,
+        privateTransporter: { id: chosen.id, name: chosen.name }
+      },
+      startingFrom: [{ query: reviewChangeLinkQuery() }]
+    })
+
+    const detailsCellHtml =
+      result.view.context.transporterTableRows[0].at(-1).html
+    const [, href] = detailsCellHtml.match(/href="([^"]+)"/)
+    expect(
+      new URL(href.replaceAll('&amp;', '&')).searchParams.get('return')
+    ).toBe(
+      withTrail(
+        `${pagePath(result.journeyId, 'transporters')}?page=2&selected=${chosen.id}`,
+        [REVIEW_SLUG]
+      )
+    )
   })
 })

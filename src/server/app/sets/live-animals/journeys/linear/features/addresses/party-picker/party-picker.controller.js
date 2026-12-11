@@ -1,5 +1,4 @@
 import { pagePath, pageRoutePath } from '../../../../../../../shared/paths.js'
-import { TEMPLATES } from '../../../config.js'
 import * as state from '../../../../../../../engine/index.js'
 import {
   HTTP_STATUS_BAD_REQUEST,
@@ -7,37 +6,38 @@ import {
 } from '../../../../../../../lib/http-status.js'
 import * as kit from '../../../../../../../shared/kit.js'
 import { pageRouteOptions } from '../../../../../../../shared/kit.js'
-import { addressesPage } from '../page.js'
 import { copyFor } from '../../../../../../../shared/copy.js'
 import { copy as sharedEn } from '../../../../../../../shared/copy.en.js'
 import { copy as sharedCy } from '../../../../../../../shared/copy.cy.js'
 import * as addressBook from '../../../../../../../services/address-book/index.js'
-import { PARTIES } from '../parties.js'
 import { organisationIdOf } from '../../../../../../../../common/helpers/organisation-id.js'
 import { journeyEventFields } from '../../../../../../../../common/helpers/logging/log-fields.js'
 import { messageNaming } from '../../../../../../../../common/helpers/logging/message-naming.js'
-import { copy as en } from '../copy/copy.en.js'
-import { copy as cy } from '../copy/copy.cy.js'
-import { isSearchAction } from './request-params.js'
-import { answerFor, chosenPartyFor } from './selection.js'
-import { pickerViewModel } from './view-model/index.js'
 import { ADDRESSES_A_PAGE } from './view-model/page-size.js'
 import {
   FIRST_PAGE,
   pageAskedForLoggingInvalid,
   servedPageLoggingClamp
 } from '../../../../../../../shared/paging.js'
-import { errorSummary } from './view-model/error-summary.js'
 import { isStubMode } from '../../../../../../../../common/services/mode.js'
 import {
   issueInsAddAddressUrl,
   handshakeErrorMessage,
   takeAddedAddressBanner
 } from '../ins-handshake.js'
+import { TEMPLATES } from '../../../config.js'
+import { addressesPage } from '../page.js'
+import { PARTIES } from '../parties.js'
+import { copy as en } from './copy/copy.en.js'
+import { copy as cy } from './copy/copy.cy.js'
+import { isSearchAction } from './request-params.js'
+import { answerFor, chosenPartyFor } from './selection.js'
+import { pickerViewModel } from './view-model/index.js'
+import { errorSummary } from './view-model/error-summary.js'
 
 const view = `${TEMPLATES}/features/addresses/party-picker/party-picker`
 
-const copy = copyFor({ en, cy }).picker
+const copy = copyFor({ en, cy })
 const sharedCopy = copyFor({ en: sharedEn, cy: sharedCy })
 
 const linksToInsAddressBook = () => !isStubMode()
@@ -94,7 +94,7 @@ const render = async (
     ...kit.base(party.title, {
       backLink: kit.carryTrail(
         request,
-        pagePath(journey.journeyId, 'addresses')
+        pagePath(journey.journeyId, addressesPage.slug)
       ),
       journey,
       recoverableError,
@@ -126,7 +126,10 @@ const render = async (
 
 const issueAddAddressLink = (request, h, journey, party) =>
   linksToInsAddressBook() &&
-  issueInsAddAddressUrl(request, h, journey.journeyId, party)
+  issueInsAddAddressUrl(request, h, {
+    notificationId: journey.journeyId,
+    party
+  })
 
 const get = (party) => async (request, h) => {
   const { journey, answers } = await state.get(request, h)
@@ -147,7 +150,10 @@ const get = (party) => async (request, h) => {
 }
 
 const savedTarget = (request) =>
-  kit.carryTrail(request, pagePath(request.params.journeyId, 'addresses'))
+  kit.carryTrail(
+    request,
+    pagePath(request.params.journeyId, addressesPage.slug)
+  )
 
 const commitSelection = async (request, h, party, chosen, form) => {
   const { failure } = await kit.recoverableSave(

@@ -1,3 +1,5 @@
+import { copy as journeyCy } from '../../journey-copy/copy/copy.cy.js'
+import { copy as journeyEn } from '../../journey-copy/copy/copy.en.js'
 import { SET_ID } from '../../../../../set.js'
 import { describe, expect, it } from 'vitest'
 
@@ -14,8 +16,6 @@ import { dispatchPages } from '../../index.js'
 import * as importReason from '../controller.js'
 import { copy } from './copy.en.js'
 import { copy as copyCy } from './copy.cy.js'
-import { copy as sharedEn } from '../../../../../../../shared/copy.en.js'
-import { copy as sharedCy } from '../../../../../../../shared/copy.cy.js'
 
 const SELECT_ONE = 'Select one'
 const SELECT_ONE_CY = 'Dewiswch un'
@@ -77,8 +77,8 @@ describe('import-reason copy module', () => {
   })
 
   it('Should hint the exit date with the shared date example alone', () => {
-    expect(copy.date.hint).toBe(sharedEn.dateExample)
-    expect(copyCy.date.hint).toBe(sharedCy.dateExample)
+    expect(copy.date.hint).toBe(journeyEn.dateExample)
+    expect(copyCy.date.hint).toBe(journeyCy.dateExample)
   })
 
   it('Should ask for a destination country and a port of exit', () => {

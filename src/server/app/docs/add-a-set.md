@@ -16,11 +16,13 @@ the kebab-case id you choose in step 1.
 
 ## Read these first
 
-`live-animals` is the worked example. Read it in this order:
+`live-animals` is the worked example; `germinal-products` is a second set. Read the files in this order:
 
 - [`../routes-live-animals.js`](../routes-live-animals.js) — the gateway body
   step 4 reproduces for your set. [`../routes.js`](../routes.js) is only the
   export barrel.
+- [`../routes-germinal-products.js`](../routes-germinal-products.js) — the
+  second set's gateway.
 - [`../../router.js`](../../router.js) — where gateways are mounted and where
   the server-wide routes live.
 - [`../sets/live-animals/set.js`](../sets/live-animals/set.js) — the set's
@@ -141,12 +143,13 @@ Two consequences follow:
   perfectly happily at `/<set-id>/auth/sign-out` and nothing fails until a user
   tries to sign out.
 
-The resulting mount table with two sets in the tree:
+The resulting mount table with the two shipped sets and a third in the tree:
 
-| Set            | Dashboard       | Create                        | Hub                                       | Page                                             |
-| -------------- | --------------- | ----------------------------- | ----------------------------------------- | ------------------------------------------------ |
-| `live-animals` | `/live-animals` | `/live-animals/notifications` | `/live-animals/notifications/{journeyId}` | `/live-animals/notifications/{journeyId}/{slug}` |
-| `<set-id>`     | `/<set-id>`     | `/<set-id>/notifications`     | `/<set-id>/notifications/{journeyId}`     | `/<set-id>/notifications/{journeyId}/{slug}`     |
+| Set                 | Dashboard            | Create                             | Hub                                            | Page                                                  |
+| ------------------- | -------------------- | ---------------------------------- | ---------------------------------------------- | ----------------------------------------------------- |
+| `live-animals`      | `/live-animals`      | `/live-animals/notifications`      | `/live-animals/notifications/{journeyId}`      | `/live-animals/notifications/{journeyId}/{slug}`      |
+| `germinal-products` | `/germinal-products` | `/germinal-products/notifications` | `/germinal-products/notifications/{journeyId}` | `/germinal-products/notifications/{journeyId}/{slug}` |
+| `<set-id>`          | `/<set-id>`          | `/<set-id>/notifications`          | `/<set-id>/notifications/{journeyId}`          | `/<set-id>/notifications/{journeyId}/{slug}`          |
 
 ## Route builders against link builders
 
@@ -164,7 +167,7 @@ the prefix. Both now fail on the first request.
 
 Anything that reads `request.path` sees the prefix too. Derive such a prefix
 from a function, not a module-load constant — see
-`sets/live-animals/journeys/linear/flow/entry-guard.js`.
+`flow/entry-guard.js`.
 
 ## 1. Choose the set id
 
@@ -187,8 +190,11 @@ name the set without importing the whole composition root.
 ## 3. Build the set's own layers
 
 Create `sets/<set-id>/` with its obligations manifest, its journey config, its
-flow modules and its features, following the `live-animals` tree. Its cookie
-names must be its own — all seven of them. The prefix is the camelCase form of
+flow modules and its features, following the `live-animals` tree. Each page the
+set shows lives in the set's own feature folder, complete, even when another set
+already has the same page: copy that set's page in rather than moving it to
+`shared/`, which holds set-neutral helpers only. Its cookie
+names must be its own — all five of them. The prefix is the camelCase form of
 the kebab-case `<set-id>` from step 1, so `live-animals` gives
 `liveAnimalsKnownJourneys`. The shipped values are in
 [`../sets/live-animals/journeys/linear/config.js`](../sets/live-animals/journeys/linear/config.js):
@@ -208,10 +214,27 @@ Two sets sharing a cookie name would share the draft list behind it.
 ## 4. Write the gateway
 
 Create `routes-<set-id>.js` following
-[`../routes-live-animals.js`](../routes-live-animals.js) exactly: register the
-mount, open the set context, install the sandboxed `onPreAuth`, configure every
-seam this set uses with `SET_ID` first, register the journey cookies, install
-the sandboxed entry guard, and wrap every route.
+[`../routes-live-animals.js`](../routes-live-animals.js): pass the set's parts to
+[`buildSetPlugin()`](../set-plugin.js), which registers the mount, opens the set
+context, installs the sandboxed `onPreAuth`, configures every seam with `SET_ID`
+first, registers the journey cookies, installs the sandboxed entry guard and
+wraps every route. A seam only this set uses goes in `configureSet`.
+
+Pass `configureJourneyFlow()`:
+
+- the set's entry page, as `entryPage`
+- the set's notification action slugs (amend, cancel amend, copy, delete), as
+  `actionSlugs`, from the set's own `notification-actions/notification-action-slugs.js`
+- the slug of the set's review page, as `reviewSlug`, from the set's own
+  `check-answers/page.js`
+- the platform's row status rule from `flow/section-status.js`
+- the entry guard target and Import Notification Service address from
+  `flow/entry-guard.js`
+- a strip label, only when the status strip should name the set's category
+  beside the reference
+
+The set's own files import its review slug from its `check-answers/page.js`,
+never from the framework.
 
 Then re-export it from [`../routes.js`](../routes.js), which is only a barrel.
 
@@ -286,8 +309,11 @@ Three config files name each set's directories literally, so a new set has to be
 added to each by hand:
 
 - `playwright.config.js` — a per-set project whose `testDir` is that set's
-  features directory (today
-  `./src/server/app/sets/live-animals/journeys/linear/features`). Skip it and
+  features directory
+  (`./src/server/app/sets/live-animals/journeys/linear/features` for the
+  `features` project and
+  `./src/server/app/sets/germinal-products/journeys/linear/features` for the
+  `germinal-products-features` project). Skip it and
   Playwright never discovers your set's `.fit.spec.js` files, so the suite goes
   green having run none of them.
 - `vitest.config.js` — a per-set `exclude` entry for that set's
@@ -304,9 +330,18 @@ A new set does not move existing URLs, but adding the FIRST prefix to a set did
 repository builds journey URLs from `page-objects/shared/sets.ts`. Add your set's
 base there and use it; do not spell the prefix out in a spec.
 
-The frontend's own FIT specs build URLs from `BASE` in
-`fit/live-animals-journey.js`, which re-exports `SET_BASE`. Give your set the
-same single seam rather than literals in specs.
+The frontend's own FIT specs build URLs from `BASE` in each set's journey
+helper, `sets/<set>/fit/journey.js`, which re-exports that set's `SET_BASE`. Give your set the same single seam rather than
+literals in specs.
+
+Each set's journey helper drives only its own pages, with its own copy and
+answers, and imports nothing from another set's helper. A step that drives one
+page, such as the file upload, the address picker or the task list, is in each
+set's helper, even when two sets' steps match. Steps that drive the framework
+every page runs on (save controls, type-ahead, the date picker, error summary,
+the accessibility check) live in the repository's `fit/page-steps.js` and
+`fit/accessibility.js`, and each journey helper re-exports them. A set's own
+whole-journey specs sit beside its helper in `sets/<set>/fit/`.
 
 Cross-repo changes share one branch name across every affected repository, and
 the frontend and tests changes land together — a split landing breaks the E2E

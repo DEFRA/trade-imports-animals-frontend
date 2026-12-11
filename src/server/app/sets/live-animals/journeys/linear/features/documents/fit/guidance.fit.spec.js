@@ -3,7 +3,7 @@ import {
   expectNoSeriousOrCriticalViolations,
   openDocuments,
   signIn
-} from '../../../../../../../../../../fit/live-animals-journey.js'
+} from '../../../../../fit/journey.js'
 import { copy } from '../copy/copy.en.js'
 import { allowedFileTypesHint, MAX_FILE_SIZE_LABEL } from '../upload-config.js'
 
@@ -24,18 +24,17 @@ test.describe('document upload guidance', () => {
   })
 
   test('tells the trader what to attach, above the form', async ({ page }) => {
-    await expect(page.getByText(guidance.intro)).toBeVisible()
+    const intro =
+      'You must attach a health certificate if this consignment requires one. If you do not have it now, you can add it later. All documents should be uploaded before the consignment arrives at the UK port. Documents must be in English and you must upload all pages.'
+    await expect(page.getByText(intro)).toBeVisible()
     await expect(page.getByText(guidance.otherDocumentsLead)).toBeVisible()
     for (const document of guidance.otherDocuments) {
       await expect(page.getByText(document, { exact: true })).toBeVisible()
     }
-    // The guidance introduces the form, so it must sit outside it.
-    await expect(page.locator('form').getByText(guidance.intro)).toHaveCount(0)
-    // ...and before it: the trader reads what to attach without scrolling past
-    // the upload panel.
+    await expect(page.locator('form').getByText(intro)).toHaveCount(0)
     await expect(
       page
-        .locator('p.govuk-body', { hasText: guidance.intro })
+        .locator('p.govuk-body', { hasText: intro })
         .locator('xpath=following::form[@data-max-file-size]')
     ).toHaveCount(1)
   })
@@ -43,8 +42,6 @@ test.describe('document upload guidance', () => {
   test('keeps the additional-documents table behind a closed expander', async ({
     page
   }) => {
-    // A closed <details> maps to a group with no accessible name, so match on
-    // the summary text it discloses.
     await expect(
       page.getByRole('group').filter({ hasText: additional.summary })
     ).toBeVisible()

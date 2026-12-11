@@ -6,12 +6,13 @@ import { copy as cy } from './copy/copy.cy.js'
 
 const copy = copyFor({ en, cy })
 
-const certificateItems = (answers, evaluation) => {
-  const itahcUploaded = state
+const itahcUploaded = (answers, evaluation) =>
+  state
     .collectionView(answers, ['documents'], evaluation)
     .some(({ entry }) => entry.accompanyingDocumentType === 'ITAHC')
-  return itahcUploaded ? [] : [copy.outstanding.documents]
-}
+
+const certificateItems = (answers, evaluation) =>
+  itahcUploaded(answers, evaluation) ? [] : [copy.outstanding.documents]
 
 const identifierItems = (answers, evaluation) =>
   anyLineIsShortOfIdentifiedAnimals(answers, evaluation)

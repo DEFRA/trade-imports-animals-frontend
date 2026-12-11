@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
 /**
- * Playwright config for the live-animals feature coverage and journey smoke.
+ * Playwright config for the feature coverage of every set and the journey smoke.
  * Fully self-contained - STUB_MODE=true is set for the webServer below, which
  * serves stub data and skips the Defra ID OIDC exchange, so no other service
  * needs to be running.
@@ -9,8 +9,6 @@ import { defineConfig, devices } from '@playwright/test'
 const port = Number(process.env.PORT ?? 3000)
 
 export default defineConfig({
-  testDir: './fit',
-  testMatch: '**/*.spec.js',
   // Journeys are independent (each owns its own quote id) and the JSON store is
   // synchronous, so they can run in parallel even though each is slow.
   fullyParallel: true,
@@ -25,6 +23,7 @@ export default defineConfig({
   projects: [
     {
       name: 'journeys',
+      testDir: './src/server/app/sets/live-animals/fit',
       testMatch: '**/journey-smoke.fit.spec.js',
       use: {
         ...devices['Desktop Chrome'],
@@ -45,6 +44,18 @@ export default defineConfig({
     {
       name: 'features',
       testDir: './src/server/app/sets/live-animals/journeys/linear/features',
+      testMatch: '**/*.fit.spec.js',
+      use: {
+        ...devices['Desktop Chrome'],
+        baseURL: `http://localhost:${port}`,
+        video: 'off',
+        trace: 'retain-on-failure'
+      }
+    },
+    {
+      name: 'germinal-products-features',
+      testDir:
+        './src/server/app/sets/germinal-products/journeys/linear/features',
       testMatch: '**/*.fit.spec.js',
       use: {
         ...devices['Desktop Chrome'],

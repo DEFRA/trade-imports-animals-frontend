@@ -9,6 +9,26 @@ not define form schemas or messages.
 and named Joi schema factories. Each field factory accepts unknown sibling keys so
 a controller can compose only the rules it owns.
 
+A required text rule with a length cap (`requiredMaxText`) and a required
+whole-number rule (`requiredIntegerInRange`) are each one primitive, not
+`compose` of a required rule and an optional one. `maxText` and `integerInRange`
+allow the empty string, and composing schemas merges that allowance onto the
+required rule, so a blank value would pass. `requiredExactDigits` is one
+primitive for the same reason.
+
+The whole-number rules take their bounds as a number or a bigint and compare
+them with the typed digits exactly.
+
+An empty allow-list rejects every value, because `Joi.valid()` with no
+arguments leaves the `only` flag unset and the rule would degrade to any
+non-empty string.
+
+`decimalInRange` is an optional decimal rule: a blank passes, and a value is
+digits with an optional decimal part, greater than 0, no sign, commas or units,
+with surrounding spaces ignored. The caller passes the upper bound, the most
+decimal places allowed and one message for each failure. The checks run in that
+order and the first to fail gives its message.
+
 `validate(schema, payload)` returns `{ value, errors }`. `errors` is `null` on
 success or a flat `{ fieldId: message }` map. Validation runs with
 `abortEarly: false`, while only the first message for each field is exposed.
@@ -101,12 +121,35 @@ rather than `compose(requiredText, dateText)` because composing merges
 `dateText`'s empty-string allowance onto the required rule — the same reason
 `requiredMaxText` and `requiredIntegerInRange` exist.
 
+Why the date code is built the way it is:
+
+- The shape check runs before date-fns parses, because date-fns reads `yyyy` as
+  one to four digits, so `27/3/26` would parse as a year in the 1900s and slip
+  under a `max` bound.
+- A parsed date is re-anchored at midnight UTC, because `parse` returns a
+  local-time `Date` and the calendar day it names is what matters.
+- The wire date is built from the parts and never through a `Date`:
+  `new Date(year, month - 1, day).toISOString()` reads the container's zone, so
+  a 21 July arrival comes out as the day before in a `Europe/London` container
+  during BST. It is right on a UTC laptop and wrong only in production.
+- An all-blank optional date passes validation as empty parts, and padding them
+  gives `0000-00-00`, a date the API rejects, so incomplete parts give no wire
+  date.
+- A calendar date is read off its UTC components, because the value already is
+  the day. A moment is converted to the service time zone, because the day it
+  fell on depends on the zone.
+
 `dateTextInRange` layers inclusive `Date` bounds on top of the `dateText`
 calendar check. The caller supplies the bounds, so the policy and the
 current-date read stay in the journey feature, out of `lib/validate`. A picker
 bound is not enough on its own. The MoJ date picker is a free-text input, so the
 server rule enforces the window and the `data-min-date`/`data-max-date`
 attributes only hint the calendar to the user.
+
+The date rules tell a value not in the day/month/four-digit-year shape from one
+in that shape that is not a real date. `dateTextInRange` words the first
+differently when given a `formatMessage`, and otherwise both read as its
+`invalidMessage`. The required forms show their invalid message for both.
 
 The two sides take the bounds in different forms, and mixing them fails
 quietly. `dateTextInRange` compares raw timestamps, so `min`/`max` must be

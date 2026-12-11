@@ -19,11 +19,11 @@
   {% endif %}
 
   <h2 class="govuk-heading-m">{{ copy.transporting.heading }}</h2>
-  <p class="govuk-body">{{ copy.transporting.direct }}</p>
-  <p class="govuk-body">{{ copy.transporting.inspection }}</p>
-  <p class="govuk-body">{{ copy.transporting.stay }}</p>
+  {% for paragraph in copy.transporting.paragraphs %}
+    <p class="govuk-body">{{ paragraph }}</p>
+  {% endfor %}
   <ul class="govuk-list govuk-list--bullet">
-    {% for item in copy.transporting.stayItems %}
+    {% for item in copy.transporting.bullets %}
       <li>{{ item }}</li>
     {% endfor %}
   </ul>

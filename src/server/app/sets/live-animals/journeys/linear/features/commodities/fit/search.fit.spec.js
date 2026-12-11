@@ -6,7 +6,6 @@ import {
   FELIS_CATUS_ROW,
   GALLUS_GALLUS_ROW,
   answerOriginEntry,
-  commoditySearchBox,
   saveAndContinue,
   saveAndReturnToHub,
   errorSummaryLinks,
@@ -20,15 +19,16 @@ import {
   pressClearAll,
   pressSpeciesRemove,
   saveAndExpectLanding,
-  searchCommodities,
   selectSpecies,
   selectedSummary,
   signIn,
   startNotificationAtOrigin,
   backLink,
   tickSpecies,
-  typeAndTickSpecies
-} from '../../../../../../../../../../fit/live-animals-journey.js'
+  typeAndTickSpecies,
+  commoditySearchBox,
+  searchCommodities
+} from '../../../../../fit/journey.js'
 import { copy } from '../copy/copy.en.js'
 import { CATTLE_HEADING, labelFor } from '../search/test-support.js'
 import {

@@ -1,45 +1,40 @@
+import { REVIEW_SLUG } from '../../../check-answers/page.js'
+import { journeyCopy } from '../../../journey-copy/journey-copy.js'
 import { hubPath, pagePath } from '../../../../../../../../shared/paths.js'
 import {
   AMEND,
   DRAFT,
   SUBMITTED
 } from '../../../../../../../../engine/index.js'
-import {
-  CYA_SLUG,
-  TRAIL_START,
-  withTrail
-} from '../../../../../../../../shared/kit.js'
+import { TRAIL_START, withTrail } from '../../../../../../../../shared/kit.js'
 import { copyFor } from '../../../../../../../../shared/copy.js'
-import { notificationActionSlugs } from '../../../../flow/notification-action-slugs.js'
+import { notificationActionSlugs } from '../../../notification-actions/notification-action-slugs.js'
 import { copy as en } from '../../copy/copy.en.js'
 import { copy as cy } from '../../copy/copy.cy.js'
-import { copy as sharedEn } from '../../../../../../../../shared/copy.en.js'
-import { copy as sharedCy } from '../../../../../../../../shared/copy.cy.js'
-
-const copy = copyFor({ en, cy })
-const sharedCopy = copyFor({ en: sharedEn, cy: sharedCy })
 
 export const rowActions = (journey) => {
+  const labels = journeyCopy.notificationActions
+  const rowLabels = copyFor({ en, cy }).actions
   const copyAction = {
-    text: sharedCopy.notificationActions.copy.text,
+    text: labels.copy.text,
     postAction: pagePath(journey.journeyId, notificationActionSlugs.copy),
     concurrencyToken: journey.concurrencyToken,
     copyOrigin: 'dashboard'
   }
   const deleteAction = {
-    text: sharedCopy.notificationActions.delete.text,
+    text: labels.delete.text,
     href: pagePath(journey.journeyId, notificationActionSlugs.delete)
   }
   if (journey.status === SUBMITTED) {
     return [
       {
-        text: copy.actions.view,
-        href: withTrail(pagePath(journey.journeyId, CYA_SLUG), [
+        text: rowLabels.view,
+        href: withTrail(pagePath(journey.journeyId, REVIEW_SLUG), [
           TRAIL_START.dashboard
         ])
       },
       {
-        text: copy.actions.amend,
+        text: rowLabels.amend,
         href: pagePath(journey.journeyId, notificationActionSlugs.amend)
       },
       copyAction,
@@ -49,7 +44,7 @@ export const rowActions = (journey) => {
   if (journey.status === DRAFT) {
     return [
       {
-        text: copy.actions.resume,
+        text: rowLabels.resume,
         href: hubPath(journey.journeyId)
       },
       copyAction,
@@ -59,12 +54,12 @@ export const rowActions = (journey) => {
   if (journey.status === AMEND) {
     return [
       {
-        text: copy.actions.resume,
+        text: rowLabels.resume,
         href: hubPath(journey.journeyId)
       },
       copyAction,
       {
-        text: copy.actions.cancelAmend,
+        text: rowLabels.cancelAmend,
         href: pagePath(journey.journeyId, notificationActionSlugs.cancelAmend)
       },
       deleteAction

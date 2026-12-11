@@ -1,8 +1,8 @@
+import { REVIEW_SLUG } from '../check-answers/page.js'
 import { SET_ID } from '../../../../set.js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { dashboardPath, pagePath } from '../../../../../../shared/paths.js'
-import { CYA_SLUG } from '../../../../../../shared/kit.js'
 import {
   AMEND,
   configureRecords,
@@ -21,8 +21,9 @@ import {
 } from '../../../../../../engine/test-support.js'
 import { records as recordsStub } from '../../../../../../services/persistence/records/stub/index.js'
 import { records as realRecords } from '../../../../../../services/persistence/records/real/index.js'
+
 import { dispatchPages } from '../index.js'
-import { routes } from './controller.js'
+import { AMEND_REFUSAL, routes } from './controller.js'
 
 const get = routes.find((route) => route.method === 'GET').handler
 const post = routes.find((route) => route.method === 'POST').handler
@@ -52,9 +53,9 @@ describe('amend routes', () => {
     expect(response.context).toMatchObject({
       pageTitle: 'Amend notification',
       heading: 'Amend notification',
-      backLink: pagePath(journeyId, CYA_SLUG),
+      backLink: pagePath(journeyId, REVIEW_SLUG),
       confirmAction: pagePath(journeyId, 'amend'),
-      goBackHref: pagePath(journeyId, CYA_SLUG)
+      goBackHref: pagePath(journeyId, REVIEW_SLUG)
     })
     expect(response.context.copy.question).toBe(
       'Are you sure you want to change this notification?'
@@ -68,12 +69,12 @@ describe('amend routes', () => {
     const response = await post(journeyRequest(journeyId), stubH())
 
     expect(response).toEqual({
-      redirect: `${pagePath(journeyId, CYA_SLUG)}?from=dashboard`
+      redirect: `${pagePath(journeyId, REVIEW_SLUG)}?from=dashboard`
     })
     expect((await records.load({ journeyId })).status).toBe(AMEND)
   })
 
-  it('Should log the amendment started exactly once, with the journey id and the organisation id', async () => {
+  it('Should log the amendment started exactly once, with the journey id as event.reference and the set and organisation ids in the message', async () => {
     const journeyId = await submittedJourney()
     const request = journeyRequest(journeyId)
 
@@ -82,7 +83,7 @@ describe('amend routes', () => {
     expectOneLogged(request.logger, {
       level: 'info',
       fields: { event: { reference: journeyId } },
-      message: `Amendment started for organisationId ${authenticatedCredentials.organisationId}`
+      message: `Amendment started for setId ${SET_ID}, organisationId ${authenticatedCredentials.organisationId}`
     })
   })
 
@@ -137,6 +138,23 @@ describe('amend routes', () => {
       redirect: dashboardPath()
     })
     expect((await records.load({ journeyId })).status).toBe(AMEND)
+  })
+
+  it('Should open the notification list and log the refusal once with the journey id and reason as the event and the set in the message when the write starts no amendment', async () => {
+    const journeyId = await submittedJourney()
+    configureRecords(SET_ID, { ...recordsStub, amend: async () => undefined })
+    const request = journeyRequest(journeyId)
+
+    const response = await post(request, stubH())
+
+    expect(response).toEqual({ redirect: dashboardPath() })
+    expectOneLogged(request.logger, {
+      level: 'info',
+      fields: {
+        event: { reference: journeyId, reason: AMEND_REFUSAL.notStarted }
+      },
+      message: `Amend refused for setId ${SET_ID}`
+    })
   })
 
   const postAmendWithBackendFailure = async (status, statusText) => {

@@ -1,12 +1,13 @@
+import { journeyCopy } from '../journey-copy/journey-copy.js'
 import crypto from 'node:crypto'
 
 import { insAddAddressUrl } from '../../../../../../../common/helpers/ins-address-book-urls.js'
+import { journeyLogArguments } from '../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import {
   addedAddressBannerCookie,
   addressHandshakeTokensCookie
 } from '../../../../../../engine/persistence/session.js'
-import { sharedCopy } from '../../../../../../shared/kit.js'
-import { fulfilmentIdForParty } from './party-for-fulfilment-id.js'
+import { fulfilmentIdForParty } from './parties.js'
 
 export const JOURNEY_TYPE = 'gbn-ag'
 
@@ -67,16 +68,30 @@ export const takeAddedAddressBanner = (request, h) => {
     return null
   }
   h.unstate(addedAddressBannerCookie())
-  const { title, text } = sharedCopy.addressHandshake.addedBanner
+  const { title, text } = journeyCopy.addressHandshake.addedBanner
   return {
     titleText: title,
     text: text(added.name)
   }
 }
 
-export const issueInsAddAddressUrl = (request, h, notificationId, party) => {
+export const issueInsAddAddressUrl = (
+  request,
+  h,
+  { notificationId, party }
+) => {
   const fulfilmentId = fulfilmentIdForParty(party)
   if (!fulfilmentId) {
+    request.logger.warn(
+      ...journeyLogArguments(
+        {
+          journeyId: notificationId,
+          journeyType: JOURNEY_TYPE,
+          partyId: party.id
+        },
+        'No address book fulfilment id for party, add-address hand-off not offered'
+      )
+    )
     return undefined
   }
 

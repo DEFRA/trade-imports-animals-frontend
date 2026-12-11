@@ -1,46 +1,56 @@
+import { appliesForGateValue } from '../../../../../../../bridge/applicability.js'
 import {
-  compose,
   integerInRange,
   requiredIntegerInRange
 } from '../../../../../../../lib/validate/index.js'
 import { copyFor } from '../../../../../../../shared/copy.js'
-import { packagesApply } from '../../check-answers/view-model/applicability.js'
 import { copy as en } from '../copy/copy.en.js'
 import { copy as cy } from '../copy/copy.cy.js'
 
 const copy = copyFor({ en, cy }).consignmentDetails
 
-export const animalsField = (index) => `numberOfAnimalsQuantity-${index}`
-export const packagesField = (index) => `numberOfPackages-${index}`
+export const LARGEST_NUMBER_OF_PACKAGES = 2147483647
 
-const BACKEND_QUANTITY_MAX = 2147483647
+export const lineFieldOf = (question, index) => `${question.name}-${index}`
 
-const animalsValidatorsFor = (lines) =>
-  lines.map(({ index }) =>
-    requiredIntegerInRange(animalsField(index), {
+const animalsQuestion = {
+  name: 'numberOfAnimalsQuantity',
+  appliesTo: () => true,
+  check: (field, { stored }) => {
+    const maxNumberOfAnimals = 9223372036854775807n
+    return (stored ? integerInRange : requiredIntegerInRange)(field, {
       min: 1,
-      max: BACKEND_QUANTITY_MAX,
+      max: maxNumberOfAnimals,
       messages: {
         required: copy.errors.animalsRequired,
         invalid: copy.errors.animalsWholeNumber,
-        max: copy.errors.animalsAboveMax(BACKEND_QUANTITY_MAX)
+        max: copy.errors.animalsAboveMax(maxNumberOfAnimals)
       }
     })
-  )
+  },
+  view: { label: copy.animals.label, inputmode: 'numeric' }
+}
 
-const packagesValidatorsFor = (lines) =>
-  lines
-    .filter(({ entry }) => packagesApply(entry.commodityCode))
-    .map(({ index }) =>
-      integerInRange(packagesField(index), {
-        min: 1,
-        max: BACKEND_QUANTITY_MAX,
-        messages: {
-          invalid: copy.errors.packagesWholeNumber,
-          max: copy.errors.packagesAboveMax(BACKEND_QUANTITY_MAX)
-        }
-      })
-    )
+const packagesQuestion = {
+  name: 'numberOfPackages',
+  appliesTo: (entry) =>
+    appliesForGateValue('numberOfPackages', entry.commodityCode),
+  check: (field) =>
+    integerInRange(field, {
+      min: 1,
+      max: LARGEST_NUMBER_OF_PACKAGES,
+      messages: {
+        invalid: copy.errors.packagesWholeNumber,
+        max: copy.errors.packagesAboveMax(LARGEST_NUMBER_OF_PACKAGES)
+      }
+    }),
+  view: {
+    label: copy.packages.label,
+    hint: copy.packages.hint,
+    inputmode: 'numeric'
+  }
+}
 
-export const fieldsFor = (lines) =>
-  compose(...animalsValidatorsFor(lines), ...packagesValidatorsFor(lines))
+export const lineQuestions = [animalsQuestion, packagesQuestion]
+
+export const animalsField = (index) => lineFieldOf(animalsQuestion, index)

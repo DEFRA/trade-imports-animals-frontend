@@ -18,7 +18,7 @@ import {
   saveAndContinue,
   saveAndReturnToHub,
   signIn
-} from '../../../../../../../../../fit/live-animals-journey.js'
+} from '../../../../fit/journey.js'
 import { copy } from './copy/copy.en.js'
 import { copy as commoditiesCopy } from '../commodities/copy/copy.en.js'
 import { copy as sharedCopy } from '../../../../../../shared/copy.en.js'
@@ -86,6 +86,19 @@ const goToAddressesHub = async (page) => {
 const openPermanentAddressFromAddressesHub = async (page) => {
   await openPermanentAddressFromAddLink(page)
   await expect(page.getByRole('heading', { name: copy.title })).toBeVisible()
+}
+
+const returnFromLinkedPageAndReopenPermanentAddressWithoutCards = async (
+  page
+) => {
+  await page.goBack()
+  await saveAndContinue(page).click()
+  await expect(
+    page.getByRole('heading', { name: addressesCopy.page.title })
+  ).toBeVisible()
+
+  await openPermanentAddressFromAddressesHub(page)
+  await expect(page.getByRole('region', { name: CAT_1 })).toHaveCount(0)
 }
 
 const openPermanentAddressFromHub = async (page) => {
@@ -188,7 +201,7 @@ test.describe('permanent address', () => {
     await expectPageEndsWithPrimaryAlone(page)
     await saveAndContinue(page).click()
     await expect(
-      page.getByRole('heading', { name: addressesCopy.hub.title })
+      page.getByRole('heading', { name: addressesCopy.page.title })
     ).toBeVisible()
   })
 
@@ -200,7 +213,7 @@ test.describe('permanent address', () => {
     await page.getByRole('link', { name: 'Back', exact: true }).click()
 
     await expect(
-      page.getByRole('heading', { name: addressesCopy.hub.title })
+      page.getByRole('heading', { name: addressesCopy.page.title })
     ).toBeVisible()
   })
 
@@ -229,19 +242,19 @@ test.describe('permanent address', () => {
     await saveAndContinue(page).click()
 
     await expect(
-      page.getByRole('heading', { name: addressesCopy.hub.title })
+      page.getByRole('heading', { name: addressesCopy.page.title })
     ).toBeVisible()
     const permanentAddressSection = addressesSection(
       page,
-      addressesCopy.hub.permanentAddress.title
+      addressesCopy.page.permanentAddress.title
     )
     await expect(
       permanentAddressSection.getByText(
-        addressesCopy.hub.permanentAddress.addedForAnimals(2)
+        addressesCopy.page.permanentAddress.addedForAnimals(2)
       )
     ).toBeVisible()
     await permanentAddressSection
-      .getByRole('link', { name: addressesCopy.hub.change })
+      .getByRole('link', { name: addressesCopy.page.change })
       .click()
     await expect(page.getByRole('heading', { name: copy.title })).toBeVisible()
 
@@ -313,7 +326,7 @@ test.describe('permanent address — place of destination and partial answers', 
     await saveAndContinue(page).click()
 
     await page
-      .getByRole('link', { name: addressesCopy.hub.permanentAddress.add })
+      .getByRole('link', { name: addressesCopy.page.permanentAddress.add })
       .click()
     const reopenedCard = page.getByRole('region', { name: CAT_1, exact: true })
     await expect(
@@ -330,11 +343,11 @@ test.describe('permanent address — place of destination and partial answers', 
     await saveAndContinue(page).click()
 
     await expect(
-      page.getByRole('link', { name: addressesCopy.hub.permanentAddress.add })
+      page.getByRole('link', { name: addressesCopy.page.permanentAddress.add })
     ).toBeVisible()
 
     await page
-      .getByRole('link', { name: addressesCopy.hub.permanentAddress.add })
+      .getByRole('link', { name: addressesCopy.page.permanentAddress.add })
       .click()
 
     const catCard = page.getByRole('region', { name: CAT_1, exact: true })
@@ -361,7 +374,7 @@ test.describe('permanent address — place of destination and partial answers', 
 
     const permanentAddressSection = addressesSection(
       page,
-      addressesCopy.hub.permanentAddress.title
+      addressesCopy.page.permanentAddress.title
     )
     await expect(
       permanentAddressSection.getByText('Tech Imports Ltd')
@@ -371,7 +384,7 @@ test.describe('permanent address — place of destination and partial answers', 
     ).toBeVisible()
     await expect(
       permanentAddressSection.getByRole('link', {
-        name: addressesCopy.hub.change
+        name: addressesCopy.page.change
       })
     ).toHaveCount(1)
   })
@@ -423,7 +436,7 @@ test.describe('permanent address — multiple animals of one species', () => {
 
     await openFromOverviewRow(page, hubCopy.rows.addresses.title)
     await page
-      .getByRole('link', { name: addressesCopy.hub.permanentAddress.add })
+      .getByRole('link', { name: addressesCopy.page.permanentAddress.add })
       .click()
 
     const firstCatCard = page.getByRole('region', { name: CAT_1, exact: true })
@@ -443,8 +456,8 @@ test.describe('permanent address — multiple animals of one species', () => {
     await removeAnimalRow(page, FELIS_CATUS_ROW, 2)
 
     await openFromOverviewRow(page, hubCopy.rows.addresses.title)
-    await addressesSection(page, addressesCopy.hub.permanentAddress.title)
-      .getByRole('link', { name: addressesCopy.hub.change })
+    await addressesSection(page, addressesCopy.page.permanentAddress.title)
+      .getByRole('link', { name: addressesCopy.page.change })
       .click()
 
     const reopenedCatCard = page.getByRole('region', {
@@ -474,7 +487,7 @@ test.describe('permanent address — no animal needs one', () => {
     await page.getByRole('link', { name: hubCopy.rows.addresses.title }).click()
 
     await expect(
-      page.getByRole('link', { name: addressesCopy.hub.permanentAddress.add })
+      page.getByRole('link', { name: addressesCopy.page.permanentAddress.add })
     ).toHaveCount(0)
 
     const addressesUrl = page.url()
@@ -482,7 +495,7 @@ test.describe('permanent address — no animal needs one', () => {
       addressesUrl.replace(/\/addresses(?:\?.*)?$/, '/permanent-address')
     )
     await expect(
-      page.getByRole('heading', { name: addressesCopy.hub.title })
+      page.getByRole('heading', { name: addressesCopy.page.title })
     ).toBeVisible()
   })
 })
@@ -651,14 +664,7 @@ test.describe('permanent address — no animal identified yet', () => {
       /\/notifications\/[^/]+\/consignment-details(?:\?.*)?$/
     )
 
-    await page.goBack()
-    await saveAndContinue(page).click()
-    await expect(
-      page.getByRole('heading', { name: addressesCopy.hub.title })
-    ).toBeVisible()
-
-    await openPermanentAddressFromAddressesHub(page)
-    await expect(page.getByRole('region', { name: CAT_1 })).toHaveCount(0)
+    await returnFromLinkedPageAndReopenPermanentAddressWithoutCards(page)
     await expect(noAnimalsCountedMessage).toBeVisible()
   })
 
@@ -683,14 +689,7 @@ test.describe('permanent address — no animal identified yet', () => {
       /\/notifications\/[^/]+\/commodities\/identification(?:\?.*)?$/
     )
 
-    await page.goBack()
-    await saveAndContinue(page).click()
-    await expect(
-      page.getByRole('heading', { name: addressesCopy.hub.title })
-    ).toBeVisible()
-
-    await openPermanentAddressFromAddressesHub(page)
-    await expect(page.getByRole('region', { name: CAT_1 })).toHaveCount(0)
+    await returnFromLinkedPageAndReopenPermanentAddressWithoutCards(page)
     await expect(noAnimalsIdentifiedMessage).toBeVisible()
   })
 })

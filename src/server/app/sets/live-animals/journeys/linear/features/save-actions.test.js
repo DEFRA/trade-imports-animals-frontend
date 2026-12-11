@@ -1,3 +1,4 @@
+import { REVIEW_SLUG } from './check-answers/page.js'
 import { SET_ID } from '../../../set.js'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
@@ -16,17 +17,16 @@ import { records as recordsStub } from '../../../../../services/persistence/reco
 import { session as sessionStub } from '../../../../../services/persistence/session/stub.js'
 import { seedFromFranceWithCommodityLineOfAnimals } from '../../../test-support.js'
 import { dispatchPages } from './index.js'
-import {
-  base,
-  CYA_SLUG,
-  hubExitTarget,
-  withTrail
-} from '../../../../../shared/kit.js'
+import { base, hubExitTarget, withTrail } from '../../../../../shared/kit.js'
 
 import * as importReason from './import-reason/controller.js'
 import * as consignmentDetails from './commodities/consignment-details/consignment-details.controller.js'
 import * as animalIdentification from './commodities/animal-identification/animal-identification.controller.js'
 import * as documents from './documents/controller.js'
+import {
+  removeDocumentPayload,
+  storedDocument
+} from './documents/test-support.js'
 import * as cphNumber from './cph-number/controller.js'
 import {
   BOS_TAURUS_ROW,
@@ -154,7 +154,7 @@ describe('save actions — hub exit semantics', () => {
       }
     )
     expect(response).toEqual({
-      redirect: detailsAfterImportReason(journeyId, CYA_SLUG)
+      redirect: detailsAfterImportReason(journeyId, REVIEW_SLUG)
     })
   })
 
@@ -181,7 +181,7 @@ describe('save actions — hub exit semantics', () => {
       }
     )
     expect(response).toEqual({ redirect: hubPath(journeyId) })
-    expect(after.commodityLines[0].numberOfAnimalsQuantity).toBe(2)
+    expect(after.commodityLines[0].numberOfAnimalsQuantity).toBe('2')
   })
 
   it('Should commit a depth-2 identifier unit and redirect to the hub on the exit submit for a one-animal line', async () => {
@@ -205,14 +205,15 @@ describe('save actions — hub exit semantics', () => {
     })
     expect(exit.response).toEqual({ redirect: hubPath(exit.journeyId) })
 
+    const kept = storedDocument({
+      accompanyingDocumentReference: 'GBHC1111111111'
+    })
+    const removed = storedDocument({
+      accompanyingDocumentReference: 'GBHC2222222222'
+    })
     const removal = await driveHandler(postHandlerOf(documents), {
-      payload: { action: 'remove:1' },
-      seed: {
-        documents: [
-          { accompanyingDocumentReference: 'GBHC1111111111' },
-          { accompanyingDocumentReference: 'GBHC2222222222' }
-        ]
-      }
+      payload: removeDocumentPayload(removed.uploadId),
+      seed: { documents: [kept, removed] }
     })
     expect(removal.response).toEqual({
       redirect: pagePath(removal.journeyId, 'accompanying-documents')
@@ -264,7 +265,7 @@ describe('save actions — while amending', () => {
     const fromOverview = await postAmending([])
 
     expect(fromChangeLink.response).toEqual({
-      redirect: detailsAfterImportReason(fromChangeLink.journeyId, CYA_SLUG)
+      redirect: detailsAfterImportReason(fromChangeLink.journeyId, REVIEW_SLUG)
     })
     expect(fromOverview.response).toEqual({
       redirect: detailsAfterImportReason(fromOverview.journeyId)

@@ -13,11 +13,12 @@ export const copy = {
   },
   transporting: {
     heading: 'Transporting the consignment',
-    direct:
+    paragraphs: [
       'Tell the transporter that this consignment must go directly to the place of destination on entry to Great Britain.',
-    inspection: 'The animals or consignment may need to be inspected.',
-    stay: 'If so, the animals must stay at the place of destination for either:',
-    stayItems: [
+      'The animals or consignment may need to be inspected.',
+      'If so, the animals must stay at the place of destination for either:'
+    ],
+    bullets: [
       'the time stated on the health certificate',
       '48 hours if no time is specified'
     ]

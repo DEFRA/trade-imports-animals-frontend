@@ -1,8 +1,5 @@
 import { addressBookCountryName } from '../../../../../../services/countries/index.js'
-import { PARTIES } from './parties.js'
 import { isPartyHeld } from './party-held.js'
-
-const JOURNEY_PARTY_IDS = PARTIES.map((party) => party.id)
 
 /** The stored inline party in the shape the journey renders, or nothing when it has no name. */
 export const toDisplayParty = async (party) => {
@@ -25,9 +22,9 @@ export const toDisplayParty = async (party) => {
   }
 }
 
-export const partiesFromStoredAnswers = async (answers = {}) => {
+export const partiesFromStoredAnswers = async (parties, answers = {}) => {
   const entries = await Promise.all(
-    JOURNEY_PARTY_IDS.map(async (partyId) => [
+    parties.map(async ({ id: partyId }) => [
       partyId,
       await toDisplayParty(answers[partyId])
     ])

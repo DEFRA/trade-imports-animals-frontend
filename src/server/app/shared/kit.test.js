@@ -24,6 +24,8 @@ import {
 import { SET_ID } from '../sets/live-animals/set.js'
 import { dispatchPages } from '../sets/live-animals/journeys/linear/features/index.js'
 import { buildDispatch } from '../flow/dispatch.js'
+import { configureJourneyFlow } from '../flow/journey-flow.js'
+import { registerSetMount, withSetContext } from './set-context.js'
 import { pagePath } from './paths.js'
 import {
   saveFallbackLogLine,
@@ -46,6 +48,7 @@ import {
   UNOPENED_PAGE_LOG_MESSAGE,
   requestSaveChoice,
   returnedSaveChoice,
+  journeyStrip,
   setlessBase,
   withTrail
 } from './kit.js'
@@ -532,5 +535,36 @@ describe('#nextTarget — Save and continue when a required earlier answer is mi
     )
 
     expect(request.logger.entries).toEqual([])
+  })
+})
+
+describe('#journeyStrip — the reference a set labels', () => {
+  const LABELLED_SET = 'labelled-set'
+  const STRIP_LABEL = 'Germinal products'
+  const REFERENCE = 'GBN-AG-26-ABC123'
+
+  beforeAll(() => {
+    registerSetMount(LABELLED_SET, `/${LABELLED_SET}`)
+    configureJourneyFlow(LABELLED_SET, {
+      sections: [],
+      taskRows: [],
+      stripLabel: () => STRIP_LABEL
+    })
+  })
+
+  it('Should read "<label> - <reference>" for a set that supplies a label', () => {
+    const strip = withSetContext(LABELLED_SET, () =>
+      journeyStrip({ journeyId: REFERENCE, status: DRAFT })
+    )
+
+    expect(strip.reference).toBe(`${STRIP_LABEL} - ${REFERENCE}`)
+  })
+
+  it('Should read the bare reference for a set that supplies none', () => {
+    const strip = withSetContext(SET_ID, () =>
+      journeyStrip({ journeyId: REFERENCE, status: DRAFT })
+    )
+
+    expect(strip.reference).toBe(REFERENCE)
   })
 })

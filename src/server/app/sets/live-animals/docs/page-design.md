@@ -15,7 +15,7 @@ code comments. Commodity rules are in [Set-owned services](services.md).
   task also reads "To do" while an answer its page asks for is still missing
   and no part key can carry that answer — a permanent address sits inside a
   collection, so no scope key names it: the bridge's `statusOf` stays the only
-  roll-up over a row's parts, and the set's own `rowStatus` may hold such a row
+  roll-up over a row's parts, and the platform's `rowStatus` (`flow/section-status.js`), fed by the set's row data, may hold such a row
   short of Completed until the answer is given. A section the page shows but
   asks nothing of yet, such as the permanent address section on a line with no
   animal identified, does not hold the row back. `rowStatus` stays synchronous
@@ -76,8 +76,9 @@ code comments. Commodity rules are in [Set-owned services](services.md).
   the one exception: each ends with the primary and a secondary "Cancel and
   return to dashboard", because a trader who opened one did not come from the
   hub and the design gives the add route its own way out of the journey.
-  Saving either form returns to the transporter list with the new transporter
-  chosen, and Back goes where the trader came from.
+  Saving either form returns to the transporter page, which shows the new
+  transporter under "Selected transporter" (see below), and Back goes where
+  the trader came from.
 - While a notification is being amended, every page except check your answers
   ends exactly as it does on a draft: Save and continue, then its own
   save-and-return control, then its own cancel link, wherever the draft page
@@ -742,8 +743,36 @@ code comments. Commodity rules are in [Set-owned services](services.md).
   of them. A page link is a GET carrying the search term, the page and the
   transporter the page holds as chosen, the same links the address pickers
   carry.
-- A list opened with no page asked for opens on the page holding the chosen
-  transporter. A search opens on its first page. A page asked for that is not a
+- When the page holds a transporter as chosen, GOV.UK inset text between the
+  search box and the table reads "Selected transporter: <name>". The held
+  transporter is the `selected` value the request carries, else the saved
+  answer, looked up among every listed transporter, so the inset names it on a
+  page or a search that leaves its row out. It sits inside the results the
+  browser swaps in, so a page move or search brings the server's inset with
+  the rows. With nothing held as chosen the inset is absent.
+- A notification that holds a transporter opens the transporter page on that
+  transporter alone, under "Selected transporter", with Change and Remove. The
+  page shows the list instead when the request carries `selected`, `search` or
+  `page`, when the stored transporter is no longer available, and when the
+  page shows a validation error or a refused save of the list. Change is the list's own link with the saved
+  transporter's id as `selected`, so it works with JavaScript off. Remove is a
+  button in the page's form that clears the transporter, logs once and
+  redirects to the list with no confirmation page and no banner; a refused
+  Remove shows the summary again at HTTP 500.
+- A saved transporter is matched to its address book record by the record's
+  id, which the answer holds, never by name. Two records the organisation
+  added under one name are both listed. The list's rule for which records it
+  holds lives in `listed-transporters.js`; the shared service only lists the
+  shipped transporters and the ones an organisation added.
+- A row's View details return is the list's own link for the page served,
+  with the search term, the page, the chosen transporter and the trail, so
+  Back reopens the list the trader left.
+- When an add form's notification save succeeds and the address book save
+  succeeds but committing the new record's id is refused, the trader lands on
+  the list with the new record chosen and the "no longer available" error, and
+  the one-time banner is cleared.
+- A list opened through Change with no page asked for opens on the page
+  holding the chosen transporter. A search opens on its first page. A page asked for that is not a
   whole number of one or more is served as the first page, whatever
   transporter is chosen, and a page past the last is served as the last, each
   logged once.
@@ -794,11 +823,13 @@ code comments. Commodity rules are in [Set-owned services](services.md).
 - A private transporter's country is stored as the display name and the ISO
   code, so neither persistence nor the review needs a lookup.
 - Saving a complete record on either add form returns the trader to the
-  transporter list, where the saved transporter is the first row, already
-  chosen, under a one-time success notification banner titled "Success" and
-  reading the transporter's name — only its first letter capitalised —
-  followed by "transporter added". The banner shows on that one view only;
-  reloading the list, or coming back to it later, shows it with no banner.
+  transporter page, which shows the saved transporter under "Selected
+  transporter", under a one-time success notification banner titled "Success"
+  and reading the transporter's name — only its first letter capitalised —
+  followed by "transporter added". Change then shows the list with that
+  transporter as the first row, already chosen. The banner shows on that one
+  view only; reloading the page, or coming back to it later, shows it with no
+  banner.
 - Values entered on an add form whose save was refused are shown again in
   its fields the next time the trader opens that form, until the form is
   saved or cancelled.

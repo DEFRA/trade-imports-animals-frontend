@@ -18,20 +18,14 @@ import {
 import { addressBookRefusingAddresses } from '../../../../../../engine/address-book-test-support.js'
 import { requiredEarlierAnswers } from '../../../../test-support.js'
 import { dispatchPages } from '../index.js'
-import {
-  itSendsBackToWhereTheTraderCameFrom,
-  petConsignmentSeed
-} from '../../test-support.js'
-import {
-  CYA_SLUG,
-  TRAIL_START,
-  withTrail
-} from '../../../../../../shared/kit.js'
+import { itSendsBackToWhereTheTraderCameFrom } from '../../../../../../engine/back-link-test-support.js'
+import { petConsignmentSeed } from '../../test-support.js'
+import { TRAIL_START, withTrail } from '../../../../../../shared/kit.js'
 import { addressesPage } from './page.js'
 import { cphNumberPage } from '../cph-number/page.js'
 import { permanentAddressPage } from '../permanent-address/page.js'
 import { pagePath } from '../../../../../../shared/paths.js'
-import { notificationViewPage } from '../check-answers/page.js'
+import { notificationViewPage, REVIEW_SLUG } from '../check-answers/page.js'
 import {
   BOS_TAURUS_ROW,
   FELIS_CATUS_ROW
@@ -39,7 +33,8 @@ import {
 
 import * as addresses from './controller.js'
 import { PARTIES } from './parties.js'
-import { sameAsActionFor } from './same-as-action.js'
+import { removeActionFor, sameAsActionFor } from './page-actions.js'
+import { REMOVE_REFUSAL } from './controller.js'
 import { expectAddedAddressBannerShownOnce } from './test-support.js'
 
 const getAddresses = addresses.routes.find(
@@ -432,7 +427,10 @@ describe('GET addresses — the same-as shortcut control', () => {
 
     expect(sectionTitled(sectionsOf(result), CONSIGNOR_TITLE).sameAs).toEqual({
       label: 'Same as place of origin',
-      value: sameAsActionFor('consignor')
+      value: sameAsActionFor('consignor'),
+      buttonHtml: expect.stringContaining(
+        `name="action" value="${sameAsActionFor('consignor')}"`
+      )
     })
     expect(
       sectionTitled(sectionsOf(result), PLACE_OF_ORIGIN_TITLE).sameAs
@@ -503,7 +501,7 @@ describe('GET addresses — the trail', () => {
 
     for (const party of PARTIES) {
       expect(sectionTitled(sectionsOf(result), party.title).addLink.href).toBe(
-        `${pagePath(result.journeyId, party.slug)}?from=${CYA_SLUG}`
+        `${pagePath(result.journeyId, party.slug)}?from=${REVIEW_SLUG}`
       )
     }
   })
@@ -516,8 +514,8 @@ describe('GET addresses — the trail', () => {
     expect(
       sectionTitled(sectionsOf(result), CONSIGNOR_TITLE).chosen
     ).toMatchObject({
-      changeHref: `${pagePath(result.journeyId, CONSIGNOR_SELECT_SLUG)}?from=${CYA_SLUG}`,
-      editDetailsHref: `${pagePath(result.journeyId, 'consignors/edit')}?return=addresses&from=${CYA_SLUG}`
+      changeHref: `${pagePath(result.journeyId, CONSIGNOR_SELECT_SLUG)}?from=${REVIEW_SLUG}`,
+      editDetailsHref: `${pagePath(result.journeyId, 'consignors/edit')}?return=addresses&from=${REVIEW_SLUG}`
     })
   })
 
@@ -527,7 +525,7 @@ describe('GET addresses — the trail', () => {
     ])
 
     expect(sectionTitled(sectionsOf(result), CPH_TITLE).addLink.href).toBe(
-      withTrail(pagePath(result.journeyId, cphNumberPage.slug), [CYA_SLUG])
+      withTrail(pagePath(result.journeyId, cphNumberPage.slug), [REVIEW_SLUG])
     )
   })
 
@@ -551,7 +549,7 @@ describe('POST addresses — where Save and continue goes', () => {
     [
       'opened from a Change link',
       [{ query: reviewChangeLinkQuery() }],
-      [CYA_SLUG]
+      [REVIEW_SLUG]
     ],
     [
       'opened from the overview',
@@ -577,6 +575,18 @@ describe('POST addresses — where Save and continue goes', () => {
   )
 })
 
+const expectRefusedBackToAddressesKeepingConsignor = (result, refusal) => {
+  expect(result.response.redirect).toBe(
+    pagePath(result.journeyId, addressesPage.slug)
+  )
+  expect(result.after.consignor.name).toBe(ASTRA_NAME)
+  expectOneRefusalLogged(result.logger, {
+    journeyId: result.journeyId,
+    errorCodes: [],
+    ...refusal
+  })
+}
+
 describe('POST addresses — the same-as shortcut', () => {
   useStubbedJourney(SET_ID, dispatchPages)
 
@@ -588,7 +598,7 @@ describe('POST addresses — the same-as shortcut', () => {
     })
 
     expect(result.response.redirect).toBe(
-      `${pagePath(result.journeyId, addressesPage.slug)}?from=${CYA_SLUG}`
+      `${pagePath(result.journeyId, addressesPage.slug)}?from=${REVIEW_SLUG}`
     )
     expect(result.after.consignor).not.toHaveProperty('pickedFromId')
     expect(result.after.consignor).toMatchObject({
@@ -659,16 +669,24 @@ describe('POST addresses — the same-as shortcut', () => {
       payload: { action: sameAsActionFor('consignor') }
     })
 
-    expect(result.response.redirect).toBe(
-      pagePath(result.journeyId, addressesPage.slug)
-    )
-    expect(result.after.consignor.name).toBe(ASTRA_NAME)
-    expectOneRefusalLogged(result.logger, {
-      journeyId: result.journeyId,
-      errorCodes: [],
+    expectRefusedBackToAddressesKeepingConsignor(result, {
       reason: addresses.SAME_AS_REFUSAL.targetAlreadyHeld,
       targetPartyId: 'consignor',
       sourcePartyId: 'placeOfOrigin'
+    })
+  })
+
+  it('Should refuse a remove action on a page that offers no remove, redirect to the addresses page and log the refusal', async () => {
+    const result = await driveHandler(postAddresses, {
+      seed: {
+        consignor: { name: ASTRA_NAME, address: { countryCode: 'CH' } }
+      },
+      payload: { action: removeActionFor('consignor') }
+    })
+
+    expectRefusedBackToAddressesKeepingConsignor(result, {
+      reason: REMOVE_REFUSAL.removeNotOffered,
+      targetPartyId: 'consignor'
     })
   })
 

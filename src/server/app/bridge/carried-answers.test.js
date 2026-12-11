@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { completeNotification } from '../engine/test-support.js'
+import { completeNotification } from '../sets/live-animals/test-support.js'
 import { assembleFulfilments } from './assemble-fulfilments.js'
 import { purgeFulfilments } from './purge.js'
 import {

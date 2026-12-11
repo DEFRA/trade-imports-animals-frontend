@@ -1,3 +1,4 @@
+import { REVIEW_SLUG } from './page.js'
 import { SET_ID } from '../../../../set.js'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -20,11 +21,11 @@ import { session as sessionStub } from '../../../../../../services/persistence/s
 import {
   amendmentOpened,
   driveHandler,
-  itahcAnswers,
   journeyRequest,
   postHandlerOf,
   stubH
 } from '../../../../../../engine/test-support.js'
+import { itahcAnswers } from '../../../../test-support.js'
 import * as declaration from '../declaration/controller.js'
 import * as cancelAmend from '../cancel-amend/controller.js'
 import {
@@ -40,11 +41,7 @@ import {
   hubPath,
   pagePath
 } from '../../../../../../shared/paths.js'
-import {
-  CYA_SLUG,
-  TRAIL_START,
-  withTrail
-} from '../../../../../../shared/kit.js'
+import { TRAIL_START, withTrail } from '../../../../../../shared/kit.js'
 import { copy as documentsCopy } from '../documents/copy/copy.en.js'
 import { answerForInlineParty } from '../addresses/party-inline.js'
 import { taskRows } from '../../flow/task-rows.js'
@@ -58,6 +55,7 @@ import { nunjucksConfig } from '../../../../../../../../config/nunjucks/nunjucks
 import { documentOf } from '../../../../../../../common/test-helpers/document-of.js'
 import { copy as transportCopy } from '../transport/copy/copy.en.js'
 import { copy as documentsEn } from '../documents/copy/copy.en.js'
+import { copy as commoditiesCopy } from '../commodities/copy/copy.en.js'
 import {
   BISON_BISON_ROW,
   BOS_TAURUS_ROW,
@@ -220,7 +218,7 @@ const changeHrefsOf = (sections) => [
   ...cardChangeHrefsOf(sections),
   ...actionsOfRows(sections).map((action) => action.href)
 ]
-const FROM_REVIEW = `?from=${CYA_SLUG}`
+const FROM_REVIEW = `?from=${REVIEW_SLUG}`
 const hrefEndingWithFromReview = (path) =>
   new RegExp(`${RegExp.escape(['/', path, FROM_REVIEW].join(''))}$`)
 const actionsOfRows = (sections) =>
@@ -385,6 +383,7 @@ const fullSeed = {
   transitedCountries: ['FR', 'BE'],
   transporterType: 'Commercial',
   commercialTransporter: {
+    id: 'garcia-livestock-transport',
     name: 'García Livestock Transport SL',
     approvalNumber: 'ES-T2-45001294',
     address: {
@@ -609,7 +608,7 @@ describe(`${SUITE} — journey lifecycle editability`, () => {
       for (const href of hrefs) {
         expect(
           new URL(href, 'http://review.test').searchParams.get('from')
-        ).toBe(`${TRAIL_START.dashboard},${CYA_SLUG}`)
+        ).toBe(`${TRAIL_START.dashboard},${REVIEW_SLUG}`)
       }
     }
   )
@@ -2185,7 +2184,9 @@ describe(`${SUITE} — Continue to the declaration`, () => {
   it('Should show the declaration once the notification is complete', async () => {
     const { view } = await continueFromReview(fullSeed)
 
-    expect(view.view).toMatch(/\/declaration\/template$/)
+    expect(view.view).toBe(
+      'live-animals/journeys/linear/features/declaration/template'
+    )
   })
 
   it('Should refuse Continue while a referenced role is outstanding', async () => {
@@ -2230,7 +2231,9 @@ describe(`${SUITE} — Continue to the declaration`, () => {
       }
     )
 
-    expect(view.view).toMatch(/\/declaration\/template$/)
+    expect(view.view).toBe(
+      'live-animals/journeys/linear/features/declaration/template'
+    )
   })
 
   it('Should not name a species not listed under its code until Continue is refused', async () => {
@@ -2606,6 +2609,44 @@ describe(`${SUITE} — species still owing a count or an identifier`, () => {
     ).map(([text]) => text)
 
     expect(texts.filter((text) => text.startsWith('Enter '))).toEqual([])
+  })
+})
+
+describe(`${SUITE} — commodity lines whose count or number of packages fails its rule`, () => {
+  setupCheckAnswersEngine()
+
+  const commodityCardOf = (sections) =>
+    cardsOf(sections).find((card) => Boolean(card.speciesBlocks))
+
+  it('Should show the unfinished commodity message in the error summary, linked to the commodity card, for a line with no count', async () => {
+    const seed = { ...fullSeed, commodityLines: [BOS_TAURUS_ROW] }
+    const sections = await sectionsFor(seed)
+    const summary = await summaryFor(seed)
+
+    expect(summary.errorList).toContainEqual({
+      text: COMMODITY_DETAILS_INCOMPLETE,
+      href: `#${commodityCardOf(sections).anchor}`
+    })
+  })
+
+  it('Should list the whole-number message for a stored number of packages of 0 in the error summary, linked to the commodity card', async () => {
+    const seed = {
+      ...fullSeed,
+      commodityLines: [
+        {
+          ...BOS_TAURUS_ROW,
+          numberOfAnimalsQuantity: '3',
+          numberOfPackages: '0'
+        }
+      ]
+    }
+    const sections = await sectionsFor(seed)
+    const summary = await summaryFor(seed)
+
+    expect(summary.errorList).toContainEqual({
+      text: commoditiesCopy.consignmentDetails.errors.packagesWholeNumber,
+      href: `#${commodityCardOf(sections).anchor}`
+    })
   })
 })
 

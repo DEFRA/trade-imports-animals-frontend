@@ -1,0 +1,155 @@
+import { isValid, parseISO } from 'date-fns'
+import {
+  formatCalendarDate,
+  formatMomentAsDay
+} from '../../../../../../lib/validate/index.js'
+import { previousAndNextLinks } from '../../../../../../shared/paging.js'
+
+export const DEFAULT_NOTIFICATION_SORT = 'arrivalDate,desc'
+
+export const NOTIFICATION_SORT_OPTIONS = [
+  { value: 'arrivalDate,desc', copyKey: 'arrivalNewest' },
+  { value: 'arrivalDate,asc', copyKey: 'arrivalOldest' },
+  { value: 'createdAt,desc', copyKey: 'createdNewest' },
+  { value: 'createdAt,asc', copyKey: 'createdOldest' }
+]
+
+const TIME_DELIMITER = /[T ]/
+
+const ZONE_DESIGNATOR = /(?:Z|[+-]\d\d(?::?\d\d)?)$/
+
+const asUtcInstant = (value) => {
+  const [, time] = value.split(TIME_DELIMITER)
+
+  if (time === undefined) {
+    return `${value}T00:00:00Z`
+  }
+
+  return ZONE_DESIGNATOR.test(time) ? value : `${value}Z`
+}
+
+const displayDate = (value, formatter) => {
+  if (!value) {
+    return ''
+  }
+
+  const date = typeof value === 'string' ? parseISO(asUtcInstant(value)) : value
+  return isValid(date) ? formatter(date) : ''
+}
+
+/**
+ * A day the user chose — an arrival date. Rendered from its own UTC
+ * components, because the value already is the day.
+ * @param {string|Date} value
+ */
+export const formatDisplayCalendarDate = (value) =>
+  displayDate(value, formatCalendarDate)
+
+/**
+ * A moment that happened — created, submitted. Rendered as the day it
+ * happened in the service's zone, not the container's ambient `TZ`.
+ * @param {string|Date} value
+ */
+export const formatDisplayMoment = (value) =>
+  displayDate(value, formatMomentAsDay)
+
+export const listRowCommodityLabel = (listRowCommodity) =>
+  listRowCommodity?.name ?? listRowCommodity?.commodityCode ?? ''
+
+export const normalizePageNumber = (
+  page,
+  totalPages = Number.MAX_SAFE_INTEGER
+) => {
+  if (!Number.isInteger(page) || page < 1 || totalPages <= 0) {
+    return 1
+  }
+  return Math.min(page, totalPages)
+}
+
+export const parseNotificationSort = (sortQuery) =>
+  NOTIFICATION_SORT_OPTIONS.some((option) => option.value === sortQuery)
+    ? sortQuery
+    : DEFAULT_NOTIFICATION_SORT
+
+export const buildHomeListQueryString = ({
+  page = 1,
+  sort = DEFAULT_NOTIFICATION_SORT,
+  referenceNumber
+} = {}) => {
+  const params = new URLSearchParams()
+
+  if (page > 1) {
+    params.set('page', String(page))
+  }
+  if (sort && sort !== DEFAULT_NOTIFICATION_SORT) {
+    params.set('sort', sort)
+  }
+  if (referenceNumber) {
+    params.set('referenceNumber', referenceNumber)
+  }
+
+  const query = params.toString()
+  return query ? `?${query}` : ''
+}
+
+export const buildPaginationLinks = (
+  pagination,
+  baseUrl,
+  sort,
+  labels,
+  referenceNumber
+) => {
+  const sortOrDefault = sort ?? DEFAULT_NOTIFICATION_SORT
+  const { totalPages } = pagination
+  const page = normalizePageNumber(pagination.page, totalPages)
+  const hrefFor = (number) =>
+    `${baseUrl}${buildHomeListQueryString({
+      page: number,
+      sort: sortOrDefault,
+      referenceNumber
+    })}`
+
+  return previousAndNextLinks(
+    { page, totalPages, labels: labels ?? {} },
+    hrefFor
+  )
+}
+
+export const buildPageResultsRange = (
+  { page = 1, size, totalElements = 0 } = {},
+  itemCount = 0
+) => {
+  if (totalElements === 0 || itemCount === 0) {
+    return { start: 0, end: 0, total: totalElements }
+  }
+
+  const pageSize = size ?? itemCount
+  const start = (page - 1) * pageSize + 1
+  return {
+    start,
+    end: Math.min(start + itemCount - 1, totalElements),
+    total: totalElements
+  }
+}
+
+export const buildPageResultsRangeLabel = (
+  pagination,
+  itemCount,
+  labels = {}
+) => {
+  const range = buildPageResultsRange(pagination, itemCount)
+  if (range.total === 0) {
+    return labels.none ?? 'No Results'
+  }
+  if (range.total === 1) {
+    return labels.one ?? 'Showing 1 Results'
+  }
+  if (range.start === range.end) {
+    return labels.oneOf
+      ? labels.oneOf(range.start, range.total)
+      : `Showing ${range.start} of ${range.total} Results`
+  }
+  return labels.many
+    ? labels.many(range.start, range.end, range.total)
+    : `Showing ${range.start} to ${range.end} of ${range.total} Results`
+}

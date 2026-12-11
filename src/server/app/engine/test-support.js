@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs'
 import Crumb from '@hapi/crumb'
 import Hapi from '@hapi/hapi'
 import { afterEach, beforeAll, beforeEach, expect, vi } from 'vitest'
@@ -23,8 +22,10 @@ import {
   recordingLogger
 } from '../../common/test-helpers/ecs-log-lines.js'
 import { BACKEND_DEPENDENCY } from '../../common/helpers/backend-client/backend-dependency.js'
+import { journeyReviewSlug } from '../flow/journey-flow.js'
 import {
-  CYA_SLUG,
+  TRAIL_START,
+  withTrail,
   REFUSAL_LOG_MESSAGE,
   SAVE_FALLBACK_LOG_MESSAGE
 } from '../shared/kit.js'
@@ -186,14 +187,16 @@ export const recordingH = () => cookieRecorder()
 export const backendJourneyId = 'GBN-AG-26-ABC123'
 
 export const backendNotification = ({
+  category,
   journeyId = backendJourneyId,
   status = 'DRAFT',
   fulfilments = [],
   concurrencyToken = 0,
   submittedAt = null
-} = {}) =>
+}) =>
   JSON.stringify({
     referenceNumber: journeyId,
+    category,
     fulfilments,
     status,
     created: '2026-07-23T09:00:00Z',
@@ -252,7 +255,10 @@ export const withFlowOnlyAnswers = (answers) => ({
 
 export const trailQuery = (...entries) => ({ from: entries.join(',') })
 
-export const reviewChangeLinkQuery = () => trailQuery(CYA_SLUG)
+export const reviewChangeLinkQuery = () => trailQuery(journeyReviewSlug())
+
+export const pagePathFrom = (startPlace, journeyId, slug) =>
+  withTrail(pagePath(journeyId, slug), [TRAIL_START[startPlace]])
 
 export const trailRequestOf = (entries) =>
   journeyRequest('j-1', { query: trailQuery(...entries) })
@@ -262,6 +268,24 @@ export const trailRequestOf = (entries) =>
 export const refusingSaves = (failure) => ({
   handlerRecords: recordsRejectingSaves(failure)
 })
+
+/** A starting state for `driveHandler`: the records store accepts the first
+ * save the handler makes and refuses every later one with `failure`. */
+export const refusingSavesAfterTheFirst = (failure) => {
+  let savesMade = 0
+  return {
+    handlerRecords: {
+      ...recordsStub,
+      replaceFulfilment: async (...args) => {
+        savesMade += 1
+        if (savesMade > 1) {
+          throw failure
+        }
+        return recordsStub.replaceFulfilment(...args)
+      }
+    }
+  }
+}
 
 /** Starting states for `driveHandler`: an amendment of a submitted notification, opened from a Change link. */
 export const amendmentOpenedFromChangeLink = () => [
@@ -365,42 +389,6 @@ export const driveHandler = async (handler, options = {}) => {
     logger: request.logger
   }
 }
-
-const happyPathValues = JSON.parse(
-  readFileSync(
-    new URL(
-      '../sets/live-animals/journeys/linear/flow/fixtures/happy-path.json',
-      import.meta.url
-    )
-  )
-).values
-
-/** A complete notification, a fresh copy of the happy-path fixture. */
-export const completeNotification = () => structuredClone(happyPathValues)
-
-export const itahcAnswers = () => ({
-  documents: [
-    {
-      accompanyingDocumentType: 'ITAHC',
-      accompanyingDocumentAttachmentType: 'PDF',
-      accompanyingDocumentReference: 'GBHC1234567890',
-      accompanyingDocumentDateOfIssue: { day: '12', month: '12', year: '2025' }
-    }
-  ]
-})
-
-/** A commodity line with commodityCode and speciesLatinName, plus any further fields. */
-export const commodityLine = ({
-  commodityCode = '0102',
-  speciesLatinName = 'Bos taurus',
-  ...fields
-} = {}) => ({ commodityCode, speciesLatinName, ...fields })
-
-/** A commodity line with every required field answered. */
-export const completeCommodityLine = (overrides = {}) => ({
-  ...completeNotification().commodityLines[0],
-  ...overrides
-})
 
 /** Configures the records and session stubs, creates a journey and returns what
  * the purge tests drive it with: `seed` stores answers, `durable` reads them

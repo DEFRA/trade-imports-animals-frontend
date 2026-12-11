@@ -32,6 +32,18 @@ list; a line with no code yet is ignored rather than counted as a match
 line only on a consignment carrying more than one identified commodity line
 (`moreThanOne` over the identified-commodity allowlist).
 
+## Accompanying documents in the manifest
+
+[`obligations/sections/documents.js`](../obligations/sections/documents.js)
+declares the documents as a group the trader adds to, holding nought to fifteen
+documents. Each document carries its own type, attachment, reference and date
+of issue. The group has no `applyTo`, so it is always in scope.
+
+Each document's fields are mandatory field by field (`status: 'mandatory'`
+inside the group), not by a rule on the group. The Confluence page 6497338582
+still reads as if a notification holds at most one document. The manifest is
+the source of truth until that page is amended.
+
 ## Registration
 
 This set's gateway,

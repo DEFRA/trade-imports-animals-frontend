@@ -39,7 +39,7 @@ import {
   withinFullWidthColumn,
   withinTwoThirdsColumn,
   backLink
-} from '../../../../../../../../../../fit/live-animals-journey.js'
+} from '../../../../../fit/journey.js'
 import { animalIdentificationPage } from '../page.js'
 import { copy } from '../copy/copy.en.js'
 import { copy as hubCopy } from '../../hub/copy/copy.en.js'
@@ -153,7 +153,7 @@ const expectCompleteCard = async (page, chosen, savedRows) => {
 const columnHeader = (page, name) =>
   page.getByRole('columnheader', { name, exact: true })
 
-const selectedCommoditiesSummary = (page) =>
+const selectedCommoditiesTableOf = (page) =>
   page.getByRole('table', { name: copy.selectedCommodities.caption })
 
 const expectSummaryRow = async (summary, { code, labels, animals }) => {
@@ -1028,7 +1028,7 @@ test.describe('animal identification selected commodities summary', () => {
     await openIdentification(page, [[BOS_TAURUS_ROW, '2']])
 
     await expect(
-      selectedCommoditiesSummary(page).getByRole('columnheader')
+      selectedCommoditiesTableOf(page).getByRole('columnheader')
     ).toHaveText([
       copy.selectedCommodities.commodityCode,
       copy.selectedCommodities.species,
@@ -1045,7 +1045,7 @@ test.describe('animal identification selected commodities summary', () => {
       [BISON_BISON_ROW, '3'],
       [FELIS_CATUS_ROW, '4']
     ])
-    const summary = selectedCommoditiesSummary(page)
+    const summary = selectedCommoditiesTableOf(page)
 
     await expectSummaryRow(summary, {
       code: BOS_TAURUS_ROW.commodityCode,
@@ -1067,7 +1067,7 @@ test.describe('animal identification selected commodities summary', () => {
 
   test('changes the commodity list from a summary row', async ({ page }) => {
     await openIdentification(page, [[BOS_TAURUS_ROW, '2']])
-    await selectedCommoditiesSummary(page)
+    await selectedCommoditiesTableOf(page)
       .getByRole('link', {
         name: `${copy.identification.summary.change} ${BOS_TAURUS_ROW.commodityCode} ${labelFor(BOS_TAURUS_ROW.speciesLatinName)}`
       })
@@ -1599,7 +1599,7 @@ test.describe('animal identification on a phone', () => {
     await submitAdd(page)
 
     await expectNoHorizontalOverflow(
-      selectedCommoditiesSummary(page),
+      selectedCommoditiesTableOf(page),
       'Selected commodities summary'
     )
     await expectNoHorizontalOverflow(

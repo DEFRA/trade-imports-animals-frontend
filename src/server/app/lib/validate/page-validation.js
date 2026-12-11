@@ -17,9 +17,9 @@ export const hasErrors = (errors) => Object.keys(errors).length > 0
  * @param {Function} page.fields - `(values, context) => schema`. Rules keyed by field name.
  * @param {Function} [page.checks] - `(values, context) => errors | { errors, refusal }`. What no schema states — a live-catalogue lookup, a cap on a list. Returns either a plain errors object, or `{ errors, refusal }` where `refusal` is the named reason (and any ids) the page logs and `onSubmit`/`onStored` pass through on their result. A field the schema already failed keeps the schema's message.
  * @param {Function} [page.normalise] - `(values) => values`. The values as the rules read them, where that differs from the values the page renders back.
- * @param {Function} page.fromPayload - `(payload) => values`. Reading a submitted form.
+ * @param {Function} page.fromPayload - `(payload, context) => values`. Reading a submitted form, given the `onSubmit` context.
  * @param {Function} page.fromAnswers - `(answers) => values`. Reading what is stored.
- * @param {Function} [page.toAnswers] - `(values) => answers`. What a valid form commits. Defaults to the values themselves.
+ * @param {Function} [page.toAnswers] - `(values, context) => answers`. What a valid form commits, given the `onSubmit` context. Defaults to the values themselves.
  * @param {Function} [page.blanks] - `(field) => [fieldName, ...]`. Fields to blank when the given field's stored value is rejected — itself by default. Applied only on the stored reading; onSubmit never blanks so a trader keeps seeing what they typed.
  */
 export const pageValidation = ({
@@ -46,17 +46,21 @@ export const pageValidation = ({
     fromAnswers,
 
     onSubmit: async (payload, context = {}) => {
-      const values = fromPayload(payload)
+      const values = fromPayload(payload, context)
       return {
         values,
-        answers: toAnswers(values),
+        answers: toAnswers(values, context),
         ...(await outcomeIn(values, { ...context, stored: false }))
       }
     },
 
     onStored: async (answers, context = {}) => {
       const values = fromAnswers(answers)
-      const outcome = await outcomeIn(values, { ...context, stored: true })
+      const outcome = await outcomeIn(values, {
+        ...context,
+        answers,
+        stored: true
+      })
       for (const field of Object.keys(outcome.errors)) {
         for (const blanked of blanks(field)) {
           values[blanked] = ''

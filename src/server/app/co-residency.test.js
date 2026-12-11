@@ -29,6 +29,10 @@ import {
   SET_BASE as LIVE_ANIMALS_BASE,
   SET_ID as LIVE_ANIMALS
 } from './sets/live-animals/set.js'
+import {
+  SET_BASE as GERMINAL_PRODUCTS_BASE,
+  SET_ID as GERMINAL_PRODUCTS
+} from './sets/germinal-products/set.js'
 import { SESSION_COOKIE_NAMES as LIVE_ANIMALS_COOKIES } from './sets/live-animals/journeys/linear/config.js'
 import {
   FEATURE_NAME as SECOND_SET_FEATURE,
@@ -128,7 +132,12 @@ afterAll(async () => {
 describe('co-residency — two sets mounted in one process', () => {
   it('Should mount every registered set under its own prefix', () => {
     expect(mountedSetIds()).toEqual(
-      expect.arrayContaining([LIVE_ANIMALS, SECOND_SET, FOREIGN_REALM])
+      expect.arrayContaining([
+        LIVE_ANIMALS,
+        GERMINAL_PRODUCTS,
+        SECOND_SET,
+        FOREIGN_REALM
+      ])
     )
   })
 
@@ -138,6 +147,7 @@ describe('co-residency — two sets mounted in one process', () => {
       .filter(
         (route) =>
           !route.path.startsWith(LIVE_ANIMALS_BASE) &&
+          !route.path.startsWith(GERMINAL_PRODUCTS_BASE) &&
           !route.path.startsWith(SECOND_SET_BASE) &&
           !route.path.startsWith(FOREIGN_REALM_BASE)
       )
@@ -491,5 +501,12 @@ describe('co-residency — the real composition root', () => {
 
     expect(paths).toContain(LIVE_ANIMALS_BASE)
     expect(paths).toContain(`${LIVE_ANIMALS_BASE}/notifications`)
+  })
+
+  it('Should mount the germinal products set under its prefix in the real server', () => {
+    const paths = realServer.table().map((route) => route.path)
+
+    expect(paths).toContain(GERMINAL_PRODUCTS_BASE)
+    expect(paths).toContain(`${GERMINAL_PRODUCTS_BASE}/notifications`)
   })
 })

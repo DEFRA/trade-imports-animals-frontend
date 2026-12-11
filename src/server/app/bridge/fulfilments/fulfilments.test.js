@@ -73,7 +73,7 @@ describe('#fulfilments — round-trip A -> B -> A recovers the original', () => 
     expect(projectAnswers(assembleFulfilments(answers))).toEqual(answers)
   })
 
-  it('Should recover a multi-line, multi-unit collection on round-trip (counts as numbers)', () => {
+  it('Should recover a multi-line, multi-unit collection on round-trip (counts as typed)', () => {
     const answers = {
       commodityLines: [
         {
@@ -96,10 +96,18 @@ describe('#fulfilments — round-trip A -> B -> A recovers the original', () => 
     const recovered = projectAnswers(assembleFulfilments(answers))
     expect(recovered).toEqual({
       commodityLines: [
-        { ...answers.commodityLines[0], numberOfAnimalsQuantity: 25 },
-        { ...answers.commodityLines[1], numberOfAnimalsQuantity: 2 }
+        { ...answers.commodityLines[0], numberOfAnimalsQuantity: '25' },
+        { ...answers.commodityLines[1], numberOfAnimalsQuantity: '2' }
       ]
     })
+  })
+
+  it('Should recover the largest number of animals as the digits entered', () => {
+    const answers = {
+      commodityLines: [{ numberOfAnimalsQuantity: '9223372036854775807' }]
+    }
+
+    expect(projectAnswers(assembleFulfilments(answers))).toEqual(answers)
   })
 
   it('Should round-trip 4- and 8-digit commodity codes exactly', () => {
@@ -133,13 +141,13 @@ describe('#fulfilments — storage shape translation', () => {
     }
     const fulfilments = assembleFulfilments(answers)
     expect(fulfilments[numberOfAnimals.id]).toEqual({
-      line0: 10,
-      line1: 20
+      line0: '10',
+      line1: '20'
     })
     expect(projectAnswers(fulfilments)).toEqual({
       commodityLines: [
-        { numberOfAnimalsQuantity: 10 },
-        { numberOfAnimalsQuantity: 20 }
+        { numberOfAnimalsQuantity: '10' },
+        { numberOfAnimalsQuantity: '20' }
       ]
     })
   })

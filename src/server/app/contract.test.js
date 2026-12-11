@@ -262,7 +262,7 @@ describe('controller <-> model commit contract', () => {
     expect(result.after.commodityLines[0]).toEqual({
       commodityCode: BOS_TAURUS_ROW.commodityCode,
       speciesLatinName: BOS_TAURUS,
-      numberOfAnimalsQuantity: 25,
+      numberOfAnimalsQuantity: '25',
       numberOfPackages: '5'
     })
   })
@@ -360,11 +360,11 @@ describe('controller <-> model commit contract', () => {
 
   it('Should commit each party via its select (copy) spoke, covering the landing collects', async () => {
     expect(addresses.meta.collects).toEqual([
-      'consignor',
-      'placeOfDestination',
       'placeOfOrigin',
+      'consignor',
       'consignee',
-      'importer'
+      'importer',
+      'placeOfDestination'
     ])
 
     const spokes = [
@@ -439,12 +439,14 @@ describe('transporter commit contract — the list and its add spokes', () => {
         .find((candidate) => candidate.id === transporter)
       if (expected === 'commercialTransporter') {
         expect(result.after.commercialTransporter).toEqual({
+          id: record.id,
           name: record.name,
           address: { ...record.address },
           approvalNumber: record.approvalNumber
         })
       } else {
         expect(result.after.privateTransporter).toEqual({
+          id: record.id,
           name: record.name,
           address: { ...record.address }
         })

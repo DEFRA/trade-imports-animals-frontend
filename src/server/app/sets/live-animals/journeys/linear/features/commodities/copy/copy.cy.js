@@ -1,7 +1,7 @@
 // MACHINE-DRAFT Welsh — not reviewed by a translator. Do not ship user-facing without Welsh Language Standards sign-off.
 
 import { welshResultsAvailable } from '../../../../../../../../../client/common/helpers/welsh-results-available.js'
-import { copy as sharedCopy } from '../../../../../../../shared/copy.cy.js'
+import { copy as journeyCopy } from '../../journey-copy/copy/copy.cy.js'
 import { withThousandsSeparators } from './thousands-separators.js'
 
 const ACTIONS_HIDDEN = 'Camau gweithredu'
@@ -125,7 +125,7 @@ export const copy = {
       WILD_STOCKS_GAMETE: 'Gamet stoc gwyllt'
     },
     classificationSelectText: 'Dewiswch ddosbarthiad',
-    dateHint: sharedCopy.dateExample,
+    dateHint: journeyCopy.dateExample,
     table: {
       animalColumn: 'Anifail',
       actionsHidden: ACTIONS_HIDDEN

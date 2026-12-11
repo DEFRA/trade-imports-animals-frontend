@@ -12,6 +12,12 @@ It provides CN codes and the species under them, and the allow-lists used by
 live-animals obligations and pages. This vocabulary is not a
 generic platform contract.
 
+The search call, the stub-or-reference-data choice and the stub word and code
+matching are the shared
+[`src/server/app/services/commodity-search/`](../../../services/commodity-search/client.js)
+module. This set binds them to the live reference-data path and the live stub
+groups, and the germinal-products set binds them to its own.
+
 At boot, this set's gateway
 [`src/server/app/routes-live-animals.js`](../../../routes-live-animals.js) (the
 [`routes.js`](../../../routes.js) barrel only re-exports it) passes the service to

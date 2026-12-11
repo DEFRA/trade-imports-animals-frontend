@@ -1,4 +1,4 @@
-import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
+import { copy as journeyCopy } from '../../journey-copy/copy/copy.en.js'
 
 const addAnother = 'Save and add another'
 
@@ -6,7 +6,7 @@ export const copy = {
   title: 'Upload documents',
   guidance: {
     intro:
-      'You must attach an ITAHC if this consignment requires one. If you do not have it now, you can add it later. All documents should be uploaded before the consignment arrives at the UK port. Documents must be in English and you must upload all pages.',
+      'You must attach a health certificate if this consignment requires one. If you do not have it now, you can add it later. All documents should be uploaded before the consignment arrives at the UK port. Documents must be in English and you must upload all pages.',
     otherDocumentsLead: 'Other documents you may need to attach include:',
     otherDocuments: [
       'import licences or authorisations',
@@ -46,7 +46,7 @@ export const copy = {
   },
   dateOfIssue: {
     label: 'Date of issue',
-    hint: sharedCopy.dateExample
+    hint: journeyCopy.dateExample
   },
   file: {
     label: 'Attachment',
@@ -88,7 +88,6 @@ export const copy = {
     OTHER: 'Other supporting documents'
   },
   remove: 'Remove',
-  removeHidden: (documentNumber) => `document ${documentNumber}`,
   viewFile: 'View file',
   viewFileHidden: (documentNumber) => `for document ${documentNumber}`,
   refreshStatus: 'Refresh virus scan status',
