@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 
 import { config } from '../../../config/config.js'
+import { cookieHeaderOf } from '../../common/test-helpers/cookies.js'
 import { startStubModeServer } from '../../common/test-helpers/stub-mode-server.js'
 import { statusCodes } from '../../common/constants/status-codes.js'
 import {
@@ -167,7 +168,7 @@ describe('page maturity banner on a served page', () => {
       method: 'GET',
       url: '/auth/stub-sign-in'
     })
-    cookie = signIn.headers['set-cookie'][0].split(';')[0]
+    cookie = cookieHeaderOf(signIn)
     await server.inject({
       method: 'GET',
       url: SERVED_PAGE_URL,
