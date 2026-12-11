@@ -4,7 +4,7 @@ import { speciesLabel } from '../../species-label.js'
 import {
   BISON_BISON_ROW,
   BOS_TAURUS_ROW,
-  OVIS_ARIES_ROW,
+  EQUUS_CABALLUS_ROW,
   commodityLinesFixture
 } from '../../test-support.js'
 import { buildSelectedRows } from './selected-rows.js'
@@ -16,7 +16,7 @@ describe('#buildSelectedRows', () => {
         commodityLinesFixture(
           [BOS_TAURUS_ROW],
           [BISON_BISON_ROW],
-          [OVIS_ARIES_ROW]
+          [EQUUS_CABALLUS_ROW]
         )
       )
     ).toEqual([
@@ -27,7 +27,7 @@ describe('#buildSelectedRows', () => {
       },
       {
         code: '05119985',
-        labels: [speciesLabel(OVIS_ARIES_ROW)],
+        labels: [speciesLabel(EQUUS_CABALLUS_ROW)],
         removeAction: 'remove:05119985'
       }
     ])

@@ -4,7 +4,7 @@ import { buildCommodityGroups } from './commodity-groups.js'
 import {
   BISON_BISON_ROW,
   BOS_TAURUS_ROW,
-  OVIS_ARIES_ROW,
+  EQUUS_CABALLUS_ROW,
   commodityLinesFixture
 } from '../test-support.js'
 
@@ -13,7 +13,7 @@ describe('#buildCommodityGroups', () => {
     const groups = buildCommodityGroups(
       commodityLinesFixture(
         [BOS_TAURUS_ROW],
-        [OVIS_ARIES_ROW],
+        [EQUUS_CABALLUS_ROW],
         [BISON_BISON_ROW]
       )
     )

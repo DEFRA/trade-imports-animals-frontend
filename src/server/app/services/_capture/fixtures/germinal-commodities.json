@@ -28,28 +28,8 @@
         "commonName": "Horse"
       },
       {
-        "latinName": "Oryctolagus cuniculus",
-        "commonName": "Domestic Rabbit"
-      },
-      {
         "latinName": "Felis catus",
         "commonName": "Domestic Cat"
-      },
-      {
-        "latinName": "Ovis aries",
-        "commonName": "Domestic sheep"
-      },
-      {
-        "latinName": "Capra hircus",
-        "commonName": "Goat"
-      },
-      {
-        "latinName": "Rodentia",
-        "commonName": "Rodents"
-      },
-      {
-        "latinName": "Sus scrofa domesticus",
-        "commonName": "Domestic Pig"
       },
       {
         "latinName": "Equus asinus",

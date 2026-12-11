@@ -109,12 +109,7 @@ describe('#captured reference fixtures', () => {
     ).toEqual([
       BOS_TAURUS,
       'Equus caballus',
-      'Oryctolagus cuniculus',
       'Felis catus',
-      'Ovis aries',
-      'Capra hircus',
-      'Rodentia',
-      'Sus scrofa domesticus',
       'Equus asinus',
       'Canis familiaris'
     ])

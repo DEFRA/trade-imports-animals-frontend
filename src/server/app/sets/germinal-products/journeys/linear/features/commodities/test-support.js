@@ -13,10 +13,10 @@ export const BISON_BISON_ROW = {
   speciesCommonName: 'American Bison'
 }
 
-export const OVIS_ARIES_ROW = {
+export const EQUUS_CABALLUS_ROW = {
   commodityCode: GERMINAL_OTHER_CODE,
-  speciesLatinName: 'Ovis aries',
-  speciesCommonName: 'Domestic sheep'
+  speciesLatinName: 'Equus caballus',
+  speciesCommonName: 'Horse'
 }
 
 export const commodityLinesFixture = (...rowAndQuantities) =>

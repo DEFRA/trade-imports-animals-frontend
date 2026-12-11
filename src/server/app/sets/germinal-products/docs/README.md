@@ -12,6 +12,12 @@ Its main import reason page offers its own reason and purpose codes. Its
 "What are you importing?" page has its own search and its own rule for how a
 chosen row becomes a line.
 
+In stub mode that search reads
+`src/server/app/services/_capture/fixtures/germinal-commodities.json`, copied
+from the MDM TST captures in `trade-imports-stub`'s
+`src/main/resources/responses/mdmProductSearchResponses.json` for 05111000 and
+05119985, and holding no species those captures do not.
+
 Its Commodity details page asks the quantity, number of packages and total
 gross weight of each species, the temperature once for the page, and never
 lists a commodity's species individually.

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   BISON_BISON_ROW,
   BOS_TAURUS_ROW,
-  OVIS_ARIES_ROW
+  EQUUS_CABALLUS_ROW
 } from '../../test-support.js'
 import { knownRowsByKey, lineRow, resultRows } from './rows.js'
 
@@ -21,12 +21,12 @@ describe('#resultRows', () => {
             species: [speciesOf(BOS_TAURUS_ROW), speciesOf(BISON_BISON_ROW)]
           },
           {
-            code: OVIS_ARIES_ROW.commodityCode,
-            species: [speciesOf(OVIS_ARIES_ROW)]
+            code: EQUUS_CABALLUS_ROW.commodityCode,
+            species: [speciesOf(EQUUS_CABALLUS_ROW)]
           }
         ]
       })
-    ).toEqual([BOS_TAURUS_ROW, BISON_BISON_ROW, OVIS_ARIES_ROW])
+    ).toEqual([BOS_TAURUS_ROW, BISON_BISON_ROW, EQUUS_CABALLUS_ROW])
   })
 
   it('Should give no rows before a search', () => {
@@ -40,11 +40,11 @@ describe('#knownRowsByKey', () => {
       answers: {
         commodityLines: [{ ...BOS_TAURUS_ROW, quantity: '3' }]
       },
-      flowOnlyAnswers: { commoditySearchRows: [OVIS_ARIES_ROW] }
+      flowOnlyAnswers: { commoditySearchRows: [EQUUS_CABALLUS_ROW] }
     })
 
     expect([...known.keys()]).toEqual([
-      '05119985|Ovis aries',
+      '05119985|Equus caballus',
       '05111000|Bos taurus'
     ])
     expect(known.get('05111000|Bos taurus')).toEqual(BOS_TAURUS_ROW)
@@ -57,8 +57,8 @@ describe('#knownRowsByKey', () => {
 
 describe('#lineRow', () => {
   it('Should read a stored line back as the row it was saved from', () => {
-    expect(lineRow({ ...OVIS_ARIES_ROW, quantity: '2' })).toEqual(
-      OVIS_ARIES_ROW
+    expect(lineRow({ ...EQUUS_CABALLUS_ROW, quantity: '2' })).toEqual(
+      EQUUS_CABALLUS_ROW
     )
   })
 })
