@@ -11,6 +11,7 @@ Important composition and convention checks include:
 
 - [`src/server/app/routes.test.js`](../routes.test.js)
 - [`src/server/app/contract.test.js`](../contract.test.js)
+- [`src/server/app/request-contract.test.js`](../request-contract.test.js): the create redirect under the set base, the crumb, the concurrency token, the trail parameter, the stub sign-in redirect and session cookie, and the `/auth`, `/health` and `/public` routes at the root
 - [`src/server/app/copy-convention.test.js`](../copy-convention.test.js)
 - [`src/server/app/copy-parity.test.js`](../copy-parity.test.js)
 - [`src/server/app/indexed.test.js`](../indexed.test.js)

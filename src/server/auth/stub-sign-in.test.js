@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import Cookie from '@hapi/cookie'
 import Hapi from '@hapi/hapi'
+import { cookieNamed } from '../common/test-helpers/cookies.js'
 import { stubSignInRoutes } from './stub-sign-in.js'
 
 const HTTP_STATUS_FOUND = 302
@@ -30,11 +31,7 @@ const buildServer = async () => {
   return { server, cached }
 }
 
-const sessionCookieOf = (response) => {
-  const setCookie = response.headers['set-cookie'] ?? []
-  const cookies = Array.isArray(setCookie) ? setCookie : [setCookie]
-  return cookies.find((cookie) => cookie.startsWith('sid=')).split(';')[0]
-}
+const sessionCookieOf = (response) => cookieNamed(response, 'sid').split(';')[0]
 
 const onlySession = (cached) => [...cached.values()][0]
 

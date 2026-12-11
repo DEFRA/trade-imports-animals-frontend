@@ -8,6 +8,7 @@ import { DEFAULT_SET_BASE, router } from '../router.js'
 import { createServer } from '../server.js'
 import { authRoutes } from '../auth/index.js'
 import { mockOidcConfig } from '../common/test-helpers/mock-oidc-config.js'
+import { setCookiesOf } from '../common/test-helpers/cookies.js'
 import {
   currentSetId,
   enterSetContext,
@@ -78,7 +79,7 @@ const cookieJar = () => {
   const cookies = new Map()
   return {
     absorb(response) {
-      for (const header of response.headers['set-cookie'] ?? []) {
+      for (const header of setCookiesOf(response)) {
         const [pair, ...attributes] = header
           .split(';')
           .map((part) => part.trim())
