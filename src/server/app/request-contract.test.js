@@ -11,12 +11,7 @@ import {
 
 import { config } from '../../config/config.js'
 
-import nock from 'nock'
-
-import {
-  defraIdDiscoveryDocument,
-  defraIdDiscoveryUrl
-} from '../common/test-helpers/defra-id-network.js'
+import { useDefraIdNetwork } from '../common/test-helpers/defra-id-network.js'
 import { VIEW_MODEL_HEADER } from '../common/helpers/view-model-read.js'
 import {
   documentOf,
@@ -262,21 +257,22 @@ describe('the requests a proxy in front of the frontend relies on', () => {
 })
 
 describe('the view-model read in a production server', () => {
+  const { serveDiscovery } = useDefraIdNetwork()
+
   beforeEach(() => {
     vi.resetModules()
     vi.stubEnv('NODE_ENV', 'production')
     vi.stubEnv('STUB_MODE', 'true')
     vi.stubEnv('SESSION_CACHE_ENGINE', 'memory')
     vi.stubEnv('ENABLE_SECURE_CONTEXT', 'false')
-    vi.stubEnv('DEFRA_ID_OIDC_CONFIGURATION_URL', defraIdDiscoveryUrl)
-    nock(new URL(defraIdDiscoveryUrl).origin)
-      .persist()
-      .get(new URL(defraIdDiscoveryUrl).pathname)
-      .reply(200, defraIdDiscoveryDocument)
+    vi.stubEnv(
+      'DEFRA_ID_OIDC_CONFIGURATION_URL',
+      config.get('defraId.oidcDiscoveryUrl')
+    )
+    serveDiscovery().persist()
   })
 
   afterEach(() => {
-    nock.cleanAll()
     vi.unstubAllEnvs()
   })
 

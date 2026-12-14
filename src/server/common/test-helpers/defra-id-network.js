@@ -8,8 +8,6 @@ import { restoreConfigAfterEach } from './restore-config-after-each.js'
 const DEFRA_ID_ORIGIN = 'https://defra-id.test'
 const DISCOVERY_PATH = '/idp/.well-known/openid-configuration'
 
-export const defraIdDiscoveryUrl = `${DEFRA_ID_ORIGIN}${DISCOVERY_PATH}`
-
 export const defraIdDiscoveryDocument = {
   issuer: `${DEFRA_ID_ORIGIN}/idp`,
   authorization_endpoint: `${DEFRA_ID_ORIGIN}/idp/authorize`,
