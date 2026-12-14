@@ -25,6 +25,7 @@ import { getCacheEngine } from './common/helpers/session-cache/cache-engine.js'
 import { secureContext } from '@defra/hapi-secure-context'
 import { contentSecurityPolicy } from './common/helpers/content-security-policy.js'
 import { setContextExtension } from './app/shared/set-context.js'
+import { viewModelRead } from './common/helpers/view-model-read.js'
 
 export async function createServer() {
   setupProxy()
@@ -82,6 +83,7 @@ export async function createServer() {
     ...(authEnabled
       ? [authPlugin, isStubMode() ? stubSignInRoutes : authRoutes]
       : []),
+    ...(isStubMode() ? [viewModelRead] : []),
     ...documentUploadRoutes(),
     router
   ])

@@ -14,6 +14,11 @@ in — a stub run serves stub data and signs its own session, a real run uses th
 real services and Defra ID. The module reads the switch through config and refuses
 it in production.
 
+A stub run also answers a rendered page's view context as JSON to a request that
+carries `x-prototype-view-model: 1`, so the design prototype can read the
+participant's own answers on the pages it takes. A production server never
+answers it.
+
 ## Reference services
 
 Platform services include:

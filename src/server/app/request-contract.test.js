@@ -1,7 +1,28 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi
+} from 'vitest'
 
 import { config } from '../../config/config.js'
 
+import nock from 'nock'
+
+import {
+  defraIdDiscoveryDocument,
+  defraIdDiscoveryUrl
+} from '../common/test-helpers/defra-id-network.js'
+import { VIEW_MODEL_HEADER } from '../common/helpers/view-model-read.js'
+import {
+  documentOf,
+  trimmedTextOf
+} from '../common/test-helpers/document-of.js'
+import { copy as sharedEn } from './shared/copy.en.js'
 import { cookieHeaderOf, cookieNamed } from '../common/test-helpers/cookies.js'
 import { restoreConfigAfterEach } from '../common/test-helpers/restore-config-after-each.js'
 import { startStubModeServer } from '../common/test-helpers/stub-mode-server.js'
@@ -206,6 +227,27 @@ describe('the requests a proxy in front of the frontend relies on', () => {
     expect(asset.headers['content-type']).toContain('text/css')
   })
 
+  it('answers a page as its view context in JSON to a view-model request, and as HTML without one', async () => {
+    const cookie = await signIn()
+    const pageUrl = await startedPage(cookie)
+
+    const viewModel = await stub.server.inject({
+      url: pageUrl,
+      headers: { cookie, [VIEW_MODEL_HEADER]: '1' }
+    })
+    const page = await stub.server.inject({
+      url: pageUrl,
+      headers: { cookie }
+    })
+
+    expect(viewModel.statusCode).toBe(200)
+    expect(viewModel.headers['content-type']).toContain('application/json')
+    expect(page.headers['content-type']).toContain('text/html')
+    expect(JSON.parse(viewModel.payload).copy.title).toBe(
+      trimmedTextOf(documentOf(page.payload).querySelector('h1'))
+    )
+  })
+
   it('registers the /auth routes at the root, outside the set base', () => {
     const authPaths = stub.server
       .table()
@@ -216,5 +258,44 @@ describe('the requests a proxy in front of the frontend relies on', () => {
     expect(
       authPaths.filter((routePath) => !routePath.startsWith('/auth/'))
     ).toEqual([])
+  })
+})
+
+describe('the view-model read in a production server', () => {
+  beforeEach(() => {
+    vi.resetModules()
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('STUB_MODE', 'true')
+    vi.stubEnv('SESSION_CACHE_ENGINE', 'memory')
+    vi.stubEnv('ENABLE_SECURE_CONTEXT', 'false')
+    vi.stubEnv('DEFRA_ID_OIDC_CONFIGURATION_URL', defraIdDiscoveryUrl)
+    nock(new URL(defraIdDiscoveryUrl).origin)
+      .persist()
+      .get(new URL(defraIdDiscoveryUrl).pathname)
+      .reply(200, defraIdDiscoveryDocument)
+  })
+
+  afterEach(() => {
+    nock.cleanAll()
+    vi.unstubAllEnvs()
+  })
+
+  it('answers a view-model request with the rendered page, not its view context', async () => {
+    const { createServer } = await import('../server.js')
+    const server = await createServer()
+    try {
+      await server.initialize()
+
+      const response = await server.inject({
+        url: '/auth/sign-in-oidc?code=unused&state=unmatched&refresh=1',
+        headers: { [VIEW_MODEL_HEADER]: '1' }
+      })
+
+      expect(response.statusCode).toBe(200)
+      expect(response.headers['content-type']).toContain('text/html')
+      expect(response.payload).toContain(sharedEn.unauthorised.heading)
+    } finally {
+      await server.stop({ timeout: 0 })
+    }
   })
 })
