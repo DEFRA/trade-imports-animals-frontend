@@ -1,6 +1,7 @@
 // MACHINE-DRAFT Welsh — not reviewed by a translator. Do not ship user-facing without Welsh Language Standards sign-off.
 
 import { welshResultsAvailable } from '../../../../../../../../../client/common/helpers/welsh-results-available.js'
+import { copy as sharedCopy } from '../../../../../../../shared/copy.cy.js'
 import { withThousandsSeparators } from './thousands-separators.js'
 
 const ACTIONS_HIDDEN = 'Camau gweithredu'
@@ -79,14 +80,52 @@ export const copy = {
       change: 'Newid'
     },
     identifierLabels: {
-      animalIdentifierMicrochip: 'Microsglodyn',
+      animalIdentifierMicrochip: 'Microsglodyn neu drawsatebydd',
       animalIdentifierPassport: 'Pasbort',
       animalIdentifierTattoo: 'Tatŵ',
       animalIdentifierEarTag: 'Tag clust',
+      animalIdentifierIdentificationNumber: 'Rhif adnabod',
+      animalIdentifierFlockId: 'ID y diadell',
+      animalIdentifierLegRing: 'Modrwy neu fand coes',
+      animalIdentifierMarkClip: 'Marc neu glip',
+      animalIdentifierUniqueCode: 'Cod unigryw',
+      animalIdentifierClassification: 'Dosbarthiad',
+      animalIdentifierHatchingDate: 'Dyddiad deor',
+      animalIdentifierCollectionDate: 'Dyddiad casglu',
+      animalIdentifierProductionDate: 'Dyddiad cynhyrchu',
       horseName: 'Enw’r ceffyl',
+      birdBreed: 'Brid yr aderyn',
+      eggMark: 'Marc yr wy',
+      identificationMark: 'Marc adnabod',
+      batchNumber: 'Rhif y swp',
       identificationDetails: 'Manylion adnabod',
       description: 'Disgrifiad'
     },
+    classifications: {
+      BROILERS: 'Brwyliaid',
+      CLASS_A: 'Dosbarth A',
+      CLASS_B: 'Dosbarth B',
+      CROSS_BREED: 'Croesfrid',
+      FARMED_STOCK_FERTILIZED_EGGS:
+        'Wyau wedi’u ffrwythloni o stoc wedi’i ffermio',
+      FARMED_STOCK_UNFERTILIZED_EGGS:
+        'Wyau heb eu ffrwythloni o stoc wedi’i ffermio',
+      FARMED_STOCKS: 'Stoc wedi’i ffermio',
+      FARMED_STOCKS_GAMETES: 'Gametau stoc wedi’i ffermio',
+      FERTILIZED_EGGS: 'Wyau wedi’u ffrwythloni',
+      GAMETES: 'Gametau',
+      GRANDPARENT: 'Nain a thaid',
+      LAYING_PULLETS: 'Ieir dodwy ifanc',
+      OTHERS: 'Eraill',
+      PARENTS: 'Rhieni',
+      PURE_BREED: 'Brid pur',
+      PURE_LINE: 'Llinach bur',
+      UNFERTILIZED_EGGS: 'Wyau heb eu ffrwythloni',
+      WILD_STOCKS: 'Stoc gwyllt',
+      WILD_STOCKS_GAMETE: 'Gamet stoc gwyllt'
+    },
+    classificationSelectText: 'Dewiswch ddosbarthiad',
+    dateHint: sharedCopy.dateExample,
     table: {
       animalColumn: 'Anifail',
       actionsHidden: ACTIONS_HIDDEN
@@ -104,14 +143,33 @@ export const copy = {
     errors: {
       identifierMax: {
         animalIdentifierMicrochip:
-          'Rhaid i’r microsglodyn fod yn 58 nod neu lai',
+          'Rhaid i’r microsglodyn neu’r trawsatebydd fod yn 58 nod neu lai',
         animalIdentifierPassport: 'Rhaid i’r pasbort fod yn 58 nod neu lai',
         animalIdentifierTattoo: 'Rhaid i’r tatŵ fod yn 58 nod neu lai',
         animalIdentifierEarTag: 'Rhaid i’r tag clust fod yn 58 nod neu lai',
+        animalIdentifierIdentificationNumber:
+          'Rhaid i’r rhif adnabod fod yn 58 nod neu lai',
+        animalIdentifierFlockId: 'Rhaid i ID y diadell fod yn 58 nod neu lai',
+        animalIdentifierLegRing:
+          'Rhaid i’r fodrwy neu’r band coes fod yn 58 nod neu lai',
+        animalIdentifierMarkClip:
+          'Rhaid i’r marc neu’r clip fod yn 58 nod neu lai',
+        animalIdentifierUniqueCode:
+          'Rhaid i’r cod unigryw fod yn 58 nod neu lai',
         horseName: 'Rhaid i enw’r ceffyl fod yn 58 nod neu lai',
+        birdBreed: 'Rhaid i frid yr aderyn fod yn 58 nod neu lai',
+        eggMark: 'Rhaid i farc yr wy fod yn 58 nod neu lai',
+        identificationMark: 'Rhaid i’r marc adnabod fod yn 58 nod neu lai',
+        batchNumber: 'Rhaid i rif y swp fod yn 58 nod neu lai',
         identificationDetails:
           'Rhaid i’r manylion adnabod fod yn 58 nod neu lai',
         description: 'Rhaid i’r disgrifiad fod yn 58 nod neu lai'
+      },
+      classificationNotAChoice: 'Dewiswch ddosbarthiad o’r rhestr',
+      dateInvalid: {
+        animalIdentifierHatchingDate: 'Rhowch ddyddiad deor go iawn',
+        animalIdentifierCollectionDate: 'Rhowch ddyddiad casglu go iawn',
+        animalIdentifierProductionDate: 'Rhowch ddyddiad cynhyrchu go iawn'
       },
       atLeastOneIdentifier: 'Rhowch o leiaf un dynodwr ar gyfer yr anifail hwn',
       capReached: (cap) =>

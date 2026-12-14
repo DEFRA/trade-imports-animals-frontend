@@ -18,9 +18,32 @@ export const FELIS_CATUS = 'Felis catus'
 export const GALLUS_GALLUS = 'Gallus gallus'
 export const MUSTELA_PUTORIUS_FURO = 'Mustela putorius furo'
 export const OVIS_ARIES = 'Ovis aries'
+export const PHASIANUS = 'Phasianus'
+export const SERPENTES = 'Serpentes'
 export const STRUTHIO = 'Struthio spp.'
 export const SUS_SCROFA_DOMESTICUS = 'Sus scrofa domesticus'
 export const OSTRICHES_CODE = '01063300'
+export const REPTILES_CODE = '01062000'
+export const GAME_BIRDS_CODE = '01063980'
+export const POULTRY_DAY_OLD_CHICKS_CODE = '01051111'
+export const DOMESTIC_RABBITS_CODE = '01061410'
+export const PIGEONS_CODE = '01063910'
+export const PARROTS_CODE = '01063200'
+export const HATCHING_EGGS_CODE = '04071919'
+export const PSITTACIFORMES = 'Psittaciformes'
+export const PHASIANIDAE = 'Phasianidae'
+
+export const PSITTACIFORMES_ROW = {
+  commodityCode: PARROTS_CODE,
+  speciesLatinName: PSITTACIFORMES,
+  speciesCommonName: 'Parrots'
+}
+
+export const HATCHING_EGGS_ROW = {
+  commodityCode: HATCHING_EGGS_CODE,
+  speciesLatinName: PHASIANIDAE,
+  speciesCommonName: 'Pheasants & Partridges'
+}
 export const CATTLE_HEADING = `Cattle (${CATTLE_CODE})`
 
 export const BISON_BISON_ROW = {
@@ -89,6 +112,18 @@ export const STRUTHIO_ROW = {
   speciesCommonName: 'Ostriches'
 }
 
+export const SERPENTES_ROW = {
+  commodityCode: REPTILES_CODE,
+  speciesLatinName: SERPENTES,
+  speciesCommonName: 'Snakes'
+}
+
+export const PHASIANUS_ROW = {
+  commodityCode: GAME_BIRDS_CODE,
+  speciesLatinName: PHASIANUS,
+  speciesCommonName: 'Pheasants'
+}
+
 export const SUS_SCROFA_DOMESTICUS_ROW = {
   commodityCode: SWINE_CODE,
   speciesLatinName: SUS_SCROFA_DOMESTICUS,
@@ -105,8 +140,12 @@ const ROWS_BY_LATIN_NAME = Object.fromEntries(
     EQUUS_CABALUS_ROW,
     FELIS_CATUS_ROW,
     GALLUS_GALLUS_ROW,
+    HATCHING_EGGS_ROW,
     MUSTELA_PUTORIUS_FURO_ROW,
     OVIS_ARIES_ROW,
+    PHASIANUS_ROW,
+    PSITTACIFORMES_ROW,
+    SERPENTES_ROW,
     STRUTHIO_ROW,
     SUS_SCROFA_DOMESTICUS_ROW
   ].map((row) => [row.speciesLatinName, row])

@@ -7,12 +7,16 @@ import {
   EQUUS_CABALUS_ROW,
   FELIS_CATUS_ROW,
   MUSTELA_PUTORIUS_FURO_ROW,
+  GALLUS_GALLUS_ROW,
+  HATCHING_EGGS_ROW,
   OVIS_ARIES_ROW,
+  PHASIANUS_ROW,
   PHONE_VIEWPORT,
   removeAnimalRow,
   saveAndContinue,
   saveAndReturnToHub,
   savedAnimalRow,
+  SERPENTES_ROW,
   STRUTHIO_ROW,
   SUS_SCROFA_DOMESTICUS_ROW,
   numberOfAnimalsFor,
@@ -52,8 +56,9 @@ const MICROCHIP_NUMBER = '900123456789012'
 const MAX_IDENTIFIER_LENGTH = 58
 const DEFAULT_ANIMALS_COUNT = '1'
 const FIRST_LINE_ENTRY_LABEL_SELECTOR = 'label[for$="-0"]'
-const IDENTIFICATION_DETAILS_VALUE = 'Scar on left wing'
-const DESCRIPTION_VALUE = 'Dark plumage'
+const IDENTIFICATION_DETAILS_VALUE = 'Scar on left flank'
+const DESCRIPTION_VALUE = 'Dark banded scales'
+const EGG_MARK_VALUE = 'EGG-2026-001'
 
 const addLines = async (page, speciesWithCounts) => {
   await openCommodityDetails(
@@ -93,8 +98,8 @@ const entryLabelsOf = (fields) =>
 const PET_CODE_COLUMN_HEADINGS = [
   copy.identification.table.animalColumn,
   ...entryLabelsOf([
-    'animalIdentifierMicrochip',
     'animalIdentifierPassport',
+    'animalIdentifierMicrochip',
     'animalIdentifierTattoo'
   ]),
   copy.identification.table.actionsHidden
@@ -193,11 +198,14 @@ const addFelisCatusRecordRow = async (page) => {
   return savedAnimalRow(page, FELIS_CATUS_ROW, 1)
 }
 
-const earTagFieldOf = (page, chosen) =>
+const identifierFieldOf = (page, chosen, identifier) =>
   speciesCard(page, chosen).getByLabel(
-    copy.identification.identifierLabels.animalIdentifierEarTag,
+    copy.identification.identifierLabels[identifier],
     { exact: true }
   )
+
+const earTagFieldOf = (page, chosen) =>
+  identifierFieldOf(page, chosen, 'animalIdentifierEarTag')
 
 const saveButtonOf = (page, chosen, name) =>
   speciesCard(page, chosen).getByRole('button', { name })
@@ -235,14 +243,12 @@ const submitStaleAdd = (page) =>
   })
 
 const identifierValidations = [
-  [FELIS_CATUS_ROW, 'animalIdentifierMicrochip', 'Microchip'],
+  [FELIS_CATUS_ROW, 'animalIdentifierMicrochip', 'Microchip or transponder'],
   [FELIS_CATUS_ROW, 'animalIdentifierTattoo', 'Tattoo'],
   [BOS_TAURUS_ROW, 'animalIdentifierPassport', 'Passport'],
   [BOS_TAURUS_ROW, 'animalIdentifierEarTag', 'Ear tag'],
-  [BOS_TAURUS_ROW, 'animalIdentifierTattoo', 'Tattoo'],
   [EQUUS_CABALUS_ROW, 'horseName', 'Horse name'],
   [SUS_SCROFA_DOMESTICUS_ROW, 'animalIdentifierEarTag', 'Ear tag'],
-  [SUS_SCROFA_DOMESTICUS_ROW, 'animalIdentifierTattoo', 'Tattoo'],
   [
     STRUTHIO_ROW,
     'identificationDetails',
@@ -255,7 +261,7 @@ const identifierValidations = [
   ]
 ]
 
-const earTagOnlyRows = [OVIS_ARIES_ROW, CAPRA_HIRCUS_ROW]
+const earTagOnlyRows = [OVIS_ARIES_ROW, SUS_SCROFA_DOMESTICUS_ROW]
 
 test.describe('animal identification', () => {
   test.beforeEach(async ({ page }) => {
@@ -277,36 +283,38 @@ test.describe('animal identification', () => {
     await expect(page.locator('#horseName-0')).toBeVisible()
     await expect(page.locator(SECOND_EAR_TAG_FIELD)).toBeVisible()
     await expect(page.locator('#animalIdentifierPassport-1')).toBeVisible()
-    await expect(page.locator('#animalIdentifierTattoo-1')).toBeVisible()
+    await expect(page.locator('#animalIdentifierTattoo-1')).toHaveCount(0)
     await expect(page.locator('#animalIdentifierMicrochip-1')).toHaveCount(0)
     await expect(page.locator(EAR_TAG_FIELD)).toHaveCount(0)
-    await expect(page.locator('#animalIdentifierMicrochip-2')).toHaveCount(0)
-    await expect(page.locator('#identificationDetails-2')).toBeVisible()
+    await expect(page.locator('#description-1')).toHaveCount(0)
+    await expect(page.locator('#identificationDetails-1')).toHaveCount(0)
+    await expect(page.locator('#animalIdentifierMicrochip-2')).toBeVisible()
     await expect(page.locator('#description-2')).toBeVisible()
+    await expect(page.locator('#identificationDetails-2')).toBeVisible()
   })
 
-  test('asks a Bos taurus line for its ear tag before its passport, and an Equus cabalus line for its microchip first', async ({
+  test('asks a Bos taurus line for its passport before its ear tag, and an Equus cabalus line for its passport first', async ({
     page
   }) => {
     await openIdentification(page, [[EQUUS_CABALUS_ROW], [BOS_TAURUS_ROW]])
 
     await expect(page.locator(FIRST_LINE_ENTRY_LABEL_SELECTOR)).toHaveText(
       entryLabelsOf([
-        'animalIdentifierMicrochip',
         'animalIdentifierPassport',
+        'animalIdentifierMicrochip',
         'horseName'
       ])
     )
     await expect(page.locator('label[for$="-1"]')).toHaveText(
       entryLabelsOf([
-        'animalIdentifierEarTag',
         'animalIdentifierPassport',
-        'animalIdentifierTattoo'
+        'animalIdentifierEarTag',
+        'animalIdentifierIdentificationNumber'
       ])
     )
   })
 
-  test('labels the passport, ear tag and tattoo fields on a Bos taurus line with the words the saved-animals table heads them with', async ({
+  test('labels the passport, ear tag and identification number fields on a Bos taurus line with the words the saved-animals table heads them with', async ({
     page
   }) => {
     await openIdentification(page, [[BOS_TAURUS_ROW]])
@@ -314,7 +322,7 @@ test.describe('animal identification', () => {
     for (const field of [
       'animalIdentifierPassport',
       'animalIdentifierEarTag',
-      'animalIdentifierTattoo'
+      'animalIdentifierIdentificationNumber'
     ]) {
       await expect(page.locator(`label[for="${field}-0"]`)).toHaveText(
         copy.identification.identifierLabels[field]
@@ -331,8 +339,8 @@ test.describe('animal identification', () => {
     await expect(card.getByRole('textbox')).toHaveCount(3)
     await expect(card.locator(FIRST_LINE_ENTRY_LABEL_SELECTOR)).toHaveText(
       entryLabelsOf([
-        'animalIdentifierMicrochip',
         'animalIdentifierPassport',
+        'animalIdentifierMicrochip',
         'animalIdentifierTattoo'
       ])
     )
@@ -412,7 +420,7 @@ test.describe('animal identification', () => {
   test('reaches a consignment of a commodity that declares no identifier rather than skipping past the page', async ({
     page
   }) => {
-    await addLines(page, [[STRUTHIO_ROW, '3']])
+    await addLines(page, [[SERPENTES_ROW, '3']])
     await saveAndReturnToHub(page).click()
     await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible()
 
@@ -424,7 +432,7 @@ test.describe('animal identification', () => {
         exact: true
       })
     ).toBeVisible()
-    const card = speciesCard(page, STRUTHIO_ROW)
+    const card = speciesCard(page, SERPENTES_ROW)
     await expect(card.getByRole('textbox')).toHaveCount(2)
   })
 })
@@ -434,41 +442,42 @@ test.describe('animal identification species-driven identifiers', () => {
     await signIn(page)
   })
 
-  test('asks a pig line for an ear tag and a tattoo, and heads its saved-animals table with Animal, Ear tag, Tattoo and a Remove action', async ({
+  test('asks a goat line for a microchip, an ear tag then an identification number, and heads its saved-animals table with those three and a Remove action', async ({
     page
   }) => {
-    await openIdentification(page, [[SUS_SCROFA_DOMESTICUS_ROW]])
-    const card = speciesCard(page, SUS_SCROFA_DOMESTICUS_ROW)
+    await openIdentification(page, [[CAPRA_HIRCUS_ROW]])
+    const card = speciesCard(page, CAPRA_HIRCUS_ROW)
     const absentIdentifierLabels = [
-      copy.identification.identifierLabels.animalIdentifierMicrochip,
       copy.identification.identifierLabels.animalIdentifierPassport,
+      copy.identification.identifierLabels.animalIdentifierTattoo,
       copy.identification.identifierLabels.horseName
     ]
-    const earTagAndTattooSavedAnimalsHead = [
+    const microchipAndEarTagSavedAnimalsHead = [
       copy.identification.table.animalColumn,
+      copy.identification.identifierLabels.animalIdentifierMicrochip,
       copy.identification.identifierLabels.animalIdentifierEarTag,
-      copy.identification.identifierLabels.animalIdentifierTattoo,
+      copy.identification.identifierLabels.animalIdentifierIdentificationNumber,
       copy.identification.table.actionsHidden
     ]
 
-    await expect(card.getByRole('textbox')).toHaveCount(2)
+    await expect(card.getByRole('textbox')).toHaveCount(3)
+    await expect(page.locator(MICROCHIP_FIELD)).toBeVisible()
     await expect(page.locator(EAR_TAG_FIELD)).toBeVisible()
-    await expect(page.locator('#animalIdentifierTattoo-0')).toBeVisible()
     for (const label of absentIdentifierLabels) {
       await expect(card.getByLabel(label, { exact: true })).toHaveCount(0)
     }
 
     const savedCard = await saveSoleAnimalAndReopenCard(
       page,
-      SUS_SCROFA_DOMESTICUS_ROW,
+      CAPRA_HIRCUS_ROW,
       'animalIdentifierEarTag',
       'UK100000000001'
     )
 
     await expect(savedCard.getByRole('columnheader')).toHaveText(
-      earTagAndTattooSavedAnimalsHead
+      microchipAndEarTagSavedAnimalsHead
     )
-    const row = savedAnimalRow(page, SUS_SCROFA_DOMESTICUS_ROW, 1)
+    const row = savedAnimalRow(page, CAPRA_HIRCUS_ROW, 1)
     await expect(
       row.getByRole('cell', { name: 'UK100000000001', exact: true })
     ).toBeVisible()
@@ -477,7 +486,7 @@ test.describe('animal identification species-driven identifiers', () => {
     ).toBeVisible()
   })
 
-  test('asks a sheep line and a goat line each for an ear tag and no other identifier, and heads each saved-animals table with Animal, Ear tag and a Remove action', async ({
+  test('asks a sheep line and a pig line each for an ear tag then an identification number, and heads each saved-animals table with those two and a Remove action', async ({
     page
   }) => {
     const absentIdentifierLabels = [
@@ -489,6 +498,7 @@ test.describe('animal identification species-driven identifiers', () => {
     const earTagSavedAnimalsHead = [
       copy.identification.table.animalColumn,
       copy.identification.identifierLabels.animalIdentifierEarTag,
+      copy.identification.identifierLabels.animalIdentifierIdentificationNumber,
       copy.identification.table.actionsHidden
     ]
 
@@ -496,7 +506,7 @@ test.describe('animal identification species-driven identifiers', () => {
       await openIdentification(page, [[chosen]])
       const card = speciesCard(page, chosen)
 
-      await expect(card.getByRole('textbox')).toHaveCount(1)
+      await expect(card.getByRole('textbox')).toHaveCount(2)
       for (const label of absentIdentifierLabels) {
         await expect(card.getByLabel(label, { exact: true })).toHaveCount(0)
       }
@@ -521,12 +531,12 @@ test.describe('animal identification species-driven identifiers', () => {
     }
   })
 
-  test('saves an animal by its tattoo alone on a cattle line and on a pig line, and reads the tattoo back under the tattoo column', async ({
+  test('saves an animal by its tattoo alone on a cat line and on a ferret line, and reads the tattoo back under the tattoo column', async ({
     page
   }) => {
     const tattoo = 'T'.repeat(MAX_IDENTIFIER_LENGTH)
 
-    for (const chosen of [BOS_TAURUS_ROW, SUS_SCROFA_DOMESTICUS_ROW]) {
+    for (const chosen of [FELIS_CATUS_ROW, MUSTELA_PUTORIUS_FURO_ROW]) {
       await openIdentification(page, [[chosen]])
 
       const savedCard = await saveSoleAnimalAndReopenCard(
@@ -593,22 +603,206 @@ test.describe('animal identification species-driven identifiers', () => {
   })
 })
 
+test.describe('animal identification classification', () => {
+  test.beforeEach(async ({ page }) => {
+    await signIn(page)
+  })
+
+  test('asks a poultry line for its classification as a dropdown of the six poultry values, after its flock ID and before its free-text answers, and reads the chosen one back by its label', async ({
+    page
+  }) => {
+    await openIdentification(page, [[GALLUS_GALLUS_ROW]])
+    const card = speciesCard(page, GALLUS_GALLUS_ROW)
+    const classification = card.getByLabel(
+      copy.identification.identifierLabels.animalIdentifierClassification,
+      { exact: true }
+    )
+
+    await expect(classification).toBeVisible()
+    await expect(card.locator(FIRST_LINE_ENTRY_LABEL_SELECTOR)).toHaveText(
+      entryLabelsOf([
+        'animalIdentifierFlockId',
+        'animalIdentifierClassification',
+        'description',
+        'identificationDetails',
+        'animalIdentifierHatchingDate'
+      ])
+    )
+    await expect(classification.locator('option')).toHaveText([
+      copy.identification.classificationSelectText,
+      copy.identification.classifications.BROILERS,
+      copy.identification.classifications.GRANDPARENT,
+      copy.identification.classifications.LAYING_PULLETS,
+      copy.identification.classifications.PARENTS,
+      copy.identification.classifications.PURE_LINE,
+      copy.identification.classifications.OTHERS
+    ])
+
+    await classification.selectOption('GRANDPARENT')
+    await saveAndContinue(page).click()
+    await reopenIdentificationFromHub(page)
+
+    const savedCard = speciesCard(page, GALLUS_GALLUS_ROW)
+    await expect(
+      savedAnimalRow(page, GALLUS_GALLUS_ROW, 1).getByRole('cell', {
+        name: copy.identification.classifications.GRANDPARENT,
+        exact: true
+      })
+    ).toBeVisible()
+    await expect(savedCard.getByRole('columnheader')).toHaveText([
+      copy.identification.table.animalColumn,
+      ...entryLabelsOf([
+        'animalIdentifierFlockId',
+        'animalIdentifierClassification',
+        'description',
+        'identificationDetails',
+        'animalIdentifierHatchingDate'
+      ]),
+      copy.identification.table.actionsHidden
+    ])
+  })
+
+  test('offers a game-bird line its own nineteen-value classification list', async ({
+    page
+  }) => {
+    await openIdentification(page, [[PHASIANUS_ROW]])
+    const card = speciesCard(page, PHASIANUS_ROW)
+    const classification = card.getByLabel(
+      copy.identification.identifierLabels.animalIdentifierClassification,
+      { exact: true }
+    )
+
+    await expect(classification.locator('option')).toHaveCount(20)
+    await expect(
+      classification.locator('option', {
+        hasText: copy.identification.classifications.WILD_STOCKS_GAMETE
+      })
+    ).toHaveCount(1)
+  })
+})
+
+test.describe('animal identification hatching date', () => {
+  test.beforeEach(async ({ page }) => {
+    await signIn(page)
+  })
+
+  test('asks a day-old-chick line for its hatching date last, refuses a date that is not real and reads a real one back', async ({
+    page
+  }) => {
+    await openIdentification(page, [[GALLUS_GALLUS_ROW]])
+    const card = speciesCard(page, GALLUS_GALLUS_ROW)
+    const hatchingDate = card.getByLabel(
+      copy.identification.identifierLabels.animalIdentifierHatchingDate,
+      { exact: true }
+    )
+
+    await expect(hatchingDate).toHaveAccessibleDescription(
+      copy.identification.dateHint
+    )
+    for (const field of [
+      'animalIdentifierFlockId',
+      'animalIdentifierClassification',
+      'description',
+      'identificationDetails'
+    ]) {
+      await expect(page.locator(`#${field}-0`)).toHaveAccessibleDescription('')
+    }
+
+    await hatchingDate.fill('31/2/2026')
+    await saveAndContinue(page).click()
+
+    await expect(
+      page.getByText(
+        copy.identification.errors.dateInvalid.animalIdentifierHatchingDate,
+        {
+          exact: true
+        }
+      )
+    ).toBeVisible()
+
+    await speciesCard(page, GALLUS_GALLUS_ROW)
+      .getByLabel(
+        copy.identification.identifierLabels.animalIdentifierHatchingDate,
+        { exact: true }
+      )
+      .fill('27/3/2026')
+    await saveAndContinue(page).click()
+    await reopenIdentificationFromHub(page)
+
+    await expect(
+      savedAnimalRow(page, GALLUS_GALLUS_ROW, 1).getByRole('cell', {
+        name: '27/3/2026',
+        exact: true
+      })
+    ).toBeVisible()
+  })
+
+  test('asks a ratite line for no hatching date', async ({ page }) => {
+    await openIdentification(page, [[STRUTHIO_ROW]])
+    const card = speciesCard(page, STRUTHIO_ROW)
+
+    await expect(
+      card.getByLabel(
+        copy.identification.identifierLabels.animalIdentifierHatchingDate,
+        { exact: true }
+      )
+    ).toHaveCount(0)
+  })
+
+  test('asks a hatching-egg line for a classification, four marks and three dates, in the order the mapping asks them, and saves a record by its egg mark alone', async ({
+    page
+  }) => {
+    await openIdentification(page, [[HATCHING_EGGS_ROW]])
+
+    await expect(page.locator(FIRST_LINE_ENTRY_LABEL_SELECTOR)).toHaveText(
+      entryLabelsOf([
+        'animalIdentifierClassification',
+        'eggMark',
+        'identificationMark',
+        'description',
+        'batchNumber',
+        'animalIdentifierCollectionDate',
+        'animalIdentifierProductionDate',
+        'animalIdentifierHatchingDate'
+      ])
+    )
+    for (const date of [
+      'animalIdentifierCollectionDate',
+      'animalIdentifierProductionDate',
+      'animalIdentifierHatchingDate'
+    ]) {
+      await expect(page.locator(`#${date}-0`)).toHaveAccessibleDescription(
+        copy.identification.dateHint
+      )
+    }
+
+    const card = await saveSoleAnimalAndReopenCard(
+      page,
+      HATCHING_EGGS_ROW,
+      'eggMark',
+      EGG_MARK_VALUE
+    )
+
+    await expect(card.getByRole('cell', { name: EGG_MARK_VALUE })).toBeVisible()
+  })
+})
+
 test.describe('animal identification unidentified commodity', () => {
   test.beforeEach(async ({ page }) => {
     await signIn(page)
   })
 
-  test('asks an unidentified commodity for identification details then description, each a labelled text input the same width as a typed identifier field with no hint', async ({
+  test('asks an unidentified commodity for description then identification details, each a labelled text input the same width as a typed identifier field with no hint', async ({
     page
   }) => {
-    await openIdentification(page, [[STRUTHIO_ROW]])
-    const card = speciesCard(page, STRUTHIO_ROW)
+    await openIdentification(page, [[SERPENTES_ROW]])
+    const card = speciesCard(page, SERPENTES_ROW)
 
     await expect(card.getByRole('textbox')).toHaveCount(2)
     await expect(card.locator(FIRST_LINE_ENTRY_LABEL_SELECTOR)).toHaveText(
-      entryLabelsOf(['identificationDetails', 'description'])
+      entryLabelsOf(['description', 'identificationDetails'])
     )
-    for (const field of ['identificationDetails', 'description']) {
+    for (const field of ['description', 'identificationDetails']) {
       await expect(page.locator(`#${field}-0`)).toHaveClass(
         /govuk-input--width-20/
       )
@@ -616,27 +810,27 @@ test.describe('animal identification unidentified commodity', () => {
     }
   })
 
-  test('saves identification details alone, or description alone, and heads the saved-animals table with Animal, Identification details, Description and a Remove action', async ({
+  test('saves identification details alone, or description alone, and heads the saved-animals table with Animal, Description, Identification details and a Remove action', async ({
     page
   }) => {
     const fallbackSavedAnimalsHead = [
       copy.identification.table.animalColumn,
-      copy.identification.identifierLabels.identificationDetails,
       copy.identification.identifierLabels.description,
+      copy.identification.identifierLabels.identificationDetails,
       copy.identification.table.actionsHidden
     ]
 
-    await openIdentification(page, [[STRUTHIO_ROW]])
+    await openIdentification(page, [[SERPENTES_ROW]])
     const detailsOnlyCard = await saveSoleAnimalAndReopenCard(
       page,
-      STRUTHIO_ROW,
+      SERPENTES_ROW,
       'identificationDetails',
       IDENTIFICATION_DETAILS_VALUE
     )
     await expect(detailsOnlyCard.getByRole('columnheader')).toHaveText(
       fallbackSavedAnimalsHead
     )
-    const detailsOnlyRow = savedAnimalRow(page, STRUTHIO_ROW, 1)
+    const detailsOnlyRow = savedAnimalRow(page, SERPENTES_ROW, 1)
     await expect(
       detailsOnlyRow.getByRole('cell', {
         name: IDENTIFICATION_DETAILS_VALUE,
@@ -648,11 +842,11 @@ test.describe('animal identification unidentified commodity', () => {
         name: copy.identification.removeRow
       })
     ).toBeVisible()
-    await removeAnimalRow(page, STRUTHIO_ROW, 1)
+    await removeAnimalRow(page, SERPENTES_ROW, 1)
 
     const descriptionOnlyCard = await saveSoleAnimalAndReopenCard(
       page,
-      STRUTHIO_ROW,
+      SERPENTES_ROW,
       'description',
       DESCRIPTION_VALUE
     )
@@ -660,7 +854,7 @@ test.describe('animal identification unidentified commodity', () => {
       fallbackSavedAnimalsHead
     )
     await expect(
-      savedAnimalRow(page, STRUTHIO_ROW, 1).getByRole('cell', {
+      savedAnimalRow(page, SERPENTES_ROW, 1).getByRole('cell', {
         name: DESCRIPTION_VALUE,
         exact: true
       })
@@ -672,16 +866,16 @@ test.describe('animal identification unidentified commodity', () => {
   }) => {
     const atMax = 'D'.repeat(MAX_IDENTIFIER_LENGTH)
 
-    await openIdentification(page, [[STRUTHIO_ROW]])
+    await openIdentification(page, [[SERPENTES_ROW]])
     const savedCard = await saveSoleAnimalAndReopenCard(
       page,
-      STRUTHIO_ROW,
+      SERPENTES_ROW,
       'identificationDetails',
       atMax
     )
 
     await expect(
-      savedAnimalRow(page, STRUTHIO_ROW, 1).getByRole('cell', {
+      savedAnimalRow(page, SERPENTES_ROW, 1).getByRole('cell', {
         name: atMax,
         exact: true
       })
@@ -692,7 +886,7 @@ test.describe('animal identification unidentified commodity', () => {
   test('reopening the page shows both saved values on the fallback card', async ({
     page
   }) => {
-    await openIdentification(page, [[STRUTHIO_ROW]])
+    await openIdentification(page, [[SERPENTES_ROW]])
     await page
       .locator('#identificationDetails-0')
       .fill(IDENTIFICATION_DETAILS_VALUE)
@@ -700,7 +894,7 @@ test.describe('animal identification unidentified commodity', () => {
     await saveAndContinue(page).click()
 
     await reopenIdentificationFromHub(page)
-    const row = savedAnimalRow(page, STRUTHIO_ROW, 1)
+    const row = savedAnimalRow(page, SERPENTES_ROW, 1)
     await expect(
       row.getByRole('cell', { name: IDENTIFICATION_DETAILS_VALUE, exact: true })
     ).toBeVisible()
@@ -712,7 +906,7 @@ test.describe('animal identification unidentified commodity', () => {
   test('has no serious or critical axe violations on a fallback panel', async ({
     page
   }) => {
-    await openIdentification(page, [[STRUTHIO_ROW]])
+    await openIdentification(page, [[SERPENTES_ROW]])
     await expectNoSeriousOrCriticalViolations(
       page,
       'Animal identification with the fallback identifiers'
@@ -722,7 +916,7 @@ test.describe('animal identification unidentified commodity', () => {
   test('has no serious or critical axe violations in the fallback length-error state', async ({
     page
   }) => {
-    await openIdentification(page, [[STRUTHIO_ROW]])
+    await openIdentification(page, [[SERPENTES_ROW]])
     await page
       .locator('#identificationDetails-0')
       .fill('X'.repeat(MAX_IDENTIFIER_LENGTH + 1))
@@ -925,9 +1119,9 @@ test.describe('animal identification identifier validation', () => {
     await followErrorLinkToField(
       page,
       copy.identification.errors.atLeastOneIdentifier,
-      page.locator(MICROCHIP_FIELD)
+      page.locator(PASSPORT_FIELD)
     )
-    await expect(page.locator(MICROCHIP_FIELD)).toHaveValue('')
+    await expect(page.locator(PASSPORT_FIELD)).toHaveValue('')
   })
 
   test('validation: a blank card is refused on its own Save and add another, beside a filled sibling card, saving neither', async ({
@@ -938,7 +1132,11 @@ test.describe('animal identification identifier validation', () => {
       [BISON_BISON_ROW, '2']
     ])
     const bosTaurusEarTag = earTagFieldOf(page, BOS_TAURUS_ROW)
-    const bisonEarTag = earTagFieldOf(page, BISON_BISON_ROW)
+    const bisonFirstIdentifier = identifierFieldOf(
+      page,
+      BISON_BISON_ROW,
+      'animalIdentifierPassport'
+    )
     await bosTaurusEarTag.fill('UK000000000001')
     await speciesCard(page, BISON_BISON_ROW)
       .getByRole('button', { name: copy.identification.saveAndAddAnother })
@@ -947,7 +1145,7 @@ test.describe('animal identification identifier validation', () => {
     await expectErrorFocus(
       page,
       copy.identification.errors.atLeastOneIdentifier,
-      bisonEarTag
+      bisonFirstIdentifier
     )
     await expect(savedAnimalRow(page, BISON_BISON_ROW, 1)).toHaveCount(0)
     await expect(savedAnimalRow(page, BOS_TAURUS_ROW, 1)).toHaveCount(0)
@@ -1048,7 +1246,7 @@ test.describe('animal identification records', () => {
         page,
         copy.identification.identifierLabels.animalIdentifierTattoo
       )
-    ).toBeVisible()
+    ).toHaveCount(0)
     await expect(
       savedAnimalRow(page, BOS_TAURUS_ROW, 1).getByRole('cell', {
         name: 'UK000000000001',

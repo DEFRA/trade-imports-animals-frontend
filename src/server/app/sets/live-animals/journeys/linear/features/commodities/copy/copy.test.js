@@ -7,9 +7,14 @@ import {
 } from '../../../../../../../engine/test-support.js'
 import { itHoldsCopyAtEveryLeaf } from '../../../../../../../engine/copy-test-support.js'
 import { dispatchPages } from '../../index.js'
-import { identifiedCommodityCodes } from '../../../../../services/commodities/index.js'
+import {
+  classificationCommodityCodes,
+  classificationsFor,
+  identifiedCommodityCodes
+} from '../../../../../services/commodities/index.js'
 import { HORSES_CODE } from '../../../../../services/commodities/rules.js'
 import { scopedFields } from '../animal-identification/identifier/fields.js'
+import { TYPED_TEXT } from '../animal-identification/identifier/kinds.js'
 import * as search from '../search/search.controller.js'
 import { copy } from './copy.en.js'
 import { copy as copyCy } from './copy.cy.js'
@@ -36,31 +41,46 @@ describe('#copy', () => {
     expect(copyCy.identification.title).toBe('Manylion adnabod')
   })
 
-  it('Should carry a non-empty label and length error in English and Welsh for every identifier the panel can ask for', () => {
-    const panelFieldIds = (code, speciesLatinName) =>
-      scopedFields(code, speciesLatinName).map((field) => field.id)
-    const identifiers = new Set([
+  it('Should carry a non-empty label in English and Welsh for every field the panel can ask for, and a length error for every typed one', () => {
+    const panelFields = (code, speciesLatinName) =>
+      scopedFields(code, speciesLatinName)
+    const fields = [
       ...identifiedCommodityCodes().flatMap((code) =>
-        panelFieldIds(code, code === HORSES_CODE ? EQUUS_CABALUS : undefined)
+        panelFields(code, code === HORSES_CODE ? EQUUS_CABALUS : undefined)
       ),
-      ...panelFieldIds(OSTRICHES_CODE, STRUTHIO)
-    ])
+      ...panelFields(OSTRICHES_CODE, STRUTHIO)
+    ]
+    const byId = new Map(fields.map((field) => [field.id, field]))
+    expect(byId.size, 'no commodity line asks for any field').toBeGreaterThan(0)
+
+    for (const block of [copy, copyCy]) {
+      for (const [id, field] of byId) {
+        const { identifierLabels, errors } = block.identification
+        expect(identifierLabels[id], `${id} label`).toMatch(/\S/)
+        if (field.kind === TYPED_TEXT) {
+          expect(errors.identifierMax[id], `${id} length error`).toMatch(/\S/)
+        }
+      }
+    }
+  })
+
+  it('Should carry a non-empty label in English and Welsh for every classification value a commodity offers, and the select prompt and refusal beside them', () => {
+    const choices = new Set(
+      classificationCommodityCodes().flatMap(classificationsFor)
+    )
     expect(
-      identifiers.size,
-      'no commodity line asks for any identifier'
+      choices.size,
+      'no commodity offers a classification'
     ).toBeGreaterThan(0)
 
     for (const block of [copy, copyCy]) {
-      for (const identifier of identifiers) {
-        const { identifierLabels, errors } = block.identification
-        expect(identifierLabels[identifier], `${identifier} label`).toMatch(
-          /\S/
-        )
-        expect(
-          errors.identifierMax[identifier],
-          `${identifier} length error`
-        ).toMatch(/\S/)
+      const { classifications, classificationSelectText, errors } =
+        block.identification
+      for (const choice of choices) {
+        expect(classifications[choice], `${choice} label`).toMatch(/\S/)
       }
+      expect(classificationSelectText).toMatch(/\S/)
+      expect(errors.classificationNotAChoice).toMatch(/\S/)
     }
   })
 

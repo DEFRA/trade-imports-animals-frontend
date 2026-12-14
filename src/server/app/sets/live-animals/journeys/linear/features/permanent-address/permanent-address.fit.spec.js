@@ -20,6 +20,7 @@ import {
   signIn
 } from '../../../../../../../../../fit/live-animals-journey.js'
 import { copy } from './copy/copy.en.js'
+import { copy as commoditiesCopy } from '../commodities/copy/copy.en.js'
 import { copy as sharedCopy } from '../../../../../../shared/copy.en.js'
 import { copy as hubCopy } from '../hub/copy/copy.en.js'
 import { copy as addressesCopy } from '../addresses/copy/copy.en.js'
@@ -32,6 +33,8 @@ const FERRET_1 = 'Mustela putorius furo 1'
 
 const MICROCHIP_FIELD = '#animalIdentifierMicrochip-0'
 const FERRET_MICROCHIP_FIELD = '#animalIdentifierMicrochip-1'
+const MICROCHIP_LABEL =
+  commoditiesCopy.identification.identifierLabels.animalIdentifierMicrochip
 const CAT_MICROCHIP = 'MICROCHIP-1'
 const FERRET_MICROCHIP = 'MICROCHIP-2'
 const SECOND_CAT_MICROCHIP = 'MICROCHIP-3'
@@ -128,7 +131,9 @@ test.describe('permanent address', () => {
       [FERRET_1, FERRET_MICROCHIP]
     ]) {
       const card = page.getByRole('region', { name: heading, exact: true })
-      await expect(card.getByText(`Microchip: ${chip}`)).toBeVisible()
+      await expect(
+        card.getByText(copy.identifierLine(MICROCHIP_LABEL, chip))
+      ).toBeVisible()
       await expect(
         card.getByRole('radio', { name: PLACE_OF_DESTINATION_OPTION })
       ).not.toBeChecked()

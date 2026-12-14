@@ -118,14 +118,14 @@ describe('#entryComplete', () => {
 })
 
 describe('#entryOwesNestedRecord', () => {
-  const OSTRICHES_CODE = '01063100'
+  const REPTILES_CODE = '01062000'
   const BISON_BISON = 'Bison bison'
   const withUnit = { animalIdentifiers: [{ animalIdentifierEarTag: 'UK1' }] }
   const identifiedLine = (fields = {}) =>
     commodityLine({ numberOfAnimalsQuantity: '1', ...fields })
   const unidentifiedLine = commodityLine({
-    commodityCode: OSTRICHES_CODE,
-    speciesLatinName: 'Struthio camelus',
+    commodityCode: REPTILES_CODE,
+    speciesLatinName: 'Serpentes',
     numberOfAnimalsQuantity: '1'
   })
 

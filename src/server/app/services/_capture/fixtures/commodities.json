@@ -17,6 +17,23 @@
     ]
   },
   {
+    "code": "04071919",
+    "species": [
+      {
+        "latinName": "Phasianidae",
+        "commonName": "Pheasants & Partridges"
+      },
+      {
+        "latinName": "Numida meleagris",
+        "commonName": "Helmeted Guineafowl"
+      },
+      {
+        "latinName": "Anas spp.",
+        "commonName": "Dabbling Ducks"
+      }
+    ]
+  },
+  {
     "code": "01063980",
     "species": [
       {

@@ -20,10 +20,13 @@ so generic notification-mapper code does not import the set.
 
 ### The commodity rules
 
-- `COMMODITY_IDENTIFIERS` lists each CN code's identifiers in the order the
-  identification page asks for them. The order belongs to the code: `0102`
-  (cattle) is asked for its ear tag first, `0101` (equines: horses, asses,
-  mules and hinnies) for its microchip.
+- `COMMODITY_FIELDS` gives each CN code the fields the identification page asks
+  for it, under `identifiers`, `classifications`, `additionalDetails` and
+  `dates`. A code declares only the families that apply to it. The page asks
+  them in that order, and within `identifiers` in the order the code lists:
+  `0102` (cattle) is asked for its passport first, then its ear tag, then its
+  identification number; `0101` (equines: horses, asses, mules and hinnies) for
+  its passport, then its microchip, then the horse name.
 - An identifier on a code may name the species on that code it applies to;
   where it names none, it applies to every species the catalogue serves under
   the code. The horse name is the one identifier that names a species: `0101`
@@ -34,14 +37,23 @@ so generic notification-mapper code does not import the set.
   species-named identifier's allow-list is `[code, species]` pairs, gated with
   `allowListedPairs`, the same mechanism the permanent address uses. Either
   way an identifier's gate and its place on the page cannot drift apart.
-  Adding an identifier to a code is one edit. `IDENTIFIED_CODES` is derived
-  from the same map, so whether a code is asked to identify at all is part of
-  that edit.
-- A code with no identifiers, such as poultry (`01051111`), is asked for
-  "Identification details" and "Description" instead: two optional free-text
-  answers the identification page offers every line whose commodity declares
-  none of the typed identifiers. Such a line still gets an identification card
-  and animal records.
+  Adding an identifier to a code is one edit. `IDENTIFIED_CODES`,
+  `CLASSIFICATION_CODES`, `HATCHING_DATE_CODES` and
+  `CODES_WITH_NO_ADDITIONAL_DETAILS` are all derived from the same map, so
+  which fields a code is asked for at all is part of that edit.
+- A code whose `classifications` list is set is asked to choose one value from
+  it, from a single-select. Poultry codes draw on `POULTRY_CLASSIFICATIONS`
+  and game birds on the longer `GAME_BIRD_CLASSIFICATIONS`.
+- A code whose `dates` list holds the hatching date is asked for it, as a date
+  picker: the day-old chick codes (`01051111` to `01051500`) and the game-bird
+  flock (`01063980`).
+- A code whose `additionalDetails` list is set is also asked for "Description"
+  then "Identification details", two optional free-text answers. The mapping
+  decides this per code rather than it being what is left when a code has no
+  typed identifier: `01062000` (snakes) is asked for the pair alone, while
+  `01063300` (ostriches) is asked for four identifiers, a classification and
+  the pair. A code the mapping does not cover at all falls back to the pair.
+  Such a line still gets an identification card and animal records.
 - Animal identifiers are optional unless more than one commodity line carries a
   code with identifiers. Then each such line needs at least one complete
   identifier record, never one per animal. `moreThanOne` on the unit-record

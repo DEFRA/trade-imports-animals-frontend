@@ -1,37 +1,22 @@
 import { obligationSet } from '../../../../../../model/obligations/manifest.js'
 import { compact } from '../compact.js'
-
-const IDENTIFIER_KEYS = [
-  'microchip',
-  'passport',
-  'tattoo',
-  'earTag',
-  'horseName',
-  'identificationDetails',
-  'description',
-  'permanentAddress'
-]
+import { UNIT_ANSWER_KEYS, UNIT_ANSWERS } from './unit-answers.js'
 
 const animalCountText = (value) =>
   typeof value === 'number' ? String(value) : value
 
 const identifiersFrom = (obligations) =>
-  Object.fromEntries(IDENTIFIER_KEYS.map((key) => [key, obligations[key]]))
+  Object.fromEntries(UNIT_ANSWER_KEYS.map((key) => [key, obligations[key]]))
 
 const unitFrom = (valueAt, identifiers, unitIndex) =>
-  compact({
-    animalIdentifierMicrochip: valueAt(identifiers.microchip, unitIndex),
-    animalIdentifierPassport: valueAt(identifiers.passport, unitIndex),
-    animalIdentifierTattoo: valueAt(identifiers.tattoo, unitIndex),
-    animalIdentifierEarTag: valueAt(identifiers.earTag, unitIndex),
-    horseName: valueAt(identifiers.horseName, unitIndex),
-    identificationDetails: valueAt(
-      identifiers.identificationDetails,
-      unitIndex
-    ),
-    description: valueAt(identifiers.description, unitIndex),
-    permanentAddress: valueAt(identifiers.permanentAddress, unitIndex)
-  })
+  compact(
+    Object.fromEntries(
+      UNIT_ANSWERS.map(({ key }) => [
+        identifiers[key].name,
+        valueAt(identifiers[key], unitIndex)
+      ])
+    )
+  )
 
 const lineFrom = ({
   obligations,

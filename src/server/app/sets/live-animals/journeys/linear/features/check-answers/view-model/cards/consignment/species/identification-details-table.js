@@ -4,6 +4,7 @@ import { copy as cy } from '../../../../copy/copy.cy.js'
 import { animalLabelOf } from '../../../../../commodities/animal-identification/animal-label.js'
 import { valueText } from '../../../rows/value-text.js'
 import { filledIdentifierColumns } from './identifier-columns.js'
+import { identifierCellText } from '../../../../../commodities/animal-identification/identifier/table.js'
 
 const copy = copyFor({ en, cy })
 
@@ -28,7 +29,9 @@ export const identificationDetailsTable = ({
     ],
     rows: units.map((unit, unitIndex) => [
       { text: animalLabelOf(speciesName, unitIndex + 1) },
-      ...columns.map(([id]) => ({ text: valueText(unit[id]) }))
+      ...columns.map(([id]) => ({
+        text: valueText(identifierCellText(unit, id))
+      }))
     ])
   }
 }

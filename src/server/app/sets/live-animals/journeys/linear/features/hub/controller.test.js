@@ -12,7 +12,11 @@ import {
   seedFromFranceWithOneEarTaggedCattle,
   withOriginSaved
 } from '../../../../test-support.js'
-import { BOS_TAURUS_ROW, lineOf } from '../commodities/search/test-support.js'
+import {
+  BOS_TAURUS_ROW,
+  GALLUS_GALLUS_ROW,
+  lineOf
+} from '../commodities/search/test-support.js'
 import { readDateAnswer } from '../../../../../../shared/kit.js'
 import { formatDateText } from '../../../../../../lib/validate/calendar.js'
 import { arrivalWindow } from '../transport/port-of-entry/arrival-window.js'
@@ -89,9 +93,39 @@ describe('#handler — stored-answer validity demotes the hub tag', () => {
       )
     ).toBe(TO_DO)
   })
+
+  it('Should read Identification details To do for a record holding only a classification, and only a hatching date', async () => {
+    const identificationStatusOf = async (unit) => {
+      const result = await driveHandler(getHandler, {
+        seed: withOriginSaved({
+          commodityLines: [
+            lineOf(GALLUS_GALLUS_ROW, {
+              numberOfAnimalsQuantity: '1',
+              animalIdentifiers: [unit]
+            })
+          ]
+        })
+      })
+      return rowByTitle(
+        result.view.context.groups,
+        copy.rows.animalIdentification.title
+      ).status.tag.text
+    }
+
+    expect(
+      await identificationStatusOf({
+        animalIdentifierClassification: 'LAYING_PULLETS'
+      })
+    ).toBe(TO_DO)
+    expect(
+      await identificationStatusOf({
+        animalIdentifierHatchingDate: { day: '27', month: '3', year: '2026' }
+      })
+    ).toBe(TO_DO)
+  })
 })
 
-describe('#handler — the packages total follows whether any commodity line answers it', () => {
+describe('#handler — the packages total sums the answered package counts, and reads 0 when none is answered', () => {
   useStubbedJourney(SET_ID, dispatchPages)
 
   it('Should read both totals as 0 when the notification holds no commodity line', async () => {
@@ -121,13 +155,15 @@ describe('#handler — the packages total follows whether any commodity line ans
     })
   })
 
-  it('Should leave the packages total absent, and the animals total a figure, when the line holds no number of packages', async () => {
+  it('Should read the packages total as 0, and the animals total as a figure, when the line holds no number of packages', async () => {
     const result = await driveHandler(getHandler, {
       seed: seedFromFranceWithCommodityLineOfAnimals(4)
     })
 
-    expect(result.view.context.commodityTotals.animals).toBe(4)
-    expect(result.view.context.commodityTotals.packages).toBeUndefined()
+    expect(result.view.context.commodityTotals).toEqual({
+      animals: 4,
+      packages: 0
+    })
   })
 })
 

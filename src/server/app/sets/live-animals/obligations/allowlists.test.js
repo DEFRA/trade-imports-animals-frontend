@@ -6,22 +6,48 @@ import {
   numberOfPackages,
   cph,
   containsUnweanedAnimals,
+  batchNumber,
+  birdBreed,
   description,
+  eggMark,
   identificationDetails,
+  identificationMark,
+  classification,
+  hatchingDate,
+  identificationNumber,
+  legRing,
+  markClip,
   microchip,
+  flockId,
+  uniqueCode,
   passport,
   tattoo,
   earTag,
   horseName,
   permanentAddress,
   permanentAddressOrigin,
-  speciesLatinName
+  speciesLatinName,
+  unitRecord
 } from './index.js'
 import {
+  batchNumberCommodityCodes,
+  birdBreedCommodityCodes,
+  codesWithNoDescription,
+  codesWithNoIdentificationDetails,
+  collectionDateCommodityCodes,
+  eggMarkCommodityCodes,
+  identificationMarkCommodityCodes,
+  productionDateCommodityCodes,
   cphRequiredCommodityCodes,
   earTagCommodityCodes,
+  flockIdCommodityCodes,
+  classificationCommodityCodes,
+  hatchingDateCommodityCodes,
+  identificationNumberCommodityCodes,
+  legRingCommodityCodes,
+  markClipCommodityCodes,
+  uniqueCodeCommodityCodes,
   horseNameCodeSpecies,
-  identifiedCommodityCodes,
   microchipCommodityCodes,
   packageCountCommodityCodes,
   passportCommodityCodes,
@@ -30,7 +56,10 @@ import {
   unweanedCommodityCodes
 } from '../services/commodities/index.js'
 import { COMMODITY_GROUPS } from '../services/commodities/stub.js'
-import { OSTRICHES_CODE } from '../journeys/linear/features/commodities/search/test-support.js'
+import {
+  OSTRICHES_CODE,
+  REPTILES_CODE
+} from '../journeys/linear/features/commodities/search/test-support.js'
 
 const UNLISTED_VALUE = 'Unicorn'
 const UNIT_1_FULFILMENT_INDEX = 'line1.unit1'
@@ -89,14 +118,15 @@ describe('package-count list → numberOfPackages (line-scoped)', () => {
     expect(fulfilmentIndexes).toEqual([])
   })
 
-  it('Should leave rabbits other than domestic, ratites and pigeons out of numberOfPackages scope, and no other served code', () => {
+  it('Should leave rabbits other than domestic, ratites, pigeons and hatching eggs out of numberOfPackages scope, and no other served code', () => {
     const codesOutOfScope = servedCommodityCodes.filter(
       (code) => !isInNumberOfPackagesScope(code)
     )
     expect([...codesOutOfScope].sort()).toEqual([
       '01061490',
       '01063300',
-      '01063910'
+      '01063910',
+      '04071919'
     ])
   })
 })
@@ -201,6 +231,48 @@ const UNIT_SCOPED_ALLOWLISTS = [
     gate: commodityCode,
     values: earTagCommodityCodes(),
     gated: earTag
+  },
+  {
+    name: 'identification-number list',
+    gate: commodityCode,
+    values: identificationNumberCommodityCodes(),
+    gated: identificationNumber
+  },
+  {
+    name: 'flock-id list',
+    gate: commodityCode,
+    values: flockIdCommodityCodes(),
+    gated: flockId
+  },
+  {
+    name: 'leg-ring list',
+    gate: commodityCode,
+    values: legRingCommodityCodes(),
+    gated: legRing
+  },
+  {
+    name: 'mark-clip list',
+    gate: commodityCode,
+    values: markClipCommodityCodes(),
+    gated: markClip
+  },
+  {
+    name: 'unique-code list',
+    gate: commodityCode,
+    values: uniqueCodeCommodityCodes(),
+    gated: uniqueCode
+  },
+  {
+    name: 'classification list',
+    gate: commodityCode,
+    values: classificationCommodityCodes(),
+    gated: classification
+  },
+  {
+    name: 'hatching-date list',
+    gate: commodityCode,
+    values: hatchingDateCommodityCodes(),
+    gated: hatchingDate
   }
 ]
 
@@ -230,27 +302,72 @@ for (const { name, gate, values, gated } of UNIT_SCOPED_ALLOWLISTS) {
   })
 }
 
-describe('identified-code list → identificationDetails, description (unit-record-scoped fallback)', () => {
+describe('the at-least-one-identifier floor', () => {
+  it('Should count every typed identifier and every free-text answer towards the floor', () => {
+    expect([...unitRecord.requires.anyOfIds].sort()).toEqual(
+      [
+        microchip.id,
+        passport.id,
+        tattoo.id,
+        earTag.id,
+        horseName.id,
+        identificationNumber.id,
+        flockId.id,
+        legRing.id,
+        markClip.id,
+        uniqueCode.id,
+        identificationDetails.id,
+        description.id,
+        birdBreed.id,
+        eggMark.id,
+        identificationMark.id,
+        batchNumber.id
+      ].sort()
+    )
+  })
+
+  it('Should count neither the classification nor the hatching date towards the floor', () => {
+    expect(unitRecord.requires.anyOfIds).not.toContain(classification.id)
+    expect(unitRecord.requires.anyOfIds).not.toContain(hatchingDate.id)
+  })
+})
+
+describe('the free-text answers each follow their own list (unit-record-scoped)', () => {
+  const indexesFor = (obligation, code) => {
+    const state = evaluate({
+      [commodityCode.id]: { line1: code },
+      [obligation.id]: { [UNIT_1_FULFILMENT_INDEX]: '' }
+    })
+    return state.obligations[obligation.id].fulfilmentIndexes ?? []
+  }
+
+  const codesWithout = {
+    identificationDetails: codesWithNoIdentificationDetails(),
+    description: codesWithNoDescription()
+  }
+
   for (const obligation of [identificationDetails, description]) {
-    it(`Should put ${obligation.name} in scope for a unit under commodityCode = '${OSTRICHES_CODE}'`, () => {
-      const state = evaluate({
-        [commodityCode.id]: { line1: OSTRICHES_CODE },
-        [obligation.id]: { [UNIT_1_FULFILMENT_INDEX]: '' }
-      })
-      const fulfilmentIndexes =
-        state.obligations[obligation.id].fulfilmentIndexes ?? []
-      expect(fulfilmentIndexes).toContain(UNIT_1_FULFILMENT_INDEX)
+    it(`Should put ${obligation.name} in scope for a unit under a code with no identifier of its own, '${REPTILES_CODE}'`, () => {
+      expect(indexesFor(obligation, REPTILES_CODE)).toContain(
+        UNIT_1_FULFILMENT_INDEX
+      )
     })
 
-    for (const code of identifiedCommodityCodes()) {
+    it(`Should put ${obligation.name} in scope for a unit under '${OSTRICHES_CODE}', which carries identifiers and asks for both answers too`, () => {
+      expect(indexesFor(obligation, OSTRICHES_CODE)).toContain(
+        UNIT_1_FULFILMENT_INDEX
+      )
+    })
+
+    it(`Should put ${obligation.name} in scope for a unit under a code the mapping does not cover`, () => {
+      expect(indexesFor(obligation, UNLISTED_VALUE)).toContain(
+        UNIT_1_FULFILMENT_INDEX
+      )
+    })
+
+    for (const code of codesWithout[obligation.name]) {
       it(`Should not put ${obligation.name} in scope for a unit under commodityCode = '${code}'`, () => {
-        const state = evaluate({
-          [commodityCode.id]: { line1: code },
-          [obligation.id]: { [UNIT_1_FULFILMENT_INDEX]: '' }
-        })
-        const fulfilmentIndexes =
-          state.obligations[obligation.id].fulfilmentIndexes ?? []
-        expect(fulfilmentIndexes).toEqual([])
+        expect(indexesFor(obligation, code)).toEqual([])
       })
     }
   }
@@ -365,10 +482,96 @@ const EXPECTED = {
     '04071919'
   ],
   'unweaned list': ['0101', '0102', '0103', '010410', '010420'],
-  'microchip list': ['0101', '01061900'],
+  'microchip list': [
+    '0101',
+    '010420',
+    '01061410',
+    '01061490',
+    '01061900',
+    '01063100',
+    '01063200',
+    '01063300'
+  ],
   'passport list': ['0101', '0102', '01061900'],
-  'tattoo list': ['0102', '0103', '01061900'],
+  'tattoo list': ['01061900'],
   'ear-tag list': ['0102', '0103', '010410', '010420'],
+  'identification-number list': ['0102', '0103', '010410', '010420'],
+  'flock-id list': [
+    '01051111',
+    '01051200',
+    '01051300',
+    '01051400',
+    '01051500',
+    '01059400',
+    '01059910',
+    '01059920',
+    '01059930',
+    '01059950',
+    '01063980'
+  ],
+  'leg-ring list': ['01063100', '01063200', '01063300'],
+  'mark-clip list': ['01063300'],
+  'unique-code list': ['01063300'],
+  'classification list': [
+    '01051111',
+    '01051200',
+    '01051300',
+    '01051400',
+    '01051500',
+    '01059400',
+    '01059910',
+    '01059920',
+    '01059930',
+    '01059950',
+    '01063300',
+    '01063910',
+    '01063980',
+    '04071100',
+    '04071911',
+    '04071919'
+  ],
+  'hatching-date list': [
+    '01051111',
+    '01051200',
+    '01051300',
+    '01051400',
+    '01051500',
+    '01063980',
+    '04071100',
+    '04071911',
+    '04071919'
+  ],
+  'collection-date list': ['04071100', '04071911', '04071919'],
+  'production-date list': ['04071100', '04071911', '04071919'],
+  'egg-mark list': ['04071100', '04071911', '04071919'],
+  'identification-mark list': ['04071100', '04071911', '04071919'],
+  'batch-number list': ['04071100', '04071911', '04071919'],
+  'bird-breed list': ['01063200'],
+  'no-description list': [
+    '0101',
+    '0102',
+    '0103',
+    '010410',
+    '010420',
+    '01061410',
+    '01061900',
+    '01063100',
+    '01063200'
+  ],
+  'no-identification-details list': [
+    '0101',
+    '0102',
+    '0103',
+    '010410',
+    '010420',
+    '01061410',
+    '01061900',
+    '01063100',
+    '01063200',
+    '04071100',
+    '04071911',
+    '04071919'
+  ],
   'horse-name list': [['0101', 'Equus cabalus']],
   'permanent-address list': [
     ['01061900', 'Felis catus'],
@@ -385,6 +588,33 @@ const ALLOWLISTS_UNDER_TEST = [
   { name: 'passport list', values: passportCommodityCodes() },
   { name: 'tattoo list', values: tattooCommodityCodes() },
   { name: 'ear-tag list', values: earTagCommodityCodes() },
+  {
+    name: 'identification-number list',
+    values: identificationNumberCommodityCodes()
+  },
+  { name: 'flock-id list', values: flockIdCommodityCodes() },
+  { name: 'leg-ring list', values: legRingCommodityCodes() },
+  { name: 'mark-clip list', values: markClipCommodityCodes() },
+  { name: 'unique-code list', values: uniqueCodeCommodityCodes() },
+  { name: 'classification list', values: classificationCommodityCodes() },
+  { name: 'hatching-date list', values: hatchingDateCommodityCodes() },
+  { name: 'collection-date list', values: collectionDateCommodityCodes() },
+  { name: 'production-date list', values: productionDateCommodityCodes() },
+  { name: 'egg-mark list', values: eggMarkCommodityCodes() },
+  {
+    name: 'identification-mark list',
+    values: identificationMarkCommodityCodes()
+  },
+  { name: 'batch-number list', values: batchNumberCommodityCodes() },
+  { name: 'bird-breed list', values: birdBreedCommodityCodes() },
+  {
+    name: 'no-description list',
+    values: codesWithNoDescription()
+  },
+  {
+    name: 'no-identification-details list',
+    values: codesWithNoIdentificationDetails()
+  },
   { name: 'horse-name list', values: horseNameCodeSpecies() },
   { name: 'permanent-address list', values: permanentAddressCodeSpecies() }
 ]

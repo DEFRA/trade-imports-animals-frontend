@@ -42,12 +42,24 @@ import {
   BOS_TAURUS,
   BOS_TAURUS_ROW,
   CAPRA_HIRCUS,
+  DOMESTIC_RABBITS_CODE,
   EQUUS_ASINUS,
   EQUUS_CABALUS,
   EQUUS_CABALUS_ROW,
   FELIS_CATUS,
   FELIS_CATUS_ROW,
+  GALLUS_GALLUS,
+  GALLUS_GALLUS_ROW,
+  HATCHING_EGGS_CODE,
+  MUSTELA_PUTORIUS_FURO,
+  OSTRICHES_CODE,
   OVIS_ARIES,
+  PARROTS_CODE,
+  PHASIANIDAE,
+  PIGEONS_CODE,
+  PSITTACIFORMES,
+  POULTRY_DAY_OLD_CHICKS_CODE,
+  REPTILES_CODE,
   STRUTHIO,
   STRUTHIO_ROW,
   SUS_SCROFA_DOMESTICUS,
@@ -65,9 +77,28 @@ const getHandler = animalIdentification.routes.find(
 const MICROCHIP_FIELD_0 = 'animalIdentifierMicrochip-0'
 const MICROCHIP_FIELD_1 = 'animalIdentifierMicrochip-1'
 const PASSPORT_FIELD_0 = 'animalIdentifierPassport-0'
+const PASSPORT_FIELD_1 = 'animalIdentifierPassport-1'
 const TATTOO_FIELD_0 = 'animalIdentifierTattoo-0'
 const EAR_TAG_FIELD_0 = 'animalIdentifierEarTag-0'
 const EAR_TAG_FIELD_1 = 'animalIdentifierEarTag-1'
+const IDENTIFICATION_NUMBER_0 = 'animalIdentifierIdentificationNumber-0'
+const MICROCHIP_LABEL = 'Microchip or transponder'
+const LEG_RING_LABEL = 'Leg ring or band'
+const IDENTIFICATION_NUMBER_LABEL = 'Identification number'
+const IDENTIFICATION_DETAILS_LABEL = 'Identification details'
+const CLASSIFICATION_FIELD_0 = 'animalIdentifierClassification-0'
+const CLASSIFICATION_LABEL = 'Classification'
+const HATCHING_DATE_FIELD_0 = 'animalIdentifierHatchingDate-0'
+const HATCHING_DATE_LABEL = 'Hatching date'
+const PET_CODE_LABELS = ['Passport', MICROCHIP_LABEL, 'Tattoo']
+const DESCRIPTION_FIELD_0 = 'description-0'
+const IDENTIFICATION_DETAILS_FIELD_0 = 'identificationDetails-0'
+const FREE_TEXT_FIELDS_0 = [DESCRIPTION_FIELD_0, IDENTIFICATION_DETAILS_FIELD_0]
+const FREE_TEXT_COLUMN_HEADINGS = [
+  'Animal',
+  'Description',
+  IDENTIFICATION_DETAILS_LABEL
+]
 const IDENTIFICATION_PAGE = 'commodities/identification'
 const removeUnitAction = (line, unitIndex) =>
   `remove:${lineKey(line)}:${unitIndex}`
@@ -86,6 +117,8 @@ const bosTaurusLine = (extra = {}) => lineOf(BOS_TAURUS_ROW, extra)
 const bisonBisonLine = (extra = {}) => lineOf(BISON_BISON_ROW, extra)
 
 const equusLine = (extra = {}) => lineOf(EQUUS_CABALUS_ROW, extra)
+
+const poultryLine = (extra = {}) => lineOf(GALLUS_GALLUS_ROW, extra)
 
 const viewContext = async (seed) => {
   const journey = await store.create()
@@ -200,9 +233,9 @@ describe(`${SUITE} — the cards view`, () => {
       commodityLines: [felisCatusLine({ numberOfAnimalsQuantity: '2' })]
     })
     const labels = card.fields.map((field) => field.label)
-    expect(labels).toEqual(['Microchip', 'Passport', 'Tattoo'])
+    expect(labels).toEqual(PET_CODE_LABELS)
     const ids = card.fields.map((field) => field.id)
-    expect(ids).toEqual([MICROCHIP_FIELD_0, PASSPORT_FIELD_0, TATTOO_FIELD_0])
+    expect(ids).toEqual([PASSPORT_FIELD_0, MICROCHIP_FIELD_0, TATTOO_FIELD_0])
   })
 
   it("Should order each commodity's entry fields by that commodity's own identifier list", async () => {
@@ -210,17 +243,17 @@ describe(`${SUITE} — the cards view`, () => {
       commodityLines: [bosTaurusLine({ numberOfAnimalsQuantity: '2' })]
     })
     expect(bosTaurus.fields.map((field) => field.id)).toEqual([
-      EAR_TAG_FIELD_0,
       PASSPORT_FIELD_0,
-      TATTOO_FIELD_0
+      EAR_TAG_FIELD_0,
+      IDENTIFICATION_NUMBER_0
     ])
 
     const [equusCabalus] = await viewCards({
       commodityLines: [equusLine({ numberOfAnimalsQuantity: '2' })]
     })
     expect(equusCabalus.fields.map((field) => field.label)).toEqual([
-      'Microchip',
       'Passport',
+      MICROCHIP_LABEL,
       copy.identification.identifierLabels.horseName
     ])
   })
@@ -452,11 +485,11 @@ describe(`${SUITE} — the saved-animals table`, () => {
       ]
     })
     expect(savedIdentifierColumns(card)).toEqual([
-      'Ear tag',
       'Passport',
-      'Tattoo'
+      'Ear tag',
+      IDENTIFICATION_NUMBER_LABEL
     ])
-    expect(savedIdentifierCells(card, 0)).toEqual(['UK1', '', ''])
+    expect(savedIdentifierCells(card, 0)).toEqual(['', 'UK1', ''])
   })
 
   it('Should number the rows within a commodity line by the species and the row position', async () => {
@@ -475,7 +508,7 @@ describe(`${SUITE} — the saved-animals table`, () => {
       BOS_TAURUS_1,
       `${labelFor(BOS_TAURUS)} 2`
     ])
-    expect(savedIdentifierCells(card, 1)).toEqual(['', 'UK2', ''])
+    expect(savedIdentifierCells(card, 1)).toEqual(['UK2', '', ''])
   })
 
   it('Should key each row by its own line\'s species so two commodity lines do not both start at "Animal 1"', async () => {
@@ -519,8 +552,8 @@ describe(`${SUITE} — the saved-animals table`, () => {
       ]
     })
     expect(savedIdentifierColumns(card)).toEqual([
-      'Microchip',
       'Passport',
+      MICROCHIP_LABEL,
       copy.identification.identifierLabels.horseName
     ])
     expect(savedIdentifierCells(card, 0)).toEqual(['', '', 'Shergar'])
@@ -554,7 +587,7 @@ describe(`${SUITE} — Save and add another`, () => {
       }),
       payload: { action: 'add:0', 'animalIdentifierEarTag-0': '' }
     })
-    expect(result.view.context.errors[EAR_TAG_FIELD_0]).toBe(
+    expect(result.view.context.errors[PASSPORT_FIELD_0]).toBe(
       AT_LEAST_ONE_IDENTIFIER_REFUSED
     )
     expect(result.view.statusCode).toBe(HTTP_STATUS_BAD_REQUEST)
@@ -572,7 +605,7 @@ describe(`${SUITE} — Save and add another`, () => {
       }),
       payload: { action: 'add:1', [EAR_TAG_FIELD_0]: 'UK1' }
     })
-    expect(result.view.context.errors[MICROCHIP_FIELD_1]).toBe(
+    expect(result.view.context.errors[PASSPORT_FIELD_1]).toBe(
       AT_LEAST_ONE_IDENTIFIER_REFUSED
     )
     expect(result.view.statusCode).toBe(HTTP_STATUS_BAD_REQUEST)
@@ -594,7 +627,7 @@ describe(`${SUITE} — Save and add another`, () => {
       }),
       payload: { action: 'add:0' }
     })
-    expect(result.view.context.errors[EAR_TAG_FIELD_0]).toBe(
+    expect(result.view.context.errors[PASSPORT_FIELD_0]).toBe(
       AT_LEAST_ONE_IDENTIFIER_REFUSED
     )
     expect(result.view.statusCode).toBe(HTTP_STATUS_BAD_REQUEST)
@@ -620,11 +653,11 @@ describe(`${SUITE} — Save and add another`, () => {
 
     const [card] = await viewCards(result.after)
     expect(savedIdentifierColumns(card)).toEqual([
-      'Ear tag',
       'Passport',
-      'Tattoo'
+      'Ear tag',
+      IDENTIFICATION_NUMBER_LABEL
     ])
-    expect(savedIdentifierCells(card, 0)).toEqual(['UK1', '', ''])
+    expect(savedIdentifierCells(card, 0)).toEqual(['', 'UK1', ''])
   })
 
   it('Should surface the engine cap rejection as a card-level error when a stale form posts once every animal is entered, and log the refusal', async () => {
@@ -990,6 +1023,178 @@ describe(`${SUITE} — Remove`, () => {
   })
 })
 
+const MATRIX = [
+  {
+    commodityCode: '0102',
+    speciesLatinName: BOS_TAURUS,
+    fieldIds: [PASSPORT_FIELD_0, EAR_TAG_FIELD_0, IDENTIFICATION_NUMBER_0],
+    columnHeadings: [
+      'Animal',
+      'Passport',
+      'Ear tag',
+      IDENTIFICATION_NUMBER_LABEL
+    ]
+  },
+  {
+    commodityCode: '0101',
+    speciesLatinName: EQUUS_CABALUS,
+    fieldIds: [PASSPORT_FIELD_0, MICROCHIP_FIELD_0, 'horseName-0'],
+    columnHeadings: [
+      'Animal',
+      'Passport',
+      MICROCHIP_LABEL,
+      copy.identification.identifierLabels.horseName
+    ]
+  },
+  {
+    commodityCode: '0101',
+    speciesLatinName: EQUUS_ASINUS,
+    fieldIds: [PASSPORT_FIELD_0, MICROCHIP_FIELD_0],
+    columnHeadings: ['Animal', 'Passport', 'Microchip or transponder']
+  },
+  {
+    commodityCode: '0103',
+    speciesLatinName: SUS_SCROFA_DOMESTICUS,
+    fieldIds: [EAR_TAG_FIELD_0, IDENTIFICATION_NUMBER_0],
+    columnHeadings: ['Animal', 'Ear tag', IDENTIFICATION_NUMBER_LABEL]
+  },
+  {
+    commodityCode: '010410',
+    speciesLatinName: OVIS_ARIES,
+    fieldIds: [EAR_TAG_FIELD_0, IDENTIFICATION_NUMBER_0],
+    columnHeadings: ['Animal', 'Ear tag', IDENTIFICATION_NUMBER_LABEL]
+  },
+  {
+    commodityCode: '010420',
+    speciesLatinName: CAPRA_HIRCUS,
+    fieldIds: [MICROCHIP_FIELD_0, EAR_TAG_FIELD_0, IDENTIFICATION_NUMBER_0],
+    columnHeadings: [
+      'Animal',
+      MICROCHIP_LABEL,
+      'Ear tag',
+      'Identification number'
+    ]
+  },
+  {
+    commodityCode: '01061900',
+    speciesLatinName: FELIS_CATUS,
+    fieldIds: [PASSPORT_FIELD_0, MICROCHIP_FIELD_0, TATTOO_FIELD_0],
+    columnHeadings: ['Animal', 'Passport', MICROCHIP_LABEL, 'Tattoo']
+  },
+  {
+    commodityCode: '01061900',
+    speciesLatinName: 'Canis familiaris',
+    fieldIds: [PASSPORT_FIELD_0, MICROCHIP_FIELD_0, TATTOO_FIELD_0],
+    columnHeadings: ['Animal', 'Passport', MICROCHIP_LABEL, 'Tattoo']
+  },
+  {
+    commodityCode: '01061900',
+    speciesLatinName: MUSTELA_PUTORIUS_FURO,
+    fieldIds: [PASSPORT_FIELD_0, MICROCHIP_FIELD_0, TATTOO_FIELD_0],
+    columnHeadings: ['Animal', 'Passport', MICROCHIP_LABEL, 'Tattoo']
+  },
+  {
+    commodityCode: '01061900',
+    speciesLatinName: 'Equus burchelli',
+    fieldIds: [PASSPORT_FIELD_0, MICROCHIP_FIELD_0, TATTOO_FIELD_0],
+    columnHeadings: ['Animal', 'Passport', MICROCHIP_LABEL, 'Tattoo']
+  },
+  {
+    commodityCode: REPTILES_CODE,
+    speciesLatinName: 'Testudines',
+    fieldIds: FREE_TEXT_FIELDS_0,
+    columnHeadings: FREE_TEXT_COLUMN_HEADINGS
+  },
+  {
+    commodityCode: DOMESTIC_RABBITS_CODE,
+    speciesLatinName: 'Oryctolagus cuniculus',
+    fieldIds: [MICROCHIP_FIELD_0],
+    columnHeadings: ['Animal', MICROCHIP_LABEL]
+  },
+  {
+    commodityCode: PIGEONS_CODE,
+    speciesLatinName: 'Columba spp.',
+    fieldIds: [CLASSIFICATION_FIELD_0, ...FREE_TEXT_FIELDS_0],
+    columnHeadings: [
+      'Animal',
+      CLASSIFICATION_LABEL,
+      'Description',
+      IDENTIFICATION_DETAILS_LABEL
+    ]
+  },
+  {
+    commodityCode: PARROTS_CODE,
+    speciesLatinName: PSITTACIFORMES,
+    fieldIds: [MICROCHIP_FIELD_0, 'animalIdentifierLegRing-0', 'birdBreed-0'],
+    columnHeadings: ['Animal', MICROCHIP_LABEL, LEG_RING_LABEL, 'Bird breed']
+  },
+  {
+    commodityCode: HATCHING_EGGS_CODE,
+    speciesLatinName: PHASIANIDAE,
+    fieldIds: [
+      CLASSIFICATION_FIELD_0,
+      'eggMark-0',
+      'identificationMark-0',
+      DESCRIPTION_FIELD_0,
+      'batchNumber-0',
+      'animalIdentifierCollectionDate-0',
+      'animalIdentifierProductionDate-0',
+      HATCHING_DATE_FIELD_0
+    ],
+    columnHeadings: [
+      'Animal',
+      CLASSIFICATION_LABEL,
+      'Egg mark',
+      'Identification mark',
+      'Description',
+      'Batch number',
+      'Collection date',
+      'Production date',
+      HATCHING_DATE_LABEL
+    ]
+  },
+  {
+    commodityCode: POULTRY_DAY_OLD_CHICKS_CODE,
+    speciesLatinName: GALLUS_GALLUS,
+    fieldIds: [
+      'animalIdentifierFlockId-0',
+      CLASSIFICATION_FIELD_0,
+      ...FREE_TEXT_FIELDS_0,
+      HATCHING_DATE_FIELD_0
+    ],
+    columnHeadings: [
+      'Animal',
+      'Flock ID',
+      CLASSIFICATION_LABEL,
+      'Description',
+      IDENTIFICATION_DETAILS_LABEL,
+      HATCHING_DATE_LABEL
+    ]
+  },
+  {
+    commodityCode: OSTRICHES_CODE,
+    speciesLatinName: STRUTHIO,
+    fieldIds: [
+      MICROCHIP_FIELD_0,
+      'animalIdentifierLegRing-0',
+      'animalIdentifierMarkClip-0',
+      'animalIdentifierUniqueCode-0',
+      CLASSIFICATION_FIELD_0,
+      ...FREE_TEXT_FIELDS_0
+    ],
+    columnHeadings: [
+      'Animal',
+      MICROCHIP_LABEL,
+      LEG_RING_LABEL,
+      'Mark or clip',
+      'Unique code',
+      CLASSIFICATION_LABEL,
+      'Description',
+      IDENTIFICATION_DETAILS_LABEL
+    ]
+  }
+]
+
 describe(`${SUITE} — identifier render matrix — model metadata per commodity code`, () => {
   setupIdentificationEngine()
 
@@ -1008,68 +1213,6 @@ describe(`${SUITE} — identifier render matrix — model metadata per commodity
     }
   }
 
-  const MATRIX = [
-    {
-      commodityCode: '0102',
-      speciesLatinName: BOS_TAURUS,
-      fieldIds: [EAR_TAG_FIELD_0, PASSPORT_FIELD_0, TATTOO_FIELD_0],
-      columnHeadings: ['Animal', 'Ear tag', 'Passport', 'Tattoo']
-    },
-    {
-      commodityCode: '0101',
-      speciesLatinName: EQUUS_CABALUS,
-      fieldIds: [MICROCHIP_FIELD_0, PASSPORT_FIELD_0, 'horseName-0'],
-      columnHeadings: [
-        'Animal',
-        'Microchip',
-        'Passport',
-        copy.identification.identifierLabels.horseName
-      ]
-    },
-    {
-      commodityCode: '0101',
-      speciesLatinName: EQUUS_ASINUS,
-      fieldIds: [MICROCHIP_FIELD_0, PASSPORT_FIELD_0],
-      columnHeadings: ['Animal', 'Microchip', 'Passport']
-    },
-    {
-      commodityCode: '0103',
-      speciesLatinName: SUS_SCROFA_DOMESTICUS,
-      fieldIds: [EAR_TAG_FIELD_0, TATTOO_FIELD_0],
-      columnHeadings: ['Animal', 'Ear tag', 'Tattoo']
-    },
-    {
-      commodityCode: '010410',
-      speciesLatinName: OVIS_ARIES,
-      fieldIds: [EAR_TAG_FIELD_0],
-      columnHeadings: ['Animal', 'Ear tag']
-    },
-    {
-      commodityCode: '010420',
-      speciesLatinName: CAPRA_HIRCUS,
-      fieldIds: [EAR_TAG_FIELD_0],
-      columnHeadings: ['Animal', 'Ear tag']
-    },
-    {
-      commodityCode: '01061900',
-      speciesLatinName: FELIS_CATUS,
-      fieldIds: [MICROCHIP_FIELD_0, PASSPORT_FIELD_0, TATTOO_FIELD_0],
-      columnHeadings: ['Animal', 'Microchip', 'Passport', 'Tattoo']
-    },
-    {
-      commodityCode: '01061900',
-      speciesLatinName: 'Canis familiaris',
-      fieldIds: [MICROCHIP_FIELD_0, PASSPORT_FIELD_0, TATTOO_FIELD_0],
-      columnHeadings: ['Animal', 'Microchip', 'Passport', 'Tattoo']
-    },
-    {
-      commodityCode: '01061900',
-      speciesLatinName: 'Oryctolagus cuniculus',
-      fieldIds: [MICROCHIP_FIELD_0, PASSPORT_FIELD_0, TATTOO_FIELD_0],
-      columnHeadings: ['Animal', 'Microchip', 'Passport', 'Tattoo']
-    }
-  ]
-
   it.each(MATRIX)(
     'Should render $fieldIds and head $columnHeadings for $commodityCode $speciesLatinName',
     async ({ commodityCode, speciesLatinName, fieldIds, columnHeadings }) => {
@@ -1080,10 +1223,159 @@ describe(`${SUITE} — identifier render matrix — model metadata per commodity
   )
 })
 
-describe(`${SUITE} — a commodity that carries no identifier of its own`, () => {
+describe(`${SUITE} — the classification`, () => {
   setupIdentificationEngine()
 
-  it('Should give an ostrich line a card asking for identification details then description, and keep it in the summary', async () => {
+  it("Should refuse a classification that is not on the commodity's own list", async () => {
+    const result = await driveHandler(post, {
+      seed: withOriginSaved({
+        commodityLines: [poultryLine({ numberOfAnimalsQuantity: '1' })]
+      }),
+      payload: { action: 'add:0', [CLASSIFICATION_FIELD_0]: 'WILD_STOCKS' }
+    })
+
+    expect(result.view.context.errors[CLASSIFICATION_FIELD_0]).toBe(
+      copy.identification.errors.classificationNotAChoice
+    )
+    expect(result.view.statusCode).toBe(HTTP_STATUS_BAD_REQUEST)
+    expect(result.after.commodityLines[0].animalIdentifiers).toBeUndefined()
+  })
+
+  it("Should accept a classification on the commodity's own list and save it as the stored code", async () => {
+    const result = await driveHandler(post, {
+      seed: withOriginSaved({
+        commodityLines: [poultryLine({ numberOfAnimalsQuantity: '1' })]
+      }),
+      payload: { action: 'add:0', [CLASSIFICATION_FIELD_0]: 'GRANDPARENT' }
+    })
+
+    expect(result.view).toBeUndefined()
+    expect(
+      result.after.commodityLines[0].animalIdentifiers[0]
+        .animalIdentifierClassification
+    ).toBe('GRANDPARENT')
+  })
+
+  it('Should offer the select its commodity’s own values, led by the prompt, with the chosen one marked', async () => {
+    const [card] = await viewCards({
+      commodityLines: [
+        poultryLine({
+          numberOfAnimalsQuantity: '2',
+          animalIdentifiers: [{ animalIdentifierClassification: 'GRANDPARENT' }]
+        })
+      ]
+    })
+    const classification = card.fields.find(
+      (field) => field.id === CLASSIFICATION_FIELD_0
+    )
+
+    expect(classification.items.map((item) => item.value)).toEqual([
+      '',
+      'BROILERS',
+      'GRANDPARENT',
+      'LAYING_PULLETS',
+      'PARENTS',
+      'PURE_LINE',
+      'OTHERS'
+    ])
+    expect(classification.items[0].text).toBe(
+      copy.identification.classificationSelectText
+    )
+    expect(classification.items[2].text).toBe(
+      copy.identification.classifications.GRANDPARENT
+    )
+  })
+
+  it('Should read a saved classification back in the saved-animals table by its label, not its stored code', async () => {
+    const [card] = await viewCards({
+      commodityLines: [
+        poultryLine({
+          numberOfAnimalsQuantity: '2',
+          animalIdentifiers: [{ animalIdentifierClassification: 'PURE_LINE' }]
+        })
+      ]
+    })
+
+    expect(savedIdentifierCells(card, 0)).toContain(
+      copy.identification.classifications.PURE_LINE
+    )
+    expect(savedIdentifierCells(card, 0)).not.toContain('PURE_LINE')
+  })
+})
+
+describe(`${SUITE} — the hatching date`, () => {
+  setupIdentificationEngine()
+
+  it('Should refuse a hatching date that is not a real calendar date, showing back what was typed', async () => {
+    const result = await driveHandler(post, {
+      seed: withOriginSaved({
+        commodityLines: [poultryLine({ numberOfAnimalsQuantity: '1' })]
+      }),
+      payload: { action: 'add:0', [HATCHING_DATE_FIELD_0]: '31/2/2026' }
+    })
+
+    expect(result.view.context.errors[HATCHING_DATE_FIELD_0]).toBe(
+      copy.identification.errors.dateInvalid.animalIdentifierHatchingDate
+    )
+    expect(result.view.statusCode).toBe(HTTP_STATUS_BAD_REQUEST)
+    expect(typedValueOf(result.view, HATCHING_DATE_FIELD_0)).toBe('31/2/2026')
+    expect(result.after.commodityLines[0].animalIdentifiers).toBeUndefined()
+  })
+
+  it('Should save a real hatching date as its day, month and year parts', async () => {
+    const result = await driveHandler(post, {
+      seed: withOriginSaved({
+        commodityLines: [poultryLine({ numberOfAnimalsQuantity: '1' })]
+      }),
+      payload: { action: 'add:0', [HATCHING_DATE_FIELD_0]: '27/3/2026' }
+    })
+
+    expect(result.view).toBeUndefined()
+    expect(
+      result.after.commodityLines[0].animalIdentifiers[0]
+        .animalIdentifierHatchingDate
+    ).toEqual({ day: '27', month: '3', year: '2026' })
+  })
+
+  it('Should offer the date picker with the hatching-date label and the example hint', async () => {
+    const [card] = await viewCards({
+      commodityLines: [poultryLine({ numberOfAnimalsQuantity: '1' })]
+    })
+    const hatchingDate = card.fields.find(
+      (field) => field.id === HATCHING_DATE_FIELD_0
+    )
+
+    expect(hatchingDate.datePicker.name).toBe(HATCHING_DATE_FIELD_0)
+    expect(hatchingDate.datePicker.label.text).toBe(HATCHING_DATE_LABEL)
+    expect(hatchingDate.datePicker.hint.text).toBe(copy.identification.dateHint)
+  })
+
+  it('Should read a saved hatching date back in the saved-animals table as d/m/yyyy text', async () => {
+    const [card] = await viewCards({
+      commodityLines: [
+        poultryLine({
+          numberOfAnimalsQuantity: '2',
+          animalIdentifiers: [
+            {
+              animalIdentifierHatchingDate: {
+                day: '27',
+                month: '3',
+                year: '2026'
+              }
+            }
+          ]
+        })
+      ]
+    })
+
+    expect(savedIdentifierCells(card, 0)).toContain('27/3/2026')
+  })
+})
+
+describe(`${SUITE} — a commodity asked for both free-text answers`, () => {
+  setupIdentificationEngine()
+
+  it('Should give an ostrich line a card asking for its four identifiers then both free-text answers, and keep it in the summary', async () => {
     const context = await viewContext({
       commodityLines: [
         lineOf(BOS_TAURUS_ROW, { numberOfAnimalsQuantity: '2' }),
@@ -1096,12 +1388,22 @@ describe(`${SUITE} — a commodity that carries no identifier of its own`, () =>
     ])
     const [struthioCard] = context.sections[1].cards
     expect(struthioCard.fields.map((field) => field.id)).toEqual([
-      'identificationDetails-1',
-      'description-1'
+      MICROCHIP_FIELD_1,
+      'animalIdentifierLegRing-1',
+      'animalIdentifierMarkClip-1',
+      'animalIdentifierUniqueCode-1',
+      'animalIdentifierClassification-1',
+      'description-1',
+      'identificationDetails-1'
     ])
     expect(struthioCard.fields.map((field) => field.label)).toEqual([
-      'Identification details',
-      'Description'
+      MICROCHIP_LABEL,
+      'Leg ring or band',
+      'Mark or clip',
+      'Unique code',
+      CLASSIFICATION_LABEL,
+      'Description',
+      'Identification details'
     ])
     expect(context.selectedCommodities).toEqual([
       {
@@ -1129,9 +1431,9 @@ describe(`${SUITE} — a commodity that carries no identifier of its own`, () =>
     expect(cards[0].index).toBe(1)
     expect(cards[0].anchor).toBe('identification-card-1')
     expect(cards[0].fields.map((field) => field.id)).toEqual([
-      'animalIdentifierEarTag-1',
-      'animalIdentifierPassport-1',
-      'animalIdentifierTattoo-1'
+      PASSPORT_FIELD_1,
+      EAR_TAG_FIELD_1,
+      'animalIdentifierIdentificationNumber-1'
     ])
   })
 })
