@@ -310,6 +310,15 @@ describe('/transporters/add/private keeps the transporter for the organisation',
     expect(await added()).toHaveLength(0)
   })
 
+  it('Should keep nothing when a phone number holding letters is refused', async () => {
+    await driveHandler(postHandler, {
+      seed: privateSeed(),
+      payload: { ...UNSHIPPED_HAULIER, phone: PHONE_WITH_LETTERS }
+    })
+
+    expect(await added()).toHaveLength(0)
+  })
+
   it('Should keep nothing when the notification refuses the save', async () => {
     await driveHandler(postHandler, {
       seed: { transporterType: PRIVATE },
