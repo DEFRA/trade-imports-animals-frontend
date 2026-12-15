@@ -81,7 +81,7 @@
     "blankie": "5.0.0",
     "convict": "^6.2.5",
     "convict-format-with-validator": "6.2.0",
-    "cssnano": "10.0.1",
+    "cssnano": "10.0.2",
     "date-fns": "4.4.0",
     "global-agent": "4.1.8",
     "govuk-frontend": "6.6.0",
@@ -108,7 +108,7 @@
     "babel-loader": "10.1.1",
     "clean-webpack-plugin": "4.0.0",
     "copy-webpack-plugin": "14.0.0",
-    "dependency-cruiser": "18.9.0",
+    "dependency-cruiser": "18.9.1",
     "eslint": "10.16.0",
     "eslint-plugin-sonarjs": "4.2.3",
     "husky": "9.1.7",
@@ -123,8 +123,8 @@
     "postcss-loader": "8.2.2",
     "prettier": "3.10.2",
     "puppeteer": "26.0.0",
-    "sass": "1.108.2",
-    "sass-embedded": "1.108.2",
+    "sass": "1.109.0",
+    "sass-embedded": "1.109.0",
     "sass-loader": "17.1.1",
     "source-map-loader": "5.0.0",
     "stylelint": "17.16.0",
@@ -135,7 +135,7 @@
     "vitest-fetch-mock": "0.4.5",
     "webpack": "5.113.0",
     "webpack-assets-manifest": "6.5.6",
-    "webpack-cli": "7.3.1"
+    "webpack-cli": "7.3.3"
   },
   "overrides": {
     "@lhci/cli": {
