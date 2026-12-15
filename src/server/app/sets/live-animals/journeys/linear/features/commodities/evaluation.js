@@ -4,7 +4,6 @@ import {
 } from '../../../../../../bridge/fulfilment-bindings.js'
 import {
   batchNumber,
-  birdBreed,
   commodityCode,
   commodityLine,
   collectionDate,
@@ -82,7 +81,6 @@ export const evaluationBindings = feature('commodities', [
   unitLeaf('animalIdentifierHatchingDate', hatchingDate),
   unitLeaf('animalIdentifierCollectionDate', collectionDate),
   unitLeaf('animalIdentifierProductionDate', productionDate),
-  unitLeaf('birdBreed', birdBreed),
   unitLeaf('eggMark', eggMark),
   unitLeaf('identificationMark', identificationMark),
   unitLeaf('batchNumber', batchNumber),

@@ -24,7 +24,6 @@ const IDENTIFICATION_DETAILS = 'identificationDetails'
 const EGG_MARK = 'eggMark'
 const IDENTIFICATION_MARK = 'identificationMark'
 const BATCH_NUMBER = 'batchNumber'
-const BIRD_BREED = 'birdBreed'
 
 export const ADDITIONAL_DETAILS = [DESCRIPTION, IDENTIFICATION_DETAILS]
 
@@ -128,7 +127,7 @@ export const COMMODITY_FIELDS = {
   '01063100': { identifiers: [MICROCHIP, LEG_RING] },
   '01063200': {
     identifiers: [MICROCHIP, LEG_RING],
-    additionalDetails: [BIRD_BREED]
+    additionalDetails: [DESCRIPTION]
   },
   '01063300': {
     identifiers: [MICROCHIP, LEG_RING, MARK_CLIP, UNIQUE_CODE],
@@ -220,8 +219,6 @@ export const EGG_MARK_CODES = codesAsked(EGG_MARK)
 export const IDENTIFICATION_MARK_CODES = codesAsked(IDENTIFICATION_MARK)
 
 export const BATCH_NUMBER_CODES = codesAsked(BATCH_NUMBER)
-
-export const BIRD_BREED_CODES = codesAsked(BIRD_BREED)
 
 export const CLASSIFICATION_CODES = Object.keys(COMMODITY_FIELDS).filter(
   (code) => classificationsOn(code).length > 0

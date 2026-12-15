@@ -132,7 +132,7 @@ export const seedVariants = () => [
   }),
   withOneLine('parrot-line', PSITTACIFORMES_ROW, {
     numberOfAnimalsQuantity: '2',
-    animalIdentifiers: [{ birdBreed: 'African grey' }]
+    animalIdentifiers: [{ description: 'Grey with red tail feathers' }]
   }),
   withOneLine('ratite-line', STRUTHIO_ROW, {
     numberOfAnimalsQuantity: '3',

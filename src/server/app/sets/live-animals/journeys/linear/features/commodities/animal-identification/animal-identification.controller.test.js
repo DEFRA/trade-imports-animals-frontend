@@ -1125,8 +1125,12 @@ const MATRIX = [
   {
     commodityCode: PARROTS_CODE,
     speciesLatinName: PSITTACIFORMES,
-    fieldIds: [MICROCHIP_FIELD_0, 'animalIdentifierLegRing-0', 'birdBreed-0'],
-    columnHeadings: ['Animal', MICROCHIP_LABEL, LEG_RING_LABEL, 'Bird breed']
+    fieldIds: [
+      MICROCHIP_FIELD_0,
+      'animalIdentifierLegRing-0',
+      DESCRIPTION_FIELD_0
+    ],
+    columnHeadings: ['Animal', MICROCHIP_LABEL, LEG_RING_LABEL, 'Description']
   },
   {
     commodityCode: HATCHING_EGGS_CODE,

@@ -178,11 +178,11 @@ describe('#identificationFieldsFor', () => {
     ])
   })
 
-  it('Should give a parrot code its two identifiers then its bird breed', () => {
+  it('Should give a parrot code its two identifiers then its description', () => {
     expect(identificationFieldsFor('01063200')).toEqual([
       'animalIdentifierMicrochip',
       'animalIdentifierLegRing',
-      'birdBreed'
+      'description'
     ])
   })
 })
@@ -425,8 +425,7 @@ describe('the identifier allowlists', () => {
         GOAT_CODE,
         '01061410',
         OTHER_LIVE_MAMMALS_CODE,
-        '01063100',
-        '01063200'
+        '01063100'
       ].sort()
     )
   })

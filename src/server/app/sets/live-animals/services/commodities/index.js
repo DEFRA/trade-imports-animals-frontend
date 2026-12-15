@@ -1,7 +1,6 @@
 import {
   ADDITIONAL_DETAILS,
   BATCH_NUMBER_CODES,
-  BIRD_BREED_CODES,
   CLASSIFICATION,
   CLASSIFICATION_CODES,
   CODES_WITH_NO_DESCRIPTION,
@@ -50,8 +49,6 @@ export const eggMarkCommodityCodes = () => EGG_MARK_CODES
 export const identificationMarkCommodityCodes = () => IDENTIFICATION_MARK_CODES
 
 export const batchNumberCommodityCodes = () => BATCH_NUMBER_CODES
-
-export const birdBreedCommodityCodes = () => BIRD_BREED_CODES
 
 export const collectionDateCommodityCodes = () => COLLECTION_DATE_CODES
 
