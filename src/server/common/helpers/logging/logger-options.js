@@ -57,10 +57,18 @@ const ecsOptions = () => {
   }
 }
 
-const optionsForFormat = {
-  ecs: ecsOptions,
-  'pino-pretty': () => ({})
+const outputForFormat = {
+  ecs: {
+    options: ecsOptions,
+    destination: () => pino.destination(1)
+  },
+  'pino-pretty': {
+    options: () => ({}),
+    destination: () => pino.transport({ target: 'pino-pretty' })
+  }
 }
+
+const logOutput = outputForFormat[logConfig.format]
 
 export const loggerOptions = {
   enabled: logConfig.enabled,
@@ -69,13 +77,10 @@ export const loggerOptions = {
     remove: true
   },
   level: logConfig.level,
-  ...optionsForFormat[logConfig.format](),
+  ...logOutput.options(),
   mixin: requestScopeMixin,
   mixinMergeStrategy,
   nesting: true
 }
 
-export const logDestination =
-  logConfig.format === 'ecs'
-    ? pino.destination(1)
-    : pino.transport({ target: 'pino-pretty' })
+export const logDestination = logOutput.destination()
