@@ -344,13 +344,13 @@ describe('transport copy module — transporter add forms', () => {
 
   test('Should ask the private form for a phone number and hint the country code', () => {
     expect(copy.privateTransporterDetails.fields.phone).toBe('Phone number')
-    expect(copy.privateTransporterDetails.telephoneHint).toBe(
+    expect(copy.privateTransporterDetails.phoneHint).toBe(
       'For international numbers include the country code'
     )
-    expect(copy.privateTransporterDetails.errors.telephoneRequired).toBe(
+    expect(copy.privateTransporterDetails.errors.phoneRequired).toBe(
       'Enter a phone number'
     )
-    expect(copy.privateTransporterDetails.errors.telephoneMaxLength).toBe(
+    expect(copy.privateTransporterDetails.errors.phoneMaxLength).toBe(
       'Phone number must be 20 characters or less'
     )
   })
@@ -403,7 +403,7 @@ describe('transport copy module — transporter add forms', () => {
     expect(copy.commercialTransporterDetails.contactHeading).toBe(
       'Enter contact details'
     )
-    expect(copy.commercialTransporterDetails.telephoneHint).toBe(
+    expect(copy.commercialTransporterDetails.phoneHint).toBe(
       'For international numbers include the country code'
     )
   })

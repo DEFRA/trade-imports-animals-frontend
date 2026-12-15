@@ -60,6 +60,7 @@ import { config } from '../../../../../../../../../config/config.js'
 import {
   addressOverLengthValidations,
   contactOverLengthValidations,
+  phoneCharacterValidations,
   fillCommercialTransporter,
   fillPrivateTransporter,
   validPrivateTransporter
@@ -214,7 +215,7 @@ const requiredPrivateValidations = [
   ['address line 1', 'addressLine1', 'addressLine1Required'],
   ['town or city', 'townOrCity', 'townOrCityRequired'],
   ['postcode or Zip code', 'postcode', 'postcodeRequired'],
-  ['phone number', 'phone', 'telephoneRequired'],
+  ['phone number', 'phone', 'phoneRequired'],
   ['email address', 'email', 'emailRequired']
 ]
 
@@ -224,7 +225,7 @@ const BLANK_PRIVATE_FORM_ERRORS = [
   'townOrCityRequired',
   'postcodeRequired',
   'emailRequired',
-  'telephoneRequired'
+  'phoneRequired'
 ]
 
 const offeredPrivateCountries = [
@@ -234,7 +235,8 @@ const offeredPrivateCountries = [
 
 const formatPrivateValidations = [
   ...addressOverLengthValidations,
-  ...contactOverLengthValidations
+  ...contactOverLengthValidations,
+  ...phoneCharacterValidations
 ]
 
 const expectTransporterGuidance = async (page) => {
@@ -782,6 +784,7 @@ test.describe('paging the transporter list', () => {
     page
   }) => {
     await nextPageLinkOf(page).click()
+    await expect(previousPageLinkOf(page)).toBeVisible()
     const rowOnSecondPage = rowsOnThePage(page).first()
     const chosenName = (
       await rowOnSecondPage.getByRole('cell').nth(1).textContent()
@@ -1278,7 +1281,7 @@ test.describe('private transporter rendering', () => {
 
     await expect(
       page.getByLabel(copy.privateTransporterDetails.fields.phone)
-    ).toHaveAccessibleDescription(copy.privateTransporterDetails.telephoneHint)
+    ).toHaveAccessibleDescription(copy.privateTransporterDetails.phoneHint)
   })
 
   test('private transporter page heads the contact details after the address, email first', async ({

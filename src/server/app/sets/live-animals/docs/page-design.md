@@ -789,6 +789,9 @@ code comments. Commodity rules are in [Set-owned services](services.md).
   read from the list's own copy.
 - Both add forms close the address at the country, then head the contact
   details, email before phone. Both hint the international dialling code.
+- Both add forms refuse a phone number holding anything but digits, spaces
+  and `+ ( ) -`, with an error giving two example numbers, before anything is
+  saved. A phone number over 20 characters shows the length error instead.
 - A transporter typed in by hand joins the organisation's list as New, not
   approved.
 - A private transporter's country is stored as the display name and the ISO

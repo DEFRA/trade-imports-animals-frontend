@@ -1,6 +1,8 @@
 import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
 
 const SELECT_A_COUNTRY = 'Select a country'
+const PHONE_FORMAT_ERROR =
+  'Enter a phone number, like 01632 960 001, 07700 900 982 or +44 808 157 0192'
 
 export const copy = {
   portOfEntry: {
@@ -190,7 +192,7 @@ export const copy = {
       email: 'Email address',
       phone: 'Phone number'
     },
-    telephoneHint: 'For international numbers include the country code',
+    phoneHint: 'For international numbers include the country code',
     country: 'Northern Ireland',
     errors: {
       approvalNumberRequired: 'Enter a transporter authorisation number',
@@ -199,7 +201,7 @@ export const copy = {
       townOrCityRequired: 'Enter a town or city',
       postcodeRequired: 'Enter a postcode or Zip code',
       emailRequired: 'Enter an email address',
-      telephoneRequired: 'Enter a phone number',
+      phoneRequired: 'Enter a phone number',
       approvalNumberMaxLength:
         'Transporter authorisation number must be 50 characters or less',
       nameMaxLength: 'Name or organisation name must be 255 characters or less',
@@ -209,7 +211,8 @@ export const copy = {
       countyMaxLength: 'County must be 100 characters or less',
       postcodeMaxLength: 'Postcode or Zip code must be 12 characters or less',
       emailMaxLength: 'Email address must be 254 characters or less',
-      telephoneMaxLength: 'Phone number must be 20 characters or less',
+      phoneMaxLength: 'Phone number must be 20 characters or less',
+      phoneFormat: PHONE_FORMAT_ERROR,
       countryFixed:
         'A commercial transporter you add must be in Northern Ireland'
     }
@@ -229,14 +232,14 @@ export const copy = {
       email: 'Email address',
       phone: 'Phone number'
     },
-    telephoneHint: 'For international numbers include the country code',
+    phoneHint: 'For international numbers include the country code',
     errors: {
       nameRequired: 'Enter a name or organisation name',
       addressLine1Required: 'Enter address line 1',
       townOrCityRequired: 'Enter a town or city',
       postcodeRequired: 'Enter a postcode or Zip code',
       countryRequired: SELECT_A_COUNTRY,
-      telephoneRequired: 'Enter a phone number',
+      phoneRequired: 'Enter a phone number',
       emailRequired: 'Enter an email address',
       nameMaxLength: 'Name or organisation name must be 255 characters or less',
       addressLine1MaxLength: 'Address line 1 must be 255 characters or less',
@@ -247,7 +250,8 @@ export const copy = {
       countryFromList: 'Select a country from the list',
       countryNoLongerAvailable:
         'The saved country is no longer available. Select a country from the list.',
-      telephoneMaxLength: 'Phone number must be 20 characters or less',
+      phoneMaxLength: 'Phone number must be 20 characters or less',
+      phoneFormat: PHONE_FORMAT_ERROR,
       emailMaxLength: 'Email address must be 254 characters or less'
     }
   }

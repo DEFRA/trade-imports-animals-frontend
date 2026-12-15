@@ -93,7 +93,6 @@ export const validatorDefaults = {
   oneOf: 'Select a valid option',
   postcode: 'Enter a valid postcode',
   vehicleReg: 'Enter a valid registration number',
-  ukPhone: 'Enter a valid UK telephone number',
   date: 'Enter a valid date',
   time: 'Enter a real time, like 14:30',
   wholeNumber: 'Enter a whole number',
