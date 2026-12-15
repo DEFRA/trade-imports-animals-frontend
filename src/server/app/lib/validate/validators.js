@@ -106,17 +106,12 @@ export const requiredEmail = (name, max, messages) =>
 export const requiredPhone = (name, max, messages) =>
   single(
     name,
-    Joi.string()
-      .trim()
-      .required()
-      .max(max)
-      .pattern(PHONE_CHARACTERS)
-      .messages({
-        'string.empty': messages.required,
-        'any.required': messages.required,
-        'string.max': messages.maxLength ?? defaults.maxLength(max),
-        'string.pattern.base': messages.format
-      })
+    Joi.string().trim().required().max(max).pattern(PHONE_CHARACTERS).messages({
+      'string.empty': messages.required,
+      'any.required': messages.required,
+      'string.max': messages.maxLength,
+      'string.pattern.base': messages.format
+    })
   )
 
 export const pattern = (name, regex, message) =>
