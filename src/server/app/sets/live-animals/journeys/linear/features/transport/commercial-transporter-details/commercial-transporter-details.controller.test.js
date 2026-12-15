@@ -26,7 +26,7 @@ import {
   itCarriesTheTrailOnBack,
   itOpensOnlyForOwnTransporterType,
   itRemembersAndShowsARefusedSavesValues,
-  PHONE_OF_EVERY_ALLOWED_CHARACTER,
+  PHONE_WITH_EVERY_ALLOWED_SYMBOL,
   PHONE_WITH_LETTERS
 } from '../test-support.js'
 import { requiredEarlierAnswers } from '../../../../../test-support.js'
@@ -333,13 +333,13 @@ describe('/transporters/add/commercial phone number characters', () => {
       seed: commercialSeed(),
       payload: {
         ...RECORD,
-        phone: PHONE_OF_EVERY_ALLOWED_CHARACTER,
+        phone: PHONE_WITH_EVERY_ALLOWED_SYMBOL,
         country: NORTHERN_IRELAND
       }
     })
 
     expect(result.after.commercialTransporter.address.phone).toBe(
-      PHONE_OF_EVERY_ALLOWED_CHARACTER
+      PHONE_WITH_EVERY_ALLOWED_SYMBOL
     )
   })
 })

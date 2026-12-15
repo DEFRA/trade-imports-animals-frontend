@@ -278,7 +278,7 @@ export const typedInPrivateTransporterPayload = Object.freeze({
 
 export const PHONE_WITH_LETTERS = 'abcdef'
 
-export const PHONE_OF_EVERY_ALLOWED_CHARACTER = '+44 (0) 28 9000-0111'
+export const PHONE_WITH_EVERY_ALLOWED_SYMBOL = '+44 (0) 28 9000-0111'
 
 export const itCarriesTheTrailOnBack = (getHandler, { seed = {}, backSlug }) =>
   it('Should carry the trail on Back when the trader is changing an answer', async () => {
