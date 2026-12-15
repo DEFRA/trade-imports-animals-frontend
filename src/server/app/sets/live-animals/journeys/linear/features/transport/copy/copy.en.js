@@ -1,6 +1,8 @@
 import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
 
 const SELECT_A_COUNTRY = 'Select a country'
+const PHONE_FORMAT_ERROR =
+  'Enter a phone number in the correct format, like 01632 960 001 or +44 808 157 0192'
 
 export const copy = {
   portOfEntry: {
@@ -210,8 +212,7 @@ export const copy = {
       postcodeMaxLength: 'Postcode or Zip code must be 12 characters or less',
       emailMaxLength: 'Email address must be 254 characters or less',
       telephoneMaxLength: 'Phone number must be 20 characters or less',
-      telephoneFormat:
-        'Enter a phone number in the correct format, like 01632 960 001 or +44 808 157 0192',
+      telephoneFormat: PHONE_FORMAT_ERROR,
       countryFixed:
         'A commercial transporter you add must be in Northern Ireland'
     }
@@ -250,8 +251,7 @@ export const copy = {
       countryNoLongerAvailable:
         'The saved country is no longer available. Select a country from the list.',
       telephoneMaxLength: 'Phone number must be 20 characters or less',
-      telephoneFormat:
-        'Enter a phone number in the correct format, like 01632 960 001 or +44 808 157 0192',
+      telephoneFormat: PHONE_FORMAT_ERROR,
       emailMaxLength: 'Email address must be 254 characters or less'
     }
   }

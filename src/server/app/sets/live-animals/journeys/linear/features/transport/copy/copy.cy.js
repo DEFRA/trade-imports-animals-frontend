@@ -1,6 +1,8 @@
 import { copy as sharedCopy } from '../../../../../../../shared/copy.cy.js'
 
 const SELECT_A_COUNTRY = 'Dewiswch wlad'
+const PHONE_FORMAT_ERROR =
+  'Rhowch rif ffôn yn y fformat cywir, fel 01632 960 001 neu +44 808 157 0192'
 
 // MACHINE-DRAFT Welsh — not reviewed by a translator. Do not ship user-facing without Welsh Language Standards sign-off.
 export const copy = {
@@ -214,8 +216,7 @@ export const copy = {
         'Rhaid i’r cod post neu’r cod zip fod yn 12 nod neu lai',
       emailMaxLength: 'Rhaid i’r cyfeiriad e-bost fod yn 254 nod neu lai',
       telephoneMaxLength: 'Rhaid i’r rhif ffôn fod yn 20 nod neu lai',
-      telephoneFormat:
-        'Rhowch rif ffôn yn y fformat cywir, fel 01632 960 001 neu +44 808 157 0192',
+      telephoneFormat: PHONE_FORMAT_ERROR,
       countryFixed:
         'Rhaid i gludwr masnachol rydych chi’n ei ychwanegu fod yng Ngogledd Iwerddon'
     }
@@ -257,8 +258,7 @@ export const copy = {
       countryNoLongerAvailable:
         "Nid yw'r wlad a arbedwyd ar gael mwyach. Dewiswch wlad o’r rhestr.",
       telephoneMaxLength: 'Rhaid i’r rhif ffôn fod yn 20 nod neu lai',
-      telephoneFormat:
-        'Rhowch rif ffôn yn y fformat cywir, fel 01632 960 001 neu +44 808 157 0192',
+      telephoneFormat: PHONE_FORMAT_ERROR,
       emailMaxLength: 'Rhaid i’r cyfeiriad e-bost fod yn 254 nod neu lai'
     }
   }
