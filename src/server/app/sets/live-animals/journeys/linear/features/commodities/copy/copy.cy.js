@@ -94,7 +94,6 @@ export const copy = {
       animalIdentifierCollectionDate: 'Dyddiad casglu',
       animalIdentifierProductionDate: 'Dyddiad cynhyrchu',
       horseName: 'Enw’r ceffyl',
-      birdBreed: 'Brid yr aderyn',
       eggMark: 'Marc yr wy',
       identificationMark: 'Marc adnabod',
       batchNumber: 'Rhif y swp',
@@ -157,7 +156,6 @@ export const copy = {
         animalIdentifierUniqueCode:
           'Rhaid i’r cod unigryw fod yn 58 nod neu lai',
         horseName: 'Rhaid i enw’r ceffyl fod yn 58 nod neu lai',
-        birdBreed: 'Rhaid i frid yr aderyn fod yn 58 nod neu lai',
         eggMark: 'Rhaid i farc yr wy fod yn 58 nod neu lai',
         identificationMark: 'Rhaid i’r marc adnabod fod yn 58 nod neu lai',
         batchNumber: 'Rhaid i rif y swp fod yn 58 nod neu lai',
