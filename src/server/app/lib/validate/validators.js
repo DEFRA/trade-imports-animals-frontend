@@ -9,11 +9,8 @@ const defaults = copyFor({ en, cy })
 
 const POSTCODE = /^[A-Za-z]{1,2}\d[A-Za-z\d]?\s*\d[A-Za-z]{2}$/
 const VEHICLE_REG = /^[A-Za-z]{2}\d{2}\s?[A-Za-z]{3}$/
-const PHONE_ALLOWED = /^[0-9+()\-.,;\s]+$/
 const PHONE_CHARACTERS = /^[0-9 +()-]+$/
 const TIME_24_HOUR = /^([01]\d|2[0-3]):[0-5]\d$/
-const UK_PHONE_MIN_DIGITS = 7
-const UK_PHONE_MAX_DIGITS = 15
 const INVALID_ERROR_CODE = 'any.invalid'
 const ONLY_ERROR_CODE = 'any.only'
 const RANGE_ERROR_CODE = 'date.range'
@@ -126,29 +123,6 @@ export const postcode = (name, message = defaults.postcode) =>
 
 export const vehicleReg = (name, message = defaults.vehicleReg) =>
   pattern(name, VEHICLE_REG, message)
-
-export const ukPhone = (name, message = defaults.ukPhone) =>
-  single(
-    name,
-    Joi.string()
-      .trim()
-      .allow('')
-      .pattern(PHONE_ALLOWED)
-      .custom((raw, helpers) => {
-        const digits = raw.replace(/\D/g, '')
-        if (
-          digits.length < UK_PHONE_MIN_DIGITS ||
-          digits.length > UK_PHONE_MAX_DIGITS
-        ) {
-          return helpers.error(INVALID_ERROR_CODE)
-        }
-        return raw
-      })
-      .messages({
-        'string.pattern.base': message,
-        [INVALID_ERROR_CODE]: message
-      })
-  )
 
 /**
  * Save-blocking membership of an allow-list. An empty allow-list rejects every

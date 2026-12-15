@@ -12,7 +12,6 @@ export {
   pattern,
   postcode,
   vehicleReg,
-  ukPhone,
   oneOf,
   requiredOneOf,
   integerInRange,

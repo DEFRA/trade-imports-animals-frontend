@@ -19,7 +19,6 @@ import {
   requiredPhone,
   requiredText,
   requiredTime,
-  ukPhone,
   validate,
   vehicleReg
 } from './index.js'
@@ -111,7 +110,6 @@ describe('optional validators accept a blank or absent value', () => {
   it.each([
     ['postcode', postcode('postcode')],
     ['registration', vehicleReg('registration')],
-    ['phone', ukPhone('phone')],
     ['year', integerInRange('year', { min: 1900, max: 2100 })],
     ['country', oneOf('country', ['england', 'wales'])],
     ['description', maxText('description', 200)]
@@ -143,23 +141,6 @@ describe('postcode / vehicleReg — format', () => {
     expect(
       validate(vehicleReg('registration'), { registration: '1' }).errors
     ).toEqual({ registration: 'Enter a valid registration number' })
-  })
-})
-
-describe('#ukPhone — allow-list + digit count', () => {
-  it('Should accept a real UK number', () => {
-    expect(
-      validate(ukPhone('phone'), { phone: '07700 900123' }).errors
-    ).toBeNull()
-  })
-
-  it('Should reject letters and too-few-digit numbers', () => {
-    expect(
-      validate(ukPhone('phone'), { phone: 'call me' }).errors
-    ).toHaveProperty('phone')
-    expect(
-      validate(ukPhone('phone'), { phone: '12345' }).errors
-    ).toHaveProperty('phone')
   })
 })
 

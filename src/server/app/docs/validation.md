@@ -116,8 +116,7 @@ are single chains").
 `requiredPhone` takes a length cap and three messages: blank, over the cap, and
 holding anything but digits, spaces and `+ ( ) -`. The length check runs first,
 so a value that is both too long and holds other characters shows the length
-message. It is a different rule from `ukPhone`, which counts UK digits and
-allows `. , ;`.
+message.
 
 `dateTextInRange` layers inclusive `Date` bounds on top of the `dateText`
 calendar check. The caller supplies the bounds, so the policy and the
