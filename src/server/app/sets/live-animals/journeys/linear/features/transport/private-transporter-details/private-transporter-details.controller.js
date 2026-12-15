@@ -6,6 +6,7 @@ import {
   maxText,
   requiredMaxText,
   requiredOneOf,
+  requiredPhone,
   validate
 } from '../../../../../../../lib/validate/index.js'
 import * as kit from '../../../../../../../shared/kit.js'
@@ -77,9 +78,10 @@ const fields = async () =>
       required: copy.errors.emailRequired,
       maxLength: copy.errors.emailMaxLength
     }),
-    requiredMaxText('phone', MAX_PHONE_LENGTH, {
+    requiredPhone('phone', MAX_PHONE_LENGTH, {
       required: copy.errors.telephoneRequired,
-      maxLength: copy.errors.telephoneMaxLength
+      maxLength: copy.errors.telephoneMaxLength,
+      format: copy.errors.telephoneFormat
     })
   )
 

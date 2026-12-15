@@ -16,6 +16,7 @@ import {
   requiredIntegerInRange,
   requiredMaxText,
   requiredOneOf,
+  requiredPhone,
   requiredText,
   requiredTime,
   ukPhone,
@@ -454,6 +455,60 @@ describe('#requiredEmail — save-blocking email address with a length cap', () 
         email: 'A'.repeat(EMAIL_MAX_LENGTH + 1)
       }).errors
     ).toEqual({ email: validatorDefaults.maxLength(EMAIL_MAX_LENGTH) })
+  })
+})
+
+describe('#requiredPhone — save-blocking phone number of digits, spaces and + ( ) -', () => {
+  const PHONE_REQUIRED_MESSAGE = 'Enter a phone number'
+  const PHONE_FORMAT_MESSAGE =
+    'Enter a phone number in the correct format, like 01632 960 001 or +44 808 157 0192'
+  const PHONE_MAX_LENGTH_MESSAGE = 'Phone number must be 20 characters or less'
+  const PHONE_MAX_LENGTH = 20
+  const schema = requiredPhone('phone', PHONE_MAX_LENGTH, {
+    required: PHONE_REQUIRED_MESSAGE,
+    maxLength: PHONE_MAX_LENGTH_MESSAGE,
+    format: PHONE_FORMAT_MESSAGE
+  })
+
+  it('Should accept 20 characters using every allowed symbol and hand back the trimmed value', () => {
+    const { errors, value } = validate(schema, {
+      phone: '  +44 (0) 28 9000-0111  '
+    })
+    expect(errors).toBeNull()
+    expect(value.phone).toBe('+44 (0) 28 9000-0111')
+  })
+
+  it(BLOCKS_BLANK_WHITESPACE_AND_MISSING, () => {
+    expect(validate(schema, { phone: '' }).errors).toEqual({
+      phone: PHONE_REQUIRED_MESSAGE
+    })
+    expect(validate(schema, { phone: '   ' }).errors).toEqual({
+      phone: PHONE_REQUIRED_MESSAGE
+    })
+    expect(validate(schema, {}).errors).toEqual({
+      phone: PHONE_REQUIRED_MESSAGE
+    })
+  })
+
+  it.each(['abcdef', '028 9000 011x', '028.9000.0111', '#028 9000'])(
+    'Should reject %s with the format message',
+    (value) => {
+      expect(validate(schema, { phone: value }).errors).toEqual({
+        phone: PHONE_FORMAT_MESSAGE
+      })
+    }
+  )
+
+  it('Should reject 21 allowed characters with the length message', () => {
+    expect(
+      validate(schema, { phone: '1'.repeat(PHONE_MAX_LENGTH + 1) }).errors
+    ).toEqual({ phone: PHONE_MAX_LENGTH_MESSAGE })
+  })
+
+  it('Should tell an over-long value holding letters about its length, not its characters', () => {
+    expect(
+      validate(schema, { phone: 'A'.repeat(PHONE_MAX_LENGTH + 1) }).errors
+    ).toEqual({ phone: PHONE_MAX_LENGTH_MESSAGE })
   })
 })
 

@@ -214,6 +214,8 @@ export const copy = {
         'Rhaid i’r cod post neu’r cod zip fod yn 12 nod neu lai',
       emailMaxLength: 'Rhaid i’r cyfeiriad e-bost fod yn 254 nod neu lai',
       telephoneMaxLength: 'Rhaid i’r rhif ffôn fod yn 20 nod neu lai',
+      telephoneFormat:
+        'Rhowch rif ffôn yn y fformat cywir, fel 01632 960 001 neu +44 808 157 0192',
       countryFixed:
         'Rhaid i gludwr masnachol rydych chi’n ei ychwanegu fod yng Ngogledd Iwerddon'
     }
@@ -255,6 +257,8 @@ export const copy = {
       countryNoLongerAvailable:
         "Nid yw'r wlad a arbedwyd ar gael mwyach. Dewiswch wlad o’r rhestr.",
       telephoneMaxLength: 'Rhaid i’r rhif ffôn fod yn 20 nod neu lai',
+      telephoneFormat:
+        'Rhowch rif ffôn yn y fformat cywir, fel 01632 960 001 neu +44 808 157 0192',
       emailMaxLength: 'Rhaid i’r cyfeiriad e-bost fod yn 254 nod neu lai'
     }
   }

@@ -25,7 +25,9 @@ import {
   itCarriesTheTrailOnASaveFromAChangeLink,
   itCarriesTheTrailOnBack,
   itOpensOnlyForOwnTransporterType,
-  itRemembersAndShowsARefusedSavesValues
+  itRemembersAndShowsARefusedSavesValues,
+  PHONE_OF_EVERY_ALLOWED_CHARACTER,
+  PHONE_WITH_LETTERS
 } from '../test-support.js'
 import { requiredEarlierAnswers } from '../../../../../test-support.js'
 import { HTTP_STATUS_BAD_REQUEST } from '../../../../../../../lib/http-status.js'
@@ -306,6 +308,42 @@ describe('/transporters/add/commercial', () => {
   })
 })
 
+describe('/transporters/add/commercial phone number characters', () => {
+  useStubbedJourney(SET_ID, dispatchPages)
+
+  it('Should refuse a phone number holding letters with the format message at 400 and save nothing', async () => {
+    const result = await driveHandler(postHandler, {
+      seed: commercialSeed(),
+      payload: {
+        ...RECORD,
+        phone: PHONE_WITH_LETTERS,
+        country: NORTHERN_IRELAND
+      }
+    })
+
+    expect(result.view.context.errors).toEqual({
+      phone: copy.commercialTransporterDetails.errors.telephoneFormat
+    })
+    expect(result.view.statusCode).toBe(HTTP_STATUS_BAD_REQUEST)
+    expect(result.after.commercialTransporter).toBeUndefined()
+  })
+
+  it('Should save a 20-character phone number of digits, spaces and + ( ) -', async () => {
+    const result = await driveHandler(postHandler, {
+      seed: commercialSeed(),
+      payload: {
+        ...RECORD,
+        phone: PHONE_OF_EVERY_ALLOWED_CHARACTER,
+        country: NORTHERN_IRELAND
+      }
+    })
+
+    expect(result.after.commercialTransporter.address.phone).toBe(
+      PHONE_OF_EVERY_ALLOWED_CHARACTER
+    )
+  })
+})
+
 itOpensOnlyForOwnTransporterType({
   setId: SET_ID,
   dispatchPages,
@@ -360,6 +398,15 @@ describe('/transporters/add/commercial keeps the transporter for the organisatio
     await driveHandler(postHandler, {
       seed: commercialSeed(),
       payload: { country: NORTHERN_IRELAND }
+    })
+
+    expect(await added()).toHaveLength(0)
+  })
+
+  it('Should keep nothing when a phone number holding letters is refused', async () => {
+    await driveHandler(postHandler, {
+      seed: commercialSeed(),
+      payload: { ...HAULIER, phone: PHONE_WITH_LETTERS }
     })
 
     expect(await added()).toHaveLength(0)

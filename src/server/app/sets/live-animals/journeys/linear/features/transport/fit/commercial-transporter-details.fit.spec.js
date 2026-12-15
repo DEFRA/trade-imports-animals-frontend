@@ -25,6 +25,7 @@ import { sentenceCasedTransporterName } from '../transporter-add-session.js'
 import {
   addressOverLengthValidations,
   contactOverLengthValidations,
+  phoneCharacterValidations,
   fillCommercialTransporter,
   validCommercialTransporter
 } from './test-support.js'
@@ -69,7 +70,8 @@ const formatValidations = [
     'approvalNumberMaxLength'
   ],
   ...addressOverLengthValidations,
-  ...contactOverLengthValidations
+  ...contactOverLengthValidations,
+  ...phoneCharacterValidations
 ]
 
 test.describe('adding a commercial transporter that is not on the list', () => {

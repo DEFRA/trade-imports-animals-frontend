@@ -25,12 +25,15 @@ import {
   itCarriesTheTrailOnASaveFromAChangeLink,
   itCarriesTheTrailOnBack,
   itOpensOnlyForOwnTransporterType,
-  itRemembersAndShowsARefusedSavesValues
+  itRemembersAndShowsARefusedSavesValues,
+  PHONE_OF_EVERY_ALLOWED_CHARACTER,
+  PHONE_WITH_LETTERS
 } from '../test-support.js'
 import { requiredEarlierAnswers } from '../../../../../test-support.js'
 import { HTTP_STATUS_BAD_REQUEST } from '../../../../../../../lib/http-status.js'
 import { pagePath } from '../../../../../../../shared/paths.js'
 import { dispatchPages } from '../../index.js'
+import { copy } from '../copy/copy.en.js'
 
 import * as privateTransporterDetails from './private-transporter-details.controller.js'
 
@@ -175,6 +178,30 @@ describe('/transporters/add/private', () => {
     expect(result.response).toEqual({
       redirect: pagePath(result.journeyId, 'transporters')
     })
+  })
+
+  it('Should refuse a phone number holding letters with the format message at 400 and save nothing', async () => {
+    const result = await driveHandler(postHandler, {
+      seed: privateSeed(),
+      payload: { ...RECORD, phone: PHONE_WITH_LETTERS }
+    })
+
+    expect(result.view.context.errors).toEqual({
+      phone: copy.privateTransporterDetails.errors.telephoneFormat
+    })
+    expect(result.view.statusCode).toBe(HTTP_STATUS_BAD_REQUEST)
+    expect(result.after.privateTransporter).toBeUndefined()
+  })
+
+  it('Should save a 20-character phone number of digits, spaces and + ( ) -', async () => {
+    const result = await driveHandler(postHandler, {
+      seed: privateSeed(),
+      payload: { ...RECORD, phone: PHONE_OF_EVERY_ALLOWED_CHARACTER }
+    })
+
+    expect(result.after.privateTransporter.address.phone).toBe(
+      PHONE_OF_EVERY_ALLOWED_CHARACTER
+    )
   })
 
   it('Should refuse a wholly blank form, naming the six required fields in the page’s field order, and save nothing', async () => {

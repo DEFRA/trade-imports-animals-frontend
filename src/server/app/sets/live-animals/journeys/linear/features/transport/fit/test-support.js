@@ -60,6 +60,10 @@ export const contactOverLengthValidations = [
   ]
 ]
 
+export const phoneCharacterValidations = [
+  ['phone number holding letters', 'phone', 'abcdef', 'telephoneFormat']
+]
+
 export const validCommercialTransporter = {
   approvalNumber: 'UK/BELF/T2/00104115',
   nameOrOrganisationName: 'Lough Neagh Livestock Ltd',

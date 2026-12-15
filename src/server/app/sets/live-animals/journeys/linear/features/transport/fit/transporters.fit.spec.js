@@ -60,6 +60,7 @@ import { config } from '../../../../../../../../../config/config.js'
 import {
   addressOverLengthValidations,
   contactOverLengthValidations,
+  phoneCharacterValidations,
   fillCommercialTransporter,
   fillPrivateTransporter,
   validPrivateTransporter
@@ -234,7 +235,8 @@ const offeredPrivateCountries = [
 
 const formatPrivateValidations = [
   ...addressOverLengthValidations,
-  ...contactOverLengthValidations
+  ...contactOverLengthValidations,
+  ...phoneCharacterValidations
 ]
 
 const expectTransporterGuidance = async (page) => {
@@ -782,6 +784,7 @@ test.describe('paging the transporter list', () => {
     page
   }) => {
     await nextPageLinkOf(page).click()
+    await expect(previousPageLinkOf(page)).toBeVisible()
     const rowOnSecondPage = rowsOnThePage(page).first()
     const chosenName = (
       await rowOnSecondPage.getByRole('cell').nth(1).textContent()

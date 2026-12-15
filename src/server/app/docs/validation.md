@@ -99,7 +99,14 @@ check runs. `requiredDateText` is the save-blocking form, and takes two messages
 so a blank answer and an unreadable one read differently. It is a primitive
 rather than `compose(requiredText, dateText)` because composing merges
 `dateText`'s empty-string allowance onto the required rule — the same reason
-`requiredMaxText` and `requiredIntegerInRange` exist.
+`requiredMaxText`, `requiredEmail`, `requiredPhone` and `requiredIntegerInRange`
+exist.
+
+`requiredPhone` takes a length cap and three messages: blank, over the cap, and
+holding anything but digits, spaces and `+ ( ) -`. The length check runs first,
+so a value that is both too long and holds other characters shows the length
+message. It is a different rule from `ukPhone`, which counts UK digits and
+allows `. , ;`.
 
 `dateTextInRange` layers inclusive `Date` bounds on top of the `dateText`
 calendar check. The caller supplies the bounds, so the policy and the
