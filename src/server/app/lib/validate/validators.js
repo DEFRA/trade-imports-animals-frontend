@@ -63,10 +63,7 @@ export const maxText = (name, max, message) =>
   )
 
 /**
- * Save-blocking text with a length cap. One primitive rather than
- * `compose(requiredText, maxText)` because `maxText` allows the empty string,
- * and composing schemas merges that allowance onto the required rule — blank
- * would then pass. `requiredExactDigits` exists for the same reason.
+ * Save-blocking text with a length cap.
  * @param {string} name
  * @param {number} max
  * @param {object} messages
@@ -155,8 +152,7 @@ export const ukPhone = (name, message = defaults.ukPhone) =>
 
 /**
  * Save-blocking membership of an allow-list. An empty allow-list rejects every
- * value: `Joi.valid()` with no arguments leaves the `only` flag unset, so the
- * rule would otherwise degrade to any non-empty string.
+ * value.
  * @param {string} name
  * @param {readonly string[]} values - the values the field accepts.
  * @param {string | { required: string, only?: string }} messageOrMessages -
@@ -252,10 +248,7 @@ export const integerInRange = (name, { min, max, messages } = {}) =>
   )
 
 /**
- * Save-blocking whole number in a range. A separate primitive rather than
- * `compose(requiredText, integerInRange)` because `integerInRange` allows the
- * empty string, and composing schemas merges that allowance onto the required
- * rule — blank would then pass. `requiredMaxText` exists for the same reason.
+ * Save-blocking whole number in a range.
  * @param {string} name
  * @param {object} options
  * @param {number} [options.min] - Inclusive lower bound.
@@ -286,8 +279,6 @@ export const requiredIntegerInRange = (name, { min, max, messages }) =>
       })
   )
 
-// A date field's fill state: none of the three parts entered, some but not
-// all, or all three.
 const classifyDateFill = (filledCount, totalCount) => {
   if (filledCount === 0) {
     return 'empty'
