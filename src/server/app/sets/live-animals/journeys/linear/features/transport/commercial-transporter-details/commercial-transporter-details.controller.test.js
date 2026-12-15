@@ -322,7 +322,7 @@ describe('/transporters/add/commercial phone number characters', () => {
     })
 
     expect(result.view.context.errors).toEqual({
-      phone: copy.commercialTransporterDetails.errors.telephoneFormat
+      phone: copy.commercialTransporterDetails.errors.phoneFormat
     })
     expect(result.view.statusCode).toBe(HTTP_STATUS_BAD_REQUEST)
     expect(result.after.commercialTransporter).toBeUndefined()

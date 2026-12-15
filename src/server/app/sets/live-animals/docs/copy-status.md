@@ -29,7 +29,7 @@ draft as well. A translator must review it in the same file, where it is a
 function of the sentence-cased transporter name.
 
 The private and commercial transporter forms' Welsh phone number format error,
-`telephoneFormat`, is a machine draft too. A translator must review it in the
+`phoneFormat`, is a machine draft too. A translator must review it in the
 same file, on both forms.
 
 The address pickers' Welsh results count is a machine draft as well. A

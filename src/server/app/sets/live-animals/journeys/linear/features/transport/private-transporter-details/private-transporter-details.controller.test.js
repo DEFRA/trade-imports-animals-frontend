@@ -187,7 +187,7 @@ describe('/transporters/add/private', () => {
     })
 
     expect(result.view.context.errors).toEqual({
-      phone: copy.privateTransporterDetails.errors.telephoneFormat
+      phone: copy.privateTransporterDetails.errors.phoneFormat
     })
     expect(result.view.statusCode).toBe(HTTP_STATUS_BAD_REQUEST)
     expect(result.after.privateTransporter).toBeUndefined()

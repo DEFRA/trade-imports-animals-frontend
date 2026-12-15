@@ -41,7 +41,7 @@ export const addressOverLengthValidations = [
   ]
 ]
 
-const MAX_TELEPHONE_LENGTH = 20
+const MAX_PHONE_LENGTH = 20
 const MAX_EMAIL_LENGTH = 254
 const EXAMPLE_EMAIL_DOMAIN = '@example.com'
 
@@ -55,13 +55,13 @@ export const contactOverLengthValidations = [
   [
     'phone number over 20 characters',
     'phone',
-    '1'.repeat(MAX_TELEPHONE_LENGTH + 1),
-    'telephoneMaxLength'
+    '1'.repeat(MAX_PHONE_LENGTH + 1),
+    'phoneMaxLength'
   ]
 ]
 
 export const phoneCharacterValidations = [
-  ['phone number holding letters', 'phone', 'abcdef', 'telephoneFormat']
+  ['phone number holding letters', 'phone', 'abcdef', 'phoneFormat']
 ]
 
 export const validCommercialTransporter = {

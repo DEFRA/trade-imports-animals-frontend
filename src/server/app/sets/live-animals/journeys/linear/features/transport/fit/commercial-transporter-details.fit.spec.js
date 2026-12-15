@@ -47,7 +47,7 @@ const requiredValidations = [
   ['town or city', 'townOrCity', 'townOrCityRequired'],
   ['postcode or Zip code', 'postcode', 'postcodeRequired'],
   ['email address', 'email', 'emailRequired'],
-  ['phone number', 'phone', 'telephoneRequired']
+  ['phone number', 'phone', 'phoneRequired']
 ]
 
 const BLANK_COMMERCIAL_FORM_ERRORS = [
@@ -57,7 +57,7 @@ const BLANK_COMMERCIAL_FORM_ERRORS = [
   'townOrCityRequired',
   'postcodeRequired',
   'emailRequired',
-  'telephoneRequired'
+  'phoneRequired'
 ]
 
 const MAX_APPROVAL_NUMBER_LENGTH = 50
@@ -139,7 +139,7 @@ test.describe('adding a commercial transporter that is not on the list', () => {
     ).toBeVisible()
     await expect(
       page.getByLabel(form.fields.phone)
-    ).toHaveAccessibleDescription(form.telephoneHint)
+    ).toHaveAccessibleDescription(form.phoneHint)
   })
 
   test('fixes the country to Northern Ireland and does not let the trader change it', async ({

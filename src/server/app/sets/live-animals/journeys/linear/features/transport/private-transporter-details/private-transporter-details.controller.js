@@ -79,9 +79,9 @@ const fields = async () =>
       maxLength: copy.errors.emailMaxLength
     }),
     requiredPhone('phone', MAX_PHONE_LENGTH, {
-      required: copy.errors.telephoneRequired,
-      maxLength: copy.errors.telephoneMaxLength,
-      format: copy.errors.telephoneFormat
+      required: copy.errors.phoneRequired,
+      maxLength: copy.errors.phoneMaxLength,
+      format: copy.errors.phoneFormat
     })
   )
 
