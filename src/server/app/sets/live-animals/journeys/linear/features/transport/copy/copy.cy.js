@@ -2,7 +2,7 @@ import { copy as sharedCopy } from '../../../../../../../shared/copy.cy.js'
 
 const SELECT_A_COUNTRY = 'Dewiswch wlad'
 const PHONE_FORMAT_ERROR =
-  'Rhowch rif ffôn yn y fformat cywir, fel 01632 960 001 neu +44 808 157 0192'
+  'Rhowch rif ffôn, fel 01632 960 001, 07700 900 982 neu +44 808 157 0192'
 
 // MACHINE-DRAFT Welsh — not reviewed by a translator. Do not ship user-facing without Welsh Language Standards sign-off.
 export const copy = {
