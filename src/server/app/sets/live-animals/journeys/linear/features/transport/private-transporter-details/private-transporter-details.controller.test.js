@@ -24,10 +24,9 @@ import {
   itCancelsTheAddForEveryStoredType,
   itCarriesTheTrailOnASaveFromAChangeLink,
   itCarriesTheTrailOnBack,
+  itChecksThePhoneNumberCharacters,
   itOpensOnlyForOwnTransporterType,
-  itRemembersAndShowsARefusedSavesValues,
-  PHONE_WITH_EVERY_ALLOWED_SYMBOL,
-  PHONE_WITH_LETTERS
+  itRemembersAndShowsARefusedSavesValues
 } from '../test-support.js'
 import { requiredEarlierAnswers } from '../../../../../test-support.js'
 import { HTTP_STATUS_BAD_REQUEST } from '../../../../../../../lib/http-status.js'
@@ -180,30 +179,6 @@ describe('/transporters/add/private', () => {
     })
   })
 
-  it('Should refuse a phone number holding letters with the format message at 400 and save nothing', async () => {
-    const result = await driveHandler(postHandler, {
-      seed: privateSeed(),
-      payload: { ...RECORD, phone: PHONE_WITH_LETTERS }
-    })
-
-    expect(result.view.context.errors).toEqual({
-      phone: copy.privateTransporterDetails.errors.phoneFormat
-    })
-    expect(result.view.statusCode).toBe(HTTP_STATUS_BAD_REQUEST)
-    expect(result.after.privateTransporter).toBeUndefined()
-  })
-
-  it('Should save a 20-character phone number of digits, spaces and + ( ) -', async () => {
-    const result = await driveHandler(postHandler, {
-      seed: privateSeed(),
-      payload: { ...RECORD, phone: PHONE_WITH_EVERY_ALLOWED_SYMBOL }
-    })
-
-    expect(result.after.privateTransporter.address.phone).toBe(
-      PHONE_WITH_EVERY_ALLOWED_SYMBOL
-    )
-  })
-
   it('Should refuse a wholly blank form, naming the six required fields in the page’s field order, and save nothing', async () => {
     const result = await driveHandler(postHandler, {
       seed: { transporterType: PRIVATE },
@@ -273,6 +248,17 @@ describe('/transporters/add/private', () => {
   })
 })
 
+itChecksThePhoneNumberCharacters({
+  setId: SET_ID,
+  dispatchPages,
+  postHandler,
+  transporterType: PRIVATE,
+  answerKey: 'privateTransporter',
+  seed: privateSeed(),
+  payload: RECORD,
+  phoneFormatError: copy.privateTransporterDetails.errors.phoneFormat
+})
+
 describe('/transporters/add/private keeps the transporter for the organisation', () => {
   const ORG = authenticatedCredentials.organisationId
 
@@ -305,15 +291,6 @@ describe('/transporters/add/private keeps the transporter for the organisation',
     await driveHandler(postHandler, {
       seed: { transporterType: PRIVATE },
       payload: {}
-    })
-
-    expect(await added()).toHaveLength(0)
-  })
-
-  it('Should keep nothing when a phone number holding letters is refused', async () => {
-    await driveHandler(postHandler, {
-      seed: privateSeed(),
-      payload: { ...UNSHIPPED_HAULIER, phone: PHONE_WITH_LETTERS }
     })
 
     expect(await added()).toHaveLength(0)

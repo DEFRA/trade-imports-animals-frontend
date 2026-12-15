@@ -24,10 +24,9 @@ import {
   itCancelsTheAddForEveryStoredType,
   itCarriesTheTrailOnASaveFromAChangeLink,
   itCarriesTheTrailOnBack,
+  itChecksThePhoneNumberCharacters,
   itOpensOnlyForOwnTransporterType,
-  itRemembersAndShowsARefusedSavesValues,
-  PHONE_WITH_EVERY_ALLOWED_SYMBOL,
-  PHONE_WITH_LETTERS
+  itRemembersAndShowsARefusedSavesValues
 } from '../test-support.js'
 import { requiredEarlierAnswers } from '../../../../../test-support.js'
 import { HTTP_STATUS_BAD_REQUEST } from '../../../../../../../lib/http-status.js'
@@ -308,40 +307,15 @@ describe('/transporters/add/commercial', () => {
   })
 })
 
-describe('/transporters/add/commercial phone number characters', () => {
-  useStubbedJourney(SET_ID, dispatchPages)
-
-  it('Should refuse a phone number holding letters with the format message at 400 and save nothing', async () => {
-    const result = await driveHandler(postHandler, {
-      seed: commercialSeed(),
-      payload: {
-        ...RECORD,
-        phone: PHONE_WITH_LETTERS,
-        country: NORTHERN_IRELAND
-      }
-    })
-
-    expect(result.view.context.errors).toEqual({
-      phone: copy.commercialTransporterDetails.errors.phoneFormat
-    })
-    expect(result.view.statusCode).toBe(HTTP_STATUS_BAD_REQUEST)
-    expect(result.after.commercialTransporter).toBeUndefined()
-  })
-
-  it('Should save a 20-character phone number of digits, spaces and + ( ) -', async () => {
-    const result = await driveHandler(postHandler, {
-      seed: commercialSeed(),
-      payload: {
-        ...RECORD,
-        phone: PHONE_WITH_EVERY_ALLOWED_SYMBOL,
-        country: NORTHERN_IRELAND
-      }
-    })
-
-    expect(result.after.commercialTransporter.address.phone).toBe(
-      PHONE_WITH_EVERY_ALLOWED_SYMBOL
-    )
-  })
+itChecksThePhoneNumberCharacters({
+  setId: SET_ID,
+  dispatchPages,
+  postHandler,
+  transporterType: COMMERCIAL,
+  answerKey: 'commercialTransporter',
+  seed: commercialSeed(),
+  payload: { ...RECORD, country: NORTHERN_IRELAND },
+  phoneFormatError: copy.commercialTransporterDetails.errors.phoneFormat
 })
 
 itOpensOnlyForOwnTransporterType({
@@ -398,15 +372,6 @@ describe('/transporters/add/commercial keeps the transporter for the organisatio
     await driveHandler(postHandler, {
       seed: commercialSeed(),
       payload: { country: NORTHERN_IRELAND }
-    })
-
-    expect(await added()).toHaveLength(0)
-  })
-
-  it('Should keep nothing when a phone number holding letters is refused', async () => {
-    await driveHandler(postHandler, {
-      seed: commercialSeed(),
-      payload: { ...HAULIER, phone: PHONE_WITH_LETTERS }
     })
 
     expect(await added()).toHaveLength(0)

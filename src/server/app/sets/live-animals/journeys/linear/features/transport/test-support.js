@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import { HTTP_STATUS_INTERNAL_SERVER_ERROR } from '../../../../../../lib/http-status.js'
+import {
+  HTTP_STATUS_BAD_REQUEST,
+  HTTP_STATUS_INTERNAL_SERVER_ERROR
+} from '../../../../../../lib/http-status.js'
 import { dashboardPath, pagePath } from '../../../../../../shared/paths.js'
 import { CYA_SLUG, withTrail } from '../../../../../../shared/kit.js'
 import {
@@ -30,6 +33,10 @@ import {
   CANCEL_LOG_MESSAGE
 } from './transporter-details-save.js'
 import { TRANSPORTER_ADD_IN_PROGRESS } from './transporter-add-session.js'
+import {
+  PHONE_WITH_EVERY_ALLOWED_SYMBOL,
+  PHONE_WITH_LETTERS
+} from './fit/test-support.js'
 
 export const transitAppliesSeed = Object.freeze({
   countryOfOrigin: 'FR',
@@ -276,9 +283,54 @@ export const typedInPrivateTransporterPayload = Object.freeze({
   email: 'jean.dupont@example.fr'
 })
 
-export const PHONE_WITH_LETTERS = 'abcdef'
+export const itChecksThePhoneNumberCharacters = ({
+  setId,
+  dispatchPages,
+  postHandler,
+  transporterType,
+  answerKey,
+  seed,
+  payload,
+  phoneFormatError
+}) => {
+  describe(`the ${transporterType} form’s phone number characters`, () => {
+    useStubbedJourney(setId, dispatchPages)
+    forgetAddedTransportersAroundEachTest()
 
-export const PHONE_WITH_EVERY_ALLOWED_SYMBOL = '+44 (0) 28 9000-0111'
+    it('Should refuse a phone number holding letters with the format message at 400 and save nothing', async () => {
+      const result = await driveHandler(postHandler, {
+        seed,
+        payload: { ...payload, phone: PHONE_WITH_LETTERS }
+      })
+
+      expect(result.view.context.errors).toEqual({ phone: phoneFormatError })
+      expect(result.view.statusCode).toBe(HTTP_STATUS_BAD_REQUEST)
+      expect(result.after[answerKey]).toBeUndefined()
+    })
+
+    it('Should keep nothing when a phone number holding letters is refused', async () => {
+      await driveHandler(postHandler, {
+        seed,
+        payload: { ...payload, phone: PHONE_WITH_LETTERS }
+      })
+
+      expect(
+        await addedTransportersOf(authenticatedCredentials.organisationId)
+      ).toHaveLength(0)
+    })
+
+    it('Should save a 20-character phone number of digits, spaces and + ( ) -', async () => {
+      const result = await driveHandler(postHandler, {
+        seed,
+        payload: { ...payload, phone: PHONE_WITH_EVERY_ALLOWED_SYMBOL }
+      })
+
+      expect(result.after[answerKey].address.phone).toBe(
+        PHONE_WITH_EVERY_ALLOWED_SYMBOL
+      )
+    })
+  })
+}
 
 export const itCarriesTheTrailOnBack = (getHandler, { seed = {}, backSlug }) =>
   it('Should carry the trail on Back when the trader is changing an answer', async () => {

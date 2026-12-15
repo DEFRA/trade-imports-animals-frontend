@@ -60,8 +60,12 @@ export const contactOverLengthValidations = [
   ]
 ]
 
+export const PHONE_WITH_LETTERS = 'abcdef'
+
+export const PHONE_WITH_EVERY_ALLOWED_SYMBOL = '+44 (0) 28 9000-0111'
+
 export const phoneCharacterValidations = [
-  ['phone number holding letters', 'phone', 'abcdef', 'phoneFormat']
+  ['phone number holding letters', 'phone', PHONE_WITH_LETTERS, 'phoneFormat']
 ]
 
 export const validCommercialTransporter = {
