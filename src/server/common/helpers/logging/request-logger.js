@@ -19,11 +19,9 @@ const requestFields = (request) => ({
   }
 })
 
-const recordFieldsOfLoggedRequests = (server, options) => {
+const recordFieldsOfLoggedRequests = (server) => {
   server.ext('onRequest', (request, h) => {
-    if (!options.ignoreFunc(options, request)) {
-      recordRequestLogFields(request.logger, requestFields(request))
-    }
+    recordRequestLogFields(request.logger, requestFields(request))
     return h.continue
   })
 }
@@ -33,7 +31,7 @@ const requestLogger = {
     name: 'request-logger',
     register: async (server, options) => {
       await server.register({ plugin: hapiPino, options })
-      recordFieldsOfLoggedRequests(server, options)
+      recordFieldsOfLoggedRequests(server)
     }
   },
   options: {
