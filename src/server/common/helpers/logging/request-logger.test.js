@@ -67,7 +67,7 @@ describe('#requestLogger lines', () => {
         path: '/refused',
         handler: (request) => {
           const err = Object.assign(new Error('Bad gateway'), { status: 502 })
-          request.logger.info(...journeyLogArguments({ err }, BACKEND_REFUSED))
+          request.logger.warn(...journeyLogArguments({ err }, BACKEND_REFUSED))
           return 'ok'
         }
       },
@@ -153,7 +153,7 @@ describe('#requestLogger lines', () => {
     expect(ecsLog.linesWithMessage(BACKEND_REFUSED)).toEqual([
       {
         ...ECS_PLATFORM_FIELDS,
-        'log.level': INFO,
+        'log.level': 'warn',
         message: BACKEND_REFUSED,
         url: { path: '/refused' },
         http: {
