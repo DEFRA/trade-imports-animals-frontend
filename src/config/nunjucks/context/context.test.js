@@ -9,7 +9,7 @@ import {
 import {
   ecsError,
   ecsLine,
-  recordLogsWrittenTo
+  recordEcsLogLines
 } from '../../../server/common/test-helpers/ecs-log-lines.js'
 
 const mockReadFileSync = vi.fn()
@@ -175,24 +175,14 @@ describe('context and cache', () => {
 
     describe('When webpack manifest file read fails', () => {
       const readError = new Error('ENOENT: no such file or directory')
-      const lines = []
+      const ecsLog = recordEcsLogLines({ resetModules: true })
       let contextImport
-      let logDestination
-      let recording
 
       beforeAll(async () => {
-        vi.resetModules()
-        const { createLogger } =
-          await import('../../../server/common/helpers/logging/logger.js')
-        ;({ logDestination } =
-          await import('../../../server/common/helpers/logging/logger-options.js'))
-        createLogger().level = 'error'
         contextImport = await import('./context.js')
       })
 
       beforeEach(async () => {
-        lines.length = 0
-        recording = recordLogsWrittenTo(logDestination, lines)
         mockReadFileSync.mockImplementation(() => {
           throw readError
         })
@@ -200,12 +190,8 @@ describe('context and cache', () => {
         await contextImport.context(mockRequest)
       })
 
-      afterEach(() => {
-        recording.mockRestore()
-      })
-
       test('Should log the read error with the manifest file name', () => {
-        expect(lines).toEqual([
+        expect(ecsLog.lines()).toEqual([
           ecsLine({
             level: 'error',
             message: 'Webpack manifest not found',
