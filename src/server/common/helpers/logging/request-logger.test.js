@@ -7,6 +7,7 @@ import {
   ECS_PLATFORM_FIELDS,
   ecsError,
   ecsHttpRequest,
+  ecsLine,
   ecsRequestFields,
   recordEcsLogLines
 } from '../../test-helpers/ecs-log-lines.js'
@@ -151,17 +152,18 @@ describe('#requestLogger lines', () => {
     await server.inject('/refused')
 
     expect(ecsLog.linesWithMessage(BACKEND_REFUSED)).toEqual([
-      {
-        ...ECS_PLATFORM_FIELDS,
-        'log.level': 'warn',
+      ecsLine({
+        level: 'warn',
         message: BACKEND_REFUSED,
-        url: { path: '/refused' },
-        http: {
-          request: ecsHttpRequest(),
-          response: { status_code: 502 }
-        },
-        error: ecsError(new Error('Bad gateway'))
-      }
+        fields: {
+          url: { path: '/refused' },
+          http: {
+            request: ecsHttpRequest(),
+            response: { status_code: 502 }
+          },
+          error: ecsError(new Error('Bad gateway'))
+        }
+      })
     ])
   })
 
@@ -169,11 +171,7 @@ describe('#requestLogger lines', () => {
     server.logger.info('Server line')
 
     expect(ecsLog.lines()).toEqual([
-      {
-        ...ECS_PLATFORM_FIELDS,
-        'log.level': INFO,
-        message: 'Server line'
-      }
+      ecsLine({ level: INFO, message: 'Server line' })
     ])
   })
 })

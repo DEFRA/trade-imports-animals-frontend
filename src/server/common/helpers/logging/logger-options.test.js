@@ -1,8 +1,5 @@
 import { recordRequestLogFields } from './request-log-fields.js'
-import {
-  ECS_PLATFORM_FIELDS,
-  recordingLogger
-} from '../../test-helpers/ecs-log-lines.js'
+import { ecsLine, recordingLogger } from '../../test-helpers/ecs-log-lines.js'
 
 describe('loggerOptions', () => {
   test('Should nest the request fields recorded for a child logger with the http fields the line carries', () => {
@@ -19,13 +16,14 @@ describe('loggerOptions', () => {
     )
 
     expect(logger.entries).toEqual([
-      {
-        ...ECS_PLATFORM_FIELDS,
-        'log.level': 'info',
+      ecsLine({
+        level: 'info',
         message: 'Page shown',
-        http: { request: { method: 'GET' }, response: { status_code: 200 } },
-        url: { path: '/page' }
-      }
+        fields: {
+          http: { request: { method: 'GET' }, response: { status_code: 200 } },
+          url: { path: '/page' }
+        }
+      })
     ])
   })
 })
