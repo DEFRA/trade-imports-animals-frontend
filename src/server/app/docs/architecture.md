@@ -259,10 +259,13 @@ the user and a dependency's status in their schema fields.
 [`journeyLogArguments`](../../common/helpers/logging/journey-log-arguments.js)
 writes a journey line through them: the journey id and reason as event fields,
 an `organisationId` as `tenant.id` and every other value in `tenant.message`,
-under the fixed message. A line written through `request.logger` also carries
-`url.path`, `http.request.method` and `http.request.id`, which the logger's
-mixin adds from a record of the request the logger logs for
+under the fixed message. A line written through `request.logger` for any
+request except `/public`, `/health` and `/favicon.ico`, which write no request
+lines, also carries `url.path`, `http.request.method` and `http.request.id`,
+which the logger's mixin adds from a record of the request the logger logs for
 ([`request-log-fields.js`](../../common/helpers/logging/request-log-fields.js)).
+The mixin adds `trace.id` to any line written while a traced request is
+handled.
 The logger the tests record with runs each line through CDP's log pipeline and
 fails a test whose line is not indexed, loses a field in it or repeats a
 top-level key.
