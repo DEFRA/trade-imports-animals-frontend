@@ -70,6 +70,35 @@ describe('#reasonsCdpWouldNotKeepTheLine', () => {
     ])
   })
 
+  test.each([
+    ['a closing brace', 'Page shown }'],
+    ['a closing bracket', 'Page shown ]'],
+    ['an escaped quote before a brace', 'Page "}" shown'],
+    ['an escaped quote before a colon', 'Page ": shown']
+  ])(
+    'Should give no reason for a line whose message holds %s',
+    (_name, message) => {
+      expect(
+        reasonsCdpWouldNotKeepTheLine(
+          lineWith({
+            message,
+            error: { message: 'boom' },
+            tenant: { message: 'uploadId up-1' }
+          })
+        )
+      ).toEqual([])
+    }
+  )
+
+  test('Should name a top-level key repeated after a string holding an opening brace', () => {
+    const repeatedHttpAfterABrace =
+      '{"message":"Page {shown","http":{"request":{"method":"GET"}},"http":{"response":{"status_code":200}}}'
+
+    expect(reasonsCdpWouldNotKeepTheLine(repeatedHttpAfterABrace)).toEqual([
+      'repeated key http'
+    ])
+  })
+
   test('Should not count a key nested under two different top-level keys as repeated', () => {
     expect(
       reasonsCdpWouldNotKeepTheLine(
