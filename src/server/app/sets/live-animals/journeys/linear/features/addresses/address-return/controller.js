@@ -95,7 +95,7 @@ const readReturnedAddress = async (
   { journeyId, party, addressId }
 ) => {
   const organisationId = organisationIdOf(request)
-  const tenantValues = { organisationId, partyId: party.id, addressId }
+  const returnedAddressIds = { partyId: party.id, addressId }
   try {
     const chosen = await chosenPartyFor(
       organisationId,
@@ -107,7 +107,12 @@ const readReturnedAddress = async (
     }
     request.logger.info(
       ...journeyLogArguments(
-        { journeyId, reason: 'address-not-found', ...tenantValues },
+        {
+          journeyId,
+          reason: 'address-not-found',
+          organisationId,
+          ...returnedAddressIds
+        },
         'Returned address not found, party page shown again'
       )
     )
@@ -120,7 +125,7 @@ const readReturnedAddress = async (
       {
         err: error,
         ...eventFields({ journeyId }),
-        ...tenantFields(tenantValues)
+        ...tenantFields({ organisationId, ...returnedAddressIds })
       },
       'Returned address could not be read, party page shown again'
     )
