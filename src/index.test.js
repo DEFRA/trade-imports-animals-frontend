@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
+import {
+  ecsLine,
+  recordLogsWrittenTo
+} from './server/common/test-helpers/ecs-log-lines.js'
+
 const startServerMock = vi.hoisted(() => vi.fn())
 
 vi.mock('./server/common/helpers/start-server.js', () => ({
@@ -34,6 +39,32 @@ describe('entry point', () => {
     onUnhandledRejection = await boot()
 
     expect(exit).toHaveBeenCalledWith(1)
+  })
+
+  test('logs a start failure already logged where it was raised without its error', async () => {
+    vi.spyOn(process, 'exit').mockImplementation(() => {})
+    const lines = []
+    vi.resetModules()
+    const { config } = await import('./config/config.js')
+    config.set('log.enabled', true)
+    const { logDestination } =
+      await import('./server/common/helpers/logging/logger-options.js')
+    const { markErrorLogged } =
+      await import('./server/common/helpers/logging/logged-error.js')
+    recordLogsWrittenTo(logDestination, lines)
+    startServerMock.mockRejectedValue(
+      markErrorLogged(new Error('OIDC discovery failed'))
+    )
+    const listenersBefore = process.listeners('unhandledRejection')
+
+    await import('./index.js')
+    onUnhandledRejection = process
+      .listeners('unhandledRejection')
+      .find((listener) => !listenersBefore.includes(listener))
+
+    expect(
+      lines.filter(({ message }) => message === 'Server failed to start')
+    ).toEqual([ecsLine({ level: 'error', message: 'Server failed to start' })])
   })
 
   test('marks the process as failed on an unhandled rejection', async () => {

@@ -1,5 +1,6 @@
 import { vi } from 'vitest'
 import { getOidcConfigWithRetry } from './get-oidc-config-with-retry.js'
+import { isErrorLogged } from '../server/common/helpers/logging/logged-error.js'
 import { config } from '../config/config.js'
 import { defraIdDiscoveryCall } from '../server/common/test-helpers/defra-id-network.js'
 import { recordEmfDocuments } from '../server/common/test-helpers/emf-documents.js'
@@ -107,7 +108,7 @@ describe('getOidcConfigWithRetry', () => {
     )
   })
 
-  test('gives up only after the full 1s, 2s and 4s backoff, logs the discovery URL and final attempt, throws an error, and records four failed defra-id openid-configuration calls', async () => {
+  test('gives up only after the full 1s, 2s and 4s backoff, logs the discovery URL and final attempt, throws an error, and records four failed defra-id openid-configuration calls, marked as logged', async () => {
     wreckGetMock.mockRejectedValue(timedOut())
 
     const result = getOidcConfigWithRetry(logger)
@@ -125,6 +126,7 @@ describe('getOidcConfigWithRetry', () => {
 
     expect(error.message).toBe('OIDC discovery failed')
     expect(error.cause.code).toBe('ETIMEDOUT')
+    expect(isErrorLogged(error)).toBe(true)
     expect(wreckGetMock).toHaveBeenCalledTimes(4)
     expect(
       logger.entries.map(({ 'log.level': level, message, tenant, url }) => [
