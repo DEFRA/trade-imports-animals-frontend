@@ -85,7 +85,7 @@ describe('publish metrics', () => {
           message:
             'metricNames external.call.duration+external.call.failure, dependency address-book, operation list-addresses'
         },
-        error: ecsError(FLUSH_FAILURE)
+        error: ecsError(new Error(FLUSH_FAILURE))
       }
     ])
   })

@@ -150,7 +150,7 @@ describe('#catchAll', () => {
 
     expect(request.logger.entries).toEqual([
       requestFailedLine(statusCodes.internalServerError, {
-        error: ecsError('Page failed')
+        error: ecsError(new Error('Page failed'))
       })
     ])
     expect(rendered).toEqual(
@@ -175,7 +175,7 @@ describe('#catchAll', () => {
     expect(request.logger.entries).toEqual([
       requestFailedLine(statusCodes.serviceUnavailable, {
         tenant: { message: 'dataset countries' },
-        error: ecsError('connect ECONNREFUSED')
+        error: ecsError(cause)
       })
     ])
   })

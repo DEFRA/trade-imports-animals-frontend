@@ -210,7 +210,7 @@ describe('context and cache', () => {
             level: 'error',
             message: 'Webpack manifest not found',
             fields: {
-              error: ecsError(readError.message),
+              error: ecsError(readError),
               tenant: { message: 'manifestName assets-manifest.json' }
             }
           })

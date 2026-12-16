@@ -6,6 +6,7 @@ import { recordEmfDocuments } from '../server/common/test-helpers/emf-documents.
 import { restoreConfigAfterEach } from '../server/common/test-helpers/restore-config-after-each.js'
 import {
   ECS_PLATFORM_FIELDS,
+  ecsError,
   recordingLogger
 } from '../server/common/test-helpers/ecs-log-lines.js'
 
@@ -164,12 +165,7 @@ describe('getOidcConfigWithRetry', () => {
       message: 'OIDC discovery failed',
       tenant: { message: 'attempt 4' },
       url: { full: discoveryUrl },
-      error: {
-        type: 'AggregateError',
-        message: 'ETIMEDOUT',
-        code: 'ETIMEDOUT',
-        stack_trace: expect.stringMatching(/^AggregateError: ETIMEDOUT/)
-      }
+      error: ecsError(timedOut())
     })
     await vi.waitFor(() =>
       expect(emf.externalCalls()).toEqual(Array(4).fill(failedDiscoveryCall))
