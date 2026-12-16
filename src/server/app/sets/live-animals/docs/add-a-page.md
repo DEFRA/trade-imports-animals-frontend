@@ -390,8 +390,9 @@ set-up in the test file:
   - `expectOneSaveFallbackLogged` asserts it holds exactly one save fallback line
   - `expectRemovalRefusedLogged` asserts it holds exactly one refused removal line
   - the logging test helpers, each exported by the module named. The logger keeps
-    each line as the ECS JSON CDP receives, and fails the test on a field CDP's
-    logging schema drops. From `common/test-helpers/ecs-log-lines.js`:
+    each line as the ECS JSON CDP receives, and fails the test on a line CDP's
+    log pipeline does not index, loses a field in, or repeats a key in. From
+    `common/test-helpers/ecs-log-lines.js`:
     `recordingLogger` builds the logger and `ecsLine` builds one expected line.
     From `engine/test-support.js`: `expectOneLogged` asserts a whole line;
     `refusalLogLine` and `saveFallbackLogLine` build the expected refusal and
