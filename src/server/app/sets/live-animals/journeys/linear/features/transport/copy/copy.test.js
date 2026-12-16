@@ -351,9 +351,21 @@ describe('transport copy module — transporter add forms', () => {
       'Enter a phone number'
     )
     expect(copy.privateTransporterDetails.errors.phoneMaxLength).toBe(
-      'Phone number must be 20 characters or less'
+      'Phone number must be 20 characters or fewer'
     )
   })
+
+  test.each([['commercialTransporterDetails'], ['privateTransporterDetails']])(
+    'Should word the %s phone length error as the edit address details page does',
+    (form) => {
+      expect(copy[form].errors.phoneMaxLength).toBe(
+        'Phone number must be 20 characters or fewer'
+      )
+      expect(copyCy[form].errors.phoneMaxLength).toBe(
+        'Rhaid i’r rhif ffôn fod yn 20 nod neu lai'
+      )
+    }
+  )
 
   test('Should label the private form’s postcode field and name it the same way in both its errors', () => {
     expect(copy.privateTransporterDetails.fields.postcode).toBe(
