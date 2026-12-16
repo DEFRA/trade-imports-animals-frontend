@@ -5,11 +5,19 @@ import { getPermissions } from '../../auth/get-permissions.js'
 import { getSafeRedirect } from '../../auth/get-safe-redirect.js'
 import { recordTokenExchange } from '../../auth/token-exchange-timer.js'
 import { setlessBase, sharedCopy } from '../app/shared/kit.js'
-import { userFields } from '../common/helpers/logging/log-fields.js'
+import {
+  tenantFields,
+  userFields
+} from '../common/helpers/logging/log-fields.js'
 
 const UNAUTHORISED_VIEW = 'auth/unauthorised'
 
 const unauthorisedChrome = () => setlessBase(sharedCopy.unauthorised.title)
+
+const signInIdsFields = ({ crn, organisationId }) => ({
+  ...userFields({ userId: crn }),
+  ...tenantFields({ organisationId })
+})
 
 export const authController = {
   signin: {
@@ -33,7 +41,7 @@ export const authController = {
 
       if (!profile.organisationId) {
         request.logger?.error(
-          userFields({ userId: profile.sub }),
+          signInIdsFields(profile),
           'Sign-in rejected: missing organisationId in Defra ID token'
         )
         return h.view(UNAUTHORISED_VIEW, unauthorisedChrome())
