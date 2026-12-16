@@ -2,6 +2,7 @@ import { createLogger } from './logger.js'
 import { recordRequestLogFields } from './request-log-fields.js'
 import {
   ECS_PLATFORM_FIELDS,
+  ecsLine,
   recordEcsLogLines,
   recordingLogger
 } from '../../test-helpers/ecs-log-lines.js'
@@ -24,16 +25,11 @@ describe('createLogger', () => {
     ])
   })
 
-  test('Should write a module logger line in the ECS shape', () => {
-    createLogger().info({ server: { address: 'cache:6380' } }, 'Cache up')
+  test('Should write a line logged with hapi tags without the tags field', () => {
+    createLogger().info({ tags: ['cache'] }, 'Cache up')
 
     expect(ecsLog.lines()).toEqual([
-      {
-        ...ECS_PLATFORM_FIELDS,
-        'log.level': 'info',
-        message: 'Cache up',
-        server: { address: 'cache:6380' }
-      }
+      ecsLine({ level: 'info', message: 'Cache up' })
     ])
   })
 
