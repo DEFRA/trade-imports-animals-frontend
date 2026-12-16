@@ -29,9 +29,14 @@ const publishMetrics = async (dimensions, metrics) => {
  */
 export const publishMetricsInBackground = (dimensions, metrics) => {
   publishMetrics(dimensions, metrics).catch((error) => {
-    const names = metrics.map(({ name }) => name).join('+')
     logger.warn(
-      { err: error, ...tenantFields({ metricNames: names, ...dimensions }) },
+      {
+        err: error,
+        ...tenantFields({
+          metricNames: metrics.map(({ name }) => name),
+          ...dimensions
+        })
+      },
       'Could not publish metrics'
     )
   })
