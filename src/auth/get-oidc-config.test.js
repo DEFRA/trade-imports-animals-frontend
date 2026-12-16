@@ -6,7 +6,11 @@ import {
   defraIdDiscoveryDocument,
   useDefraIdNetwork
 } from '../server/common/test-helpers/defra-id-network.js'
-import { recordEcsLogLines } from '../server/common/test-helpers/ecs-log-lines.js'
+import {
+  ecsError,
+  expectedExternalCallLine,
+  recordEcsLogLines
+} from '../server/common/test-helpers/ecs-log-lines.js'
 import { recordEmfDocuments } from '../server/common/test-helpers/emf-documents.js'
 import { replyAfter } from '../server/common/test-helpers/reply-after.js'
 import { restoreConfigAfterEach } from '../server/common/test-helpers/restore-config-after-each.js'
@@ -47,10 +51,14 @@ describe('getOidcConfig', () => {
       ...defraIdDiscoveryCall,
       failure: 0
     })
-    const line = ecsLog.onlyExternalCallLine()
-    expect(line['log.level']).toBe('info')
-    expect(line.message).toBe('External call completed')
-    expect(line.event.outcome).toBe('success')
+    // The setup file builds the logger before this file's mock applies, so the line carries no trace.id
+    expect(ecsLog.onlyExternalCallLine()).toEqual(
+      expectedExternalCallLine({
+        level: 'info',
+        action: 'defra-id/openid-configuration',
+        outcome: 'success'
+      })
+    )
   })
 
   test('sends an empty tracing header when the request has no trace id', async () => {
@@ -89,11 +97,17 @@ describe('getOidcConfig', () => {
       ...defraIdDiscoveryCall,
       failure: 1
     })
-    const line = ecsLog.onlyExternalCallLine()
-    expect(line['log.level']).toBe('warn')
-    expect(line.http).toEqual({ response: { status_code: 503 } })
-    expect(line.message).toBe('External call completed')
-    expect(line.event.outcome).toBe('failure')
+    expect(ecsLog.onlyExternalCallLine()).toEqual(
+      expectedExternalCallLine({
+        level: 'warn',
+        action: 'defra-id/openid-configuration',
+        outcome: 'failure',
+        statusCode: 503,
+        fields: {
+          error: ecsError(new Error('Response Error: 503 Service Unavailable'))
+        }
+      })
+    )
   })
 
   test('gives up on a discovery fetch Defra ID has not answered within the document timeout, and records it as a failed defra-id openid-configuration call', async () => {

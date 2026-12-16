@@ -170,6 +170,45 @@ export const ecsLine = ({ level, message, fields = {} }) => ({
 })
 
 /**
+ * The whole "External call completed" line for a call to `action`.
+ *
+ * @param {object} call
+ * @param {string} call.level - the line's `log.level`
+ * @param {string} call.action - `event.action`, such as `defra-id/jwks`
+ * @param {string} call.outcome - `event.outcome`
+ * @param {number} [call.duration] - `event.duration` in nanoseconds; any
+ *   number when not given
+ * @param {string} [call.interfaceId] - written as `interfaceId <id>` in
+ *   `tenant.message` when given
+ * @param {number} [call.statusCode] - `http.response.status_code`, when given
+ * @param {object} [call.fields] - any other field the line carries
+ * @returns {object} the expected line
+ */
+export const expectedExternalCallLine = ({
+  level,
+  action,
+  outcome,
+  duration = expect.any(Number),
+  interfaceId,
+  statusCode,
+  fields = {}
+}) =>
+  ecsLine({
+    level,
+    message: 'External call completed',
+    fields: {
+      event: { category: 'external-call', action, outcome, duration },
+      ...(statusCode === undefined
+        ? {}
+        : { http: { response: { status_code: statusCode } } }),
+      ...(interfaceId === undefined
+        ? {}
+        : { tenant: { message: `interfaceId ${interfaceId}` } }),
+      ...fields
+    }
+  })
+
+/**
  * The warn line written when the backend refuses a request: its tenant is
  * `tenant` as given, and its error is a `BackendRequestError` whose fields
  * `error` sets. Any other field, such as `event`, is added as given.

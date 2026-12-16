@@ -5,7 +5,10 @@ import {
   timeTokenExchange,
   TOKEN_EXCHANGE_STARTED_AT_KEY
 } from './token-exchange-timer.js'
-import { recordEcsLogLines } from '../server/common/test-helpers/ecs-log-lines.js'
+import {
+  expectedExternalCallLine,
+  recordEcsLogLines
+} from '../server/common/test-helpers/ecs-log-lines.js'
 import { recordEmfDocuments } from '../server/common/test-helpers/emf-documents.js'
 
 describe('token exchange timer', () => {
@@ -44,12 +47,15 @@ describe('token exchange timer', () => {
       failure: 0
     })
     expect(emf.valuesOf('external.call.duration')).toEqual([250])
-    const line = ecsLog.onlyExternalCallLine()
-    expect(line['log.level']).toBe('info')
-    expect(line.event.duration).toBe(250_000_000)
-    expect(line.message).toBe('External call completed')
-    expect(line.event.outcome).toBe('success')
-    expect(line.tenant).toEqual({ message: 'interfaceId SYN-11' })
+    expect(ecsLog.onlyExternalCallLine()).toEqual(
+      expectedExternalCallLine({
+        level: 'info',
+        action: 'defra-id/token-exchange',
+        outcome: 'success',
+        duration: 250_000_000,
+        interfaceId: 'SYN-11'
+      })
+    )
   })
 
   test('recordTokenExchange records an exchange that did not authenticate as a failed defra-id token-exchange call, logged as SYN-11 at warn', async () => {
@@ -59,11 +65,15 @@ describe('token exchange timer', () => {
       ...tokenExchange,
       failure: 1
     })
-    const line = ecsLog.onlyExternalCallLine()
-    expect(line['log.level']).toBe('warn')
-    expect(line.message).toBe('External call completed')
-    expect(line.event.outcome).toBe('failure')
-    expect(line.tenant).toEqual({ message: 'interfaceId SYN-11' })
+    expect(ecsLog.onlyExternalCallLine()).toEqual(
+      expectedExternalCallLine({
+        level: 'warn',
+        action: 'defra-id/token-exchange',
+        outcome: 'failure',
+        duration: 250_000_000,
+        interfaceId: 'SYN-11'
+      })
+    )
   })
 
   test('recordTokenExchange publishes and logs no external call when Bell never reached the token call', async () => {

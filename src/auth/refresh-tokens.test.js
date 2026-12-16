@@ -5,7 +5,11 @@ import {
   defraIdDiscoveryCall,
   useDefraIdNetwork
 } from '../server/common/test-helpers/defra-id-network.js'
-import { recordEcsLogLines } from '../server/common/test-helpers/ecs-log-lines.js'
+import {
+  ecsError,
+  expectedExternalCallLine,
+  recordEcsLogLines
+} from '../server/common/test-helpers/ecs-log-lines.js'
 import { recordEmfDocuments } from '../server/common/test-helpers/emf-documents.js'
 import { replyAfter } from '../server/common/test-helpers/reply-after.js'
 import { restoreConfigAfterEach } from '../server/common/test-helpers/restore-config-after-each.js'
@@ -74,10 +78,15 @@ describe('refreshTokens', () => {
         { ...tokenRefresh, failure: 0 }
       ])
     )
-    expect(refreshLine()['log.level']).toBe('info')
-    expect(refreshLine().message).toBe('External call completed')
-    expect(refreshLine().event.outcome).toBe('success')
-    expect(refreshLine().tenant).toEqual({ message: 'interfaceId SYN-13' })
+    // The setup file builds the logger before this file's mock applies, so the line carries no trace.id
+    expect(refreshLine()).toEqual(
+      expectedExternalCallLine({
+        level: 'info',
+        action: 'defra-id/token-refresh',
+        outcome: 'success',
+        interfaceId: 'SYN-13'
+      })
+    )
   })
 
   test('sends an empty tracing header when the request has no trace id', async () => {
@@ -125,10 +134,17 @@ describe('refreshTokens', () => {
         { ...tokenRefresh, failure: 1 }
       ])
     )
-    expect(refreshLine()['log.level']).toBe('warn')
-    expect(refreshLine().http).toEqual({ response: { status_code: 503 } })
-    expect(refreshLine().message).toBe('External call completed')
-    expect(refreshLine().event.outcome).toBe('failure')
-    expect(refreshLine().tenant).toEqual({ message: 'interfaceId SYN-13' })
+    expect(refreshLine()).toEqual(
+      expectedExternalCallLine({
+        level: 'warn',
+        action: 'defra-id/token-refresh',
+        outcome: 'failure',
+        statusCode: 503,
+        interfaceId: 'SYN-13',
+        fields: {
+          error: ecsError(new Error('Response Error: 503 Service Unavailable'))
+        }
+      })
+    )
   })
 })
