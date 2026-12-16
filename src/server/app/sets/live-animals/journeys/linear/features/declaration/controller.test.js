@@ -504,7 +504,6 @@ describe('#declaration submit against the real records adapter', () => {
       expectRefusalLogged(
         {
           journeyId: failed.journeyId,
-          reviewedConcurrencyToken: failed.reviewedConcurrencyToken,
           logger
         },
         declaration.DECLARATION_REFUSAL.changedSinceReview,
