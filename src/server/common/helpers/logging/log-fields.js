@@ -27,12 +27,12 @@ export const responseStatusFields = (statusCode) =>
     ? { http: { response: { status_code: statusCode } } }
     : {}
 
-export const mergeLineFields = (fields, otherFields) => {
+export const mergeLineFields = (baseFields, winningFields) => {
   const NESTED_KEYS_JOINED_ONE_LEVEL_DEEP = ['http', 'url']
-  const merged = { ...fields, ...otherFields }
+  const merged = { ...baseFields, ...winningFields }
   for (const key of NESTED_KEYS_JOINED_ONE_LEVEL_DEEP) {
-    if (fields[key] && otherFields[key]) {
-      merged[key] = { ...fields[key], ...otherFields[key] }
+    if (baseFields[key] && winningFields[key]) {
+      merged[key] = { ...baseFields[key], ...winningFields[key] }
     }
   }
   return merged
