@@ -223,10 +223,10 @@ dependency and operation. A new client call adds its row there.
 
 ## Logging
 
-A branch that changes what a request does — a refusal, a redirect away from
-the normal next page, a retry or a fallback — logs once through
-`request.logger`, so the line carries the request's trace id. The message is
-fixed text and the context goes in the fields CDP keeps, as the workspace's
+A branch that changes what a request does — a refusal, a redirect away from the
+normal next page, a retry or a fallback — logs once through `request.logger`,
+so the line carries the request's trace id. The message is fixed text and the
+context goes in the fields CDP keeps, as the workspace's
 `docs/best-practices/logging.md` maps them: the journey id as `event.reference`
 (written through `eventFields`), the reason as `event.reason`, the organisation
 as `tenant.id`, and every other value the decision turned on in
