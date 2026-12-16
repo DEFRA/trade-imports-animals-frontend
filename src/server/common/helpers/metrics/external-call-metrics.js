@@ -17,12 +17,15 @@ const logger = createLogger()
  * @typedef {{ dependency: string, operation: string, interfaceId?: string }} ExternalCall
  */
 
+export const externalCallAction = ({ dependency, operation }) =>
+  `${dependency}/${operation}`
+
 const logExternalCall = (
   externalCall,
   { durationMs, failed, error, statusCode }
 ) => {
   const nanosecondsPerMillisecond = 1_000_000
-  const action = `${externalCall.dependency}/${externalCall.operation}`
+  const action = externalCallAction(externalCall)
   const outcome = failed ? 'failure' : 'success'
   const fields = {
     event: {

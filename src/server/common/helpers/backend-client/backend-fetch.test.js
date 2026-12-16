@@ -109,7 +109,7 @@ describe('backendFetch', () => {
       )
     })
 
-    test('logs one warning with the failed connection and the operation in its tenant message, and no other field', async () => {
+    test('logs one warning with the failed connection as its error and the backend call as event.action, and no other field', async () => {
       fetchMock.mockRejectOnce(connectTimedOut())
 
       await backendFetch(OPERATION, BACKEND_URL, INIT)
@@ -119,7 +119,7 @@ describe('backendFetch', () => {
           ...ECS_PLATFORM_FIELDS,
           'log.level': 'warn',
           message: 'Backend connection did not open, retrying once',
-          tenant: { message: 'operation replace-notification' },
+          event: { action: 'animals-backend/replace-notification' },
           error: {
             type: 'TypeError',
             message: 'fetch failed',

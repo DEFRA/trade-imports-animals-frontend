@@ -2,8 +2,10 @@ import { Agent, Dispatcher1Wrapper } from 'undici'
 
 import { config } from '../../../../config/config.js'
 import { createLogger } from '../logging/logger.js'
-import { tenantFields } from '../logging/log-fields.js'
-import { measureExternalResponse } from '../metrics/external-call-metrics.js'
+import {
+  externalCallAction,
+  measureExternalResponse
+} from '../metrics/external-call-metrics.js'
 import { BACKEND_DEPENDENCY } from './backend-dependency.js'
 
 const connectBoundedDispatcher = () =>
@@ -29,7 +31,15 @@ const fetchRetryingConnection = async (operation, url, init) => {
       throw error
     }
     logger.warn(
-      { err: error, ...tenantFields({ operation }) },
+      {
+        err: error,
+        event: {
+          action: externalCallAction({
+            dependency: BACKEND_DEPENDENCY,
+            operation
+          })
+        }
+      },
       'Backend connection did not open, retrying once'
     )
     return fetchOnce(url, init)
