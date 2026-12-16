@@ -30,7 +30,7 @@ describe('#reasonsCdpWouldNotKeepTheLine', () => {
     ).toEqual([])
   })
 
-  test('Should name a flat http.request.method as dropped, because CDP keeps only the nested field', () => {
+  test('Should name a flat http.request.method as dropped', () => {
     expect(
       reasonsCdpWouldNotKeepTheLine(lineWith({ 'http.request.method': 'GET' }))
     ).toEqual(['dropped http.request.method'])
@@ -55,13 +55,13 @@ describe('#reasonsCdpWouldNotKeepTheLine', () => {
     ])
   })
 
-  test('Should give no reason for event.dataset, which the formatter writes and the service cannot stop', () => {
+  test('Should give no reason for a dropped event.dataset', () => {
     expect(
       reasonsCdpWouldNotKeepTheLine(lineWith({ 'event.dataset': 'Animals' }))
     ).toEqual([])
   })
 
-  test('Should name a top-level key the line repeats, which parsing would hide', () => {
+  test('Should name a repeated top-level key', () => {
     const repeatedHttp =
       '{"message":"Page shown","http":{"request":{"method":"GET"}},"http":{"response":{"status_code":200}}}'
 
