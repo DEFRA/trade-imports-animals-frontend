@@ -31,6 +31,7 @@ import { copy as sharedEn } from '../../../../../../shared/copy.en.js'
 import { routes } from './controller.js'
 import {
   authenticatedActor,
+  expectedJourneyLine,
   expectOneLogged,
   journeyRequest,
   stubH
@@ -436,17 +437,16 @@ describe('opening a new notification logs it once', () => {
       await handler(request, h)
 
       const newJourneyId = h.cookies[knownJourneysCookie()].at(-1)
-      expectOneLogged(request.logger, {
-        level: 'info',
-        fields: {
-          event: { reference: newJourneyId },
-          tenant: {
-            id: authenticatedActor.organisationId,
-            message: `startPlace ${startPlace}`
-          }
-        },
-        message: 'New notification opened'
-      })
+      expectOneLogged(
+        request.logger,
+        expectedJourneyLine({
+          level: 'info',
+          message: 'New notification opened',
+          journeyId: newJourneyId,
+          organisationId: authenticatedActor.organisationId,
+          startPlace
+        })
+      )
     }
   )
 })

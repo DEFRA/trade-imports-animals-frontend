@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { eventFields } from '../../common/helpers/logging/log-fields.js'
-import { recordingLogger } from '../../common/test-helpers/ecs-log-lines.js'
+import {
+  ecsLine,
+  recordingLogger
+} from '../../common/test-helpers/ecs-log-lines.js'
+import { expectedJourneyLine } from '../engine/test-support.js'
 
 import {
   itemsOnPage,
@@ -92,14 +95,16 @@ describe('#pageAskedForLoggingInvalid', () => {
 
     expect(asked).toBe(1)
     expect(logger.entries).toEqual([
-      expect.objectContaining({
-        'log.level': 'info',
-        ...eventFields({ journeyId: 'abc' }),
-        tenant: {
-          message: 'partyId consignor, requestedPage 3abc, servedPage 1'
-        },
-        message: NOT_A_PAGE_MESSAGE
-      })
+      ecsLine(
+        expectedJourneyLine({
+          level: 'info',
+          message: NOT_A_PAGE_MESSAGE,
+          journeyId: 'abc',
+          partyId: 'consignor',
+          requestedPage: '3abc',
+          servedPage: 1
+        })
+      )
     ])
   })
 })
@@ -131,14 +136,16 @@ describe('#servedPageLoggingClamp', () => {
 
     expect(served).toBe(2)
     expect(logger.entries).toEqual([
-      expect.objectContaining({
-        'log.level': 'info',
-        ...eventFields({ journeyId: 'abc' }),
-        tenant: {
-          message: 'partyId consignor, requestedPage 9, servedPage 2'
-        },
-        message: PAST_THE_LAST_MESSAGE
-      })
+      ecsLine(
+        expectedJourneyLine({
+          level: 'info',
+          message: PAST_THE_LAST_MESSAGE,
+          journeyId: 'abc',
+          partyId: 'consignor',
+          requestedPage: 9,
+          servedPage: 2
+        })
+      )
     ])
   })
 })

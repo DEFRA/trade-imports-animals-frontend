@@ -4,6 +4,7 @@ import {
   driveHandler,
   expectBackLinkIsPath,
   expectNoRefusalLogged,
+  expectedJourneyLine,
   expectOneLogged,
   postHandlerOf,
   trailQuery,
@@ -255,17 +256,18 @@ describe('cph-number — Save and continue when the country of origin is still m
     expect(result.response).toEqual({
       redirect: pagePath(result.journeyId, originPage.slug)
     })
-    expectOneLogged(result.logger, {
-      level: 'info',
-      message:
-        'Save and continue opened the page that asks for a missing earlier answer',
-      fields: {
-        event: { reference: result.journeyId },
-        tenant: {
-          message: `savedPageId ${cphNumberPage.id}, unopenedPageId ${addressesPage.id}, missingAnswerIds countryOfOrigin`
-        }
-      }
-    })
+    expectOneLogged(
+      result.logger,
+      expectedJourneyLine({
+        level: 'info',
+        message:
+          'Save and continue opened the page that asks for a missing earlier answer',
+        journeyId: result.journeyId,
+        savedPageId: cphNumberPage.id,
+        unopenedPageId: addressesPage.id,
+        missingAnswerIds: ['countryOfOrigin']
+      })
+    )
   })
 })
 

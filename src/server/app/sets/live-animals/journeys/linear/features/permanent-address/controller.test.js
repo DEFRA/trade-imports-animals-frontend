@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { SET_ID } from '../../../../set.js'
 import {
   driveHandler,
+  expectedJourneyLine,
   expectOneLogged,
   expectOneRefusalLogged,
   expectOneSaveFallbackLogged,
@@ -91,14 +92,16 @@ const noAnimalIdentifiedSeed = () => ({
 })
 
 const expectNoAddressableAnimalLogged = (result, { reason, message }) =>
-  expectOneLogged(result.logger, {
-    level: 'info',
-    message,
-    fields: {
-      event: { reference: result.journeyId, reason },
-      tenant: { message: `commodityCodes ${FELIS_CATUS_ROW.commodityCode}` }
-    }
-  })
+  expectOneLogged(
+    result.logger,
+    expectedJourneyLine({
+      level: 'info',
+      message,
+      journeyId: result.journeyId,
+      reason,
+      commodityCodes: FELIS_CATUS_ROW.commodityCode
+    })
+  )
 
 const NO_ANIMAL_COUNTED_SHOWN_LOG = {
   reason: 'permanent-address-no-animal-counted',

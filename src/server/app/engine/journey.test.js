@@ -1,4 +1,4 @@
-import { ecsLine } from '../../common/test-helpers/ecs-log-lines.js'
+import { ecsError, ecsLine } from '../../common/test-helpers/ecs-log-lines.js'
 import { SET_ID } from '../../../../test/fixtures/index.js'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import createFetchMock from 'vitest-fetch-mock'
@@ -34,6 +34,8 @@ import {
   backendJourneyId,
   backendNotification,
   completeNotification,
+  expectedJourneyLine,
+  expectOneJourneyActionRefusedLogged,
   expectOneLogged,
   journeyRequest,
   recordingH
@@ -41,8 +43,6 @@ import {
 import { obligationSet } from '../model/obligations/manifest.js'
 
 const { countryOfOrigin, carriedOnCopy } = obligationSet()
-
-const JOURNEY_ACTION_REFUSED_MESSAGE = 'Journey action refused'
 
 const fetchMocker = createFetchMock(vi)
 fetchMocker.enableMocks()
@@ -190,13 +190,11 @@ describe('#amendableJourney', () => {
 
     expect(journey).toBeUndefined()
     expect((await store.get(journeyId)).status).toBe(status)
-    expectOneLogged(request.logger, {
-      level: 'info',
-      fields: {
-        event: { reference: journeyId, reason: 'not-editable' },
-        tenant: { message: `action Amend, status ${status}` }
-      },
-      message: JOURNEY_ACTION_REFUSED_MESSAGE
+    expectOneJourneyActionRefusedLogged(request.logger, {
+      journeyId,
+      reason: 'not-editable',
+      action: 'Amend',
+      status
     })
   }
 
@@ -245,13 +243,10 @@ describe('#amendableJourney against the backend', () => {
         url: `${notificationsUrl}/${backendJourneyId}/fulfilments`
       }
     ])
-    expectOneLogged(request.logger, {
-      level: 'info',
-      fields: {
-        event: { reference: backendJourneyId, reason: 'not-found' },
-        tenant: { message: 'action Amend' }
-      },
-      message: JOURNEY_ACTION_REFUSED_MESSAGE
+    expectOneJourneyActionRefusedLogged(request.logger, {
+      journeyId: backendJourneyId,
+      reason: 'not-found',
+      action: 'Amend'
     })
   })
 })
@@ -313,13 +308,10 @@ describe('#copyJourney', () => {
     const copied = await copyJourney(request, recordingH(), 'unknown', 'unused')
 
     expect(copied).toBeUndefined()
-    expectOneLogged(request.logger, {
-      level: 'info',
-      fields: {
-        event: { reference: 'unknown', reason: 'not-found' },
-        tenant: { message: 'action Copy' }
-      },
-      message: JOURNEY_ACTION_REFUSED_MESSAGE
+    expectOneJourneyActionRefusedLogged(request.logger, {
+      journeyId: 'unknown',
+      reason: 'not-found',
+      action: 'Copy'
     })
   })
 
@@ -438,14 +430,15 @@ describe('#copyJourney against the backend', () => {
         url: `${notificationsUrl}/${copyJourneyId}/soft-delete`
       }
     ])
-    expectOneLogged(request.logger, {
-      level: 'warn',
-      fields: {
-        event: { reference: backendJourneyId },
-        tenant: { message: `copyJourneyId ${copyJourneyId}` }
-      },
-      message: copyCarryFailedMessage
-    })
+    expectOneLogged(
+      request.logger,
+      expectedJourneyLine({
+        level: 'warn',
+        message: copyCarryFailedMessage,
+        journeyId: backendJourneyId,
+        copyJourneyId
+      })
+    )
   })
 
   it('Should log the copy that could not be removed under its own journey id', async () => {
@@ -497,19 +490,16 @@ describe('#copyJourney against the backend', () => {
 
     await expect(attemptCopy(request)).rejects.toThrow(unloggedError)
 
-    expectOneLogged(request.logger, {
-      level: 'warn',
-      fields: {
-        event: { reference: backendJourneyId },
-        tenant: { message: `copyJourneyId ${copyJourneyId}` },
-        error: {
-          type: 'Error',
-          message: 'network dropped mid-request',
-          stack_trace: expect.stringMatching(/^Error: network dropped/)
-        }
-      },
-      message: copyCarryFailedMessage
-    })
+    expectOneLogged(
+      request.logger,
+      expectedJourneyLine({
+        level: 'warn',
+        message: copyCarryFailedMessage,
+        journeyId: backendJourneyId,
+        copyJourneyId,
+        error: ecsError(unloggedError)
+      })
+    )
   })
 
   it('Should keep the copy drafted when registering it in the session fails', async () => {

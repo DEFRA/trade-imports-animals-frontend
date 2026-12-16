@@ -27,6 +27,7 @@ import { buildDispatch } from '../flow/dispatch.js'
 import { pagePath } from './paths.js'
 import {
   saveFallbackLogLine,
+  expectedJourneyLine,
   expectOneLogged,
   expectOneRefusalLogged,
   expectOneSaveFallbackLogged,
@@ -226,14 +227,15 @@ describe('#pageRoutes — a save refused as stale', () => {
       redirect:
         '/notifications/journey-1/origin?from=notification-view&staleAction=1'
     })
-    expectOneLogged(logger, {
-      level: 'info',
-      fields: {
-        event: { reference: 'journey-1' },
-        tenant: { message: 'postedConcurrencyToken 3' }
-      },
-      message: STALE_SAVE_LOG_MESSAGE
-    })
+    expectOneLogged(
+      logger,
+      expectedJourneyLine({
+        level: 'info',
+        message: STALE_SAVE_LOG_MESSAGE,
+        journeyId: 'journey-1',
+        postedConcurrencyToken: 3
+      })
+    )
   })
 })
 
@@ -501,16 +503,17 @@ describe('#nextTarget — Save and continue when a required earlier answer is mi
     expect(target).toBe(
       withTrail(pagePath('j-1', 'commodities'), [PORT_OF_ENTRY])
     )
-    expectOneLogged(request.logger, {
-      level: 'info',
-      fields: {
-        event: { reference: 'j-1' },
-        tenant: {
-          message: `savedPageId ${PORT_OF_ENTRY}, unopenedPageId transit-countries, missingAnswerIds commodityCode`
-        }
-      },
-      message: UNOPENED_PAGE_LOG_MESSAGE
-    })
+    expectOneLogged(
+      request.logger,
+      expectedJourneyLine({
+        level: 'info',
+        message: UNOPENED_PAGE_LOG_MESSAGE,
+        journeyId: 'j-1',
+        savedPageId: PORT_OF_ENTRY,
+        unopenedPageId: 'transit-countries',
+        missingAnswerIds: ['commodityCode']
+      })
+    )
   })
 
   it('Should land on What are you importing? from the main import reason with only the country of origin saved', () => {

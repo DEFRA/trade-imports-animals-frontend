@@ -9,6 +9,7 @@ import { records as recordsStub } from '../../../../../../services/persistence/r
 import { records as realRecords } from '../../../../../../services/persistence/records/real/index.js'
 import { configureReadyForCheckYourAnswers } from '../../../../../../engine/read.js'
 import {
+  expectedJourneyLine,
   expectOneLogged,
   expectNoRefusalLogged,
   fetchMock,
@@ -90,15 +91,17 @@ const drivePost = async ({
   }
 }
 
-const expectRefusalLogged = (result, expectedRefusal, tenantMessage) => {
-  expectOneLogged(result.logger, {
-    level: 'info',
-    fields: {
-      event: { reference: result.journeyId, reason: expectedRefusal },
-      tenant: { message: tenantMessage }
-    },
-    message: 'Declaration refused'
-  })
+const expectRefusalLogged = (result, expectedRefusal, values) => {
+  expectOneLogged(
+    result.logger,
+    expectedJourneyLine({
+      level: 'info',
+      message: 'Declaration refused',
+      journeyId: result.journeyId,
+      reason: expectedRefusal,
+      ...values
+    })
+  )
 }
 
 const editElsewhere = (journeyId) =>
@@ -106,14 +109,17 @@ const editElsewhere = (journeyId) =>
 
 const CHANGED = '?staleAction=1'
 const REFUSED = '?refused=1'
-const UNCHANGED_DRAFT_TENANT_MESSAGE =
-  'status draft, concurrencyToken 1, postedConcurrencyToken 1'
+const UNCHANGED_DRAFT_VALUES = {
+  status: 'draft',
+  concurrencyToken: 1,
+  postedConcurrencyToken: 1
+}
 
 const expectReviewRedirectWithRefusalLogged = (result, expectedRefusal) => {
   expect(result.response).toEqual({
     redirect: reviewPath(result.journeyId, REFUSED)
   })
-  expectRefusalLogged(result, expectedRefusal, UNCHANGED_DRAFT_TENANT_MESSAGE)
+  expectRefusalLogged(result, expectedRefusal, UNCHANGED_DRAFT_VALUES)
 }
 
 const useReadyDeclarationJourney = () => {
@@ -136,7 +142,7 @@ describe('#declaration', () => {
       expectRefusalLogged(
         { journeyId, logger: request.logger },
         declaration.DECLARATION_REFUSAL.openedBeforeReview,
-        'status draft, concurrencyToken 0'
+        { status: 'draft', concurrencyToken: 0 }
       )
     })
 
@@ -153,7 +159,7 @@ describe('#declaration', () => {
       expectRefusalLogged(
         { journeyId, logger: request.logger },
         declaration.DECLARATION_REFUSAL.alreadySubmitted,
-        'status submitted, concurrencyToken 1'
+        { status: 'submitted', concurrencyToken: 1 }
       )
     })
   })
@@ -183,7 +189,7 @@ describe('#declaration', () => {
       expectRefusalLogged(
         result,
         declaration.DECLARATION_REFUSAL.changedSinceReview,
-        'status draft, concurrencyToken 2, postedConcurrencyToken 1'
+        { status: 'draft', concurrencyToken: 2, postedConcurrencyToken: 1 }
       )
     })
 
@@ -222,7 +228,7 @@ describe('#declaration', () => {
         expectRefusalLogged(
           result,
           declaration.DECLARATION_REFUSAL.reviewNotRecorded,
-          UNCHANGED_DRAFT_TENANT_MESSAGE
+          UNCHANGED_DRAFT_VALUES
         )
       }
     )
@@ -253,7 +259,7 @@ describe('#declaration', () => {
       expectRefusalLogged(
         result,
         declaration.DECLARATION_REFUSAL.unknownStep,
-        UNCHANGED_DRAFT_TENANT_MESSAGE
+        UNCHANGED_DRAFT_VALUES
       )
     })
   })
@@ -405,7 +411,7 @@ describe('#declaration submit', () => {
       expectRefusalLogged(
         { journeyId, logger: request.logger },
         declaration.DECLARATION_REFUSAL.alreadySubmitted,
-        'status submitted, concurrencyToken 1'
+        { status: 'submitted', concurrencyToken: 1 }
       )
     })
   })
@@ -502,7 +508,7 @@ describe('#declaration submit against the real records adapter', () => {
           logger
         },
         declaration.DECLARATION_REFUSAL.changedSinceReview,
-        'status draft, concurrencyToken 2, postedConcurrencyToken 1'
+        { status: 'draft', concurrencyToken: 2, postedConcurrencyToken: 1 }
       )
       expect((await store.get(failed.journeyId)).status).toBe('draft')
     })

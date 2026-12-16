@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  expectedJourneyLine,
   expectOneLogged,
   journeyRequest,
   trailRequestOf
@@ -124,14 +125,15 @@ describe('#carryTrail', () => {
 
     expect(carryTrail(request, HREF)).toBe(HREF)
     expect(carryTrail(request, HREF)).toBe(HREF)
-    expectOneLogged(request.logger, {
-      level: 'warn',
-      fields: {
-        event: { reference: 'j-1' },
-        tenant: { message: 'trail https://elsewhere.test' }
-      },
-      message: UNRECOGNISED_TRAIL_MESSAGE
-    })
+    expectOneLogged(
+      request.logger,
+      expectedJourneyLine({
+        level: 'warn',
+        message: UNRECOGNISED_TRAIL_MESSAGE,
+        journeyId: 'j-1',
+        trail: 'https://elsewhere.test'
+      })
+    )
   })
 })
 
@@ -205,40 +207,25 @@ describe('#trailBackLink', () => {
   })
 
   it.each([
-    [
-      'an unknown place',
-      'not-a-place',
-      'trail not-a-place, fallback /fallback'
-    ],
-    [
-      'an absolute URL',
-      'https://elsewhere.test/x',
-      'trail https://elsewhere.test/x, fallback /fallback'
-    ],
-    [
-      'an unknown place beneath a known one',
-      'not-a-place,origin',
-      'trail not-a-place,origin, fallback /fallback'
-    ],
-    ['an empty trail', '', 'fallback /fallback']
-  ])(
-    'Should go to the fallback and log once for %s',
-    (_description, trail, tenantMessage) => {
-      const request = trailRequest(trail)
+    ['an unknown place', 'not-a-place'],
+    ['an absolute URL', 'https://elsewhere.test/x'],
+    ['an unknown place beneath a known one', 'not-a-place,origin'],
+    ['an empty trail', '']
+  ])('Should go to the fallback and log once for %s', (_description, trail) => {
+    const request = trailRequest(trail)
 
-      expect(trailBackLink(request, { fallback: '/fallback' })).toBe(
-        '/fallback'
-      )
-      expectOneLogged(request.logger, {
+    expect(trailBackLink(request, { fallback: '/fallback' })).toBe('/fallback')
+    expectOneLogged(
+      request.logger,
+      expectedJourneyLine({
         level: 'warn',
-        fields: {
-          event: { reference: 'j-1' },
-          tenant: { message: tenantMessage }
-        },
-        message: UNRECOGNISED_TRAIL_MESSAGE
+        message: UNRECOGNISED_TRAIL_MESSAGE,
+        journeyId: 'j-1',
+        trail,
+        fallback: '/fallback'
       })
-    }
-  )
+    )
+  })
 
   it('Should go to the fallback for a trail given more than once', () => {
     expect(
@@ -326,14 +313,15 @@ describe('#readReturnMarker — the page a request says it came from', () => {
 
     expect(readReturnMarker(request, allowedSlugs)).toEqual({})
     expect(readReturnMarker(request, allowedSlugs)).toEqual({})
-    expectOneLogged(request.logger, {
-      level: 'warn',
-      fields: {
-        event: { reference: 'j-1' },
-        tenant: { message: `received ${REFUSED_RETURN}` }
-      },
-      message: REFUSED_MARKER_MESSAGE
-    })
+    expectOneLogged(
+      request.logger,
+      expectedJourneyLine({
+        level: 'warn',
+        message: REFUSED_MARKER_MESSAGE,
+        journeyId: 'j-1',
+        received: REFUSED_RETURN
+      })
+    )
   })
 
   it('Should log a refused marker once on a request that carries no app', () => {

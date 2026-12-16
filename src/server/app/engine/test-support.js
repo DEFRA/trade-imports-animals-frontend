@@ -16,10 +16,8 @@ import { records as recordsStub } from '../services/persistence/records/stub/ind
 import { session as sessionStub } from '../services/persistence/session/stub.js'
 import { BackendRequestError } from '../services/persistence/records/errors.js'
 import { markErrorLogged } from '../../common/helpers/logging/logged-error.js'
-import {
-  eventFields,
-  tenantFields
-} from '../../common/helpers/logging/log-fields.js'
+import { namedValuesText } from '../../common/helpers/logging/named-values-text.js'
+import { JOURNEY_ACTION_REFUSED_MESSAGE } from './journey.js'
 import {
   ecsLine,
   recordingLogger
@@ -481,6 +479,45 @@ export const entriesWithMessageStarting = (logger, text) =>
 export const expectNoRefusalLogged = (logger) =>
   expect(entriesWithMessageStarting(logger, REFUSAL_LOG_MESSAGE)).toEqual([])
 
+export const expectedJourneyLine = ({
+  level,
+  message,
+  journeyId,
+  reason,
+  organisationId,
+  error,
+  statusCode,
+  ...values
+}) => {
+  const tenantMessage = namedValuesText(values)
+  const hasTenant = organisationId !== undefined || tenantMessage !== undefined
+  return {
+    level,
+    message,
+    fields: {
+      event: { reference: journeyId, reason },
+      ...(hasTenant
+        ? { tenant: { id: organisationId, message: tenantMessage } }
+        : {}),
+      error,
+      http:
+        statusCode === undefined
+          ? undefined
+          : { response: { status_code: statusCode } }
+    }
+  }
+}
+
+export const journeyActionRefusedLogged = (refusal) =>
+  expectedJourneyLine({
+    level: 'info',
+    message: JOURNEY_ACTION_REFUSED_MESSAGE,
+    ...refusal
+  })
+
+export const expectOneJourneyActionRefusedLogged = (logger, refusal) =>
+  expectOneLogged(logger, journeyActionRefusedLogged(refusal))
+
 /** The refusal as logged: the journey id and reason as its event, at info unless
  * `level` says otherwise, with the other details and the error codes in
  * `tenant.message`. */
@@ -490,28 +527,28 @@ export const refusalLogLine = ({
   errorCodes = [],
   level = 'info',
   ...details
-}) => ({
-  level,
-  message: REFUSAL_LOG_MESSAGE,
-  fields: {
-    ...eventFields({ journeyId, reason }),
-    ...tenantFields({ ...details, errorCodes })
-  }
-})
+}) =>
+  expectedJourneyLine({
+    level,
+    message: REFUSAL_LOG_MESSAGE,
+    journeyId,
+    reason,
+    ...details,
+    errorCodes
+  })
 
 export const expectOneRefusalLogged = (logger, refusal) =>
   expectOneLogged(logger, refusalLogLine(refusal))
 
 /** The save fallback as logged: the journey id as its event, at info, with the ids
  * the page passed in `tenant.message` and no error. */
-export const saveFallbackLogLine = ({ journeyId, ...ids }) => ({
-  level: 'info',
-  message: SAVE_FALLBACK_LOG_MESSAGE,
-  fields: {
-    ...eventFields({ journeyId }),
-    ...tenantFields(ids)
-  }
-})
+export const saveFallbackLogLine = ({ journeyId, ...ids }) =>
+  expectedJourneyLine({
+    level: 'info',
+    message: SAVE_FALLBACK_LOG_MESSAGE,
+    journeyId,
+    ...ids
+  })
 
 export const expectOneSaveFallbackLogged = (logger, fallback) =>
   expectOneLogged(logger, saveFallbackLogLine(fallback))

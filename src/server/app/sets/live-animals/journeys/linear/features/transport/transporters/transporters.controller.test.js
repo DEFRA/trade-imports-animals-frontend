@@ -1,5 +1,4 @@
 import { ecsLine } from '../../../../../../../../common/test-helpers/ecs-log-lines.js'
-import { eventFields } from '../../../../../../../../common/helpers/logging/log-fields.js'
 import { SET_ID } from '../../../../../set.js'
 import { describe, expect, it } from 'vitest'
 
@@ -11,6 +10,7 @@ import {
   authenticatedCredentials,
   driveHandler,
   entriesWithMessageStarting,
+  expectedJourneyLine,
   expectOneLogged,
   resetMocksAndConfigAfterTests,
   refusingSaves,
@@ -705,15 +705,16 @@ describe('/transporters — paging the list', () => {
     )
     expect(result.view.context.page).toBe(lastPage)
     expect(pagingLogsOf(result.logger)).toEqual([
-      ecsLine({
-        level: 'info',
-        fields: {
-          ...eventFields({ journeyId: result.journeyId }),
-          tenant: { message: `requestedPage 99, servedPage ${lastPage}` }
-        },
-        message:
-          'Transporter list page is past the last page, serving the last page'
-      })
+      ecsLine(
+        expectedJourneyLine({
+          level: 'info',
+          message:
+            'Transporter list page is past the last page, serving the last page',
+          journeyId: result.journeyId,
+          requestedPage: 99,
+          servedPage: lastPage
+        })
+      )
     ])
   })
 
@@ -726,15 +727,16 @@ describe('/transporters — paging the list', () => {
 
       expect(result.view.context.page).toBe(1)
       expect(pagingLogsOf(result.logger)).toEqual([
-        ecsLine({
-          level: 'info',
-          fields: {
-            ...eventFields({ journeyId: result.journeyId }),
-            tenant: { message: `requestedPage ${asked}, servedPage 1` }
-          },
-          message:
-            'Transporter list page is not a page number, serving the first page'
-        })
+        ecsLine(
+          expectedJourneyLine({
+            level: 'info',
+            message:
+              'Transporter list page is not a page number, serving the first page',
+            journeyId: result.journeyId,
+            requestedPage: asked,
+            servedPage: 1
+          })
+        )
       ])
     }
   )
@@ -1052,14 +1054,16 @@ describe('GET /transporters — an unfinished add', () => {
     })
 
     expect(restartFlagOf(first)).toBe(true)
-    expectOneLogged(first.logger, {
-      level: 'info',
-      message: RESTART_LOG_MESSAGE,
-      fields: {
-        event: { reference: first.journeyId },
-        tenant: { id: '5900001', message: `transporterType ${PRIVATE}` }
-      }
-    })
+    expectOneLogged(
+      first.logger,
+      expectedJourneyLine({
+        level: 'info',
+        message: RESTART_LOG_MESSAGE,
+        journeyId: first.journeyId,
+        organisationId: '5900001',
+        transporterType: PRIVATE
+      })
+    )
 
     const second = await driveHandler(getHandler, {
       journeyId: first.journeyId,

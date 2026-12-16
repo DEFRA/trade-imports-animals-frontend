@@ -5,6 +5,7 @@ import { expect } from 'vitest'
 import { store } from '../../../../../../engine/store.js'
 import {
   driveHandler,
+  expectedJourneyLine,
   getHandlerEndingWith
 } from '../../../../../../engine/test-support.js'
 import { documentUploadSessions } from '../../../../../../services/cdp-uploader/index.js'
@@ -14,10 +15,6 @@ import * as documents from './controller.js'
 import { RETURNED_HANDLE_QUERY } from './contracts/upload-session.js'
 import { documentsPage as page } from './page.js'
 import { ALLOWED_MIME_TYPES, MAX_FILE_SIZE_BYTES } from './upload-config.js'
-import {
-  eventFields,
-  responseStatusFields
-} from '../../../../../../../common/helpers/logging/log-fields.js'
 import { namedValuesText } from '../../../../../../../common/helpers/logging/named-values-text.js'
 
 export const documentsPageHandler = getHandlerEndingWith(documents, page.slug)
@@ -121,18 +118,20 @@ export const documentsLineFields = ({
     correlationId,
     ...details
   })
-  return {
+  const line = expectedJourneyLine({
     level,
     message,
-    fields: {
-      ...(err === undefined ? {} : { error: loggedErrorOf(err) }),
-      ...responseStatusFields(status),
-      ...eventFields({ journeyId, reason }),
-      ...(tenantMessage === undefined
-        ? {}
-        : { tenant: { message: tenantMessage } })
-    }
-  }
+    journeyId,
+    reason,
+    statusCode: status,
+    error: err === undefined ? undefined : loggedErrorOf(err)
+  })
+  return tenantMessage === undefined
+    ? line
+    : {
+        ...line,
+        fields: { ...line.fields, tenant: { message: tenantMessage } }
+      }
 }
 
 export const documentsLine = (upload) => ecsLine(documentsLineFields(upload))
