@@ -16,6 +16,7 @@ import { restoreConfigAfterEach } from '../test-helpers/restore-config-after-eac
 import { config } from '../../../config/config.js'
 import {
   ECS_PLATFORM_FIELDS,
+  ecsLine,
   recordEcsLogLines
 } from '../test-helpers/ecs-log-lines.js'
 
@@ -101,6 +102,29 @@ describe('#startServer', () => {
           message: 'Wreck plain-HTTP calls use the retrying keep-alive agent'
         }
       ])
+    })
+  })
+
+  describe('When the start is logged', () => {
+    const ecsLog = recordEcsLogLines()
+    restoreConfigAfterEach(['port'])
+
+    test('Should log one start line with the port it listens on in tenant.message', async () => {
+      config.set('port', 0)
+
+      const server = await startServer()
+      await server.stop({ timeout: 0 })
+
+      expect(ecsLog.linesWithMessage('Server started successfully')).toEqual([
+        ecsLine({
+          level: 'info',
+          message: 'Server started successfully',
+          fields: { tenant: { message: `port ${server.info.port}` } }
+        })
+      ])
+      expect(
+        ecsLog.linesWithMessage('Frontend is available on localhost')
+      ).toEqual([])
     })
   })
 

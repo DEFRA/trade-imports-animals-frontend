@@ -23,10 +23,9 @@ async function startServer() {
   })
   await server.start()
 
-  server.logger.info('Server started successfully')
   server.logger.info(
-    tenantFields({ port: config.get('port') }),
-    'Frontend is available on localhost'
+    tenantFields({ port: server.info.port }),
+    'Server started successfully'
   )
 
   return server
