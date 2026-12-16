@@ -8,6 +8,7 @@ import { restoreConfigAfterEach } from '../server/common/test-helpers/restore-co
 import {
   ECS_PLATFORM_FIELDS,
   ecsError,
+  ecsLine,
   recordingLogger
 } from '../server/common/test-helpers/ecs-log-lines.js'
 
@@ -37,6 +38,17 @@ describe('getOidcConfigWithRetry', () => {
   const payload = { authorization_endpoint: 'https://defra-id-stub/auth' }
   const failedDiscoveryCall = { ...defraIdDiscoveryCall, failure: 1 }
   const successfulDiscoveryCall = { ...defraIdDiscoveryCall, failure: 0 }
+
+  const discoveryFailureLine = ({ level, message, attempt }) =>
+    ecsLine({
+      level,
+      message,
+      fields: {
+        tenant: { message: `attempt ${attempt}` },
+        url: { full: discoveryUrl },
+        error: ecsError(timedOut())
+      }
+    })
 
   const emf = recordEmfDocuments()
   restoreConfigAfterEach(['defraId.oidcDiscoveryUrl'])
@@ -128,47 +140,28 @@ describe('getOidcConfigWithRetry', () => {
     expect(error.cause.code).toBe('ETIMEDOUT')
     expect(isErrorLogged(error)).toBe(true)
     expect(wreckGetMock).toHaveBeenCalledTimes(4)
-    expect(
-      logger.entries.map(({ 'log.level': level, message, tenant, url }) => [
-        level,
-        message,
-        tenant,
-        url
-      ])
-    ).toEqual([
-      [
-        'warn',
-        'OIDC discovery failed, retrying',
-        { message: 'attempt 1' },
-        { full: discoveryUrl }
-      ],
-      [
-        'warn',
-        'OIDC discovery failed, retrying',
-        { message: 'attempt 2' },
-        { full: discoveryUrl }
-      ],
-      [
-        'warn',
-        'OIDC discovery failed, retrying',
-        { message: 'attempt 3' },
-        { full: discoveryUrl }
-      ],
-      [
-        'error',
-        'OIDC discovery failed',
-        { message: 'attempt 4' },
-        { full: discoveryUrl }
-      ]
+    expect(logger.entries).toEqual([
+      discoveryFailureLine({
+        level: 'warn',
+        message: 'OIDC discovery failed, retrying',
+        attempt: 1
+      }),
+      discoveryFailureLine({
+        level: 'warn',
+        message: 'OIDC discovery failed, retrying',
+        attempt: 2
+      }),
+      discoveryFailureLine({
+        level: 'warn',
+        message: 'OIDC discovery failed, retrying',
+        attempt: 3
+      }),
+      discoveryFailureLine({
+        level: 'error',
+        message: 'OIDC discovery failed',
+        attempt: 4
+      })
     ])
-    expect(logger.entries[3]).toEqual({
-      ...ECS_PLATFORM_FIELDS,
-      'log.level': 'error',
-      message: 'OIDC discovery failed',
-      tenant: { message: 'attempt 4' },
-      url: { full: discoveryUrl },
-      error: ecsError(timedOut())
-    })
     await vi.waitFor(() =>
       expect(emf.externalCalls()).toEqual(Array(4).fill(failedDiscoveryCall))
     )
