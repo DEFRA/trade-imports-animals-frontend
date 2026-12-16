@@ -462,15 +462,19 @@ describe('#copyJourney against the backend', () => {
           copyJourneyId
         })
       ),
-      ecsLine(
-        expectedJourneyLine({
-          level: 'warn',
-          message: copyRemovalFailedMessage,
-          journeyId: backendJourneyId,
-          copyJourneyId,
-          error: ecsError(softDeleteError)
-        })
-      )
+      ecsLine({
+        level: 'warn',
+        fields: {
+          event: { reference: backendJourneyId },
+          tenant: { message: `copyJourneyId ${copyJourneyId}` },
+          error: {
+            type: 'Error',
+            message: 'soft delete dropped',
+            stack_trace: expect.stringMatching(/^Error: soft delete dropped/)
+          }
+        },
+        message: copyRemovalFailedMessage
+      })
     ])
   })
 
