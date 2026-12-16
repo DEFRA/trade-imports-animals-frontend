@@ -372,6 +372,7 @@ describe('#recoverableSave', () => {
     ).toEqual([
       backendRefusalLine({
         tenant: { id: '5900001' },
+        status: 503,
         event: { reference: 'journey-1' },
         error: {
           message:

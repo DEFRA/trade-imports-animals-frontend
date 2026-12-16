@@ -15,6 +15,8 @@ import { currentOrganisationId } from '../../../../../../common/helpers/organisa
 import { currentUserId } from '../../../../../../common/helpers/user-id.js'
 import { logger } from '../logger.js'
 
+export const BACKEND_REFUSAL_LOG_MESSAGE = 'Backend refused request'
+
 export const refusalIdsFields = (otherIds = {}) => ({
   ...tenantFields({ organisationId: currentOrganisationId(), ...otherIds }),
   ...userFields({ userId: currentUserId() })
@@ -70,10 +72,11 @@ export const refuseUnlessOk = async (
     logger.warn(
       {
         err: error,
+        ...responseStatusFields(response.status),
         ...eventFields({ journeyId }),
         ...refusalIdsFields(otherIds)
       },
-      'Backend refused request'
+      BACKEND_REFUSAL_LOG_MESSAGE
     )
     throw markErrorLogged(error)
   }

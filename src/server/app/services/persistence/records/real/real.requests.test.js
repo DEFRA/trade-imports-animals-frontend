@@ -545,6 +545,7 @@ describe('real records adapter — backend refusals', () => {
     expect(ecsLog.linesAtLevel('warn')).toEqual([
       backendRefusalLine({
         tenant: { id: DEFAULT_TEST_ORG },
+        status: 422,
         event: { reference: journeyId },
         error: {
           message:
@@ -573,6 +574,7 @@ describe('real records adapter — backend refusals', () => {
     expect(ecsLog.linesAtLevel('warn')).toEqual([
       backendRefusalLine({
         tenant: { id: DEFAULT_TEST_ORG },
+        status: 422,
         user: { id: SIGNED_IN_USER_ID },
         event: { reference: journeyId },
         error: {
@@ -597,6 +599,7 @@ describe('real records adapter — backend refusals', () => {
     expect(ecsLog.linesAtLevel('warn')).toEqual([
       backendRefusalLine({
         tenant: { id: DEFAULT_TEST_ORG },
+        status: 409,
         event: { reference: journeyId },
         error: {
           message: 'animals-backend refused to copy notification: 409 Conflict',
@@ -637,6 +640,7 @@ describe('real records adapter — backend refusals', () => {
       },
       backendRefusalLine({
         tenant: { id: DEFAULT_TEST_ORG },
+        status: 409,
         user: { id: SIGNED_IN_USER_ID },
         event: { reference: journeyId },
         error: {
@@ -660,6 +664,7 @@ describe('real records adapter — backend refusals', () => {
     expect(ecsLog.linesAtLevel('warn')).toEqual([
       backendRefusalLine({
         tenant: { id: DEFAULT_TEST_ORG },
+        status: 400,
         error: {
           message:
             'animals-backend refused to create notification: 400 Bad Request'
@@ -680,6 +685,7 @@ describe('real records adapter — backend refusals', () => {
     expect(ecsLog.linesBesideExternalCalls()).toEqual([
       backendRefusalLine({
         tenant: { id: DEFAULT_TEST_ORG },
+        status: 500,
         event: { reference: journeyId },
         error: {
           message:
@@ -699,6 +705,7 @@ describe('real records adapter — backend refusals', () => {
     expect(ecsLog.linesBesideExternalCalls()).toEqual([
       backendRefusalLine({
         tenant: { id: DEFAULT_TEST_ORG },
+        status: 500,
         error: {
           message:
             'animals-backend refused to list notifications: 500 Internal Server Error'

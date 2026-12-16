@@ -3,6 +3,7 @@ import { pino } from 'pino'
 import { afterEach, beforeAll, beforeEach, expect, vi } from 'vitest'
 
 import { config } from '../../../config/config.js'
+import { BACKEND_REFUSAL_LOG_MESSAGE } from '../../app/services/persistence/records/real/http/send.js'
 import { createLogger } from '../helpers/logging/logger.js'
 import {
   logDestination,
@@ -210,20 +211,23 @@ export const expectedExternalCallLine = ({
 
 /**
  * The warn line written when the backend refuses a request: its tenant is
- * `tenant` as given, and its error is a `BackendRequestError` whose fields
- * `error` sets. Any other field, such as `event`, is added as given.
+ * `tenant` as given, its `http.response.status_code` is `status`, and its error
+ * is a `BackendRequestError` whose fields `error` sets. Any other field, such
+ * as `event`, is added as given.
  *
  * @param {object} line
  * @param {{ id?: string, message?: string }} [line.tenant] the tenant the line writes, omitted when the line has none
+ * @param {number} line.status the status the backend answered with, written as `http.response.status_code`
  * @param {object} line.error the error fields, such as `message` and `code`
  * @returns {object} the expected line
  */
-export const backendRefusalLine = ({ tenant, error, ...fields }) =>
+export const backendRefusalLine = ({ tenant, status, error, ...fields }) =>
   ecsLine({
     level: 'warn',
-    message: 'Backend refused request',
+    message: BACKEND_REFUSAL_LOG_MESSAGE,
     fields: {
       ...(tenant && { tenant }),
+      http: { response: { status_code: status } },
       ...fields,
       error: {
         type: 'BackendRequestError',
