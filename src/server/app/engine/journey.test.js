@@ -1,4 +1,4 @@
-import { ecsError, ecsLine } from '../../common/test-helpers/ecs-log-lines.js'
+import { ecsLine } from '../../common/test-helpers/ecs-log-lines.js'
 import { SET_ID } from '../../../../test/fixtures/index.js'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import createFetchMock from 'vitest-fetch-mock'
@@ -490,16 +490,19 @@ describe('#copyJourney against the backend', () => {
 
     await expect(attemptCopy(request)).rejects.toThrow(unloggedError)
 
-    expectOneLogged(
-      request.logger,
-      expectedJourneyLine({
-        level: 'warn',
-        message: copyCarryFailedMessage,
-        journeyId: backendJourneyId,
-        copyJourneyId,
-        error: ecsError(unloggedError)
-      })
-    )
+    expectOneLogged(request.logger, {
+      level: 'warn',
+      fields: {
+        event: { reference: backendJourneyId },
+        tenant: { message: `copyJourneyId ${copyJourneyId}` },
+        error: {
+          type: 'Error',
+          message: 'network dropped mid-request',
+          stack_trace: expect.stringMatching(/^Error: network dropped/)
+        }
+      },
+      message: copyCarryFailedMessage
+    })
   })
 
   it('Should keep the copy drafted when registering it in the session fails', async () => {
