@@ -49,15 +49,9 @@ const JOURNEY_REFUSAL = Object.freeze({
 
 export const JOURNEY_ACTION_REFUSED_MESSAGE = 'Journey action refused'
 
-const logJourneyActionRefused = (
-  request,
-  { action, journeyId, reason, ...details }
-) => {
+const logJourneyActionRefused = (request, refusal) => {
   request.logger.info(
-    ...journeyLogArguments(
-      { journeyId, reason, action, ...details },
-      'Journey action refused'
-    )
+    ...journeyLogArguments(refusal, JOURNEY_ACTION_REFUSED_MESSAGE)
   )
 }
 
