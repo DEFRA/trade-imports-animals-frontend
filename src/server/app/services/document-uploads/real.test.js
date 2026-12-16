@@ -403,7 +403,7 @@ describe('#documentUploads — scan status, removal and reads', () => {
 describe('#documentUploads — refusal log line', () => {
   const ecsLog = recordEcsLogLines()
 
-  it('Should log the journey as event.reference and carry the upload in the tenant message when registering is refused', async () => {
+  it('Should log the journey as event.reference and carry the upload in tenant.message when registering is refused', async () => {
     fetchMocker.mockResponse(() => CONFLICT_WITH_NO_CODE_RESPONSE)
 
     await expect(
@@ -422,7 +422,7 @@ describe('#documentUploads — refusal log line', () => {
     ])
   })
 
-  it('Should carry the upload in the tenant message, with no event.reference, when a scan status read is refused', async () => {
+  it('Should carry the upload in tenant.message, with no event.reference, when a scan status read is refused', async () => {
     fetchMocker.mockResponse(() => SERVICE_UNAVAILABLE_RESPONSE)
 
     await expect(

@@ -482,8 +482,8 @@ export const expectNoRefusalLogged = (logger) =>
   expect(entriesWithMessageStarting(logger, REFUSAL_LOG_MESSAGE)).toEqual([])
 
 /** The refusal as logged: the journey id and reason as its event, at info unless
- * `level` says otherwise, with the other details and the error codes in its
- * tenant message. */
+ * `level` says otherwise, with the other details and the error codes in
+ * `tenant.message`. */
 export const refusalLogLine = ({
   journeyId,
   reason,
@@ -503,7 +503,7 @@ export const expectOneRefusalLogged = (logger, refusal) =>
   expectOneLogged(logger, refusalLogLine(refusal))
 
 /** The save fallback as logged: the journey id as its event, at info, with the ids
- * the page passed in its tenant message and no error. */
+ * the page passed in `tenant.message` and no error. */
 export const saveFallbackLogLine = ({ journeyId, ...ids }) => ({
   level: 'info',
   message: SAVE_FALLBACK_LOG_MESSAGE,

@@ -64,7 +64,7 @@ describe('publish metrics', () => {
     expect(document['journey.started']).toBe(1)
   })
 
-  test('Should log a document that cannot be written at warn with the error, and its metric names and dimensions in the tenant message', async () => {
+  test('Should log a document that cannot be written at warn with the error, and its metric names and dimensions in tenant.message', async () => {
     failEveryFlush()
 
     publishMetricsInBackground(
@@ -90,7 +90,7 @@ describe('publish metrics', () => {
     ])
   })
 
-  test('Should log a document with no dimensions that cannot be written with only its metric names in the tenant message', async () => {
+  test('Should log a document with no dimensions that cannot be written with only its metric names in tenant.message', async () => {
     failEveryFlush()
 
     countEventInBackground('journey.started')
