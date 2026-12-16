@@ -78,7 +78,6 @@ describe('refreshTokens', () => {
         { ...tokenRefresh, failure: 0 }
       ])
     )
-    // The setup file builds the logger before this file's mock applies, so the line carries no trace.id
     expect(refreshLine()).toEqual(
       expectedExternalCallLine({
         level: 'info',

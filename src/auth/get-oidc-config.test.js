@@ -51,7 +51,6 @@ describe('getOidcConfig', () => {
       ...defraIdDiscoveryCall,
       failure: 0
     })
-    // The setup file builds the logger before this file's mock applies, so the line carries no trace.id
     expect(ecsLog.onlyExternalCallLine()).toEqual(
       expectedExternalCallLine({
         level: 'info',
