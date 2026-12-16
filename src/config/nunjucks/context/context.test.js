@@ -194,7 +194,7 @@ describe('context and cache', () => {
         expect(ecsLog.lines()).toEqual([
           ecsLine({
             level: 'error',
-            message: 'Webpack manifest not found',
+            message: 'Webpack manifest could not be read',
             fields: {
               error: ecsError(readError),
               tenant: { message: 'manifestName assets-manifest.json' }
