@@ -40,6 +40,12 @@ describe('#namedValuesText', () => {
     ).toBe('key line-1')
   })
 
+  test('Should keep a value of 0 or false', () => {
+    expect(namedValuesText({ lineIndex: 0, readOnly: false })).toBe(
+      'lineIndex 0, readOnly false'
+    )
+  })
+
   test('Should write nothing when no value is named', () => {
     expect(namedValuesText({ partyId: null })).toBeUndefined()
     expect(namedValuesText()).toBeUndefined()
