@@ -39,6 +39,11 @@ const PAGE_FAILED = 'Page failed'
 const INFO = 'info'
 const BACKEND_REFUSED = 'Backend refused'
 
+const pageShownHandler = (request) => {
+  request.logger.info(PAGE_SHOWN)
+  return 'ok'
+}
+
 describe('#requestLogger lines', () => {
   const ecsLog = recordEcsLogLines()
   let server
@@ -50,18 +55,12 @@ describe('#requestLogger lines', () => {
       {
         method: 'GET',
         path: '/notifications/{journeyId}',
-        handler: (request) => {
-          request.logger.info(PAGE_SHOWN)
-          return 'ok'
-        }
+        handler: pageShownHandler
       },
       {
         method: 'POST',
         path: '/notifications/{journeyId}',
-        handler: (request) => {
-          request.logger.info(PAGE_SHOWN)
-          return 'ok'
-        }
+        handler: pageShownHandler
       },
       {
         method: 'GET',
