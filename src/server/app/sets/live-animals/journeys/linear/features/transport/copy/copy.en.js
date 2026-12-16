@@ -211,7 +211,7 @@ export const copy = {
       countyMaxLength: 'County must be 100 characters or less',
       postcodeMaxLength: 'Postcode or Zip code must be 12 characters or less',
       emailMaxLength: 'Email address must be 254 characters or less',
-      phoneMaxLength: 'Phone number must be 20 characters or less',
+      phoneMaxLength: 'Phone number must be 20 characters or fewer',
       phoneFormat: PHONE_FORMAT_ERROR,
       countryFixed:
         'A commercial transporter you add must be in Northern Ireland'
@@ -250,7 +250,7 @@ export const copy = {
       countryFromList: 'Select a country from the list',
       countryNoLongerAvailable:
         'The saved country is no longer available. Select a country from the list.',
-      phoneMaxLength: 'Phone number must be 20 characters or less',
+      phoneMaxLength: 'Phone number must be 20 characters or fewer',
       phoneFormat: PHONE_FORMAT_ERROR,
       emailMaxLength: 'Email address must be 254 characters or less'
     }

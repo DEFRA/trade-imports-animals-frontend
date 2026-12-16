@@ -469,6 +469,11 @@ code comments. Commodity rules are in [Set-owned services](services.md).
 - Edit details follows a section's address whether the picker copied it onto
   the notification or a "Same as …" control filled it from the paired party;
   with no address held the edit page sends the trader to the picker.
+- The edit page refuses a phone number holding anything but digits, spaces
+  and `+ ( ) -` with the transporter forms' error, giving example numbers,
+  before anything is saved. A phone number over 20 characters shows the
+  length error instead. The edit page writes only to the notification, never
+  to the address book.
 - Reopening a party's picker pre-ticks the record that party's address was
   picked from, when the role's list still holds it.
 - An inset above the results names whichever address the picker currently
@@ -557,8 +562,12 @@ code comments. Commodity rules are in [Set-owned services](services.md).
   phone number; address line 2 and county may be left blank. Every field's
   character limit and over-long message are the ones the owning
   `address-rules.js` already builds for the party-edit page; this page
-  states only its own required messages, and no format check on email,
-  phone or postcode.
+  states only its own required messages, and no format check on email or
+  postcode. The phone number uses the party-edit page's phone rule from the
+  same file: anything but digits, spaces and `+ ( ) -` is refused with its
+  format error, giving example numbers, before anything is saved.
+- A permanent address counts as complete once it is held. Completion does
+  not check its fields again, so the phone rule applies only on save.
 - Choosing "Same as the place of destination (POD)" before the notification
   has one is refused on that card's radio group, naming no animal, on the
   field or in the summary.

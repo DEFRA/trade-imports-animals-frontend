@@ -44,8 +44,10 @@ export const copy = {
       required: 'Enter a country'
     },
     phone: {
-      required: 'Enter a telephone number',
-      maxLength: (max) => `Telephone number must be ${max} characters or fewer`
+      required: 'Enter a phone number',
+      maxLength: (max) => `Phone number must be ${max} characters or fewer`,
+      format:
+        'Enter a phone number, like 01632 960 001, 07700 900 982 or +44 808 157 0192'
     },
     email: {
       required: 'Enter an email address',

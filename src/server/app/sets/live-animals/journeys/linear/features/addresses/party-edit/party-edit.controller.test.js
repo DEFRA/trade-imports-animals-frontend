@@ -25,6 +25,10 @@ import { dispatchPages } from '../../index.js'
 import { PARTIES } from '../parties.js'
 import { addressesPage } from '../page.js'
 import * as partyEdit from './party-edit.controller.js'
+import {
+  PHONE_WITH_EVERY_ALLOWED_SYMBOL,
+  PHONE_WITH_LETTERS
+} from '../../transport/fit/test-support.js'
 
 const REVIEW_SLUG = 'notification-view'
 
@@ -170,6 +174,29 @@ describe.each(PARTIES)('Edit $id address details', (party) => {
     ])
     expect(result.view.context.values.postcode).toBe('')
     expect(result.after[party.id]).toEqual(STORED)
+  })
+
+  it('Should refuse a phone number holding letters with the format message at 400 and save nothing', async () => {
+    const result = await driveHandler(post, {
+      seed: { [party.id]: STORED },
+      payload: { ...FORM, phone: PHONE_WITH_LETTERS }
+    })
+
+    expect(result.response.statusCode).toBe(HTTP_STATUS_BAD_REQUEST)
+    expect(result.view.context.errors).toEqual({
+      phone:
+        'Enter a phone number, like 01632 960 001, 07700 900 982 or +44 808 157 0192'
+    })
+    expect(result.after[party.id]).toEqual(STORED)
+  })
+
+  it('Should save a 20-character phone number of digits, spaces and + ( ) -', async () => {
+    const result = await driveHandler(post, {
+      seed: { [party.id]: STORED },
+      payload: { ...FORM, phone: PHONE_WITH_EVERY_ALLOWED_SYMBOL }
+    })
+
+    expect(result.after[party.id].phone).toBe(PHONE_WITH_EVERY_ALLOWED_SYMBOL)
   })
 
   it('Should leave the copy unchanged on Cancel', async () => {
