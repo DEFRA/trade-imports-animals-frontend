@@ -30,7 +30,9 @@ function of the sentence-cased transporter name.
 
 The private and commercial transporter forms' Welsh phone number format error,
 `phoneFormat`, is a machine draft too. A translator must review it in the
-same file, on both forms.
+same file, on both forms. The edit address details page carries the same
+Welsh text as `errors.phone.format` in
+`journeys/linear/features/addresses/party-edit/copy/copy.cy.js`.
 
 The address pickers' Welsh results count is a machine draft as well. A
 translator must review it in

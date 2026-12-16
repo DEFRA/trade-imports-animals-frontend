@@ -4,6 +4,7 @@ import {
   requiredEmail,
   requiredMaxText,
   requiredOneOf,
+  requiredPhone,
   validate
 } from '../../../../../../../lib/validate/index.js'
 import { copyFor } from '../../../../../../../shared/copy.js'
@@ -98,7 +99,11 @@ export const addressRules = (countryCodes) =>
     optionalTextRule('county'),
     requiredTextRule('postcode'),
     requiredOneOf('countryCode', countryCodes, errors.countryCode.required),
-    requiredTextRule('phone'),
+    requiredPhone('phone', maxLengthOf('phone'), {
+      required: errors.phone.required,
+      maxLength: maxLengthMessageFor('phone'),
+      format: errors.phone.format
+    }),
     requiredEmail('email', maxLengthOf('email'), {
       required: errors.email.required,
       maxLength: maxLengthMessageFor('email'),

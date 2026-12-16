@@ -469,6 +469,11 @@ code comments. Commodity rules are in [Set-owned services](services.md).
 - Edit details follows a section's address whether the picker copied it onto
   the notification or a "Same as …" control filled it from the paired party;
   with no address held the edit page sends the trader to the picker.
+- The edit page refuses a phone number holding anything but digits, spaces
+  and `+ ( ) -` with the transporter forms' error, giving example numbers,
+  before anything is saved. A phone number over 20 characters shows the
+  length error instead. The edit page writes only to the notification, never
+  to the address book.
 - Reopening a party's picker pre-ticks the record that party's address was
   picked from, when the role's list still holds it.
 - An inset above the results names whichever address the picker currently
