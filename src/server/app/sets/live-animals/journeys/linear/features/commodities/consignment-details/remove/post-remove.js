@@ -27,7 +27,11 @@ const afterRemoval = (request, h, kept, commodityCode, renderSurvivors) => {
 const honourSettledRemoval = (request, h, stored, renderSurvivors, details) => {
   request.logger.warn(
     ...journeyLogArguments(
-      { journeyId: request.params.journeyId, ...details },
+      {
+        journeyId: request.params.journeyId,
+        reason: 'removal-already-settled',
+        ...details
+      },
       'A removal named an entry the selection no longer holds: the page is shown as it now stands'
     )
   )

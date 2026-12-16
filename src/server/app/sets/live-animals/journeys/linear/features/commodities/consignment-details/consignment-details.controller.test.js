@@ -142,6 +142,7 @@ const expectSettledRemovalLogged = ({ logger, journeyId }, values) =>
       message:
         'A removal named an entry the selection no longer holds: the page is shown as it now stands',
       journeyId,
+      reason: 'removal-already-settled',
       ...values
     })
   )
