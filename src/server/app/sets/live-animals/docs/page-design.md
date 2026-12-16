@@ -562,8 +562,12 @@ code comments. Commodity rules are in [Set-owned services](services.md).
   phone number; address line 2 and county may be left blank. Every field's
   character limit and over-long message are the ones the owning
   `address-rules.js` already builds for the party-edit page; this page
-  states only its own required messages, and no format check on email,
-  phone or postcode.
+  states only its own required messages, and no format check on email or
+  postcode. The phone number uses the party-edit page's phone rule from the
+  same file: anything but digits, spaces and `+ ( ) -` is refused with its
+  format error, giving example numbers, before anything is saved.
+- A permanent address counts as complete once it is held. Completion does
+  not check its fields again, so the phone rule applies only on save.
 - Choosing "Same as the place of destination (POD)" before the notification
   has one is refused on that card's radio group, naming no animal, on the
   field or in the summary.

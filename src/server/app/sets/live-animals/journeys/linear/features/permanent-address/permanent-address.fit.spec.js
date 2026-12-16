@@ -24,6 +24,8 @@ import { copy as commoditiesCopy } from '../commodities/copy/copy.en.js'
 import { copy as sharedCopy } from '../../../../../../shared/copy.en.js'
 import { copy as hubCopy } from '../hub/copy/copy.en.js'
 import { copy as addressesCopy } from '../addresses/copy/copy.en.js'
+import { copy as editCopy } from '../addresses/party-edit/copy/copy.en.js'
+import { PHONE_WITH_LETTERS } from '../transport/fit/test-support.js'
 
 const { errorTitlePrefix, serviceName, govukSuffix } = sharedCopy.layout
 
@@ -44,6 +46,14 @@ const NAME_OR_ORGANISATION_LABEL = 'Name or organisation name'
 const TOWN_OR_CITY_LABEL = 'Town or city'
 const PHONE_NUMBER_LABEL = 'Phone number'
 const FERRET_OWNER_NAME = 'Ferret Owner'
+const CAT_OWNER_ADDRESS = {
+  nameOrOrganisationName: 'Cat Owner',
+  addressLine1: '1 Cat Lane',
+  townOrCity: 'Leeds',
+  postcode: 'LS1 1AA',
+  email: 'cat@example.co.uk',
+  phone: '0113 555 0192'
+}
 
 const expectStoredNewAddressShown = async (card, address) => {
   await expect(
@@ -209,14 +219,7 @@ test.describe('permanent address', () => {
   }) => {
     await openOnePerSpeciesPermanentAddress(page)
 
-    await answerPermanentAddressCard(page, CAT_1, {
-      nameOrOrganisationName: 'Cat Owner',
-      addressLine1: '1 Cat Lane',
-      townOrCity: 'Leeds',
-      postcode: 'LS1 1AA',
-      email: 'cat@example.co.uk',
-      phone: '0113 555 0192'
-    })
+    await answerPermanentAddressCard(page, CAT_1, CAT_OWNER_ADDRESS)
     await answerPermanentAddressCard(page, FERRET_1, {
       nameOrOrganisationName: FERRET_OWNER_NAME,
       addressLine1: '1 Farm Lane',
@@ -250,7 +253,7 @@ test.describe('permanent address', () => {
       catCard.getByRole('radio', { name: NEW_ADDRESS_OPTION })
     ).toBeChecked()
     await expect(catCard.getByLabel(NAME_OR_ORGANISATION_LABEL)).toHaveValue(
-      'Cat Owner'
+      CAT_OWNER_ADDRESS.nameOrOrganisationName
     )
     const ferretCard = page.getByRole('region', { name: FERRET_1, exact: true })
     await expect(
@@ -407,14 +410,6 @@ test.describe('permanent address — multiple animals of one species', () => {
     await saveFirstCatLeavingLineAndFerretOutstanding(page)
     await openPermanentAddressFromHub(page)
 
-    const CAT_OWNER_ADDRESS = {
-      nameOrOrganisationName: 'Cat Owner',
-      addressLine1: '1 Cat Lane',
-      townOrCity: 'Leeds',
-      postcode: 'LS1 1AA',
-      email: 'cat@example.co.uk',
-      phone: '0113 555 0192'
-    }
     await answerPermanentAddressCard(page, CAT_1, CAT_OWNER_ADDRESS)
     await saveAndContinue(page).click()
 
@@ -533,6 +528,34 @@ test.describe('permanent address — validation', () => {
     await expect(page).toHaveTitle(
       `${errorTitlePrefix}${copy.title} - ${serviceName} - ${govukSuffix}`
     )
+  })
+
+  test('refuses a phone number holding letters with the format message, naming the animal in the summary, whose link focuses the field', async ({
+    page
+  }) => {
+    await openOnePerSpeciesPermanentAddress(page)
+
+    await answerPermanentAddressCard(page, CAT_1, {
+      ...CAT_OWNER_ADDRESS,
+      phone: PHONE_WITH_LETTERS
+    })
+    await saveAndContinue(page).click()
+
+    const summaryLink = copy.errors.forAnimal(
+      editCopy.errors.phone.format,
+      CAT_1
+    )
+    const summary = page.getByRole('alert')
+    await expect(summary.getByRole('link')).toHaveText([summaryLink])
+
+    const catCard = page.getByRole('region', { name: CAT_1, exact: true })
+    await summary.getByRole('link', { name: summaryLink }).click()
+    await expect(
+      catCard.getByLabel(PHONE_NUMBER_LABEL, { exact: true })
+    ).toBeFocused()
+    await expect(
+      await fieldErrorMessage(catCard, PHONE_NUMBER_LABEL)
+    ).toHaveText(`Error: ${editCopy.errors.phone.format}`)
   })
 
   test('refuses the same-as-destination choice before one exists, and the summary link moves focus to the first radio', async ({
