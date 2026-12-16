@@ -112,7 +112,7 @@ describe('#requestLogger lines', () => {
     ])
   })
 
-  test('Should write the completed request under a fixed message, with its path, method, id, status and the response time for CDP to rename', async () => {
+  test('Should write the completed request under a fixed message, with its path, method, id, status and response time', async () => {
     await server.inject(PAGE_PATH)
 
     expect(ecsLog.lines().at(-1)).toEqual({
