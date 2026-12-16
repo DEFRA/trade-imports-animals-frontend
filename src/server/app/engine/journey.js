@@ -193,7 +193,7 @@ const logCopyRemovalFailed = (
 ) => {
   request.logger.warn(
     ...journeyLogArguments(
-      { journeyId: copyJourneyId, sourceJourneyId, err },
+      { journeyId: sourceJourneyId, copyJourneyId, err },
       'Removing a copy whose carried-answers write failed also failed'
     )
   )

@@ -441,7 +441,7 @@ describe('#copyJourney against the backend', () => {
     )
   })
 
-  it('Should log the copy that could not be removed under its own journey id', async () => {
+  it('Should log the copy that could not be removed under the journey it was copied from', async () => {
     const softDeleteError = new Error('soft delete dropped')
     fetchMocker.mockResponseOnce(backendNotification())
     fetchMocker.mockResponseOnce(copyBackendNotification())
@@ -454,27 +454,23 @@ describe('#copyJourney against the backend', () => {
     await expect(attemptCopy(request)).rejects.toThrow()
 
     expect(request.logger.entries).toEqual([
-      ecsLine({
-        level: 'warn',
-        fields: {
-          event: { reference: backendJourneyId },
-          tenant: { message: `copyJourneyId ${copyJourneyId}` }
-        },
-        message: copyCarryFailedMessage
-      }),
-      ecsLine({
-        level: 'warn',
-        fields: {
-          event: { reference: copyJourneyId },
-          tenant: { message: `sourceJourneyId ${backendJourneyId}` },
-          error: {
-            type: 'Error',
-            message: 'soft delete dropped',
-            stack_trace: expect.stringMatching(/^Error: soft delete dropped/)
-          }
-        },
-        message: copyRemovalFailedMessage
-      })
+      ecsLine(
+        expectedJourneyLine({
+          level: 'warn',
+          message: copyCarryFailedMessage,
+          journeyId: backendJourneyId,
+          copyJourneyId
+        })
+      ),
+      ecsLine(
+        expectedJourneyLine({
+          level: 'warn',
+          message: copyRemovalFailedMessage,
+          journeyId: backendJourneyId,
+          copyJourneyId,
+          error: ecsError(softDeleteError)
+        })
+      )
     ])
   })
 
