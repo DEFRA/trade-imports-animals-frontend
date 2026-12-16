@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { journeyLogArguments } from './journey-log-arguments.js'
 
 describe('#journeyLogArguments', () => {
-  it('Should put the journey id and reason on the event, the organisation in the tenant id and the other values in the tenant message, under the message unchanged', () => {
+  it('Should put the journey id and reason on the event, the organisation in tenant.id and the other values in tenant.message, and return the message as given', () => {
     expect(
       journeyLogArguments(
         {
