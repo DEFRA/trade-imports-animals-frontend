@@ -116,6 +116,29 @@ describe('#mergeLineFields', () => {
     })
   })
 
+  test('Should join the url objects from both sides into one url object, keeping both', () => {
+    expect(
+      mergeLineFields(
+        { url: { path: '/page' } },
+        { url: { full: 'https://idp/.well-known' } }
+      )
+    ).toStrictEqual({
+      url: { path: '/page', full: 'https://idp/.well-known' }
+    })
+  })
+
+  test('Should take the winning fields for a key both sides carry, at the top level and inside a joined object', () => {
+    expect(
+      mergeLineFields(
+        { message: 'Base', http: { response: { status_code: 200 } } },
+        { message: 'Winning', http: { response: { status_code: 502 } } }
+      )
+    ).toStrictEqual({
+      message: 'Winning',
+      http: { response: { status_code: 502 } }
+    })
+  })
+
   test('Should keep fields found on only one side as they are', () => {
     expect(
       mergeLineFields({ trace: { id: 't-1' } }, { event: { reference: 'j-1' } })
