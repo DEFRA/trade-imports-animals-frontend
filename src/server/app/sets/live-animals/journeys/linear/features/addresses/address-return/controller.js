@@ -11,10 +11,6 @@ import { pageRouteOptions } from '../../../../../../../shared/kit.js'
 import { addressesPage } from '../page.js'
 import { isRecoverableBackendError } from '../../../../../../../services/persistence/records/errors.js'
 import { organisationIdOf } from '../../../../../../../../common/helpers/organisation-id.js'
-import {
-  eventFields,
-  tenantFields
-} from '../../../../../../../../common/helpers/logging/log-fields.js'
 import { journeyLogArguments } from '../../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import { partyForFulfilmentId } from '../party-for-fulfilment-id.js'
 import {
@@ -122,12 +118,10 @@ const readReturnedAddress = async (
       throw error
     }
     request.logger.warn(
-      {
-        err: error,
-        ...eventFields({ journeyId }),
-        ...tenantFields({ organisationId, ...returnedAddressIds })
-      },
-      'Returned address could not be read, party page shown again'
+      ...journeyLogArguments(
+        { journeyId, err: error, organisationId, ...returnedAddressIds },
+        'Returned address could not be read, party page shown again'
+      )
     )
     return { handshakeError: 'unavailable' }
   }

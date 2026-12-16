@@ -338,6 +338,7 @@ function addressNotReadableTests() {
           level: 'warn',
           fields: {
             event: { reference: result.journeyId },
+            http: { response: { status_code: 503 } },
             tenant: {
               id: '5900001',
               message: `partyId consignor, addressId ${newAddressId}`
