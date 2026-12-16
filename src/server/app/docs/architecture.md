@@ -223,16 +223,19 @@ dependency and operation. A new client call adds its row there.
 
 ## Logging
 
-A branch that changes what a request does — a refusal, a redirect away from the
-normal next page, a retry or a fallback — logs once through `request.logger`,
-so the line carries the request's trace id. The message is fixed text and the
-context goes in the fields CDP keeps, as the
-workspace's `docs/best-practices/logging.md` maps them: the
-journey id as `event.reference` (written through `eventFields`), the
-reason as `event.reason`, the organisation as `tenant.id`, the signed-in user as
-`user.id`, and every other value the decision turned on in `tenant.message`,
-written `<name> <value>, <name> <value>` by `tenantFields`. Log a caught error
-as `{ err }`, never only its message.
+A branch that changes what a request does — a refusal, a redirect away from
+the normal next page, a retry or a fallback — logs once through
+`request.logger`, so the line carries the request's trace id. The message is
+fixed text and the context goes in the fields CDP keeps, as the workspace's
+`docs/best-practices/logging.md` maps them: the journey id as `event.reference`
+(written through `eventFields`), the reason as `event.reason`, the organisation
+as `tenant.id`, and every other value the decision turned on in
+`tenant.message`, written `<name> <value>, <name> <value>` by `tenantFields`. A
+records-layer backend refusal ("Backend refused request", "Backend refusal code
+could not be read", "Backend refused fulfilment read") also carries the
+signed-in user as `user.id`, read with the organisation from the request's store
+that `runInRequestContext` enters. Log a caught error as `{ err }`, never only
+its message.
 
 A refusal of the user's own input logs nothing: one the user can correct on the
 form as rendered (a blank answer, a typed value that fails its rule, or a
@@ -255,10 +258,10 @@ put the journey id and a refusal reason, the organisation and every other value,
 the user and a dependency's status in their schema fields.
 [`journeyLogArguments`](../../common/helpers/logging/journey-log-arguments.js)
 writes a journey line through them: the journey id and reason as event fields,
-every other value in `tenant.message`, under the fixed message. A line written
-through `request.logger` also carries `url.path`, `http.request.method` and
-`http.request.id`, which the logger's mixin adds from a record of the request
-the logger logs for
+an `organisationId` as `tenant.id` and every other value in `tenant.message`,
+under the fixed message. A line written through `request.logger` also carries
+`url.path`, `http.request.method` and `http.request.id`, which the logger's
+mixin adds from a record of the request the logger logs for
 ([`request-log-fields.js`](../../common/helpers/logging/request-log-fields.js)).
 The logger the tests record with runs each line through CDP's log pipeline and
 fails a test whose line is not indexed, loses a field in it or repeats a

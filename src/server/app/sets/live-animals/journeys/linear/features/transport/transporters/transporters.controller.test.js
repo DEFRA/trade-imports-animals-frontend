@@ -1057,7 +1057,7 @@ describe('GET /transporters — an unfinished add', () => {
       message: RESTART_LOG_MESSAGE,
       fields: {
         event: { reference: first.journeyId },
-        tenant: { message: `transporterType ${PRIVATE}` }
+        tenant: { id: '5900001', message: `transporterType ${PRIVATE}` }
       }
     })
 

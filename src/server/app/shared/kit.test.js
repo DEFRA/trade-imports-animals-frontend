@@ -371,6 +371,7 @@ describe('#recoverableSave', () => {
         .filter((line) => line['log.level'] === 'warn')
     ).toEqual([
       backendRefusalLine({
+        tenant: { id: '5900001' },
         event: { reference: 'journey-1' },
         error: {
           message:

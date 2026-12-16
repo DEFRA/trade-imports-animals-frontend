@@ -4,6 +4,7 @@ import {
   organisationIdOf,
   withOrganisationId
 } from '../../common/helpers/organisation-id.js'
+import { userIdOf, withUserId } from '../../common/helpers/user-id.js'
 
 const storage = new AsyncLocalStorage()
 const mounts = new Map()
@@ -78,7 +79,9 @@ export const withSetContext = (setId, fn) => storage.run({ setId }, fn)
 export const enterSetContext = (setId) => storage.enterWith({ setId })
 
 export const runInRequestContext = (request, setId, fn) =>
-  withOrganisationId(organisationIdOf(request), () => withSetContext(setId, fn))
+  withOrganisationId(organisationIdOf(request), () =>
+    withUserId(userIdOf(request), () => withSetContext(setId, fn))
+  )
 
 /**
  * Server-wide set context, registered once by the composition root.

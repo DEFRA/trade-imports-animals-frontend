@@ -174,7 +174,11 @@ const restartTransporterTypeIfAbandoned = async (
   }
   request.logger.info(
     ...journeyLogArguments(
-      { journeyId, transporterType },
+      {
+        journeyId,
+        organisationId: organisationIdOf(request),
+        transporterType
+      },
       'Transporter type question will restart blank: the trader never saved an add for it'
     )
   )

@@ -1,12 +1,10 @@
 import { statusCodes } from '../../../../../../common/constants/status-codes.js'
-import { currentOrganisationId } from '../../../../../../common/helpers/organisation-id.js'
 import { notificationsUrl } from '../config.js'
 import {
   eventFields,
-  tenantFields,
   responseStatusFields
 } from '../../../../../../common/helpers/logging/log-fields.js'
-import { refuseUnlessOk, requestBackend } from './send.js'
+import { refuseUnlessOk, refusalIdsFields, requestBackend } from './send.js'
 import { logger } from '../logger.js'
 
 export const getFulfilment = async (journeyId) => {
@@ -24,7 +22,7 @@ export const getFulfilment = async (journeyId) => {
       {
         ...responseStatusFields(response.status),
         ...eventFields({ journeyId }),
-        ...tenantFields({ organisationId: currentOrganisationId() })
+        ...refusalIdsFields()
       },
       'Backend refused fulfilment read'
     )

@@ -94,10 +94,11 @@ const readReturnedAddress = async (
   request,
   { journeyId, party, addressId }
 ) => {
-  const tenantValues = { partyId: party.id, addressId }
+  const organisationId = organisationIdOf(request)
+  const tenantValues = { organisationId, partyId: party.id, addressId }
   try {
     const chosen = await chosenPartyFor(
-      organisationIdOf(request),
+      organisationId,
       addressId,
       party.addressBookRole
     )

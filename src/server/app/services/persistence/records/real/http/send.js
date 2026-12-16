@@ -8,9 +8,17 @@ import { HTTP_CONFLICT } from '../config.js'
 import {
   eventFields,
   tenantFields,
+  userFields,
   responseStatusFields
 } from '../../../../../../common/helpers/logging/log-fields.js'
+import { currentOrganisationId } from '../../../../../../common/helpers/organisation-id.js'
+import { currentUserId } from '../../../../../../common/helpers/user-id.js'
 import { logger } from '../logger.js'
+
+export const refusalIdsFields = (otherIds = {}) => ({
+  ...tenantFields({ organisationId: currentOrganisationId(), ...otherIds }),
+  ...userFields({ userId: currentUserId() })
+})
 
 export const requestBackend = (operation, url, { method, body }) =>
   backendFetch(operation, url, {
@@ -24,7 +32,8 @@ const logUnreadRefusalCode = (err, response, journeyId) =>
     {
       err,
       ...responseStatusFields(response.status),
-      ...eventFields({ journeyId })
+      ...eventFields({ journeyId }),
+      ...refusalIdsFields()
     },
     'Backend refusal code could not be read'
   )
@@ -62,7 +71,7 @@ export const refuseUnlessOk = async (
       {
         err: error,
         ...eventFields({ journeyId }),
-        ...tenantFields(otherIds)
+        ...refusalIdsFields(otherIds)
       },
       'Backend refused request'
     )

@@ -287,7 +287,10 @@ function addressNotReadableTests() {
           level: 'info',
           fields: {
             event: { reference: result.journeyId, reason: 'address-not-found' },
-            tenant: { message: 'partyId consignor, addressId missing-address' }
+            tenant: {
+              id: '5900001',
+              message: 'partyId consignor, addressId missing-address'
+            }
           },
           message: 'Returned address not found, party page shown again'
         })
@@ -331,6 +334,7 @@ function addressNotReadableTests() {
           fields: {
             event: { reference: result.journeyId },
             tenant: {
+              id: '5900001',
               message: `partyId consignor, addressId ${newAddressId}`
             },
             error: {

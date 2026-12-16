@@ -412,7 +412,7 @@ describe('#documentUploads — refusal log line', () => {
 
     expect(ecsLog.linesBesideExternalCalls()).toEqual([
       backendRefusalLine({
-        tenant: { message: `uploadId ${UPLOAD_ID}` },
+        tenant: { id: SESSION_ORG, message: `uploadId ${UPLOAD_ID}` },
         event: { reference: JOURNEY_ID },
         error: {
           message:
@@ -431,7 +431,7 @@ describe('#documentUploads — refusal log line', () => {
 
     expect(ecsLog.linesBesideExternalCalls()).toEqual([
       backendRefusalLine({
-        tenant: { message: `uploadId ${UPLOAD_ID}` },
+        tenant: { id: SESSION_ORG, message: `uploadId ${UPLOAD_ID}` },
         error: {
           message:
             'animals-backend refused to get document upload status: 503 Service Unavailable'

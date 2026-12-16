@@ -13,9 +13,11 @@ import {
   currentSetId,
   registerSetMount,
   routeWithSetContext,
+  runInRequestContext,
   setIdForPath,
   withSetContext
 } from './set-context.js'
+import { currentUserId } from '../../common/helpers/user-id.js'
 import { SET_BASE, SET_ID } from '../sets/live-animals/set.js'
 
 const OTHER_SET = 'wrapped-routes-probe'
@@ -69,6 +71,16 @@ describe('#routeWithSetContext', () => {
       expect(response.result.setId).toBe(OTHER_SET)
     }
   )
+})
+
+describe('#runInRequestContext', () => {
+  it("Should run the method with the signed-in user's id in scope", () => {
+    const request = { auth: { credentials: { contactId: 2100010101 } } }
+
+    expect(runInRequestContext(request, SET_ID, currentUserId)).toBe(
+      '2100010101'
+    )
+  })
 })
 
 describe('#currentSetBase', () => {
