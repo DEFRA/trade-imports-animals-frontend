@@ -72,7 +72,7 @@ import {
   driveReturnFromUpload,
   documentsLine,
   documentsLineFields,
-  ANY_CORRELATION_ID
+  ANY_VALUE
 } from './test-support.js'
 import { copy } from './copy/copy.en.js'
 import { MAX_DOCUMENTS } from './contracts/max-documents.js'
@@ -1863,11 +1863,11 @@ describe('documents — the add form when no upload session can be opened', () =
         documentsLine({
           level: 'error',
           message: unrecorded,
-          correlationId: ANY_CORRELATION_ID,
+          correlationId: ANY_VALUE,
           err,
           status: SERVICE_UNAVAILABLE,
           journeyId: result.journeyId,
-          uploadId: expect.any(String)
+          uploadId: ANY_VALUE
         })
       ])
     } finally {
@@ -2139,7 +2139,7 @@ describe('documents — the session the add form posts to', () => {
         level: 'info',
         message: UPLOAD_SESSION_OPENED_LINE,
         journeyId: opened.journeyId,
-        uploadId: expect.any(String),
+        uploadId: ANY_VALUE,
         correlationId: refreshed.view.context.uploadSession
       })
     ])

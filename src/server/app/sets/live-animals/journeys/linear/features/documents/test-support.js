@@ -75,23 +75,25 @@ export const loggedErrorOf = (err) => ({
 const escapeRegExp = (text) =>
   text.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)
 
-const ANY_VALUE = Symbol('any value')
-
-export const ANY_CORRELATION_ID = ANY_VALUE
+export const ANY_VALUE = Symbol('any value')
 
 const isAsymmetricMatcher = (value) =>
   typeof value?.asymmetricMatch === 'function'
 
-const placeholderForMatchers = (values) =>
+const valuesWithMatchersReplaced = (values) =>
   Object.fromEntries(
-    Object.entries(values).map(([name, value]) => [
-      name,
-      isAsymmetricMatcher(value) ? ANY_VALUE : value
-    ])
+    Object.entries(values).map(([name, value]) => {
+      if (isAsymmetricMatcher(value)) {
+        throw new TypeError(
+          `${name} is an asymmetric matcher: pass ANY_VALUE to match any value`
+        )
+      }
+      return [name, value]
+    })
   )
 
 const tenantMessageMatching = (values) => {
-  const text = namedValuesText(placeholderForMatchers(values))
+  const text = namedValuesText(valuesWithMatchersReplaced(values))
   if (!text?.includes(String(ANY_VALUE))) {
     return text
   }
