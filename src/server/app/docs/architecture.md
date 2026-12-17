@@ -228,14 +228,21 @@ normal next page, a retry or a fallback — logs once through `request.logger`,
 so the line carries the request's trace id. The message is fixed text and the
 context goes in the fields CDP keeps, as the workspace's
 `docs/best-practices/logging.md` maps them: the journey id as `event.reference`
-(written through `eventFields`), the reason as `event.reason`, the organisation
-as `tenant.id`, and every other value the decision turned on in
-`tenant.message`, written `<name> <value>, <name> <value>` by `tenantFields`. A
-records-layer backend refusal ("Backend refused request", "Backend refusal code
-could not be read", "Backend refused fulfilment read") also carries the
-signed-in user as `user.id`, read with the organisation from the request's store
-that `runInRequestContext` enters. Log a caught error as `{ err }`, never only
-its message.
+(written through `eventFields`), the reason as `event.reason`, and every other
+value the decision turned on in `tenant.message`, written
+`<name> <value>, <name> <value>` by `tenantFields`. A journey line carries the
+organisation as `tenant.id` only where its code passes an `organisationId`: the
+two address-return lines ("Returned address not found, party page shown again",
+"Returned address could not be read, party page shown again"), "Amendment
+started", "Confirmation refused", "New notification opened", and the two
+transporter lines ("Transporter type question will restart blank: the trader
+never saved an add for it", "Address book unavailable while checking a stored
+transporter pick is still on the list; falling back to the shipped list"). Every
+other journey line writes no `tenant.id`. A records-layer backend refusal
+("Backend refused request", "Backend refusal code could not be read", "Backend
+refused fulfilment read") also carries the signed-in user as `user.id`, read
+with the organisation from the request's store that `runInRequestContext`
+enters. Log a caught error as `{ err }`, never only its message.
 
 A refusal of the user's own input logs nothing: one the user can correct on the
 form as rendered (a blank answer, a typed value that fails its rule, or a
@@ -266,9 +273,8 @@ which the logger's mixin adds from a record of the request the logger logs for
 ([`request-log-fields.js`](../../common/helpers/logging/request-log-fields.js)).
 The mixin adds `trace.id` to any line written while a traced request is
 handled.
-The logger the tests record with runs each line through CDP's log pipeline and
-fails a test whose line is not indexed, loses a field in it or repeats a
-top-level key.
+The logger the tests record with fails the test on a line CDP's log pipeline
+would not keep whole.
 
 `fieldErrors` is an optional map of field key to the message the page shows; it
 fills `errorCodes` (the keys, never the messages). The
