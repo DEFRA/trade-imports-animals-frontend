@@ -1,4 +1,4 @@
-import { currentOrganisationId } from '../../../common/helpers/organisation-id.js'
+import { currentOrganisationId } from '../../../common/helpers/request-context.js'
 
 import { traceHeaders } from './trace-headers.js'
 

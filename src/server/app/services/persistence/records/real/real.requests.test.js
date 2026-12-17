@@ -15,8 +15,7 @@ import {
 import { fulfilmentToNotification } from '../mapper.js'
 import { isRecoverableBackendError } from '../errors.js'
 import { isErrorLogged } from '../../../../../common/helpers/logging/logged-error.js'
-import { withOrganisationId } from '../../../../../common/helpers/organisation-id.js'
-import { withUserId } from '../../../../../common/helpers/user-id.js'
+import { withRequestIds } from '../../../../../common/helpers/request-context.js'
 import {
   ECS_PLATFORM_FIELDS,
   backendRefusalLine,
@@ -29,9 +28,15 @@ const LIST_TEST_ORG = '5900042'
 const SIGNED_IN_USER_ID = '2100010101'
 
 const asOrganisation = (organisationId, run) =>
-  withOrganisationId(organisationId, run)
+  withRequestIds({ organisationId }, run)
 
 const asDefaultOrganisation = (run) => asOrganisation(DEFAULT_TEST_ORG, run)
+
+const asSignedInUser = (run) =>
+  withRequestIds(
+    { organisationId: DEFAULT_TEST_ORG, userId: SIGNED_IN_USER_ID },
+    run
+  )
 
 const fetchMocker = createFetchMock(vi)
 fetchMocker.enableMocks()
@@ -196,9 +201,7 @@ describe('real records adapter — canonical fulfilment boundary', () => {
   it('Should log one warn line with the journey as event.reference, the organisation as tenant.id, the user as user.id and the status as http.response.status_code, when the fulfilment GET returns 403', async () => {
     fetchMocker.mockResponse('Forbidden', { status: 403 })
 
-    const loaded = await asDefaultOrganisation(() =>
-      withUserId(SIGNED_IN_USER_ID, () => records.load({ journeyId }))
-    )
+    const loaded = await asSignedInUser(() => records.load({ journeyId }))
 
     expect(loaded).toBeUndefined()
     expect(ecsLog.linesBesideExternalCalls()).toEqual([
@@ -561,13 +564,11 @@ describe('real records adapter — backend refusals', () => {
       statusText: 'Unprocessable Entity'
     })
 
-    await asDefaultOrganisation(() =>
-      withUserId(SIGNED_IN_USER_ID, () =>
-        records.replaceFulfilment(
-          journeyId,
-          assembleFulfilments({ countryOfOrigin: 'FR' }),
-          { known: { journeyId, status: DRAFT, concurrencyToken: 0 } }
-        )
+    await asSignedInUser(() =>
+      records.replaceFulfilment(
+        journeyId,
+        assembleFulfilments({ countryOfOrigin: 'FR' }),
+        { known: { journeyId, status: DRAFT, concurrencyToken: 0 } }
       )
     ).catch((error) => error)
 
@@ -615,8 +616,8 @@ describe('real records adapter — backend refusals', () => {
       statusText: 'Conflict'
     })
 
-    const surfaced = await asDefaultOrganisation(() =>
-      withUserId(SIGNED_IN_USER_ID, () => records.submit(journeyId, actor, 4))
+    const surfaced = await asSignedInUser(() =>
+      records.submit(journeyId, actor, 4)
     ).catch((error) => error)
 
     expect(surfaced).toMatchObject({ name: 'BackendRequestError', status: 409 })

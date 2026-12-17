@@ -14,7 +14,7 @@ import { assembleFulfilments } from '../bridge/assemble-fulfilments.js'
 import { records } from '../services/persistence/records/real/index.js'
 import { BackendRequestError } from '../services/persistence/records/errors.js'
 import { createLogger } from '../../common/helpers/logging/logger.js'
-import { withOrganisationId } from '../../common/helpers/organisation-id.js'
+import { withRequestIds } from '../../common/helpers/request-context.js'
 import {
   backendRefusalLine,
   ecsLine,
@@ -349,7 +349,7 @@ describe('#recoverableSave', () => {
     const outcome = await recoverableSave(
       request,
       () =>
-        withOrganisationId('5900001', () =>
+        withRequestIds({ organisationId: '5900001' }, () =>
           records.replaceFulfilment(
             'journey-1',
             assembleFulfilments({ countryOfOrigin: 'FR' }),

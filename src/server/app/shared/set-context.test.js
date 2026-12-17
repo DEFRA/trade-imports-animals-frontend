@@ -17,7 +17,7 @@ import {
   setIdForPath,
   withSetContext
 } from './set-context.js'
-import { currentUserId } from '../../common/helpers/user-id.js'
+import { currentUserId } from '../../common/helpers/request-context.js'
 import { SET_BASE, SET_ID } from '../sets/live-animals/set.js'
 
 const OTHER_SET = 'wrapped-routes-probe'

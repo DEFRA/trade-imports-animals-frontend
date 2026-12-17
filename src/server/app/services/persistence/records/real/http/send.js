@@ -11,8 +11,10 @@ import {
   userFields,
   responseStatusFields
 } from '../../../../../../common/helpers/logging/log-fields.js'
-import { currentOrganisationId } from '../../../../../../common/helpers/organisation-id.js'
-import { currentUserId } from '../../../../../../common/helpers/user-id.js'
+import {
+  currentOrganisationId,
+  currentUserId
+} from '../../../../../../common/helpers/request-context.js'
 import { logger } from '../logger.js'
 
 export const BACKEND_REFUSAL_LOG_MESSAGE = 'Backend refused request'

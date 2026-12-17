@@ -1,8 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import createFetchMock from 'vitest-fetch-mock'
 
-import { withOrganisationId } from '../../../common/helpers/organisation-id.js'
-import { withUserId } from '../../../common/helpers/user-id.js'
+import { withRequestIds } from '../../../common/helpers/request-context.js'
 import {
   backendRefusalLine,
   ecsLine,
@@ -50,14 +49,14 @@ const sentAs = ({ method, url, headers }) => ({
 const jsonOf = (request) => request.clone().json()
 
 const asSession = (run) =>
-  withOrganisationId(SESSION_ORG, () => withUserId(SESSION_USER, run))
+  withRequestIds({ organisationId: SESSION_ORG, userId: SESSION_USER }, run)
 
 describe('#documentUploads', () => {
   describe('#register', () => {
     it('Should record the session against the notification by both of its ids', async () => {
       fetchMocker.mockResponse('', { status: 201 })
 
-      await withOrganisationId(SESSION_ORG, () =>
+      await withRequestIds({ organisationId: SESSION_ORG }, () =>
         documentUploads.register(REGISTER_REQUEST)
       )
 

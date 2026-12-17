@@ -40,10 +40,8 @@ import {
   knownJourneysCookie
 } from './persistence/session.js'
 import { configureReadyForCheckYourAnswers } from './read.js'
-import {
-  organisationIdOf,
-  withOrganisationId
-} from '../../common/helpers/organisation-id.js'
+import { organisationIdOf } from '../../common/helpers/organisation-id.js'
+import { withRequestIds } from '../../common/helpers/request-context.js'
 
 export const authenticatedCredentials = Object.freeze({
   contactId: 2100010101,
@@ -158,7 +156,7 @@ export const stubH = (request) => {
 }
 
 export const actWithSessionOrganisation = (request, fn) =>
-  withOrganisationId(organisationIdOf(request), fn)
+  withRequestIds({ organisationId: organisationIdOf(request) }, fn)
 
 export const journeyRequest = (
   journeyId,
