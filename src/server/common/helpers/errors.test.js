@@ -7,8 +7,8 @@ import { statusCodes } from '../constants/status-codes.js'
 import { mockOidcConfig } from '../test-helpers/mock-oidc-config.js'
 import { loggedBackendRefusal, stubH } from '../../app/engine/test-support.js'
 import {
-  ECS_PLATFORM_FIELDS,
   ecsError,
+  ecsLine,
   cdpCheckedRecordingLogger
 } from '../test-helpers/ecs-log-lines.js'
 
@@ -100,13 +100,12 @@ describe('#catchAll', () => {
   })
   const mockRequest = (statusCode) =>
     boomRequest(Boom.boomify(new Error('Page failed'), { statusCode }))
-  const requestFailedLine = (statusCode, fields = {}) => ({
-    ...ECS_PLATFORM_FIELDS,
-    'log.level': 'error',
-    message: 'Request failed',
-    http: { response: { status_code: statusCode } },
-    ...fields
-  })
+  const requestFailedLine = (statusCode, fields = {}) =>
+    ecsLine({
+      level: 'error',
+      message: 'Request failed',
+      fields: { http: { response: { status_code: statusCode } }, ...fields }
+    })
   const renderedBy = (request) => {
     const h = stubH(request)
     catchAll(request, h)

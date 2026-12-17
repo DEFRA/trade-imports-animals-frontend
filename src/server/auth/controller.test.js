@@ -6,7 +6,7 @@ import { mockOidcConfig } from '../common/test-helpers/mock-oidc-config.js'
 import { sessionAuth } from '../common/test-helpers/session-auth.js'
 import { recordEmfDocuments } from '../common/test-helpers/emf-documents.js'
 import {
-  ECS_PLATFORM_FIELDS,
+  ecsLine,
   ecsRequestFields,
   recordCdpCheckedLines
 } from '../common/test-helpers/ecs-log-lines.js'
@@ -212,14 +212,15 @@ describe('#authController', () => {
       })
 
       expect(ecsLog.linesAtLevel('error')).toEqual([
-        {
-          ...ECS_PLATFORM_FIELDS,
-          'log.level': 'error',
+        ecsLine({
+          level: 'error',
           message: 'Sign-in rejected: missing organisationId in Defra ID token',
-          ...ecsRequestFields(),
-          url: { path: SIGN_IN_OIDC_URL },
-          user: { id: '2100010101' }
-        }
+          fields: {
+            ...ecsRequestFields(),
+            url: { path: SIGN_IN_OIDC_URL },
+            user: { id: '2100010101' }
+          }
+        })
       ])
     })
 
@@ -230,20 +231,21 @@ describe('#authController', () => {
       })
 
       expect(ecsLog.linesAtLevel('error')).toEqual([
-        {
-          ...ECS_PLATFORM_FIELDS,
-          'log.level': 'error',
+        ecsLine({
+          level: 'error',
           message: 'Bell auth failed for /auth/sign-in-oidc',
-          ...ecsRequestFields(),
-          url: { path: SIGN_IN_OIDC_URL },
-          error: {
-            type: 'Error',
-            message: 'Missing defra-id request token cookie',
-            stack_trace: expect.stringMatching(
-              /^Error: Missing defra-id request token cookie\n/
-            )
+          fields: {
+            ...ecsRequestFields(),
+            url: { path: SIGN_IN_OIDC_URL },
+            error: {
+              type: 'Error',
+              message: 'Missing defra-id request token cookie',
+              stack_trace: expect.stringMatching(
+                /^Error: Missing defra-id request token cookie\n/
+              )
+            }
           }
-        }
+        })
       ])
     })
   })

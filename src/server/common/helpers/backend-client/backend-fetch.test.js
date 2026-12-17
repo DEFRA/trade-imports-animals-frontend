@@ -6,7 +6,7 @@ import { callCountsRoutes } from '../call-counts/call-counts-routes.js'
 import { clearCallCountTotals } from '../call-counts/call-count-totals.js'
 import { recordEmfDocuments } from '../../test-helpers/emf-documents.js'
 import {
-  ECS_PLATFORM_FIELDS,
+  ecsLine,
   recordCdpCheckedLines
 } from '../../test-helpers/ecs-log-lines.js'
 import {
@@ -115,18 +115,19 @@ describe('backendFetch', () => {
       await backendFetch(OPERATION, BACKEND_URL, INIT)
 
       expect(ecsLog.linesBesideExternalCalls()).toEqual([
-        {
-          ...ECS_PLATFORM_FIELDS,
-          'log.level': 'warn',
+        ecsLine({
+          level: 'warn',
           message: 'Backend connection did not open, retrying once',
-          event: { action: 'animals-backend/replace-notification' },
-          error: {
-            type: 'TypeError',
-            message: 'fetch failed',
-            code: 'UND_ERR_CONNECT_TIMEOUT',
-            stack_trace: expect.stringMatching(/^TypeError: fetch failed/)
+          fields: {
+            event: { action: 'animals-backend/replace-notification' },
+            error: {
+              type: 'TypeError',
+              message: 'fetch failed',
+              code: 'UND_ERR_CONNECT_TIMEOUT',
+              stack_trace: expect.stringMatching(/^TypeError: fetch failed/)
+            }
           }
-        }
+        })
       ])
     })
 

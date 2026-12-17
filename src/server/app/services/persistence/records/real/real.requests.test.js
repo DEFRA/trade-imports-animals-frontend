@@ -17,8 +17,8 @@ import { isRecoverableBackendError } from '../errors.js'
 import { isErrorLogged } from '../../../../../common/helpers/logging/logged-error.js'
 import { withRequestIds } from '../../../../../common/helpers/request-context.js'
 import {
-  ECS_PLATFORM_FIELDS,
   backendRefusalLine,
+  ecsLine,
   recordCdpCheckedLines
 } from '../../../../../common/test-helpers/ecs-log-lines.js'
 import { mapStatus, records } from './index.js'
@@ -205,15 +205,16 @@ describe('real records adapter — canonical fulfilment boundary', () => {
 
     expect(loaded).toBeUndefined()
     expect(ecsLog.linesBesideExternalCalls()).toEqual([
-      {
-        ...ECS_PLATFORM_FIELDS,
-        'log.level': 'warn',
+      ecsLine({
+        level: 'warn',
         message: 'Backend refused fulfilment read',
-        http: { response: { status_code: 403 } },
-        event: { reference: journeyId },
-        tenant: { id: DEFAULT_TEST_ORG },
-        user: { id: SIGNED_IN_USER_ID }
-      }
+        fields: {
+          http: { response: { status_code: 403 } },
+          event: { reference: journeyId },
+          tenant: { id: DEFAULT_TEST_ORG },
+          user: { id: SIGNED_IN_USER_ID }
+        }
+      })
     ])
   })
 
@@ -598,20 +599,21 @@ describe('real records adapter — backend refusals', () => {
     expect(surfaced.cause).toBeUndefined()
     expect(isErrorLogged(surfaced)).toBe(true)
     expect(ecsLog.linesAtLevel('warn')).toEqual([
-      {
-        ...ECS_PLATFORM_FIELDS,
-        'log.level': 'warn',
+      ecsLine({
+        level: 'warn',
         message: 'Backend refusal code could not be read',
-        http: { response: { status_code: 409 } },
-        event: { reference: journeyId },
-        tenant: { id: DEFAULT_TEST_ORG },
-        user: { id: SIGNED_IN_USER_ID },
-        error: {
-          type: 'SyntaxError',
-          message: `Unexpected token 'C', "Conflict" is not valid JSON`,
-          stack_trace: expect.stringMatching(/^SyntaxError: /)
+        fields: {
+          http: { response: { status_code: 409 } },
+          event: { reference: journeyId },
+          tenant: { id: DEFAULT_TEST_ORG },
+          user: { id: SIGNED_IN_USER_ID },
+          error: {
+            type: 'SyntaxError',
+            message: `Unexpected token 'C', "Conflict" is not valid JSON`,
+            stack_trace: expect.stringMatching(/^SyntaxError: /)
+          }
         }
-      },
+      }),
       backendRefusalLine({
         tenant: { id: DEFAULT_TEST_ORG },
         status: 409,

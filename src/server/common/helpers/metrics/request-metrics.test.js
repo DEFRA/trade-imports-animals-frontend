@@ -17,7 +17,7 @@ import {
 } from '../call-counts/call-counts.js'
 import { config } from '../../../../config/config.js'
 import {
-  ECS_PLATFORM_FIELDS,
+  ecsLine,
   recordCdpCheckedLines
 } from '../../test-helpers/ecs-log-lines.js'
 import { recordEmfDocuments } from '../../test-helpers/emf-documents.js'
@@ -321,12 +321,11 @@ describe('request metrics registration', () => {
       await server.register([callCounts, requestMetrics])
 
       expect(ecsLog.lines()).toEqual([
-        {
-          ...ECS_PLATFORM_FIELDS,
-          'log.level': 'info',
+        ecsLine({
+          level: 'info',
           message: 'Request metrics registered',
-          tenant: { message: `callCountMetrics ${state}` }
-        }
+          fields: { tenant: { message: `callCountMetrics ${state}` } }
+        })
       ])
     }
   )

@@ -10,8 +10,8 @@ import {
   recordEmfDocuments
 } from '../../test-helpers/emf-documents.js'
 import {
-  ECS_PLATFORM_FIELDS,
   ecsError,
+  ecsLine,
   recordCdpCheckedLines
 } from '../../test-helpers/ecs-log-lines.js'
 
@@ -77,16 +77,17 @@ describe('publish metrics', () => {
 
     await vi.waitFor(() => expect(ecsLog.lines()).toHaveLength(1))
     expect(ecsLog.lines()).toEqual([
-      {
-        ...ECS_PLATFORM_FIELDS,
-        'log.level': 'warn',
+      ecsLine({
+        level: 'warn',
         message: 'Could not publish metrics',
-        tenant: {
-          message:
-            'metricNames external.call.duration,external.call.failure, dependency address-book, operation list-addresses'
-        },
-        error: ecsError(new Error(FLUSH_FAILURE))
-      }
+        fields: {
+          tenant: {
+            message:
+              'metricNames external.call.duration,external.call.failure, dependency address-book, operation list-addresses'
+          },
+          error: ecsError(new Error(FLUSH_FAILURE))
+        }
+      })
     ])
   })
 
