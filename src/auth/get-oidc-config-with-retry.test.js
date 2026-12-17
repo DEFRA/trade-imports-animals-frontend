@@ -120,7 +120,7 @@ describe('getOidcConfigWithRetry', () => {
     )
   })
 
-  test('gives up only after the full 1s, 2s and 4s backoff, logs the discovery URL and final attempt, throws an error, and records four failed defra-id openid-configuration calls, marked as logged', async () => {
+  test('gives up only after the full 1s, 2s and 4s backoff, logs the discovery URL and final attempt, throws an error marked as logged, and records four failed defra-id openid-configuration calls', async () => {
     wreckGetMock.mockRejectedValue(timedOut())
 
     const result = getOidcConfigWithRetry(logger)
