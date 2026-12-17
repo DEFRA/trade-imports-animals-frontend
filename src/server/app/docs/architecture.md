@@ -293,7 +293,7 @@ A journey backend refusal is logged with its `err` and the journey as
 line leaves `err` out; any other caught error goes on the fallback line as
 `err`. The error page's `catchAll` writes the 5xx `Request failed` line by the
 same rule, so one refused call writes its stack once. Both skip a marked error
-through `journeyLogArguments`, which checks the mark with `isErrorLogged` in
+through `journeyLogArguments`, which leaves `err` out with `errFieldUnlessLogged` in
 [`common/helpers/logging/logged-error.js`](../../common/helpers/logging/logged-error.js).
 
 A refusal answered by a redirect logs its own named line with the journey id

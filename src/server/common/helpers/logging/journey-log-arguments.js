@@ -3,12 +3,12 @@ import {
   responseStatusFields,
   tenantFields
 } from './log-fields.js'
-import { isErrorLogged } from './logged-error.js'
+import { errFieldUnlessLogged } from './logged-error.js'
 
-const errorFieldsOf = (err) =>
-  err === undefined || isErrorLogged(err)
-    ? {}
-    : { err, ...responseStatusFields(err.status) }
+const errorFieldsOf = (err) => {
+  const errField = errFieldUnlessLogged(err)
+  return { ...errField, ...responseStatusFields(errField.err?.status) }
+}
 
 /**
  * The arguments for one journey log line: the journey id and reason as the
