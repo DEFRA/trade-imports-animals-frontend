@@ -7,14 +7,14 @@ import { clearCallCountTotals } from '../call-counts/call-count-totals.js'
 import { recordEmfDocuments } from '../../test-helpers/emf-documents.js'
 import {
   ECS_PLATFORM_FIELDS,
-  recordEcsLogLines
+  recordCdpCheckedLines
 } from '../../test-helpers/ecs-log-lines.js'
 import {
   fetchMock,
   resetMocksAndConfigAfterTests
 } from '../../../app/engine/test-support.js'
 
-const ecsLog = recordEcsLogLines()
+const ecsLog = recordCdpCheckedLines()
 
 const OPERATION = 'replace-notification'
 const BACKEND_URL = 'http://backend.test/notifications/j-1'

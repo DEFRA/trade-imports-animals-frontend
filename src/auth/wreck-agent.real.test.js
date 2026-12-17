@@ -3,7 +3,7 @@ import Wreck from '@hapi/wreck'
 
 import {
   ECS_PLATFORM_FIELDS,
-  recordingLogger
+  cdpCheckedRecordingLogger
 } from '../server/common/test-helpers/ecs-log-lines.js'
 import {
   createRetryingKeepAliveAgent,
@@ -32,7 +32,7 @@ const portNobodyListensOn = async () => {
   return port
 }
 
-const loggerCalling = (onLine) => recordingLogger({ onLine })
+const loggerCalling = (onLine) => cdpCheckedRecordingLogger({ onLine })
 
 describe('createRetryingKeepAliveAgent over a real connection', () => {
   test('connects on the second attempt after the first is refused, and logs the retry with the port', async () => {

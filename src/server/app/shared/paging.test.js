@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   ecsLine,
-  recordingLogger
+  cdpCheckedRecordingLogger
 } from '../../common/test-helpers/ecs-log-lines.js'
 import { expectedJourneyLine } from '../engine/test-support.js'
 
@@ -62,7 +62,7 @@ const loggingFor = (logger, message) => ({
 
 describe('#pageAskedForLoggingInvalid', () => {
   it('Should give the page asked for and log nothing when it is a page number', () => {
-    const logger = recordingLogger()
+    const logger = cdpCheckedRecordingLogger()
 
     const asked = pageAskedForLoggingInvalid(
       '2',
@@ -74,7 +74,7 @@ describe('#pageAskedForLoggingInvalid', () => {
   })
 
   it('Should give no page and log nothing when none was asked for', () => {
-    const logger = recordingLogger()
+    const logger = cdpCheckedRecordingLogger()
 
     const asked = pageAskedForLoggingInvalid(
       undefined,
@@ -86,7 +86,7 @@ describe('#pageAskedForLoggingInvalid', () => {
   })
 
   it('Should give the first page and log the value asked for, at info and once, when it is not a page number', () => {
-    const logger = recordingLogger()
+    const logger = cdpCheckedRecordingLogger()
 
     const asked = pageAskedForLoggingInvalid(
       '3abc',
@@ -111,7 +111,7 @@ describe('#pageAskedForLoggingInvalid', () => {
 
 describe('#servedPageLoggingClamp', () => {
   it('Should serve the page asked for and log nothing while the list reaches it', () => {
-    const logger = recordingLogger()
+    const logger = cdpCheckedRecordingLogger()
 
     const served = servedPageLoggingClamp(
       2,
@@ -125,7 +125,7 @@ describe('#servedPageLoggingClamp', () => {
   })
 
   it('Should serve the last page and log the page asked for, at info and once, when the list stops short of it', () => {
-    const logger = recordingLogger()
+    const logger = cdpCheckedRecordingLogger()
 
     const served = servedPageLoggingClamp(
       9,

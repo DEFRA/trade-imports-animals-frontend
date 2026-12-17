@@ -3,7 +3,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 import {
   ecsError,
   ecsLine,
-  recordLogsWrittenTo
+  recordCdpCheckedLines
 } from './server/common/test-helpers/ecs-log-lines.js'
 
 const startServerMock = vi.hoisted(() => vi.fn())
@@ -14,7 +14,6 @@ vi.mock('./server/common/helpers/start-server.js', () => ({
 
 const boot = async (beforeImport = async () => {}) => {
   const listenersBefore = process.listeners('unhandledRejection')
-  vi.resetModules()
   await beforeImport()
   await import('./index.js')
   return process
@@ -22,15 +21,8 @@ const boot = async (beforeImport = async () => {}) => {
     .find((listener) => !listenersBefore.includes(listener))
 }
 
-const recordLoggedLines = async (lines) => {
-  const { config } = await import('./config/config.js')
-  config.set('log.enabled', true)
-  const { logDestination } =
-    await import('./server/common/helpers/logging/logger-options.js')
-  recordLogsWrittenTo(logDestination, lines)
-}
-
 describe('entry point', () => {
+  const ecsLog = recordCdpCheckedLines({ resetModules: 'beforeEach' })
   const originalExitCode = process.exitCode
   let onUnhandledRejection
 
@@ -53,10 +45,8 @@ describe('entry point', () => {
 
   test('logs a start failure already logged where it was raised without its error', async () => {
     vi.spyOn(process, 'exit').mockImplementation(() => {})
-    const lines = []
 
     onUnhandledRejection = await boot(async () => {
-      await recordLoggedLines(lines)
       const { markErrorLogged } =
         await import('./server/common/helpers/logging/logged-error.js')
       startServerMock.mockRejectedValue(
@@ -64,22 +54,19 @@ describe('entry point', () => {
       )
     })
 
-    expect(
-      lines.filter(({ message }) => message === 'Server failed to start')
-    ).toEqual([ecsLine({ level: 'error', message: 'Server failed to start' })])
+    expect(ecsLog.linesWithMessage('Server failed to start')).toEqual([
+      ecsLine({ level: 'error', message: 'Server failed to start' })
+    ])
   })
 
   test('logs a start failure not yet logged with its error', async () => {
     vi.spyOn(process, 'exit').mockImplementation(() => {})
-    const lines = []
     const startFailure = new Error('Could not reach the OIDC provider')
     startServerMock.mockRejectedValue(startFailure)
 
-    onUnhandledRejection = await boot(() => recordLoggedLines(lines))
+    onUnhandledRejection = await boot()
 
-    expect(
-      lines.filter(({ message }) => message === 'Server failed to start')
-    ).toEqual([
+    expect(ecsLog.linesWithMessage('Server failed to start')).toEqual([
       ecsLine({
         level: 'error',
         message: 'Server failed to start',

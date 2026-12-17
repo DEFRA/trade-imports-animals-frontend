@@ -1,9 +1,12 @@
 import { recordRequestLogFields } from './request-log-fields.js'
-import { ecsLine, recordingLogger } from '../../test-helpers/ecs-log-lines.js'
+import {
+  ecsLine,
+  cdpCheckedRecordingLogger
+} from '../../test-helpers/ecs-log-lines.js'
 
 describe('loggerOptions', () => {
   test('Should nest the request fields recorded for a child logger with the http fields the line carries', () => {
-    const logger = recordingLogger()
+    const logger = cdpCheckedRecordingLogger()
     const requestLogger = logger.child({})
     recordRequestLogFields(requestLogger, {
       http: { request: { method: 'GET' } },

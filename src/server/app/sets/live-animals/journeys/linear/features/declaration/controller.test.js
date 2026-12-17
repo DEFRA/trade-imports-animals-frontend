@@ -1,5 +1,5 @@
 import { SET_ID } from '../../../../set.js'
-import { recordingLogger } from '../../../../../../../common/test-helpers/ecs-log-lines.js'
+import { cdpCheckedRecordingLogger } from '../../../../../../../common/test-helpers/ecs-log-lines.js'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import { pagePath } from '../../../../../../shared/paths.js'
@@ -63,7 +63,7 @@ const drivePost = async ({
     await store.get(journeyId)
   await afterReview(journeyId)
   const h = stubH()
-  const logger = recordingLogger()
+  const logger = cdpCheckedRecordingLogger()
   const request = journeyRequest(journeyId, {
     logger,
     payload: {
@@ -480,7 +480,7 @@ describe('#declaration submit against the real records adapter', () => {
       })
       expect(failed.response.statusCode).toBe(500)
       await editElsewhere(failed.journeyId)
-      const logger = recordingLogger()
+      const logger = cdpCheckedRecordingLogger()
 
       const response = await post(
         journeyRequest(failed.journeyId, {

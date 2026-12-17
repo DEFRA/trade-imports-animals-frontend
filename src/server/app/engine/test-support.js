@@ -20,7 +20,7 @@ import { namedValuesText } from '../../common/helpers/logging/named-values-text.
 import { JOURNEY_ACTION_REFUSED_MESSAGE } from './journey.js'
 import {
   ecsLine,
-  recordingLogger
+  cdpCheckedRecordingLogger
 } from '../../common/test-helpers/ecs-log-lines.js'
 import { BACKEND_DEPENDENCY } from '../../common/helpers/backend-client/backend-dependency.js'
 import {
@@ -89,13 +89,15 @@ const stubView = (captured) => (view, context) => {
 }
 
 export const registerTestRequestLogger = (server) => {
-  server.decorate('request', 'logger', () => recordingLogger(), { apply: true })
+  server.decorate('request', 'logger', () => cdpCheckedRecordingLogger(), {
+    apply: true
+  })
 }
 
 /** Decorates every request with one shared recording logger and returns it, so
  * a test can read every line logged across several injects. */
 export const registerSharedTestRequestLogger = (server) => {
-  const logger = recordingLogger()
+  const logger = cdpCheckedRecordingLogger()
   server.decorate('request', 'logger', logger)
   return logger
 }
@@ -167,7 +169,7 @@ export const journeyRequest = (
     payload: {},
     query: {},
     headers: {},
-    logger: recordingLogger(),
+    logger: cdpCheckedRecordingLogger(),
     auth: {
       isAuthenticated: true,
       credentials: authenticatedCredentials

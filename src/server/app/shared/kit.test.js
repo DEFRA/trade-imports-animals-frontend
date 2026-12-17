@@ -18,8 +18,8 @@ import { withOrganisationId } from '../../common/helpers/organisation-id.js'
 import {
   backendRefusalLine,
   ecsLine,
-  recordEcsLogLines,
-  recordingLogger
+  recordCdpCheckedLines,
+  cdpCheckedRecordingLogger
 } from '../../common/test-helpers/ecs-log-lines.js'
 import { SET_ID } from '../sets/live-animals/set.js'
 import { dispatchPages } from '../sets/live-animals/journeys/linear/features/index.js'
@@ -209,7 +209,7 @@ describe('#pageRoutes — a save refused as stale', () => {
   ).find((route) => route.method === 'POST')
 
   it('Should log the journey id and posted token, then redirect back to the page with staleAction', async () => {
-    const logger = recordingLogger()
+    const logger = cdpCheckedRecordingLogger()
     const request = {
       logger,
       params: { journeyId: 'journey-1' },
@@ -242,7 +242,7 @@ describe('#pageRoutes — a save refused as stale', () => {
 describe('#recoverableSave', () => {
   const fallbackResponse = { fallback: true }
   const fallback = () => fallbackResponse
-  const ecsLog = recordEcsLogLines()
+  const ecsLog = recordCdpCheckedLines()
   const fetchMocker = createFetchMock(vi)
 
   beforeEach(() => {

@@ -9,7 +9,7 @@ import {
   ECS_PLATFORM_FIELDS,
   ecsError,
   ecsLine,
-  recordingLogger
+  cdpCheckedRecordingLogger
 } from '../server/common/test-helpers/ecs-log-lines.js'
 
 const wreckGetMock = vi.hoisted(() => vi.fn())
@@ -62,7 +62,7 @@ describe('getOidcConfigWithRetry', () => {
     config.set('defraId.oidcDiscoveryUrl', discoveryUrl)
     getTraceIdMock.mockReturnValue('test-trace-id')
 
-    logger = recordingLogger()
+    logger = cdpCheckedRecordingLogger()
   })
 
   afterEach(() => {

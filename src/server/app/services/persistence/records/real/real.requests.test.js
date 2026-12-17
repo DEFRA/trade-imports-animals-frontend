@@ -20,7 +20,7 @@ import { withUserId } from '../../../../../common/helpers/user-id.js'
 import {
   ECS_PLATFORM_FIELDS,
   backendRefusalLine,
-  recordEcsLogLines
+  recordCdpCheckedLines
 } from '../../../../../common/test-helpers/ecs-log-lines.js'
 import { mapStatus, records } from './index.js'
 
@@ -75,7 +75,7 @@ const backendAnswersServerError = () =>
   })
 
 describe('real records adapter — canonical fulfilment boundary', () => {
-  const ecsLog = recordEcsLogLines()
+  const ecsLog = recordCdpCheckedLines()
 
   beforeEach(() => {
     fetchMocker.resetMocks()
@@ -522,7 +522,7 @@ describe('real records adapter — lifecycle and list', () => {
 })
 
 describe('real records adapter — backend refusals', () => {
-  const ecsLog = recordEcsLogLines()
+  const ecsLog = recordCdpCheckedLines()
 
   beforeEach(() => {
     fetchMocker.resetMocks()

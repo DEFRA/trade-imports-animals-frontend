@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 
-import { recordingLogger } from '../../test-helpers/ecs-log-lines.js'
+import { cdpCheckedRecordingLogger } from '../../test-helpers/ecs-log-lines.js'
 import {
   recordRequestLogFields,
   requestLogFieldsOf
@@ -8,7 +8,7 @@ import {
 
 describe('#requestLogFields', () => {
   test('Should give back the fields recorded for a logger', () => {
-    const logger = recordingLogger().child({})
+    const logger = cdpCheckedRecordingLogger().child({})
     const fields = { url: { path: '/page' } }
     recordRequestLogFields(logger, fields)
 
@@ -20,8 +20,8 @@ describe('#requestLogFields', () => {
   })
 
   test('Should keep each logger its own fields', () => {
-    const first = recordingLogger().child({})
-    const second = recordingLogger().child({})
+    const first = cdpCheckedRecordingLogger().child({})
+    const second = cdpCheckedRecordingLogger().child({})
     recordRequestLogFields(first, { url: { path: '/first' } })
     recordRequestLogFields(second, { url: { path: '/second' } })
 

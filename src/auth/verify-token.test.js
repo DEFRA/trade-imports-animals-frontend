@@ -11,7 +11,7 @@ import {
 import {
   ecsError,
   expectedExternalCallLine,
-  recordEcsLogLines
+  recordCdpCheckedLines
 } from '../server/common/test-helpers/ecs-log-lines.js'
 import { recordEmfDocuments } from '../server/common/test-helpers/emf-documents.js'
 
@@ -47,7 +47,7 @@ describe('verifyToken', () => {
 
   const { serveDiscovery, interceptJwks } = useDefraIdNetwork()
   const emf = recordEmfDocuments()
-  const ecsLog = recordEcsLogLines()
+  const ecsLog = recordCdpCheckedLines()
   let tracingHeader
 
   const jwksLine = () => ecsLog.externalCallLine('defra-id/jwks')

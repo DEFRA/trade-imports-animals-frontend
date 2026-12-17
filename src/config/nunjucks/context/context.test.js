@@ -9,7 +9,7 @@ import {
 import {
   ecsError,
   ecsLine,
-  recordEcsLogLines
+  recordCdpCheckedLines
 } from '../../../server/common/test-helpers/ecs-log-lines.js'
 
 const mockReadFileSync = vi.fn()
@@ -175,7 +175,7 @@ describe('context and cache', () => {
 
     describe('When webpack manifest file read fails', () => {
       const readError = new Error('ENOENT: no such file or directory')
-      const ecsLog = recordEcsLogLines({ resetModules: true })
+      const ecsLog = recordCdpCheckedLines({ resetModules: 'beforeAll' })
       let contextImport
 
       beforeAll(async () => {

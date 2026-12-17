@@ -122,17 +122,7 @@ const recordingStream = (lines) => ({
   }
 })
 
-/**
- * Keeps, parsed in `lines`, every line written to `destination` in place of
- * writing it, until the returned spy is restored. A line CDP's log pipeline
- * would not keep whole fails the running test.
- *
- * @param {{ write: (text: string) => void }} destination - the stream whose write is recorded
- * @param {object[]} lines - receives each parsed line, in the order written
- * @returns {import('vitest').MockInstance} the spy; `mockRestore()` puts the
- *   destination back
- */
-export const recordLogsWrittenTo = (destination, lines) =>
+const recordCdpCheckedLinesWrittenTo = (destination, lines) =>
   vi
     .spyOn(destination, 'write')
     .mockImplementation(recordingStream(lines).write)
@@ -147,7 +137,7 @@ export const recordLogsWrittenTo = (destination, lines) =>
  *   line as it is written
  * @returns {import('pino').Logger & { entries: object[] }} the logger
  */
-export const recordingLogger = ({ onLine = () => {} } = {}) => {
+export const cdpCheckedRecordingLogger = ({ onLine = () => {} } = {}) => {
   const entries = []
   const stream = recordingStream(entries)
   const logger = pino(
@@ -245,8 +235,9 @@ export const backendRefusalLine = ({ tenant, status, error, ...fields }) =>
  * fails the running test.
  *
  * @param {object} [options]
- * @param {boolean} [options.resetModules] - reset the module registry before
- *   the first test and record the logger modules imported after it
+ * @param {'beforeAll'|'beforeEach'} [options.resetModules] - reset the module
+ *   registry once before the first test, or before each test, and record the
+ *   logger modules imported after the reset
  * @returns {{
  *   lines: () => object[],
  *   linesWithMessage: (message: string) => object[],
@@ -264,27 +255,32 @@ export const backendRefusalLine = ({ tenant, status, error, ...fields }) =>
  *   fails the test unless exactly one external-call line was written, and
  *   returns it
  */
-export const recordEcsLogLines = ({ resetModules = false } = {}) => {
+export const recordCdpCheckedLines = ({ resetModules } = {}) => {
   let logger = createLogger()
   let destination = logDestination
   const lines = []
   let levelBefore
   let recording
 
-  if (resetModules) {
-    beforeAll(async () => {
-      vi.resetModules()
-      logger = (await import('../helpers/logging/logger.js')).createLogger()
-      destination = (await import('../helpers/logging/logger-options.js'))
-        .logDestination
-    })
+  const resetAndImportLoggerModules = async () => {
+    vi.resetModules()
+    logger = (await import('../helpers/logging/logger.js')).createLogger()
+    destination = (await import('../helpers/logging/logger-options.js'))
+      .logDestination
   }
 
-  beforeEach(() => {
+  if (resetModules === 'beforeAll') {
+    beforeAll(resetAndImportLoggerModules)
+  }
+
+  beforeEach(async () => {
+    if (resetModules === 'beforeEach') {
+      await resetAndImportLoggerModules()
+    }
     lines.length = 0
     levelBefore = logger.level
     logger.level = config.get('log.level')
-    recording = recordLogsWrittenTo(destination, lines)
+    recording = recordCdpCheckedLinesWrittenTo(destination, lines)
   })
 
   afterEach(() => {

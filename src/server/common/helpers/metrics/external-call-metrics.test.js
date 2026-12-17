@@ -18,7 +18,7 @@ import {
   EMF_TEST_NAMESPACE,
   recordEmfDocuments
 } from '../../test-helpers/emf-documents.js'
-import { recordEcsLogLines } from '../../test-helpers/ecs-log-lines.js'
+import { recordCdpCheckedLines } from '../../test-helpers/ecs-log-lines.js'
 
 const JWKS_CALL = {
   dependency: 'defra-id',
@@ -31,7 +31,7 @@ const LIST_ADDRESSES = {
 }
 
 describe('external call metrics', () => {
-  const ecsLog = recordEcsLogLines()
+  const ecsLog = recordCdpCheckedLines()
   const emf = recordEmfDocuments()
 
   test('a successful call returns its result and publishes its duration and a failure of 0, tagged dependency and operation', async () => {
@@ -178,7 +178,7 @@ describe('external call metrics', () => {
 })
 
 describe('the status a dependency answers with', () => {
-  const ecsLog = recordEcsLogLines()
+  const ecsLog = recordCdpCheckedLines()
   const emf = recordEmfDocuments()
 
   test.each([

@@ -12,7 +12,7 @@ import {
 import {
   ECS_PLATFORM_FIELDS,
   ecsError,
-  recordEcsLogLines
+  recordCdpCheckedLines
 } from '../../test-helpers/ecs-log-lines.js'
 
 const FLUSH_FAILURE = 'agent unavailable'
@@ -30,7 +30,7 @@ const failEveryFlush = () => {
 }
 
 describe('publish metrics', () => {
-  const ecsLog = recordEcsLogLines()
+  const ecsLog = recordCdpCheckedLines()
   const emf = recordEmfDocuments()
 
   test('Should publish a count of 1 with exactly the dimensions given when counting an event', async () => {

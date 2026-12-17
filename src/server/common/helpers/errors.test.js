@@ -9,7 +9,7 @@ import { loggedBackendRefusal, stubH } from '../../app/engine/test-support.js'
 import {
   ECS_PLATFORM_FIELDS,
   ecsError,
-  recordingLogger
+  cdpCheckedRecordingLogger
 } from '../test-helpers/ecs-log-lines.js'
 
 vi.mock('../../../auth/get-oidc-config.js', () => ({
@@ -96,7 +96,7 @@ describe('#catchAll', () => {
   const boomRequest = (response, params = {}) => ({
     response,
     params,
-    logger: recordingLogger()
+    logger: cdpCheckedRecordingLogger()
   })
   const mockRequest = (statusCode) =>
     boomRequest(Boom.boomify(new Error('Page failed'), { statusCode }))
@@ -197,7 +197,7 @@ describe('#catchAll', () => {
   test('Should leave non-Boom responses untouched', () => {
     const request = {
       response: { statusCode: 302 },
-      logger: recordingLogger()
+      logger: cdpCheckedRecordingLogger()
     }
     const h = { ...stubH(request), continue: Symbol('continue') }
 

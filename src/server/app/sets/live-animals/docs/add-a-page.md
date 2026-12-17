@@ -392,7 +392,7 @@ set-up in the test file:
   - the logging test helpers, each exported by the module named. The logger keeps
     each line as the ECS JSON CDP receives, and fails the test on a line CDP's
     log pipeline would not keep whole. From `common/test-helpers/ecs-log-lines.js`:
-    `recordingLogger` builds the logger and `ecsLine` builds one expected line.
+    `cdpCheckedRecordingLogger` builds the logger and `ecsLine` builds one expected line.
     From `engine/test-support.js`: `expectOneLogged` asserts a whole line;
     `refusalLogLine` and `saveFallbackLogLine` build the expected refusal and
     save fallback lines, which `expectOneRefusalLogged` and

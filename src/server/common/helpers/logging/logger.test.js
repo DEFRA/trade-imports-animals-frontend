@@ -2,11 +2,11 @@ import { createLogger } from './logger.js'
 import {
   ECS_PLATFORM_FIELDS,
   ecsLine,
-  recordEcsLogLines
+  recordCdpCheckedLines
 } from '../../test-helpers/ecs-log-lines.js'
 
 describe('createLogger', () => {
-  const ecsLog = recordEcsLogLines()
+  const ecsLog = recordCdpCheckedLines()
 
   test('Should write a fatal line from a child logger in ECS, with the child bindings', () => {
     createLogger()

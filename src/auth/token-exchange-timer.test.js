@@ -7,7 +7,7 @@ import {
 } from './token-exchange-timer.js'
 import {
   expectedExternalCallLine,
-  recordEcsLogLines
+  recordCdpCheckedLines
 } from '../server/common/test-helpers/ecs-log-lines.js'
 import { recordEmfDocuments } from '../server/common/test-helpers/emf-documents.js'
 
@@ -16,7 +16,7 @@ describe('token exchange timer', () => {
   const tokenExchange = { dependency: 'defra-id', operation: 'token-exchange' }
 
   const emf = recordEmfDocuments()
-  const ecsLog = recordEcsLogLines()
+  const ecsLog = recordCdpCheckedLines()
 
   const recordExchangeTaking = (durationMs, { isAuthenticated }) => {
     const startedAt = 1000

@@ -1,9 +1,10 @@
 import { describe, expect, test } from 'vitest'
 
+import { createLogger } from '../helpers/logging/logger.js'
 import {
+  cdpCheckedRecordingLogger,
   reasonsCdpWouldNotKeepTheLine,
-  recordingLogger,
-  recordLogsWrittenTo
+  recordCdpCheckedLines
 } from './ecs-log-lines.js'
 
 const lineWith = (fields) =>
@@ -117,29 +118,44 @@ describe('#reasonsCdpWouldNotKeepTheLine', () => {
   })
 })
 
-describe('#recordingLogger', () => {
-  test.fails(
-    'Should fail the running test on a line CDP would not keep whole',
-    () => {
-      recordingLogger().info(
-        { 'cdp-fields': { uploadId: 'up-1' } },
-        'Page shown'
-      )
-    }
-  )
+const takeFailureMessagesRecordedOn = (task) => {
+  const messages = (task.result.errors ?? []).map(({ message }) => message)
+  task.result.errors = []
+  task.result.state = 'run'
+  return messages
+}
+
+const DROPPED_FIELD_MESSAGE = 'Upload shown'
+const DROPPED_FIELD_CHECK_FAILURE = `what CDP would not keep of "${DROPPED_FIELD_MESSAGE}": expected [ 'dropped cdp-fields/uploadId' ] to deeply equal []`
+
+describe('#cdpCheckedRecordingLogger', () => {
+  test('Should fail the running test with the CDP check on a line CDP would not keep whole', ({
+    task
+  }) => {
+    cdpCheckedRecordingLogger().info(
+      { 'cdp-fields': { uploadId: 'up-1' } },
+      DROPPED_FIELD_MESSAGE
+    )
+
+    expect(takeFailureMessagesRecordedOn(task)).toEqual([
+      DROPPED_FIELD_CHECK_FAILURE
+    ])
+  })
 })
 
-describe('#recordLogsWrittenTo', () => {
-  test.fails(
-    'Should fail the running test on a line CDP would not keep whole',
-    () => {
-      const destination = { write: () => {} }
-      const recording = recordLogsWrittenTo(destination, [])
-      try {
-        destination.write(lineWith({ 'cdp-fields': { uploadId: 'up-1' } }))
-      } finally {
-        recording.mockRestore()
-      }
-    }
-  )
+describe('#recordCdpCheckedLines', () => {
+  recordCdpCheckedLines()
+
+  test('Should fail the running test with the CDP check on a line CDP would not keep whole', ({
+    task
+  }) => {
+    createLogger().info(
+      { 'cdp-fields': { uploadId: 'up-1' } },
+      DROPPED_FIELD_MESSAGE
+    )
+
+    expect(takeFailureMessagesRecordedOn(task)).toEqual([
+      DROPPED_FIELD_CHECK_FAILURE
+    ])
+  })
 })

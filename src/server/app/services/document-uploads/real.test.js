@@ -6,7 +6,7 @@ import { withUserId } from '../../../common/helpers/user-id.js'
 import {
   backendRefusalLine,
   ecsLine,
-  recordEcsLogLines
+  recordCdpCheckedLines
 } from '../../../common/test-helpers/ecs-log-lines.js'
 import { documentUploads } from './real.js'
 
@@ -406,7 +406,7 @@ describe('#documentUploads — scan status, removal and reads', () => {
 })
 
 describe('#documentUploads — refusal log line', () => {
-  const ecsLog = recordEcsLogLines()
+  const ecsLog = recordCdpCheckedLines()
 
   it('Should log the journey as event.reference and carry the upload in tenant.message when registering is refused', async () => {
     fetchMocker.mockResponse(() => CONFLICT_WITH_NO_CODE_RESPONSE)

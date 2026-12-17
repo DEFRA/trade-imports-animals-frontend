@@ -8,7 +8,7 @@ import {
 import {
   ecsError,
   expectedExternalCallLine,
-  recordEcsLogLines
+  recordCdpCheckedLines
 } from '../server/common/test-helpers/ecs-log-lines.js'
 import { recordEmfDocuments } from '../server/common/test-helpers/emf-documents.js'
 import { replyAfter } from '../server/common/test-helpers/reply-after.js'
@@ -46,7 +46,7 @@ describe('refreshTokens', () => {
   const { defraId, serveDiscovery } = useDefraIdNetwork()
   restoreConfigAfterEach(Object.keys(DEFRA_ID_CONFIG))
   const emf = recordEmfDocuments()
-  const ecsLog = recordEcsLogLines()
+  const ecsLog = recordCdpCheckedLines()
   let tracingHeader
 
   const interceptRefresh = () => defraId().post('/idp/token', refreshForm)

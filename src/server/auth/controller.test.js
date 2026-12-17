@@ -8,7 +8,7 @@ import { recordEmfDocuments } from '../common/test-helpers/emf-documents.js'
 import {
   ECS_PLATFORM_FIELDS,
   ecsRequestFields,
-  recordEcsLogLines
+  recordCdpCheckedLines
 } from '../common/test-helpers/ecs-log-lines.js'
 import { verifyToken } from '../../auth/verify-token.js'
 import { getPermissions } from '../../auth/get-permissions.js'
@@ -201,7 +201,7 @@ describe('#authController', () => {
   })
 
   describe('the lines a refused sign-in logs', () => {
-    const ecsLog = recordEcsLogLines()
+    const ecsLog = recordCdpCheckedLines()
 
     test('GET /auth/sign-in-oidc logs a token with no organisation at error, with the Defra ID contact id as user.id', async () => {
       await signInOidc({ organisationId: null, sub: 'defra-id-subject-1' })
