@@ -4,7 +4,6 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { journeyLogArguments } from './journey-log-arguments.js'
 import { requestLogger } from './request-logger.js'
 import {
-  ECS_PLATFORM_FIELDS,
   ecsError,
   ecsHttpRequest,
   ecsLine,
@@ -88,13 +87,11 @@ describe('#requestLogger lines', () => {
     await server.inject(PAGE_PATH)
 
     expect(ecsLog.linesWithMessage(PAGE_SHOWN)).toEqual([
-      {
-        ...ECS_PLATFORM_FIELDS,
-        'log.level': INFO,
+      ecsLine({
+        level: INFO,
         message: PAGE_SHOWN,
-        url: { path: PAGE_PATH },
-        ...ecsRequestFields()
-      }
+        fields: { url: { path: PAGE_PATH }, ...ecsRequestFields() }
+      })
     ])
   })
 
@@ -102,30 +99,31 @@ describe('#requestLogger lines', () => {
     await server.inject({ method: 'POST', url: PAGE_PATH })
 
     expect(ecsLog.linesWithMessage(PAGE_SHOWN)).toEqual([
-      {
-        ...ECS_PLATFORM_FIELDS,
-        'log.level': INFO,
+      ecsLine({
+        level: INFO,
         message: PAGE_SHOWN,
-        url: { path: PAGE_PATH },
-        ...ecsRequestFields('POST')
-      }
+        fields: { url: { path: PAGE_PATH }, ...ecsRequestFields('POST') }
+      })
     ])
   })
 
   test('Should write the completed request under a fixed message, with its path, method, id, status and response time', async () => {
     await server.inject(PAGE_PATH)
 
-    expect(ecsLog.lines().at(-1)).toEqual({
-      ...ECS_PLATFORM_FIELDS,
-      'log.level': INFO,
-      message: 'Request completed',
-      url: { path: PAGE_PATH },
-      http: {
-        request: ecsHttpRequest(),
-        response: { status_code: 200 }
-      },
-      responseTime: expect.any(Number)
-    })
+    expect(ecsLog.lines().at(-1)).toEqual(
+      ecsLine({
+        level: INFO,
+        message: 'Request completed',
+        fields: {
+          url: { path: PAGE_PATH },
+          http: {
+            request: ecsHttpRequest(),
+            response: { status_code: 200 }
+          },
+          responseTime: expect.any(Number)
+        }
+      })
+    )
   })
 
   test('Should write a failed request as an error line under a fixed message with the error, and the completed request with status 500', async () => {
@@ -136,14 +134,15 @@ describe('#requestLogger lines', () => {
       { level: INFO, message: 'Request completed' }
     ])
     expect(ecsLog.linesAtLevel('error')).toEqual([
-      {
-        ...ECS_PLATFORM_FIELDS,
-        'log.level': 'error',
+      ecsLine({
+        level: 'error',
         message: 'Request failed',
-        url: { path: '/broken' },
-        ...ecsRequestFields(),
-        error: ecsError(new Error(PAGE_FAILED))
-      }
+        fields: {
+          url: { path: '/broken' },
+          ...ecsRequestFields(),
+          error: ecsError(new Error(PAGE_FAILED))
+        }
+      })
     ])
     expect(ecsLog.lines().at(-1).http.response).toEqual({ status_code: 500 })
   })

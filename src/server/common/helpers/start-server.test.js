@@ -15,7 +15,6 @@ import { mockOidcConfig } from '../test-helpers/mock-oidc-config.js'
 import { restoreConfigAfterEach } from '../test-helpers/restore-config-after-each.js'
 import { config } from '../../../config/config.js'
 import {
-  ECS_PLATFORM_FIELDS,
   ecsLine,
   recordCdpCheckedLines
 } from '../test-helpers/ecs-log-lines.js'
@@ -97,11 +96,7 @@ describe('#startServer', () => {
       await server.stop({ timeout: 0 })
 
       expect(ecsLog.linesWithMessage(WRECK_AGENT_MESSAGE)).toEqual([
-        {
-          ...ECS_PLATFORM_FIELDS,
-          'log.level': 'info',
-          message: WRECK_AGENT_MESSAGE
-        }
+        ecsLine({ level: 'info', message: WRECK_AGENT_MESSAGE })
       ])
     })
   })
@@ -143,11 +138,7 @@ describe('#startServer', () => {
       await server.stop({ timeout: 0 })
 
       expect(ecsLog.linesWithMessage(SERVER_STOPPED_MESSAGE)).toEqual([
-        {
-          ...ECS_PLATFORM_FIELDS,
-          'log.level': 'info',
-          message: SERVER_STOPPED_MESSAGE
-        }
+        ecsLine({ level: 'info', message: SERVER_STOPPED_MESSAGE })
       ])
     })
   })
@@ -166,11 +157,10 @@ describe('#startServer', () => {
         'HTTP proxy configured; Wreck keeps its own agent'
       )
       expect(lines).toEqual([
-        {
-          ...ECS_PLATFORM_FIELDS,
-          'log.level': 'info',
+        ecsLine({
+          level: 'info',
           message: 'HTTP proxy configured; Wreck keeps its own agent'
-        }
+        })
       ])
     })
   })
