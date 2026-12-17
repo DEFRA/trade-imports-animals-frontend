@@ -29,18 +29,18 @@ export const requestBackend = (operation, url, { method, body }) =>
     body: body === undefined ? undefined : JSON.stringify(body)
   })
 
-const logUnreadRefusalCode = (err, response, journeyId) =>
+const logUnreadRefusalCode = (err, response, { journeyId, ...otherIds }) =>
   logger.warn(
     {
       err,
       ...responseStatusFields(response.status),
       ...eventFields({ journeyId }),
-      ...refusalIdsFields()
+      ...refusalIdsFields(otherIds)
     },
     'Backend refusal code could not be read'
   )
 
-const withRefusalCode = async (error, response, journeyId) => {
+const withRefusalCode = async (error, response, ids) => {
   if (response.status !== HTTP_CONFLICT) {
     return error
   }
@@ -50,7 +50,7 @@ const withRefusalCode = async (error, response, journeyId) => {
       error.code = code
     }
   } catch (err) {
-    logUnreadRefusalCode(err, response, journeyId)
+    logUnreadRefusalCode(err, response, ids)
   }
   return error
 }
@@ -67,7 +67,7 @@ export const refuseUnlessOk = async (
         response
       ),
       response,
-      journeyId
+      { journeyId, ...otherIds }
     )
     logger.warn(
       {

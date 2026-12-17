@@ -4,6 +4,7 @@ import createFetchMock from 'vitest-fetch-mock'
 import { withOrganisationId } from '../../../common/helpers/organisation-id.js'
 import {
   backendRefusalLine,
+  ecsLine,
   recordEcsLogLines
 } from '../../../common/test-helpers/ecs-log-lines.js'
 import { documentUploads } from './real.js'
@@ -35,6 +36,8 @@ const REGISTER_REQUEST = {
   correlationId: CORRELATION_ID
 }
 const SESSION_ORG = '5900066'
+const REGISTER_REFUSAL_MESSAGE =
+  'animals-backend refused to register document upload: 409 Conflict'
 
 const sentAs = ({ method, url, headers }) => ({
   method,
@@ -78,8 +81,7 @@ describe('#documentUploads', () => {
       await expect(
         asSession(() => documentUploads.register(REGISTER_REQUEST))
       ).rejects.toMatchObject({
-        message:
-          'animals-backend refused to register document upload: 409 Conflict',
+        message: REGISTER_REFUSAL_MESSAGE,
         status: 409
       })
     })
@@ -415,10 +417,7 @@ describe('#documentUploads — refusal log line', () => {
         tenant: { id: SESSION_ORG, message: `uploadId ${UPLOAD_ID}` },
         status: 409,
         event: { reference: JOURNEY_ID },
-        error: {
-          message:
-            'animals-backend refused to register document upload: 409 Conflict'
-        }
+        error: { message: REGISTER_REFUSAL_MESSAGE }
       })
     ])
   })
@@ -438,6 +437,39 @@ describe('#documentUploads — refusal log line', () => {
           message:
             'animals-backend refused to get document upload status: 503 Service Unavailable'
         }
+      })
+    ])
+  })
+
+  it('Should log the unread refusal code with the same ids as the refusal, the upload in tenant.message, when a register refusal body is not JSON', async () => {
+    fetchMocker.mockResponse(() => ({ body: 'Conflict', ...CONFLICT_RESPONSE }))
+
+    await expect(
+      asSession(() => documentUploads.register(REGISTER_REQUEST))
+    ).rejects.toThrow()
+
+    const ids = {
+      tenant: { id: SESSION_ORG, message: `uploadId ${UPLOAD_ID}` },
+      event: { reference: JOURNEY_ID }
+    }
+    expect(ecsLog.linesBesideExternalCalls()).toEqual([
+      ecsLine({
+        level: 'warn',
+        message: 'Backend refusal code could not be read',
+        fields: {
+          ...ids,
+          http: { response: { status_code: 409 } },
+          error: {
+            type: 'SyntaxError',
+            message: `Unexpected token 'C', "Conflict" is not valid JSON`,
+            stack_trace: expect.stringMatching(/^SyntaxError: /)
+          }
+        }
+      }),
+      backendRefusalLine({
+        ...ids,
+        status: 409,
+        error: { message: REGISTER_REFUSAL_MESSAGE }
       })
     ])
   })
