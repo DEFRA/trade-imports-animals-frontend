@@ -190,14 +190,18 @@ describe('context and cache', () => {
         await contextImport.context(mockRequest)
       })
 
-      test('Should log the read error with the manifest file name', () => {
+      test('Should log the read error with the manifest path', () => {
         expect(ecsLog.lines()).toEqual([
           ecsLine({
             level: 'error',
             message: 'Webpack manifest could not be read',
             fields: {
               error: ecsError(readError),
-              tenant: { message: 'manifestName assets-manifest.json' }
+              tenant: {
+                message: expect.stringMatching(
+                  /^manifestPath \/.+\/\.public\/assets-manifest\.json$/
+                )
+              }
             }
           })
         ])
