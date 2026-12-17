@@ -1,6 +1,22 @@
 import { describe, expect, test } from 'vitest'
 
-import { namedValuesText } from './named-values-text.js'
+import { hasLogValue, namedValuesText } from './named-values-text.js'
+
+describe('#hasLogValue', () => {
+  test.each([[null], [undefined], [''], [[]]])(
+    'Should say %o has no value to log',
+    (value) => {
+      expect(hasLogValue(value)).toBe(false)
+    }
+  )
+
+  test.each([[0], [false], ['text'], [['item']], [{}]])(
+    'Should say %o has a value to log',
+    (value) => {
+      expect(hasLogValue(value)).toBe(true)
+    }
+  )
+})
 
 describe('#namedValuesText', () => {
   test('Should write each value as <name> <value>, in order', () => {

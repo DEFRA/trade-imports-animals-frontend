@@ -27,12 +27,13 @@ describe('#eventFields', () => {
     })
   })
 
-  test.each([[{}], [{ journeyId: null, reason: null }]])(
-    'Should write no event for %o',
-    (values) => {
-      expect(eventFields(values)).toEqual({})
-    }
-  )
+  test.each([
+    [{}],
+    [{ journeyId: null, reason: null }],
+    [{ journeyId: '', reason: '' }]
+  ])('Should write no event for %o', (values) => {
+    expect(eventFields(values)).toEqual({})
+  })
 
   test('Should write no event when given nothing', () => {
     expect(eventFields()).toEqual({})
@@ -64,12 +65,14 @@ describe('#tenantFields', () => {
     })
   })
 
-  test.each([[{}], [{ organisationId: null, uploadId: null }], [undefined]])(
-    'Should write no tenant for %o',
-    (values) => {
-      expect(tenantFields(values)).toEqual({})
-    }
-  )
+  test.each([
+    [{}],
+    [{ organisationId: null, uploadId: null }],
+    [{ organisationId: '', uploadIds: [] }],
+    [undefined]
+  ])('Should write no tenant for %o', (values) => {
+    expect(tenantFields(values)).toEqual({})
+  })
 })
 
 describe('#userFields', () => {
@@ -79,7 +82,7 @@ describe('#userFields', () => {
     })
   })
 
-  test.each([[{}], [{ userId: null }], [undefined]])(
+  test.each([[{}], [{ userId: null }], [{ userId: '' }], [undefined]])(
     'Should write no user for %o',
     (values) => {
       expect(userFields(values)).toEqual({})
