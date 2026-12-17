@@ -23,7 +23,7 @@ export const submitReadySeed = {
   commodityLines: [
     lineOf(BOS_TAURUS_ROW, {
       numberOfPackages: '5',
-      numberOfAnimalsQuantity: '25',
+      numberOfAnimalsQuantity: '1',
       animalIdentifiers: [{ animalIdentifierEarTag: 'UK123456789012' }]
     })
   ],
@@ -115,11 +115,11 @@ export const seedVariants = () => [
   }),
   withOneLine('cat-line', FELIS_CATUS_ROW, {
     numberOfPackages: '1',
-    numberOfAnimalsQuantity: '2',
+    numberOfAnimalsQuantity: '1',
     animalIdentifiers: [{ animalIdentifierPassport: 'GB-2026-0002' }]
   }),
   withOneLine('unidentified-line', SERPENTES_ROW, {
-    numberOfAnimalsQuantity: '40',
+    numberOfAnimalsQuantity: '1',
     animalIdentifiers: [{ identificationDetails: 'Scar on left flank' }]
   }),
   withOneLine('flock-line', GALLUS_GALLUS_ROW, {
@@ -131,11 +131,11 @@ export const seedVariants = () => [
     animalIdentifiers: [HATCHING_EGG_UNIT]
   }),
   withOneLine('parrot-line', PSITTACIFORMES_ROW, {
-    numberOfAnimalsQuantity: '2',
+    numberOfAnimalsQuantity: '1',
     animalIdentifiers: [{ description: 'Grey with red tail feathers' }]
   }),
   withOneLine('ratite-line', STRUTHIO_ROW, {
-    numberOfAnimalsQuantity: '3',
+    numberOfAnimalsQuantity: '1',
     animalIdentifiers: [RATITE_UNIT]
   }),
   {

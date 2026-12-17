@@ -54,10 +54,18 @@ so generic notification-mapper code does not import the set.
   `01063300` (ostriches) is asked for four identifiers, a classification and
   the pair. A code the mapping does not cover at all falls back to the pair.
   Such a line still gets an identification card and animal records.
-- Animal identifiers are optional unless more than one commodity line carries a
-  code with identifiers. Then each such line needs at least one complete
-  identifier record, never one per animal. `moreThanOne` on the unit-record
-  group's `requires.floorAppliesToParent` carries this rule.
+- Every commodity line needs at least one identification record
+  holding an identifier, a description or identification details; a
+  classification or a date alone does not count. A line also needs one record
+  per animal it declares, unless its code is identified once per species: then
+  one record covers the line, whatever the count. `identifiedOncePerSpecies`
+  in `COMMODITY_FIELDS` names those 16 codes: the day-old chicks (`01051111`
+  to `01051500`), the poultry flock (`01059400` to `01059950`), the game-bird
+  flock (`01063980`), bees (`01064100`), other insects (`01064900`) and
+  hatching eggs (`04071100`, `04071911`, `04071919`). A line holding more
+  records than it declares still passes. The unit-record group's
+  `requires.anyOfIds` and `requires.fulfilmentIndexCountAtLeast` carry this
+  rule.
 - The permanent address is asked only of a `01061900` line whose species is in
   `PERMANENT_ADDRESS_SPECIES`, so `01061900` must be in `IDENTIFIED_CODES` or the
   address is never collected.

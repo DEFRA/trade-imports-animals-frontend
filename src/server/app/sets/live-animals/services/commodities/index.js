@@ -22,6 +22,7 @@ import {
   UNIQUE_CODE_CODES,
   HORSE_NAME_CODE_SPECIES,
   IDENTIFIED_CODES,
+  IDENTIFIED_ONCE_PER_SPECIES_CODES,
   identifierNameOf,
   MICROCHIP_CODES,
   PACKAGE_COUNT_CODES,
@@ -101,6 +102,9 @@ export const uniqueCodeCommodityCodes = () => UNIQUE_CODE_CODES
 export const horseNameCodeSpecies = () => HORSE_NAME_CODE_SPECIES
 
 export const identifiedCommodityCodes = () => IDENTIFIED_CODES
+
+export const identifiedOncePerSpeciesCommodityCodes = () =>
+  IDENTIFIED_ONCE_PER_SPECIES_CODES
 
 export const permanentAddressCodeSpecies = () => PERMANENT_ADDRESS_CODE_SPECIES
 

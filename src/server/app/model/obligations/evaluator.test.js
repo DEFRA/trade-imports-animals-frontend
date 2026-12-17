@@ -10,7 +10,8 @@ import {
 import {
   BOS_TAURUS,
   EQUUS_CABALUS,
-  OSTRICHES_CODE
+  OSTRICHES_CODE,
+  POULTRY_DAY_OLD_CHICKS_CODE
 } from '../../sets/live-animals/journeys/linear/features/commodities/search/test-support.js'
 
 const {
@@ -113,6 +114,7 @@ const cphReason = {
 
 const LINE_UNKNOWN = 'line1'
 const LINE_OSTRICHES = 'line2'
+const LINE_CHICKS = 'line3'
 const LINE_CATTLE = 'line4'
 const LINE_HORSES = 'lineH'
 const LINE_CATS = 'lineD'
@@ -908,10 +910,27 @@ describe('identifier scope follows the commodity’s own mapping', () => {
     expect(result.fulfilments[earTag.id]).toBeUndefined()
   })
 
-  it('asks for no animal record on an ostrich line that holds none', () => {
+  it('asks an ostrich line declaring 2 animals and holding no record for one record per animal', () => {
     const result = evaluator.evaluate({
       [commodityCode.id]: { [LINE_OSTRICHES]: OSTRICHES_CODE },
       [numberOfAnimals.id]: { [LINE_OSTRICHES]: 2 }
+    })
+    expect(groupInvariantErrors(unitRecord, result)).toEqual([
+      {
+        code: 'obligation.unitRecord.recordPerAnimalRequired',
+        groupId: unitRecord.id,
+        groupName: unitRecord.name,
+        fulfilmentIndex: LINE_OSTRICHES,
+        expected: 2,
+        actual: 0
+      }
+    ])
+  })
+
+  it('asks a day-old chick line declaring 500 animals for no record per animal', () => {
+    const result = evaluator.evaluate({
+      [commodityCode.id]: { [LINE_CHICKS]: POULTRY_DAY_OLD_CHICKS_CODE },
+      [numberOfAnimals.id]: { [LINE_CHICKS]: 500 }
     })
     expect(groupInvariantErrors(unitRecord, result)).toEqual([])
   })

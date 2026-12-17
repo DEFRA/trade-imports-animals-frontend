@@ -422,6 +422,11 @@ write path: `appendEntryAt` reads the cap and returns `null` (no write) when the
 list is already at it, so a stale form racing the cap is rejected rather than
 silently over-filling.
 
+The identification page caps a line below the engine cap when its commodity is
+identified once per species: `identifierCapOf` in
+[`line-cap.js`](../journeys/linear/features/commodities/animal-identification/line-cap.js)
+gives such a line a cap of one record while its count allows any entry.
+
 ## 6. Keep the write guards
 
 Two guards protect collection writes. Do not remove them.

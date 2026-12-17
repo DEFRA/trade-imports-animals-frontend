@@ -8,6 +8,8 @@ import {
 } from '../../../../../../engine/test-support.js'
 import { dispatchPages } from '../index.js'
 import {
+  cattleLine,
+  chickenFlockLine,
   seedFromFranceWithCommodityLineOfAnimals,
   seedFromFranceWithOneEarTaggedCattle,
   withOriginSaved
@@ -123,6 +125,43 @@ describe('#handler — stored-answer validity demotes the hub tag', () => {
       })
     ).toBe(TO_DO)
   })
+})
+
+describe('#handler — Identification details asks a record per animal, or one per species for a commodity identified once per species', () => {
+  useStubbedJourney(SET_ID, dispatchPages)
+
+  const identificationStatusOf = async (...commodityLines) => {
+    const result = await driveHandler(getHandler, {
+      seed: withOriginSaved({ commodityLines })
+    })
+    return rowByTitle(
+      result.view.context.groups,
+      copy.rows.animalIdentification.title
+    ).status.tag.text
+  }
+
+  it.each([
+    [TO_DO, 'a cattle line of 3 holds 1 identified record', 3, 1],
+    [COMPLETE, 'a cattle line of 3 holds 3 identified records', 3, 3]
+  ])('Should read %s when %s', async (status, _case, animals, earTags) => {
+    expect(await identificationStatusOf(cattleLine({ animals, earTags }))).toBe(
+      status
+    )
+  })
+
+  it.each([
+    [COMPLETE, 'holds one flock record', 1],
+    [TO_DO, 'holds no record', 0]
+  ])(
+    'Should read %s when a chicken line of 500 %s',
+    async (status, _case, flockIds) => {
+      expect(
+        await identificationStatusOf(
+          chickenFlockLine({ animals: 500, flockIds })
+        )
+      ).toBe(status)
+    }
+  )
 })
 
 describe('#handler — the packages total sums the answered package counts, and reads 0 when none is answered', () => {

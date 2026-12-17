@@ -26,10 +26,19 @@ import {
   BOS_TAURUS_ROW,
   EQUUS_CABALUS_ROW,
   FELIS_CATUS_ROW,
+  GALLUS_GALLUS_ROW,
+  PHASIANUS_ROW,
   POULTRY_DAY_OLD_CHICKS_CODE,
-  REPTILES_CODE
+  REPTILES_CODE,
+  SERPENTES_ROW
 } from '../features/commodities/search/test-support.js'
 import { petConsignmentSeed } from '../test-support.js'
+import {
+  cattleLine,
+  chickenFlockLine,
+  lineWithRecords,
+  withOriginSaved
+} from '../../../test-support.js'
 
 const happyPath = completeNotification()
 
@@ -243,7 +252,7 @@ describe('#rowStatus — the commodities/details/identification facet split of c
     expect(statusIn('consignmentDetails', answers)).toBe(IN_PROGRESS)
   })
 
-  it('Should complete the commodities and details rows on line data alone, owing no identifier on a single species', () => {
+  it('Should complete the commodities and details rows on line data alone and leave the identification row Not yet started on a single species with no record', () => {
     const answers = {
       commodityLines: [
         {
@@ -255,7 +264,7 @@ describe('#rowStatus — the commodities/details/identification facet split of c
     }
     expect(statusIn('commodities', answers)).toBe(FULFILLED)
     expect(statusIn('consignmentDetails', answers)).toBe(FULFILLED)
-    expect(statusIn('animalIdentification', answers)).toBe(FULFILLED)
+    expect(statusIn('animalIdentification', answers)).toBe(NOT_STARTED)
   })
 
   it('Should leave the identification row Not yet started while a second species owes its first identifier', () => {
@@ -304,7 +313,7 @@ describe('#rowStatus — the commodities/details/identification facet split of c
     expect(statusIn('animalIdentification', answers)).toBe(IN_PROGRESS)
   })
 
-  it('Should ask no animal records of a line whose commodity carries no identifier of its own', () => {
+  it('Should hold the identification row In progress while a line whose commodity has no typed identifier of its own holds no record', () => {
     const answers = {
       commodityLines: [
         {
@@ -315,7 +324,7 @@ describe('#rowStatus — the commodities/details/identification facet split of c
         { commodityCode: REPTILES_CODE }
       ]
     }
-    expect(statusIn('animalIdentification', answers)).toBe(FULFILLED)
+    expect(statusIn('animalIdentification', answers)).toBe(IN_PROGRESS)
   })
 
   it('Should resolve the enclosing-commodity activations through the facet (a Cat identifier owes its permanent address)', () => {
@@ -361,13 +370,13 @@ describe('#rowStatus — the conditional animal-identification row', () => {
     ).not.toBe(FULFILLED)
   })
 
-  it('Should read Completed for a consignment whose only commodity declares no identifier of its own', () => {
+  it('Should read Not yet started for a consignment whose only commodity declares no typed identifier of its own and holds no record', () => {
     expect(
       statusIn('animalIdentification', {
         countryOfOrigin: 'FR',
         commodityLines: [{ commodityCode: REPTILES_CODE }]
       })
-    ).toBe(FULFILLED)
+    ).toBe(NOT_STARTED)
   })
 
   it('Should read other than Completed for a Bos taurus line whose identifier is given but whose animal count is not', () => {
@@ -386,6 +395,95 @@ describe('#rowStatus — the conditional animal-identification row', () => {
 
   it('Should mark the animal-identification row conditional', () => {
     expect(taskRowById('animalIdentification').conditional).toBe(true)
+  })
+})
+
+describe('#rowStatus — the identification row asks a record per animal, or one per species for a commodity identified once per species', () => {
+  const identificationStatusOf = (...lines) =>
+    statusIn('animalIdentification', withOriginSaved({ commodityLines: lines }))
+
+  const flockRecord = { animalIdentifierFlockId: 'FLOCK1' }
+
+  it.each([
+    [IN_PROGRESS, 3, 1],
+    [FULFILLED, 3, 3],
+    [FULFILLED, 2, 3]
+  ])(
+    'Should read the identification row %s for a cattle line declaring %s animals and holding %s ear-tagged records',
+    (expected, animals, earTags) => {
+      expect(identificationStatusOf(cattleLine({ animals, earTags }))).toBe(
+        expected
+      )
+    }
+  )
+
+  it('Should read the identification row Not yet started for a single cattle line of 1 animal holding no record', () => {
+    expect(identificationStatusOf(cattleLine({ animals: 1, earTags: 0 }))).toBe(
+      NOT_STARTED
+    )
+  })
+
+  it.each([
+    [IN_PROGRESS, 1],
+    [FULFILLED, 2]
+  ])(
+    'Should read the identification row %s for a snake line of 2 animals holding %s records with a description',
+    (expected, recordCount) => {
+      expect(
+        identificationStatusOf(
+          lineWithRecords(SERPENTES_ROW, {
+            animals: 2,
+            records: Array.from({ length: recordCount }, () => ({
+              description: 'Banded'
+            }))
+          })
+        )
+      ).toBe(expected)
+    }
+  )
+
+  it.each([
+    [FULFILLED, 1],
+    [NOT_STARTED, 0]
+  ])(
+    'Should read the identification row %s for a chicken line of 500 holding %s flock records',
+    (expected, flockIds) => {
+      expect(
+        identificationStatusOf(chickenFlockLine({ animals: 500, flockIds }))
+      ).toBe(expected)
+    }
+  )
+
+  it('Should read the identification row In progress for two game-bird species lines when only one holds a record', () => {
+    expect(
+      identificationStatusOf(
+        lineWithRecords(PHASIANUS_ROW, { animals: 20, records: [flockRecord] }),
+        lineWithRecords(
+          { ...PHASIANUS_ROW, speciesLatinName: 'Alectoris spp.' },
+          { animals: 30, records: [] }
+        )
+      )
+    ).toBe(IN_PROGRESS)
+  })
+
+  it('Should read the identification row In progress for a chicken line whose one record holds only a classification and a hatching date', () => {
+    expect(
+      identificationStatusOf(
+        lineWithRecords(GALLUS_GALLUS_ROW, {
+          animals: 500,
+          records: [
+            {
+              animalIdentifierClassification: 'LAYING_PULLETS',
+              animalIdentifierHatchingDate: {
+                day: '27',
+                month: '3',
+                year: '2026'
+              }
+            }
+          ]
+        })
+      )
+    ).toBe(IN_PROGRESS)
   })
 })
 
@@ -529,7 +627,7 @@ describe('submit-readiness equivalence — the row roll-up and the section roll-
   const horseLine = {
     ...EQUUS_CABALUS_ROW,
     numberOfPackages: '3',
-    numberOfAnimalsQuantity: '4'
+    numberOfAnimalsQuantity: '1'
   }
 
   const transitExit = {
@@ -568,23 +666,34 @@ describe('submit-readiness equivalence — the row roll-up and the section roll-
       ...happyPath,
       transitedCountries: []
     },
-    'the happy path without identifiers on its single species': {
-      ...happyPath,
-      commodityLines: [
-        { ...happyPath.commodityLines[0], animalIdentifiers: [] }
-      ]
-    },
-    'the happy path declaring more animals than it identifies': {
-      ...happyPath,
-      commodityLines: [
-        { ...happyPath.commodityLines[0], numberOfAnimalsQuantity: '2' }
-      ]
-    },
-    'two identified species carrying one identifier each': {
+    'two identified species carrying one identifier per animal': {
       ...happyPath,
       commodityLines: [
         ...happyPath.commodityLines,
         { ...horseLine, animalIdentifiers: [{ horseName: 'Shergar' }] }
+      ]
+    },
+    'the happy path holding more identified records than the animals it declares':
+      {
+        ...happyPath,
+        commodityLines: [
+          {
+            ...happyPath.commodityLines[0],
+            animalIdentifiers: [
+              ...happyPath.commodityLines[0].animalIdentifiers,
+              { animalIdentifierEarTag: 'UK2' }
+            ]
+          }
+        ]
+      },
+    'the happy path with a chicken line of 500 holding one flock record': {
+      ...happyPath,
+      commodityLines: [
+        ...happyPath.commodityLines,
+        {
+          ...chickenFlockLine({ animals: 500, flockIds: 1 }),
+          numberOfPackages: '2'
+        }
       ]
     }
   }
@@ -643,6 +752,28 @@ describe('submit-readiness equivalence — the row roll-up and the section roll-
     'a second identified species carrying no identifier': {
       ...happyPath,
       commodityLines: [...happyPath.commodityLines, horseLine]
+    },
+    'the happy path without identifiers on its single species': {
+      ...happyPath,
+      commodityLines: [
+        { ...happyPath.commodityLines[0], animalIdentifiers: [] }
+      ]
+    },
+    'the happy path declaring more animals than it identifies': {
+      ...happyPath,
+      commodityLines: [
+        { ...happyPath.commodityLines[0], numberOfAnimalsQuantity: '2' }
+      ]
+    },
+    'the happy path with a chicken line of 500 holding no record': {
+      ...happyPath,
+      commodityLines: [
+        ...happyPath.commodityLines,
+        {
+          ...chickenFlockLine({ animals: 500, flockIds: 0 }),
+          numberOfPackages: '2'
+        }
+      ]
     }
   }
 

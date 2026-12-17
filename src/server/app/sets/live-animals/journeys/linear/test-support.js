@@ -7,7 +7,12 @@ import {
   expectBackLinkIsPath,
   trailQuery
 } from '../../../../engine/test-support.js'
-import { lineOf } from './features/commodities/search/test-support.js'
+import { STUB_BOOK } from '../../../../services/address-book/stub/index.js'
+import { answerForInlineParty } from './features/addresses/party-inline.js'
+import {
+  BOS_TAURUS_ROW,
+  lineOf
+} from './features/commodities/search/test-support.js'
 
 /**
  * A consignment of commodity lines that already hold animal identifier
@@ -113,3 +118,66 @@ export const itSendsBackToWhereTheTraderCameFromOnRefusal = (
 
 export const pagePathFrom = (startPlace, journeyId, slug) =>
   withTrail(pagePath(journeyId, slug), [TRAIL_START[startPlace]])
+
+const addressBookCopyOf = (id) =>
+  answerForInlineParty(STUB_BOOK.find((record) => record.id === id))
+
+/**
+ * A draft whose every task row is complete and whose every stored answer
+ * passes its own rules, ready to continue from the review.
+ *
+ * @returns {object} a fresh copy of the answers.
+ */
+export const completeDraft = () => ({
+  countryOfOrigin: 'FR',
+  regionOfOriginCodeRequirement: 'yes',
+  regionOfOriginCode: 'FR-75',
+  internalReferenceNumber: 'Imports456GB',
+  commodityLines: [
+    {
+      ...BOS_TAURUS_ROW,
+      numberOfAnimalsQuantity: '1',
+      numberOfPackages: '5',
+      animalIdentifiers: [
+        {
+          animalIdentifierEarTag: 'UK1',
+          animalIdentifierPassport: 'UK123456789'
+        }
+      ]
+    }
+  ],
+  reasonForImport: 'internalMarket',
+  purposeInInternalMarket: 'breeding',
+  animalsCertifiedFor: 'slaughter',
+  containsUnweanedAnimals: 'no',
+  documents: [
+    {
+      accompanyingDocumentType: 'VETERINARY_HEALTH_CERTIFICATE',
+      accompanyingDocumentAttachmentType: 'PDF',
+      filename: 'itahc-certificate.pdf',
+      accompanyingDocumentReference: 'GBHC1234567890',
+      accompanyingDocumentDateOfIssue: { day: '12', month: '12', year: '2025' }
+    }
+  ],
+  placeOfOrigin: addressBookCopyOf('origin-farm'),
+  consignor: addressBookCopyOf('astra-rosales'),
+  consignee: addressBookCopyOf('british-livestock-ltd'),
+  importer: addressBookCopyOf('import-co-uk'),
+  placeOfDestination: addressBookCopyOf('tech-imports-ltd'),
+  countyParishHoldingCph: '123456789',
+  portOfEntry: 'GB ABD',
+  arrivalDateAtPort: { day: '12', month: '12', year: '2026' },
+  meansOfTransport: 'ROAD_VEHICLE',
+  transportIdentification: 'FR-892-LK',
+  transportDocumentReference: 'CMR-2026-884721',
+  transitedCountries: ['FR', 'BE'],
+  transporterType: 'Commercial',
+  commercialTransporter: {
+    name: 'García Livestock Transport SL',
+    approvalNumber: 'ES-T2-45001294',
+    address: {
+      addressLine1: '43 East Hague Extension',
+      country: 'Switzerland'
+    }
+  }
+})

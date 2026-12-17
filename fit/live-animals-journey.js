@@ -484,11 +484,11 @@ export const reviewCardFor = (page, headingName) =>
 export const expectMainImportReasonAndAdditionalDetailsNamed = async (page) => {
   for (const { message, anchor } of [
     {
-      message: checkAnswersCopy.errors.cards.mainImportReason,
+      message: checkAnswersCopy.errors.entries.mainImportReason,
       anchor: '#main-import-reason'
     },
     {
-      message: checkAnswersCopy.errors.cards.additionalDetails,
+      message: checkAnswersCopy.errors.entries.additionalDetails,
       anchor: '#additional-details'
     }
   ]) {

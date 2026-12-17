@@ -28,9 +28,8 @@ knowledge.
 
 The CPH question is asked when any commodity line's code is on the CPH-required
 list; a line with no code yet is ignored rather than counted as a match
-(`anyAllowListed`). The animal identifiers floor asks for a record per commodity
-line only on a consignment carrying more than one identified commodity line
-(`moreThanOne` over the identified-commodity allowlist).
+(`anyAllowListed`). [`services.md`](services.md) owns the animal identifier
+record rule.
 
 ## Registration
 

@@ -16,6 +16,7 @@ import {
   horseNameCodeSpecies,
   identificationNumberCommodityCodes,
   identifiedCommodityCodes,
+  identifiedOncePerSpeciesCommodityCodes,
   identifiersFor,
   legRingCommodityCodes,
   markClipCommodityCodes,
@@ -384,6 +385,29 @@ describe('the identifier allowlists', () => {
   it('Should list only the horse species for the horse name, paired with 0101', () => {
     expect(horseNameCodeSpecies()).toEqual([[HORSES_CODE, 'Equus cabalus']])
     expect(identifiersFor(HORSES_CODE)).toContain('horseName')
+  })
+
+  it('Should identify once per species exactly the day-old chick, poultry flock, game-bird flock, bee, other insect and hatching-egg codes', () => {
+    expect([...identifiedOncePerSpeciesCommodityCodes()].sort()).toEqual(
+      [
+        '01051111',
+        '01051200',
+        '01051300',
+        '01051400',
+        '01051500',
+        '01059400',
+        '01059910',
+        '01059920',
+        '01059930',
+        '01059950',
+        '01063980',
+        '01064100',
+        '01064900',
+        '04071100',
+        '04071911',
+        '04071919'
+      ].sort()
+    )
   })
 
   it('Should identify exactly the codes that carry at least one identifier', () => {
