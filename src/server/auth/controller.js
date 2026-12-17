@@ -6,6 +6,7 @@ import { getSafeRedirect } from '../../auth/get-safe-redirect.js'
 import { recordTokenExchange } from '../../auth/token-exchange-timer.js'
 import { setlessBase, sharedCopy } from '../app/shared/kit.js'
 import { userFields } from '../common/helpers/logging/log-fields.js'
+import { sessionUserId } from '../common/helpers/user-id.js'
 
 const UNAUTHORISED_VIEW = 'auth/unauthorised'
 
@@ -33,7 +34,7 @@ export const authController = {
 
       if (!profile.organisationId) {
         request.logger?.error(
-          userFields({ userId: profile.crn }),
+          userFields({ userId: sessionUserId(profile) }),
           'Sign-in rejected: missing organisationId in Defra ID token'
         )
         return h.view(UNAUTHORISED_VIEW, unauthorisedChrome())

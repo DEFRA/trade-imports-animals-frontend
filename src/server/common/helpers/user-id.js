@@ -4,7 +4,9 @@ import { buildActor } from './actor-helpers.js'
 
 const storage = new AsyncLocalStorage()
 
-export const userIdOf = (request) => buildActor(request?.auth?.credentials)?.id
+export const sessionUserId = (credentials) => buildActor(credentials)?.id
+
+export const userIdOf = (request) => sessionUserId(request?.auth?.credentials)
 
 export const currentUserId = () => storage.getStore()
 
