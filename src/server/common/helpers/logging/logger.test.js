@@ -36,12 +36,20 @@ describe('createLogger', () => {
 
     createLogger().warn({ err }, 'Save refused')
 
-    expect(ecsLog.lines()[0].error).toEqual({
-      type: 'Error',
-      message: 'token stale',
-      code: 'STALE_CONCURRENCY_TOKEN',
-      stack_trace: expect.stringMatching(/^Error: token stale\n/)
-    })
+    expect(ecsLog.lines()).toEqual([
+      ecsLine({
+        level: 'warn',
+        message: 'Save refused',
+        fields: {
+          error: {
+            type: 'Error',
+            message: 'token stale',
+            code: 'STALE_CONCURRENCY_TOKEN',
+            stack_trace: expect.stringMatching(/^Error: token stale\n/)
+          }
+        }
+      })
+    ])
   })
 
   test('Should write a numeric err code as the ECS error code text', () => {
@@ -51,7 +59,22 @@ describe('createLogger', () => {
 
     createLogger().warn({ err }, 'Call timed out')
 
-    expect(ecsLog.lines()[0].error.code).toBe('23')
+    expect(ecsLog.lines()).toEqual([
+      ecsLine({
+        level: 'warn',
+        message: 'Call timed out',
+        fields: {
+          error: {
+            type: 'Error',
+            message: 'The operation was aborted',
+            code: '23',
+            stack_trace: expect.stringMatching(
+              /^Error: The operation was aborted\n/
+            )
+          }
+        }
+      })
+    ])
   })
 
   test.each([[null], ['']])(
@@ -59,13 +82,21 @@ describe('createLogger', () => {
     (code) => {
       const err = Object.assign(new Error('upstream refused'), { code })
 
-      createLogger().warn({ err }, 'Save refused')
+      createLogger().warn({ err }, 'Upstream refused the save')
 
-      expect(ecsLog.lines()[0].error).toEqual({
-        type: 'Error',
-        message: 'upstream refused',
-        stack_trace: expect.stringMatching(/^Error: upstream refused\n/)
-      })
+      expect(ecsLog.lines()).toEqual([
+        ecsLine({
+          level: 'warn',
+          message: 'Upstream refused the save',
+          fields: {
+            error: {
+              type: 'Error',
+              message: 'upstream refused',
+              stack_trace: expect.stringMatching(/^Error: upstream refused\n/)
+            }
+          }
+        })
+      ])
     }
   )
 
@@ -90,6 +121,12 @@ describe('createLogger', () => {
   test('Should write a field named error that is not an err as it was given', () => {
     createLogger().warn({ error: { code: 'QUOTA' } }, 'Refused')
 
-    expect(ecsLog.lines()[0].error).toEqual({ code: 'QUOTA' })
+    expect(ecsLog.lines()).toEqual([
+      ecsLine({
+        level: 'warn',
+        message: 'Refused',
+        fields: { error: { code: 'QUOTA' } }
+      })
+    ])
   })
 })
