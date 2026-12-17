@@ -10,7 +10,7 @@ import {
   authenticatedCredentials,
   driveHandler,
   entriesWithMessageStarting,
-  expectedJourneyLine,
+  journeyLineLogged,
   expectOneLogged,
   resetMocksAndConfigAfterTests,
   refusingSaves,
@@ -706,7 +706,7 @@ describe('/transporters — paging the list', () => {
     expect(result.view.context.page).toBe(lastPage)
     expect(pagingLogsOf(result.logger)).toEqual([
       ecsLine(
-        expectedJourneyLine({
+        journeyLineLogged({
           level: 'info',
           message:
             'Transporter list page is past the last page, serving the last page',
@@ -728,7 +728,7 @@ describe('/transporters — paging the list', () => {
       expect(result.view.context.page).toBe(1)
       expect(pagingLogsOf(result.logger)).toEqual([
         ecsLine(
-          expectedJourneyLine({
+          journeyLineLogged({
             level: 'info',
             message:
               'Transporter list page is not a page number, serving the first page',
@@ -1056,7 +1056,7 @@ describe('GET /transporters — an unfinished add', () => {
     expect(restartFlagOf(first)).toBe(true)
     expectOneLogged(
       first.logger,
-      expectedJourneyLine({
+      journeyLineLogged({
         level: 'info',
         message: RESTART_LOG_MESSAGE,
         journeyId: first.journeyId,
@@ -1102,22 +1102,22 @@ describe('/transporters — the address book unavailable while a stored pick is 
     expect(
       entriesWithMessageStarting(result.logger, 'Address book unavailable')
     ).toEqual([
-      ecsLine({
-        level: 'warn',
-        message:
-          'Address book unavailable while checking a stored transporter pick is still on the list; falling back to the shipped list',
-        fields: {
-          tenant: { id: authenticatedCredentials.organisationId },
+      ecsLine(
+        journeyLineLogged({
+          level: 'warn',
+          message:
+            'Address book unavailable while checking a stored transporter pick is still on the list; falling back to the shipped list',
+          journeyId: result.journeyId,
+          statusCode: 503,
+          organisationId: authenticatedCredentials.organisationId,
           error: {
             type: 'BackendRequestError',
             message:
               'address-book refused to list transporters: 503 Service Unavailable',
             stack_trace: expect.stringMatching(/^BackendRequestError: /)
-          },
-          event: { reference: result.journeyId },
-          http: { response: { status_code: 503 } }
-        }
-      })
+          }
+        })
+      )
     ])
   })
 })

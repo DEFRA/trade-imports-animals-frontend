@@ -9,7 +9,7 @@ import { records as recordsStub } from '../../../../../../services/persistence/r
 import { records as realRecords } from '../../../../../../services/persistence/records/real/index.js'
 import { configureReadyForCheckYourAnswers } from '../../../../../../engine/read.js'
 import {
-  expectedJourneyLine,
+  journeyLineLogged,
   expectOneLogged,
   expectNoRefusalLogged,
   fetchMock,
@@ -94,7 +94,7 @@ const drivePost = async ({
 const expectRefusalLogged = (result, expectedRefusal, values) => {
   expectOneLogged(
     result.logger,
-    expectedJourneyLine({
+    journeyLineLogged({
       level: 'info',
       message: 'Declaration refused',
       journeyId: result.journeyId,

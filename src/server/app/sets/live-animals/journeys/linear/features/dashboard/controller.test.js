@@ -31,7 +31,7 @@ import { copy as sharedEn } from '../../../../../../shared/copy.en.js'
 import { routes } from './controller.js'
 import {
   authenticatedActor,
-  expectedJourneyLine,
+  journeyLineLogged,
   expectOneLogged,
   journeyRequest,
   stubH
@@ -439,7 +439,7 @@ describe('opening a new notification logs it once', () => {
       const newJourneyId = h.cookies[knownJourneysCookie()].at(-1)
       expectOneLogged(
         request.logger,
-        expectedJourneyLine({
+        journeyLineLogged({
           level: 'info',
           message: 'New notification opened',
           journeyId: newJourneyId,

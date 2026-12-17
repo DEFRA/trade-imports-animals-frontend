@@ -8,7 +8,7 @@ import { expect } from 'vitest'
 import { store } from '../../../../../../engine/store.js'
 import {
   driveHandler,
-  expectedJourneyLine,
+  journeyLineLogged,
   getHandlerEndingWith
 } from '../../../../../../engine/test-support.js'
 import { documentUploadSessions } from '../../../../../../services/cdp-uploader/index.js'
@@ -97,7 +97,7 @@ const tenantMessageMatching = (values) => {
   return expect.stringMatching(new RegExp(`^${pattern}$`))
 }
 
-export const documentsLineFields = ({
+export const documentsLogged = ({
   level,
   message,
   journeyId,
@@ -115,7 +115,7 @@ export const documentsLineFields = ({
     correlationId,
     ...details
   })
-  const line = expectedJourneyLine({
+  const line = journeyLineLogged({
     level,
     message,
     journeyId,
@@ -131,4 +131,4 @@ export const documentsLineFields = ({
       }
 }
 
-export const documentsLine = (upload) => ecsLine(documentsLineFields(upload))
+export const documentsLine = (upload) => ecsLine(documentsLogged(upload))

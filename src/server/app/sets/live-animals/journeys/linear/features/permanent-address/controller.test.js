@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { SET_ID } from '../../../../set.js'
 import {
   driveHandler,
-  expectedJourneyLine,
+  journeyLineLogged,
   expectOneLogged,
   expectOneRefusalLogged,
   expectOneSaveFallbackLogged,
@@ -94,7 +94,7 @@ const noAnimalIdentifiedSeed = () => ({
 const expectNoAddressableAnimalLogged = (result, { reason, message }) =>
   expectOneLogged(
     result.logger,
-    expectedJourneyLine({
+    journeyLineLogged({
       level: 'info',
       message,
       journeyId: result.journeyId,
@@ -141,18 +141,17 @@ const expectSkippedToAddressesWithOneLog = (result) => {
     pagePath(result.journeyId, addressesPage.slug)
   )
   expect(result.after.commodityLines).toEqual([BOS_TAURUS_ROW])
-  expectOneLogged(result.logger, {
-    level: 'info',
-    message:
-      'Permanent address skipped: no animal on this consignment needs a permanent address',
-    fields: {
-      event: {
-        reference: result.journeyId,
-        reason: 'no-animal-needs-permanent-address'
-      },
-      tenant: { message: `commodityCodes ${BOS_TAURUS_ROW.commodityCode}` }
-    }
-  })
+  expectOneLogged(
+    result.logger,
+    journeyLineLogged({
+      level: 'info',
+      message:
+        'Permanent address skipped: no animal on this consignment needs a permanent address',
+      journeyId: result.journeyId,
+      reason: 'no-animal-needs-permanent-address',
+      commodityCodes: [BOS_TAURUS_ROW.commodityCode]
+    })
+  )
 }
 
 describe('permanent-address — the guard', () => {

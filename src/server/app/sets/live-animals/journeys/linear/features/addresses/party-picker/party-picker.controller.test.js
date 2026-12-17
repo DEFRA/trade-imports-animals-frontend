@@ -8,7 +8,7 @@ import {
   driveHandler,
   reviewChangeLinkQuery,
   refusingSaves,
-  expectedJourneyLine,
+  journeyLineLogged,
   expectOneLogged,
   expectOneRefusalLogged,
   expectRecoverableSaveFallback,
@@ -182,7 +182,7 @@ describe('GET /consignors/select', () => {
     expect(idsOf(pickerFrom(result))).toEqual(listedFor('CONSIGNOR').slice(8))
     expectOneLogged(
       result.logger,
-      expectedJourneyLine({
+      journeyLineLogged({
         level: 'info',
         message:
           'Address picker page is past the last page, serving the last page',
@@ -206,7 +206,7 @@ describe('GET /consignors/select', () => {
       )
       expectOneLogged(
         result.logger,
-        expectedJourneyLine({
+        journeyLineLogged({
           level: 'info',
           message:
             'Address picker page is not a page number, serving the first page',
@@ -414,7 +414,7 @@ describe('POST /consignors/select', () => {
     expect(result.after.consignor).toBeUndefined()
     expectOneLogged(
       result.logger,
-      expectedJourneyLine({
+      journeyLineLogged({
         level: 'info',
         message:
           'Address picker saved with no address chosen, nothing committed',

@@ -14,7 +14,7 @@ import {
   reviewChangeLinkQuery,
   trailQuery,
   expectBackLinkIsPath,
-  expectedJourneyLine,
+  journeyLineLogged,
   expectOneLogged,
   expectRemovalRefusedLogged,
   postHandlerOf,
@@ -125,7 +125,7 @@ const expectRedirectedToCommodityQuestionLogged = (
 ) =>
   expectOneLogged(
     result.logger,
-    expectedJourneyLine({
+    journeyLineLogged({
       level: 'info',
       message: 'Redirected to the commodity question',
       journeyId: result.journeyId,
@@ -137,7 +137,7 @@ const expectRedirectedToCommodityQuestionLogged = (
 const expectSettledRemovalLogged = ({ logger, journeyId }, values) =>
   expectOneLogged(
     logger,
-    expectedJourneyLine({
+    journeyLineLogged({
       level: 'warn',
       message:
         'A removal named an entry the selection no longer holds: the page is shown as it now stands',
@@ -153,7 +153,7 @@ const expectStoredCountShownLogged = (
 ) =>
   expectOneLogged(
     logger,
-    expectedJourneyLine({
+    journeyLineLogged({
       level: 'warn',
       message:
         'A removal post named no count the page renders for a surviving line: its stored value is shown',

@@ -6,7 +6,7 @@ import { CYA_SLUG, withTrail } from '../../../../../../shared/kit.js'
 import {
   authenticatedCredentials,
   driveHandler,
-  expectedJourneyLine,
+  journeyLineLogged,
   expectOneLogged,
   reviewChangeLinkQuery,
   useStubbedJourney,
@@ -78,7 +78,7 @@ export const itOpensOnlyForOwnTransporterType = ({
 }) => {
   const otherType = otherTransporterTypeTo(ownType)
   const redirectLoggedWith = (journeyId, storedTransporterType) =>
-    expectedJourneyLine({
+    journeyLineLogged({
       level: 'info',
       message: OWN_TRANSPORTER_TYPE_REDIRECT_MESSAGE,
       journeyId,
@@ -151,7 +151,7 @@ export const itCancelsTheAddForEveryStoredType = ({
       ).toHaveLength(0)
       expectOneLogged(
         result.logger,
-        expectedJourneyLine({
+        journeyLineLogged({
           level: 'info',
           message: CANCEL_LOG_MESSAGE,
           journeyId: result.journeyId,

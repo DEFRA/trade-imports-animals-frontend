@@ -14,6 +14,7 @@ import {
   backendJourneyId,
   backendNotification,
   expectOneLogged,
+  journeyLineLogged,
   fetchMock,
   journeyRequest,
   stubH,
@@ -60,19 +61,17 @@ const backendAnsweringCopyWith = (copyResponse) =>
   })
 
 const expectCopyRefusedAsStaleLogged = (request, copyOrigin) =>
-  expectOneLogged(request.logger, {
-    level: 'info',
-    fields: {
-      event: {
-        reference: backendJourneyId,
-        reason: 'stale-concurrency-token'
-      },
-      tenant: {
-        message: `copyOrigin ${copyOrigin}, postedConcurrencyToken 0`
-      }
-    },
-    message: 'Copy refused as stale'
-  })
+  expectOneLogged(
+    request.logger,
+    journeyLineLogged({
+      level: 'info',
+      message: 'Copy refused as stale',
+      journeyId: backendJourneyId,
+      reason: 'stale-concurrency-token',
+      copyOrigin,
+      postedConcurrencyToken: 0
+    })
+  )
 
 describe('copy notification action', () => {
   describe('against the stub store', () => {

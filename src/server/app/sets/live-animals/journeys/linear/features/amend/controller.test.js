@@ -14,7 +14,7 @@ import {
 import {
   actWithSessionOrganisation,
   authenticatedCredentials,
-  expectedJourneyLine,
+  journeyLineLogged,
   expectOneLogged,
   journeyRequest,
   stubH,
@@ -82,7 +82,7 @@ describe('amend routes', () => {
 
     expectOneLogged(
       request.logger,
-      expectedJourneyLine({
+      journeyLineLogged({
         level: 'info',
         message: 'Amendment started',
         journeyId,

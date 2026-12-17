@@ -6,7 +6,7 @@ import {
   authenticatedCredentials,
   driveHandler,
   refusingSaves,
-  expectedJourneyLine,
+  journeyLineLogged,
   expectOneLogged,
   expectOneSaveFallbackLogged,
   resetMocksAndConfigAfterTests,
@@ -65,7 +65,7 @@ const newAddressBody = () =>
   })
 
 const landedLog = (journeyId, values) =>
-  expectedJourneyLine({
+  journeyLineLogged({
     level: 'info',
     message: 'Returned from the address book',
     journeyId,
@@ -99,7 +99,7 @@ const expectRefused = (
   expect(answersAfter).toEqual(heldAnswers)
   expectOneLogged(
     logger,
-    expectedJourneyLine({
+    journeyLineLogged({
       level: 'warn',
       message: 'Address return refused',
       journeyId,
@@ -290,7 +290,7 @@ function addressNotReadableTests() {
         expect(result.cookies).toEqual({})
         expectOneLogged(
           result.logger,
-          expectedJourneyLine({
+          journeyLineLogged({
             level: 'info',
             message: 'Returned address not found, party page shown again',
             journeyId: result.journeyId,
@@ -335,23 +335,24 @@ function addressNotReadableTests() {
         )
         expect(result.after.consignor).toBeUndefined()
         expect(result.cookies).toEqual({})
-        expectOneLogged(result.logger, {
-          level: 'warn',
-          fields: {
-            event: { reference: result.journeyId },
-            http: { response: { status_code: 503 } },
-            tenant: {
-              id: authenticatedCredentials.organisationId,
-              message: `partyId consignor, addressId ${newAddressId}`
-            },
+        expectOneLogged(
+          result.logger,
+          journeyLineLogged({
+            level: 'warn',
+            message:
+              'Returned address could not be read, party page shown again',
+            journeyId: result.journeyId,
+            statusCode: 503,
+            organisationId: authenticatedCredentials.organisationId,
             error: {
               type: 'BackendRequestError',
               message: expect.stringMatching(/: 503 Service Unavailable$/),
               stack_trace: expect.stringMatching(/^BackendRequestError: /)
-            }
-          },
-          message: 'Returned address could not be read, party page shown again'
-        })
+            },
+            partyId: 'consignor',
+            addressId: newAddressId
+          })
+        )
       })
     }
   )

@@ -51,8 +51,8 @@ import {
   refusingSaves,
   registerTestRequestLogger,
   registerTestSessionAuth,
-  saveFallbackLogLine,
-  refusalLogLine,
+  saveFallbackLogged,
+  refusalLogged,
   loggedBackendRefusal,
   useStubbedJourney
 } from '../../../../../../engine/test-support.js'
@@ -71,7 +71,7 @@ import {
   addDocumentSubmission,
   driveReturnFromUpload,
   documentsLine,
-  documentsLineFields,
+  documentsLogged,
   ANY_VALUE
 } from './test-support.js'
 import { copy } from './copy/copy.en.js'
@@ -332,7 +332,7 @@ const configureEngine = () => {
 const expectContinueRefusedLogged = (result, rejectedScans) =>
   expect(result.logger.entries).toContainEqual(
     ecsLine(
-      refusalLogLine({
+      refusalLogged({
         journeyId: result.journeyId,
         reason: DOCUMENTS_REFUSAL.scanRejected,
         rejectedScans,
@@ -788,7 +788,7 @@ describe('documents — refusing an upload the browser returns with', () => {
     expect(result.after).toEqual(result.before)
     expectOneLogged(
       result.logger,
-      documentsLineFields({
+      documentsLogged({
         level: 'info',
         message: 'Returned upload is not registered against this notification',
         journeyId: result.journeyId,
@@ -1018,7 +1018,7 @@ describe('documents — saving a document the service has taken on', () => {
     })
     expect(result.logger.entries).toContainEqual(
       ecsLine(
-        refusalLogLine({
+        refusalLogged({
           journeyId: journey.journeyId,
           reason: DOCUMENTS_REFUSAL.documentTakenOnButNotListed,
           uploadId: session.uploadId,
@@ -1228,7 +1228,7 @@ describe('documents — removing one, and the document cap', () => {
     expect(result.after).toEqual(seed)
     expectOneLogged(
       result.logger,
-      documentsLineFields({
+      documentsLogged({
         level: 'info',
         message: 'Document removal refused: no document at the index',
         journeyId: result.journeyId,
@@ -1771,7 +1771,7 @@ describe('documents — reading an uploaded file back', () => {
     expect(result.response.statusCode).toBe(404)
     expectOneLogged(
       result.logger,
-      documentsLineFields({
+      documentsLogged({
         level: 'info',
         message: 'Document file refused: upload not held by the journey',
         journeyId: result.journeyId,
@@ -2174,8 +2174,8 @@ describe('documents — backend and upload service failures', () => {
     retryRemoveIndex: '0',
     retryRemoveUploadId: ALREADY_REMOVED_UPLOAD_ID
   }
-  const alreadyRemovedLine = (journeyId) =>
-    documentsLineFields({
+  const alreadyRemovedLogged = (journeyId) =>
+    documentsLogged({
       level: 'info',
       message: 'Document already removed: saving the notification without it',
       journeyId,
@@ -2205,7 +2205,7 @@ describe('documents — backend and upload service failures', () => {
     expect(result.after).toEqual(seed)
     expectOneLogged(
       result.logger,
-      documentsLineFields({
+      documentsLogged({
         level: 'warn',
         message: 'Document not removed: upload service failed, document kept',
         err: failure,
@@ -2229,7 +2229,7 @@ describe('documents — backend and upload service failures', () => {
     expect(result.after).toEqual(seed)
     expect(result.logger.entries).toContainEqual(
       ecsLine(
-        saveFallbackLogLine({
+        saveFallbackLogged({
           journeyId: result.journeyId,
           action: 'remove-document',
           index: 0,
@@ -2242,7 +2242,7 @@ describe('documents — backend and upload service failures', () => {
   it('Should log that a retried removal found the document already gone, then save the notification without it', async () => {
     const result = await driveHandler(post, { payload: retryRemovalPayload })
     expect(result.response.redirect).toContain(DOCUMENTS_SLUG)
-    expectOneLogged(result.logger, alreadyRemovedLine(result.journeyId))
+    expectOneLogged(result.logger, alreadyRemovedLogged(result.journeyId))
   })
 
   it('Should log the retried removal save fallback at info, with the index and the upload id, when the notification still cannot be saved', async () => {
@@ -2253,11 +2253,11 @@ describe('documents — backend and upload service failures', () => {
     })
     expect(result.response.statusCode).toBe(500)
     expect(result.logger.entries).toContainEqual(
-      ecsLine(alreadyRemovedLine(result.journeyId))
+      ecsLine(alreadyRemovedLogged(result.journeyId))
     )
     expect(result.logger.entries).toContainEqual(
       ecsLine(
-        saveFallbackLogLine({
+        saveFallbackLogged({
           journeyId: result.journeyId,
           action: 'save-document-removal',
           index: 0,

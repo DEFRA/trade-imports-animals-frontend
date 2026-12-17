@@ -27,8 +27,8 @@ import { buildDispatch } from '../flow/dispatch.js'
 import { pagePath } from './paths.js'
 import {
   authenticatedCredentials,
-  saveFallbackLogLine,
-  expectedJourneyLine,
+  saveFallbackLogged,
+  journeyLineLogged,
   expectOneLogged,
   expectOneRefusalLogged,
   expectOneSaveFallbackLogged,
@@ -230,7 +230,7 @@ describe('#pageRoutes — a save refused as stale', () => {
     })
     expectOneLogged(
       logger,
-      expectedJourneyLine({
+      journeyLineLogged({
         level: 'info',
         message: STALE_SAVE_LOG_MESSAGE,
         journeyId: 'journey-1',
@@ -321,20 +321,21 @@ describe('#recoverableSave', () => {
     )
 
     expect(outcome).toEqual({ failure: fallbackResponse })
-    expectOneLogged(request.logger, {
-      level: 'info',
-      message: SAVE_FALLBACK_LOG_MESSAGE,
-      fields: {
-        event: { reference: 'journey-1' },
-        http: { response: { status_code: 503 } },
+    expectOneLogged(
+      request.logger,
+      journeyLineLogged({
+        level: 'info',
+        message: SAVE_FALLBACK_LOG_MESSAGE,
+        journeyId: 'journey-1',
+        statusCode: 503,
         error: {
           type: 'BackendRequestError',
           message:
             'address-book refused to list addresses: 503 Service Unavailable',
           stack_trace: expect.stringMatching(/^BackendRequestError: /)
         }
-      }
-    })
+      })
+    )
   })
 
   it('Should write one warn line beside the external-call line, the backend refusal, and the fallback at info with no error, when the backend refuses a save', async () => {
@@ -386,7 +387,7 @@ describe('#recoverableSave', () => {
       })
     ])
     expect(ecsLog.linesWithMessage(SAVE_FALLBACK_LOG_MESSAGE)).toEqual([
-      ecsLine(saveFallbackLogLine({ journeyId: 'journey-1' }))
+      ecsLine(saveFallbackLogged({ journeyId: 'journey-1' }))
     ])
   })
 

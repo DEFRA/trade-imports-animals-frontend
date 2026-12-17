@@ -480,7 +480,7 @@ export const entriesWithMessageStarting = (logger, text) =>
 export const expectNoRefusalLogged = (logger) =>
   expect(entriesWithMessageStarting(logger, REFUSAL_LOG_MESSAGE)).toEqual([])
 
-export const expectedJourneyLine = ({
+export const journeyLineLogged = ({
   level,
   message,
   journeyId,
@@ -510,7 +510,7 @@ export const expectedJourneyLine = ({
 }
 
 export const journeyActionRefusedLogged = (refusal) =>
-  expectedJourneyLine({
+  journeyLineLogged({
     level: 'info',
     message: JOURNEY_ACTION_REFUSED_MESSAGE,
     ...refusal
@@ -522,14 +522,14 @@ export const expectOneJourneyActionRefusedLogged = (logger, refusal) =>
 /** The refusal as logged: the journey id and reason as its event, at info unless
  * `level` says otherwise, with the other details and the error codes in
  * `tenant.message`. */
-export const refusalLogLine = ({
+export const refusalLogged = ({
   journeyId,
   reason,
   errorCodes = [],
   level = 'info',
   ...details
 }) =>
-  expectedJourneyLine({
+  journeyLineLogged({
     level,
     message: REFUSAL_LOG_MESSAGE,
     journeyId,
@@ -539,12 +539,12 @@ export const refusalLogLine = ({
   })
 
 export const expectOneRefusalLogged = (logger, refusal) =>
-  expectOneLogged(logger, refusalLogLine(refusal))
+  expectOneLogged(logger, refusalLogged(refusal))
 
 /** The save fallback as logged: the journey id as its event, at info, with the ids
  * the page passed in `tenant.message` and no error. */
-export const saveFallbackLogLine = ({ journeyId, ...ids }) =>
-  expectedJourneyLine({
+export const saveFallbackLogged = ({ journeyId, ...ids }) =>
+  journeyLineLogged({
     level: 'info',
     message: SAVE_FALLBACK_LOG_MESSAGE,
     journeyId,
@@ -552,7 +552,7 @@ export const saveFallbackLogLine = ({ journeyId, ...ids }) =>
   })
 
 export const expectOneSaveFallbackLogged = (logger, fallback) =>
-  expectOneLogged(logger, saveFallbackLogLine(fallback))
+  expectOneLogged(logger, saveFallbackLogged(fallback))
 
 /** Save and continue landing on a page that asks for a missing earlier answer,
  * as logged: the journey id as its event, at info, with the saved page, the
@@ -563,7 +563,7 @@ export const unopenedPageLogged = ({
   unopenedPageId,
   missingAnswerIds
 }) =>
-  expectedJourneyLine({
+  journeyLineLogged({
     level: 'info',
     message: UNOPENED_PAGE_LOG_MESSAGE,
     journeyId,

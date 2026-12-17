@@ -34,7 +34,7 @@ import {
   backendJourneyId,
   backendNotification,
   completeNotification,
-  expectedJourneyLine,
+  journeyLineLogged,
   expectOneJourneyActionRefusedLogged,
   expectOneLogged,
   journeyRequest,
@@ -172,11 +172,14 @@ describe('#currentJourney', () => {
 
     expect(loaded.journeyId).toBe(journey.journeyId)
     expect(h.cookies[knownJourneysCookie()]).toContain(journey.journeyId)
-    expectOneLogged(request.logger, {
-      level: 'info',
-      fields: { event: { reference: journey.journeyId } },
-      message: 'Notification added to the known journeys of this session'
-    })
+    expectOneLogged(
+      request.logger,
+      journeyLineLogged({
+        level: 'info',
+        message: 'Notification added to the known journeys of this session',
+        journeyId: journey.journeyId
+      })
+    )
   })
 })
 
@@ -432,7 +435,7 @@ describe('#copyJourney against the backend', () => {
     ])
     expectOneLogged(
       request.logger,
-      expectedJourneyLine({
+      journeyLineLogged({
         level: 'warn',
         message: copyCarryFailedMessage,
         journeyId: backendJourneyId,
@@ -455,26 +458,26 @@ describe('#copyJourney against the backend', () => {
 
     expect(request.logger.entries).toEqual([
       ecsLine(
-        expectedJourneyLine({
+        journeyLineLogged({
           level: 'warn',
           message: copyCarryFailedMessage,
           journeyId: backendJourneyId,
           copyJourneyId
         })
       ),
-      ecsLine({
-        level: 'warn',
-        fields: {
-          event: { reference: backendJourneyId },
-          tenant: { message: `copyJourneyId ${copyJourneyId}` },
+      ecsLine(
+        journeyLineLogged({
+          level: 'warn',
+          message: copyRemovalFailedMessage,
+          journeyId: backendJourneyId,
           error: {
             type: 'Error',
             message: 'soft delete dropped',
             stack_trace: expect.stringMatching(/^Error: soft delete dropped/)
-          }
-        },
-        message: copyRemovalFailedMessage
-      })
+          },
+          copyJourneyId
+        })
+      )
     ])
   })
 
@@ -490,19 +493,20 @@ describe('#copyJourney against the backend', () => {
 
     await expect(attemptCopy(request)).rejects.toThrow(unloggedError)
 
-    expectOneLogged(request.logger, {
-      level: 'warn',
-      fields: {
-        event: { reference: backendJourneyId },
-        tenant: { message: `copyJourneyId ${copyJourneyId}` },
+    expectOneLogged(
+      request.logger,
+      journeyLineLogged({
+        level: 'warn',
+        message: copyCarryFailedMessage,
+        journeyId: backendJourneyId,
         error: {
           type: 'Error',
           message: 'network dropped mid-request',
           stack_trace: expect.stringMatching(/^Error: network dropped/)
-        }
-      },
-      message: copyCarryFailedMessage
-    })
+        },
+        copyJourneyId
+      })
+    )
   })
 
   it('Should keep the copy drafted when registering it in the session fails', async () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-  expectedJourneyLine,
+  journeyLineLogged,
   expectOneLogged,
   journeyRequest,
   trailRequestOf
@@ -127,7 +127,7 @@ describe('#carryTrail', () => {
     expect(carryTrail(request, HREF)).toBe(HREF)
     expectOneLogged(
       request.logger,
-      expectedJourneyLine({
+      journeyLineLogged({
         level: 'warn',
         message: UNRECOGNISED_TRAIL_MESSAGE,
         journeyId: 'j-1',
@@ -217,7 +217,7 @@ describe('#trailBackLink', () => {
     expect(trailBackLink(request, { fallback: '/fallback' })).toBe('/fallback')
     expectOneLogged(
       request.logger,
-      expectedJourneyLine({
+      journeyLineLogged({
         level: 'warn',
         message: UNRECOGNISED_TRAIL_MESSAGE,
         journeyId: 'j-1',
@@ -315,7 +315,7 @@ describe('#readReturnMarker — the page a request says it came from', () => {
     expect(readReturnMarker(request, allowedSlugs)).toEqual({})
     expectOneLogged(
       request.logger,
-      expectedJourneyLine({
+      journeyLineLogged({
         level: 'warn',
         message: REFUSED_MARKER_MESSAGE,
         journeyId: 'j-1',

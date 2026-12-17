@@ -5,6 +5,7 @@ import {
   expectBackLinkIsPath,
   expectNoRefusalLogged,
   expectOneLogged,
+  journeyLineLogged,
   postHandlerOf,
   trailQuery,
   unopenedPageLogged,
@@ -282,18 +283,17 @@ describe('cph-number — a consignment whose commodities do not call for the num
     expect(result.response).toEqual({
       redirect: pagePath(result.journeyId, addressesPage.slug)
     })
-    expectOneLogged(result.logger, {
-      level: 'info',
-      message:
-        'County parish holding number skipped: no commodity on this consignment needs one',
-      fields: {
-        event: {
-          reference: result.journeyId,
-          reason: 'cph-number-not-in-scope'
-        },
-        tenant: { message: 'commodityCodes 0101' }
-      }
-    })
+    expectOneLogged(
+      result.logger,
+      journeyLineLogged({
+        level: 'info',
+        message:
+          'County parish holding number skipped: no commodity on this consignment needs one',
+        journeyId: result.journeyId,
+        reason: 'cph-number-not-in-scope',
+        commodityCodes: ['0101']
+      })
+    )
   })
 
   it('Should save nothing and answer the consignment addresses page on a POST', async () => {

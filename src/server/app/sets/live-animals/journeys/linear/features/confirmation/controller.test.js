@@ -21,7 +21,7 @@ import {
   authenticatedCredentials,
   driveHandler,
   itahcAnswers,
-  expectedJourneyLine,
+  journeyLineLogged,
   expectOneLogged,
   journeyRequest,
   stubH
@@ -242,7 +242,7 @@ describe('GET /confirmation', () => {
       })
       expectOneLogged(
         logger,
-        expectedJourneyLine({
+        journeyLineLogged({
           level: 'info',
           message: 'Confirmation refused',
           journeyId,

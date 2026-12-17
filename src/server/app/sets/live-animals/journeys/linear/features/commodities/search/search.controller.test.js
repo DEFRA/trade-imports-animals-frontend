@@ -11,7 +11,7 @@ import {
   expectBackLinkIsPath,
   withFlowOnlyAnswers,
   expectRemovalRefusedLogged,
-  expectedJourneyLine,
+  journeyLineLogged,
   expectOneLogged,
   journeyRequest,
   postHandlerEndingWith,
@@ -290,7 +290,7 @@ describe('commodity search — carried and stored search rows', () => {
 
     expect(request.logger.entries).toContainEqual(
       ecsLine(
-        expectedJourneyLine({
+        journeyLineLogged({
           level: 'warn',
           message:
             'Commodity choices not in the stored search rows were dropped',
@@ -839,7 +839,7 @@ describe('commodity search — logging a save when another page opened the quest
     const result = await saveMarked(consignmentDetailsPage.slug)
     expectOneLogged(
       result.logger,
-      expectedJourneyLine({
+      journeyLineLogged({
         level: 'info',
         message:
           'Commodity question saved: returning to the page that opened it',
@@ -853,7 +853,7 @@ describe('commodity search — logging a save when another page opened the quest
     const result = await saveMarked(UNLISTED_RETURN)
     expectOneLogged(
       result.logger,
-      expectedJourneyLine({
+      journeyLineLogged({
         level: 'warn',
         message: 'Return marker not recognised, marker dropped',
         journeyId: result.journeyId,

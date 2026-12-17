@@ -4,7 +4,7 @@ import {
   ecsLine,
   cdpCheckedRecordingLogger
 } from '../../common/test-helpers/ecs-log-lines.js'
-import { expectedJourneyLine } from '../engine/test-support.js'
+import { journeyLineLogged } from '../engine/test-support.js'
 
 import {
   itemsOnPage,
@@ -96,7 +96,7 @@ describe('#pageAskedForLoggingInvalid', () => {
     expect(asked).toBe(1)
     expect(logger.entries).toEqual([
       ecsLine(
-        expectedJourneyLine({
+        journeyLineLogged({
           level: 'info',
           message: NOT_A_PAGE_MESSAGE,
           journeyId: 'abc',
@@ -137,7 +137,7 @@ describe('#servedPageLoggingClamp', () => {
     expect(served).toBe(2)
     expect(logger.entries).toEqual([
       ecsLine(
-        expectedJourneyLine({
+        journeyLineLogged({
           level: 'info',
           message: PAST_THE_LAST_MESSAGE,
           journeyId: 'abc',

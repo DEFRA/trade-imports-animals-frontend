@@ -15,6 +15,7 @@ import {
   expectNoRefusalLogged,
   expectOneRefusalLogged,
   expectRemovalRefusedLogged,
+  journeyLineLogged,
   journeyRequest,
   postHandlerOf,
   crumbProtectedServerMounting,
@@ -1491,12 +1492,14 @@ describe(`${SUITE} — a notification that holds no commodity line`, () => {
     expect(result.view).toBeUndefined()
     expect(result.after).toEqual(untouchedEmptyAnswers)
     expect(result.logger.entries).toEqual([
-      ecsLine({
-        level: 'info',
-        fields: { event: { reference: result.journeyId } },
-        message:
-          'Animal identification skipped: the notification holds no commodity line to identify'
-      }),
+      ecsLine(
+        journeyLineLogged({
+          level: 'info',
+          message:
+            'Animal identification skipped: the notification holds no commodity line to identify',
+          journeyId: result.journeyId
+        })
+      ),
       ecsLine(
         unopenedPageLogged({
           journeyId: result.journeyId,
