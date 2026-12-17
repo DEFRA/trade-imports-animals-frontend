@@ -119,17 +119,6 @@ describe('#mergeLineFields', () => {
     })
   })
 
-  test('Should join the url objects from both sides into one url object, keeping both', () => {
-    expect(
-      mergeLineFields(
-        { url: { path: '/page' } },
-        { url: { full: 'https://idp/.well-known' } }
-      )
-    ).toStrictEqual({
-      url: { path: '/page', full: 'https://idp/.well-known' }
-    })
-  })
-
   test('Should take the winning fields for a key both sides carry, at the top level and inside a joined object', () => {
     expect(
       mergeLineFields(

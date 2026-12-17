@@ -28,7 +28,7 @@ export const responseStatusFields = (statusCode) =>
     : {}
 
 export const mergeLineFields = (baseFields, winningFields) => {
-  const NESTED_KEYS_JOINED_ONE_LEVEL_DEEP = ['http', 'url']
+  const NESTED_KEYS_JOINED_ONE_LEVEL_DEEP = ['http']
   const merged = { ...baseFields, ...winningFields }
   for (const key of NESTED_KEYS_JOINED_ONE_LEVEL_DEEP) {
     if (baseFields[key] && winningFields[key]) {
