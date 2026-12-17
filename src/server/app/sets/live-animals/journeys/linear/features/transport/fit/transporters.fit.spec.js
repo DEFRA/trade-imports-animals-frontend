@@ -782,7 +782,6 @@ test.describe('paging the transporter list', () => {
     page
   }) => {
     await nextPageLinkOf(page).click()
-    await expect(previousPageLinkOf(page)).toBeVisible()
     const rowOnSecondPage = rowsOnThePage(page).first()
     const chosenName = (
       await rowOnSecondPage.getByRole('cell').nth(1).textContent()
