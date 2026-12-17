@@ -4,6 +4,7 @@ import {
   expectNoSeriousOrCriticalViolations,
   journeyIdFromPage,
   journeyUrl,
+  listFollowing,
   signIn,
   startNotification,
   submitCompleteNotification,
@@ -33,9 +34,7 @@ const expectOutstandingItems = async (page, items) => {
   const intro = paragraphFollowing(heading)
   await expect(heading).toBeVisible()
   await expect(intro).toHaveText(copy.outstanding.intro)
-  await expect(
-    intro.locator('xpath=following-sibling::ul[1]').getByRole('listitem')
-  ).toHaveText(items)
+  await expect(listFollowing(intro).getByRole('listitem')).toHaveText(items)
 }
 
 const expectTransportingCopy = async (page) => {

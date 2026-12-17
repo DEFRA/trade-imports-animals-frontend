@@ -285,6 +285,15 @@ export const paragraphFollowing = (heading) =>
   heading.locator('xpath=following-sibling::*[1][self::p]')
 
 /**
+ * The first list after an element, among its following siblings.
+ *
+ * @param {import('@playwright/test').Locator} element
+ * @returns {import('@playwright/test').Locator}
+ */
+export const listFollowing = (element) =>
+  element.locator('xpath=following-sibling::ul[1]')
+
+/**
  * Follows the error summary link named `message` and expects focus to land on
  * the field the link points to.
  *

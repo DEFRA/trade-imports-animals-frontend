@@ -61,7 +61,7 @@ const reviewErrorSummary = (
   journeyId,
   changeLinkTrail,
   reviewPageTrail,
-  cardErrors,
+  entryErrors,
   partyErrors,
   { disableAutoFocus, pageAnchors }
 ) => {
@@ -74,7 +74,7 @@ const reviewErrorSummary = (
           text
         ])
       ),
-      ...cardErrors
+      ...entryErrors
     },
     {
       href: (key) =>
@@ -125,7 +125,7 @@ const renderCya = async (
     parties = answers,
     partyErrors = {},
     permanentAddresses = [],
-    cardErrors = {},
+    entryErrors = {},
     disableAutoFocus = true
   }
 ) => {
@@ -143,7 +143,7 @@ const renderCya = async (
       partyErrors,
       permanentAddresses
     }),
-    cardErrors
+    entryErrors
   )
   const header = viewHeader(journey)
   const title = header ? header.reference : reviewTitle(journey)
@@ -160,7 +160,7 @@ const renderCya = async (
       journey.journeyId,
       changeLinkTrail,
       reviewPageTrail,
-      cardErrors,
+      entryErrors,
       partyErrors,
       { disableAutoFocus, pageAnchors: anchorsOf(sections) }
     ),
@@ -174,7 +174,7 @@ const renderCya = async (
   })
 }
 
-const mergeCardErrorsByPrecedence = ({
+const mergeEntryErrorsByPrecedence = ({
   invalid,
   scan,
   unlisted,
@@ -226,9 +226,9 @@ export const renderNotificationView = async (
     parties,
     permanentAddresses,
     partyErrors: hidesAnswerErrors ? {} : await invalidPartyErrors(answers),
-    cardErrors: hidesAnswerErrors
+    entryErrors: hidesAnswerErrors
       ? {}
-      : mergeCardErrorsByPrecedence({
+      : mergeEntryErrorsByPrecedence({
           invalid: invalidEntryErrors,
           scan: scanDocErrors,
           unlisted: unlistedErrors,

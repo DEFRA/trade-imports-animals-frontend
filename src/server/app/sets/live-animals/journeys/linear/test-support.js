@@ -119,6 +119,9 @@ export const itSendsBackToWhereTheTraderCameFromOnRefusal = (
 export const pagePathFrom = (startPlace, journeyId, slug) =>
   withTrail(pagePath(journeyId, slug), [TRAIL_START[startPlace]])
 
+export const ITAHC_FILENAME = 'itahc-certificate.pdf'
+export const TRANSPORTER_ADDRESS_LINE_1 = '43 East Hague Extension'
+
 const addressBookCopyOf = (id) =>
   answerForInlineParty(STUB_BOOK.find((record) => record.id === id))
 
@@ -154,7 +157,7 @@ export const completeDraft = () => ({
     {
       accompanyingDocumentType: 'VETERINARY_HEALTH_CERTIFICATE',
       accompanyingDocumentAttachmentType: 'PDF',
-      filename: 'itahc-certificate.pdf',
+      filename: ITAHC_FILENAME,
       accompanyingDocumentReference: 'GBHC1234567890',
       accompanyingDocumentDateOfIssue: { day: '12', month: '12', year: '2025' }
     }
@@ -176,8 +179,23 @@ export const completeDraft = () => ({
     name: 'García Livestock Transport SL',
     approvalNumber: 'ES-T2-45001294',
     address: {
-      addressLine1: '43 East Hague Extension',
+      addressLine1: TRANSPORTER_ADDRESS_LINE_1,
       country: 'Switzerland'
     }
   }
+})
+
+/**
+ * A complete draft holding only the commodity lines given, each with a
+ * number of packages.
+ *
+ * @param {...object} commodityLines the lines, in order.
+ * @returns {object} a fresh copy of the answers.
+ */
+export const completeDraftWithLines = (...commodityLines) => ({
+  ...completeDraft(),
+  commodityLines: commodityLines.map((line) => ({
+    ...line,
+    numberOfPackages: '5'
+  }))
 })

@@ -23,6 +23,7 @@ import { rowEntry } from '../../../../../flow/navigation.js'
 import { sectionGatePasses } from '../../../../../flow/gates.js'
 import { rowStatus, taskRowById, taskRows } from './task-rows.js'
 import {
+  ALECTORIS_ROW,
   BOS_TAURUS_ROW,
   EQUUS_CABALUS_ROW,
   FELIS_CATUS_ROW,
@@ -458,10 +459,7 @@ describe('#rowStatus — the identification row asks a record per animal, or one
     expect(
       identificationStatusOf(
         lineWithRecords(PHASIANUS_ROW, { animals: 20, records: [flockRecord] }),
-        lineWithRecords(
-          { ...PHASIANUS_ROW, speciesLatinName: 'Alectoris spp.' },
-          { animals: 30, records: [] }
-        )
+        lineWithRecords(ALECTORIS_ROW, { animals: 30, records: [] })
       )
     ).toBe(IN_PROGRESS)
   })

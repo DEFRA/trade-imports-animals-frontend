@@ -55,8 +55,9 @@ so generic notification-mapper code does not import the set.
   the pair. A code the mapping does not cover at all falls back to the pair.
   Such a line still gets an identification card and animal records.
 - Every commodity line needs at least one identification record
-  holding an identifier, a description or identification details; a
-  classification or a date alone does not count. A line also needs one record
+  holding an identifier, an egg mark, an identification mark, a batch number,
+  a description or identification details; a classification or a date alone
+  does not count. A line also needs one record
   per animal it declares, unless its code is identified once per species: then
   one record covers the line, whatever the count. `identifiedOncePerSpecies`
   in `COMMODITY_FIELDS` names those 16 codes: the day-old chicks (`01051111`

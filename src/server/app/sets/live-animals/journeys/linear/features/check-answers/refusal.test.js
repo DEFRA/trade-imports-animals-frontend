@@ -14,7 +14,7 @@ import {
   stubH
 } from '../../../../../../engine/test-support.js'
 import { dispatchPages } from '../index.js'
-import { completeDraft } from '../../test-support.js'
+import { completeDraftWithLines } from '../../test-support.js'
 import { readyForCheckYourAnswers } from '../../../../../../flow/section-status.js'
 import { cattleLine, chickenFlockLine } from '../../../../test-support.js'
 import { AMEND, DRAFT } from '../../../../../../engine/index.js'
@@ -229,14 +229,6 @@ describe('#isReviewRefused — the identifier record rule', () => {
     configureReadyForCheckYourAnswers(SET_ID, readyForCheckYourAnswers)
   })
 
-  const completeDraftWith = (...commodityLines) => ({
-    ...completeDraft(),
-    commodityLines: commodityLines.map((line) => ({
-      ...line,
-      numberOfPackages: '5'
-    }))
-  })
-
   it.each([
     [
       'refuse',
@@ -257,7 +249,7 @@ describe('#isReviewRefused — the identifier record rule', () => {
     'Should %s a complete draft when %s',
     async (_verb, _case, animals, earTags, refused) => {
       const journey = await seedAnd(
-        completeDraftWith(cattleLine({ animals, earTags }))
+        completeDraftWithLines(cattleLine({ animals, earTags }))
       )
 
       expect(await askRefused(journey.journeyId)).toBe(refused)
@@ -266,7 +258,7 @@ describe('#isReviewRefused — the identifier record rule', () => {
 
   it('Should not refuse a complete draft whose chicken line of 500 holds one flock record', async () => {
     const journey = await seedAnd(
-      completeDraftWith(
+      completeDraftWithLines(
         cattleLine({ animals: 1, earTags: 1 }),
         chickenFlockLine({ animals: 500, flockIds: 1 })
       )
@@ -277,7 +269,7 @@ describe('#isReviewRefused — the identifier record rule', () => {
 
   it('Should refuse a complete draft whose chicken line of 500 holds no record', async () => {
     const journey = await seedAnd(
-      completeDraftWith(
+      completeDraftWithLines(
         cattleLine({ animals: 1, earTags: 1 }),
         chickenFlockLine({ animals: 500, flockIds: 0 })
       )
