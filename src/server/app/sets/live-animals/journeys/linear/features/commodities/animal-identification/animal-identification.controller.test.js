@@ -12,14 +12,14 @@ import { records as recordsStub } from '../../../../../../../services/persistenc
 import { session as sessionStub } from '../../../../../../../services/persistence/session/stub.js'
 import {
   driveHandler,
-  expectedJourneyLine,
   expectNoRefusalLogged,
   expectOneRefusalLogged,
   expectRemovalRefusedLogged,
   journeyRequest,
   postHandlerOf,
   crumbProtectedServerMounting,
-  stubH
+  stubH,
+  unopenedPageLogged
 } from '../../../../../../../engine/test-support.js'
 import { HTTP_STATUS_BAD_REQUEST } from '../../../../../../../lib/http-status.js'
 import { dispatchPages } from '../../index.js'
@@ -1498,10 +1498,7 @@ describe(`${SUITE} — a notification that holds no commodity line`, () => {
           'Animal identification skipped: the notification holds no commodity line to identify'
       }),
       ecsLine(
-        expectedJourneyLine({
-          level: 'info',
-          message:
-            'Save and continue opened the page that asks for a missing earlier answer',
+        unopenedPageLogged({
           journeyId: result.journeyId,
           savedPageId: 'animalIdentification',
           unopenedPageId: 'additional-details',

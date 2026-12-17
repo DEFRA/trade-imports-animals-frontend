@@ -32,7 +32,8 @@ import {
   expectOneRefusalLogged,
   expectOneSaveFallbackLogged,
   journeyRequest,
-  loggedBackendRefusal
+  loggedBackendRefusal,
+  unopenedPageLogged
 } from '../engine/test-support.js'
 import {
   base,
@@ -44,7 +45,6 @@ import {
   recoverableSave,
   SAVE_FALLBACK_LOG_MESSAGE,
   STALE_SAVE_LOG_MESSAGE,
-  UNOPENED_PAGE_LOG_MESSAGE,
   requestSaveChoice,
   returnedSaveChoice,
   setlessBase,
@@ -505,9 +505,7 @@ describe('#nextTarget — Save and continue when a required earlier answer is mi
     )
     expectOneLogged(
       request.logger,
-      expectedJourneyLine({
-        level: 'info',
-        message: UNOPENED_PAGE_LOG_MESSAGE,
+      unopenedPageLogged({
         journeyId: 'j-1',
         savedPageId: PORT_OF_ENTRY,
         unopenedPageId: 'transit-countries',

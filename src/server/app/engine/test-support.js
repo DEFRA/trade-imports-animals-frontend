@@ -26,7 +26,8 @@ import { BACKEND_DEPENDENCY } from '../../common/helpers/backend-client/backend-
 import {
   CYA_SLUG,
   REFUSAL_LOG_MESSAGE,
-  SAVE_FALLBACK_LOG_MESSAGE
+  SAVE_FALLBACK_LOG_MESSAGE,
+  UNOPENED_PAGE_LOG_MESSAGE
 } from '../shared/kit.js'
 import { purgeFulfilments, wipeSet } from '../bridge/purge.js'
 import { assembleFulfilments } from '../bridge/assemble-fulfilments.js'
@@ -552,6 +553,24 @@ export const saveFallbackLogLine = ({ journeyId, ...ids }) =>
 
 export const expectOneSaveFallbackLogged = (logger, fallback) =>
   expectOneLogged(logger, saveFallbackLogLine(fallback))
+
+/** Save and continue landing on a page that asks for a missing earlier answer,
+ * as logged: the journey id as its event, at info, with the saved page, the
+ * page landed on and the missing answers in `tenant.message`. */
+export const unopenedPageLogged = ({
+  journeyId,
+  savedPageId,
+  unopenedPageId,
+  missingAnswerIds
+}) =>
+  expectedJourneyLine({
+    level: 'info',
+    message: UNOPENED_PAGE_LOG_MESSAGE,
+    journeyId,
+    savedPageId,
+    unopenedPageId,
+    missingAnswerIds
+  })
 
 /** Asserts a save fallback: the page re-rendered with its recoverable
  * banner at HTTP 500, having logged the fallback once, at info, with the ids

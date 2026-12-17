@@ -4,10 +4,10 @@ import {
   driveHandler,
   expectBackLinkIsPath,
   expectNoRefusalLogged,
-  expectedJourneyLine,
   expectOneLogged,
   postHandlerOf,
   trailQuery,
+  unopenedPageLogged,
   useStubbedJourney
 } from '../../../../../../engine/test-support.js'
 import { SET_ID } from '../../../../set.js'
@@ -258,10 +258,7 @@ describe('cph-number — Save and continue when the country of origin is still m
     })
     expectOneLogged(
       result.logger,
-      expectedJourneyLine({
-        level: 'info',
-        message:
-          'Save and continue opened the page that asks for a missing earlier answer',
+      unopenedPageLogged({
         journeyId: result.journeyId,
         savedPageId: cphNumberPage.id,
         unopenedPageId: addressesPage.id,
