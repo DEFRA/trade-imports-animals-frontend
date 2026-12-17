@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import createFetchMock from 'vitest-fetch-mock'
 
 import { withOrganisationId } from '../../../common/helpers/organisation-id.js'
+import { withUserId } from '../../../common/helpers/user-id.js'
 import {
   backendRefusalLine,
   ecsLine,
@@ -36,6 +37,7 @@ const REGISTER_REQUEST = {
   correlationId: CORRELATION_ID
 }
 const SESSION_ORG = '5900066'
+const SESSION_USER = 'user-66'
 const REGISTER_REFUSAL_MESSAGE =
   'animals-backend refused to register document upload: 409 Conflict'
 
@@ -47,7 +49,8 @@ const sentAs = ({ method, url, headers }) => ({
 
 const jsonOf = (request) => request.clone().json()
 
-const asSession = (run) => withOrganisationId(SESSION_ORG, run)
+const asSession = (run) =>
+  withOrganisationId(SESSION_ORG, () => withUserId(SESSION_USER, run))
 
 describe('#documentUploads', () => {
   describe('#register', () => {
@@ -415,6 +418,7 @@ describe('#documentUploads — refusal log line', () => {
     expect(ecsLog.linesBesideExternalCalls()).toEqual([
       backendRefusalLine({
         tenant: { id: SESSION_ORG, message: `uploadId ${UPLOAD_ID}` },
+        user: { id: SESSION_USER },
         status: 409,
         event: { reference: JOURNEY_ID },
         error: { message: REGISTER_REFUSAL_MESSAGE }
@@ -432,6 +436,7 @@ describe('#documentUploads — refusal log line', () => {
     expect(ecsLog.linesBesideExternalCalls()).toEqual([
       backendRefusalLine({
         tenant: { id: SESSION_ORG, message: `uploadId ${UPLOAD_ID}` },
+        user: { id: SESSION_USER },
         status: 503,
         error: {
           message:
@@ -450,6 +455,7 @@ describe('#documentUploads — refusal log line', () => {
 
     const ids = {
       tenant: { id: SESSION_ORG, message: `uploadId ${UPLOAD_ID}` },
+      user: { id: SESSION_USER },
       event: { reference: JOURNEY_ID }
     }
     expect(ecsLog.linesBesideExternalCalls()).toEqual([
