@@ -531,34 +531,7 @@ describe('real records adapter — backend refusals', () => {
     fetchMocker.resetMocks()
   })
 
-  it('Should log one warn line naming the operation and status in its error, with the journey as event.reference, when the backend refuses the notification PUT', async () => {
-    fetchMocker.mockResponse('Unprocessable', {
-      status: 422,
-      statusText: 'Unprocessable Entity'
-    })
-
-    await asDefaultOrganisation(() =>
-      records.replaceFulfilment(
-        journeyId,
-        assembleFulfilments({ countryOfOrigin: 'FR' }),
-        { known: { journeyId, status: DRAFT, concurrencyToken: 0 } }
-      )
-    ).catch((error) => error)
-
-    expect(ecsLog.linesAtLevel('warn')).toEqual([
-      backendRefusalLine({
-        tenant: { id: DEFAULT_TEST_ORG },
-        status: 422,
-        event: { reference: journeyId },
-        error: {
-          message:
-            'animals-backend refused to replace notification: 422 Unprocessable Entity'
-        }
-      })
-    ])
-  })
-
-  it('Should log the signed-in user as user.id and the organisation as tenant.id on a backend refusal', async () => {
+  it('Should log one warn line naming the operation and status in its error, with the journey as event.reference, the organisation as tenant.id and the signed-in user as user.id, when the backend refuses the notification PUT', async () => {
     fetchMocker.mockResponse('Unprocessable', {
       status: 422,
       statusText: 'Unprocessable Entity'
