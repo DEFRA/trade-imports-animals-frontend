@@ -100,7 +100,7 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@babel/preset-env": "8.1.5",
-    "@lhci/cli": "0.16.1",
+    "@lhci/cli": "0.17.0",
     "@playwright/test": "1.65.2",
     "@vitest/coverage-v8": "5.1.2",
     "audit-ci": "7.1.1",
@@ -138,9 +138,6 @@
     "webpack-cli": "7.3.3"
   },
   "overrides": {
-    "@lhci/cli": {
-      "uuid": "11.1.1"
-    },
     "blankie": {
       "@hapi/joi": "npm:joi@17.13.9"
     },
@@ -149,9 +146,6 @@
     },
     "hapi-pulse": {
       "joi": "18.3.1"
-    },
-    "lighthouse": {
-      ".": "13.4.1"
     },
     "tmp": "0.2.7"
   },
