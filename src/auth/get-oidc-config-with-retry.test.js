@@ -6,7 +6,6 @@ import { defraIdDiscoveryCall } from '../server/common/test-helpers/defra-id-net
 import { recordEmfDocuments } from '../server/common/test-helpers/emf-documents.js'
 import { restoreConfigAfterEach } from '../server/common/test-helpers/restore-config-after-each.js'
 import {
-  ECS_PLATFORM_FIELDS,
   ecsError,
   ecsLine,
   cdpCheckedRecordingLogger
@@ -98,19 +97,11 @@ describe('getOidcConfigWithRetry', () => {
     await expect(tracked).resolves.toEqual(payload)
     expect(wreckGetMock).toHaveBeenCalledTimes(2)
     expect(logger.entries).toEqual([
-      {
-        ...ECS_PLATFORM_FIELDS,
-        'log.level': 'warn',
+      discoveryFailureLine({
+        level: 'warn',
         message: 'OIDC discovery failed, retrying',
-        tenant: { message: 'attempt 1' },
-        url: { full: discoveryUrl },
-        error: {
-          type: 'AggregateError',
-          message: 'ETIMEDOUT',
-          code: 'ETIMEDOUT',
-          stack_trace: expect.stringMatching(/^AggregateError: ETIMEDOUT/)
-        }
-      }
+        attempt: 1
+      })
     ])
     await vi.waitFor(() =>
       expect(emf.externalCalls()).toEqual([
