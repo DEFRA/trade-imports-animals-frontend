@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 
 import { addressHandshakeTokensCookie } from '../../../../../../../engine/persistence/session.js'
 import {
+  authenticatedCredentials,
   driveHandler,
   refusingSaves,
   expectedJourneyLine,
@@ -294,7 +295,7 @@ function addressNotReadableTests() {
             message: 'Returned address not found, party page shown again',
             journeyId: result.journeyId,
             reason: 'address-not-found',
-            organisationId: '5900001',
+            organisationId: authenticatedCredentials.organisationId,
             partyId: 'consignor',
             addressId: 'missing-address'
           })
@@ -304,7 +305,7 @@ function addressNotReadableTests() {
       it('Should redirect to the party page when the address id belongs to another organisation', async () => {
         addressBookAnswering((request) =>
           request.url.includes(
-            '/organisation/5900001/addresses/other-org-address'
+            `/organisation/${authenticatedCredentials.organisationId}/addresses/other-org-address`
           )
             ? { status: 404 }
             : { status: 503, statusText: 'Service Unavailable' }
@@ -340,7 +341,7 @@ function addressNotReadableTests() {
             event: { reference: result.journeyId },
             http: { response: { status_code: 503 } },
             tenant: {
-              id: '5900001',
+              id: authenticatedCredentials.organisationId,
               message: `partyId consignor, addressId ${newAddressId}`
             },
             error: {

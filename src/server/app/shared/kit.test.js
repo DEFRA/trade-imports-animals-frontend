@@ -26,6 +26,7 @@ import { dispatchPages } from '../sets/live-animals/journeys/linear/features/ind
 import { buildDispatch } from '../flow/dispatch.js'
 import { pagePath } from './paths.js'
 import {
+  authenticatedCredentials,
   saveFallbackLogLine,
   expectedJourneyLine,
   expectOneLogged,
@@ -349,18 +350,20 @@ describe('#recoverableSave', () => {
     const outcome = await recoverableSave(
       request,
       () =>
-        withRequestIds({ organisationId: '5900001' }, () =>
-          records.replaceFulfilment(
-            'journey-1',
-            assembleFulfilments({ countryOfOrigin: 'FR' }),
-            {
-              known: {
-                journeyId: 'journey-1',
-                status: DRAFT,
-                concurrencyToken: 0
+        withRequestIds(
+          { organisationId: authenticatedCredentials.organisationId },
+          () =>
+            records.replaceFulfilment(
+              'journey-1',
+              assembleFulfilments({ countryOfOrigin: 'FR' }),
+              {
+                known: {
+                  journeyId: 'journey-1',
+                  status: DRAFT,
+                  concurrencyToken: 0
+                }
               }
-            }
-          )
+            )
         ),
       fallback
     )
@@ -373,7 +376,7 @@ describe('#recoverableSave', () => {
         .filter((line) => line['log.level'] === 'warn')
     ).toEqual([
       backendRefusalLine({
-        tenant: { id: '5900001' },
+        tenant: { id: authenticatedCredentials.organisationId },
         status: 503,
         event: { reference: 'journey-1' },
         error: {

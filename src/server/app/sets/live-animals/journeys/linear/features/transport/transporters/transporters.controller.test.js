@@ -1060,7 +1060,7 @@ describe('GET /transporters — an unfinished add', () => {
         level: 'info',
         message: RESTART_LOG_MESSAGE,
         journeyId: first.journeyId,
-        organisationId: '5900001',
+        organisationId: authenticatedCredentials.organisationId,
         transporterType: PRIVATE
       })
     )

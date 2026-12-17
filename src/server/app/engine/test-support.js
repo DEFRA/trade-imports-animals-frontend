@@ -51,11 +51,11 @@ export const authenticatedCredentials = Object.freeze({
 })
 
 export const authenticatedActor = Object.freeze({
-  id: '2100010101',
+  id: String(authenticatedCredentials.contactId),
   source: 'dynamics-contact',
   userType: 'B2C',
-  displayName: 'Andrew Farmer',
-  organisationId: '5900001'
+  displayName: authenticatedCredentials.name,
+  organisationId: authenticatedCredentials.organisationId
 })
 
 const chainableResponse = (fields) => {
