@@ -42,6 +42,11 @@ vi.mock('../../server.js', async (importOriginal) => {
 import { startServer } from './start-server.js'
 import { createServer } from '../../server.js'
 
+const SERVER_STARTED_MESSAGE = 'Server started successfully'
+const SERVER_STOPPED_MESSAGE = 'Server stopped'
+const WRECK_AGENT_MESSAGE =
+  'Wreck plain-HTTP calls use the retrying keep-alive agent'
+
 describe('#startServer', () => {
   describe('When server starts', () => {
     let server
@@ -91,15 +96,11 @@ describe('#startServer', () => {
       const server = await startServer()
       await server.stop({ timeout: 0 })
 
-      expect(
-        ecsLog.linesWithMessage(
-          'Wreck plain-HTTP calls use the retrying keep-alive agent'
-        )
-      ).toEqual([
+      expect(ecsLog.linesWithMessage(WRECK_AGENT_MESSAGE)).toEqual([
         {
           ...ECS_PLATFORM_FIELDS,
           'log.level': 'info',
-          message: 'Wreck plain-HTTP calls use the retrying keep-alive agent'
+          message: WRECK_AGENT_MESSAGE
         }
       ])
     })
@@ -115,16 +116,22 @@ describe('#startServer', () => {
       const server = await startServer()
       await server.stop({ timeout: 0 })
 
-      expect(ecsLog.linesWithMessage('Server started successfully')).toEqual([
+      expect(ecsLog.linesWithMessage(SERVER_STARTED_MESSAGE)).toEqual([
         ecsLine({
           level: 'info',
-          message: 'Server started successfully',
+          message: SERVER_STARTED_MESSAGE,
           fields: { tenant: { message: `port ${server.info.port}` } }
         })
       ])
-      expect(
-        ecsLog.linesWithMessage('Frontend is available on localhost')
-      ).toEqual([])
+      expect(ecsLog.levelledMessages()).toEqual([
+        { level: 'info', message: WRECK_AGENT_MESSAGE },
+        { level: 'info', message: 'Using Catbox Memory session cache' },
+        { level: 'info', message: 'Request metrics registered' },
+        { level: 'info', message: 'Checking 0 CA certificate configurations' },
+        { level: 'info', message: 'Loaded 0 CA certificates' },
+        { level: 'info', message: SERVER_STARTED_MESSAGE },
+        { level: 'info', message: SERVER_STOPPED_MESSAGE }
+      ])
     })
   })
 
@@ -135,11 +142,11 @@ describe('#startServer', () => {
       const server = await startServer()
       await server.stop({ timeout: 0 })
 
-      expect(ecsLog.linesWithMessage('Server stopped')).toEqual([
+      expect(ecsLog.linesWithMessage(SERVER_STOPPED_MESSAGE)).toEqual([
         {
           ...ECS_PLATFORM_FIELDS,
           'log.level': 'info',
-          message: 'Server stopped'
+          message: SERVER_STOPPED_MESSAGE
         }
       ])
     })
