@@ -1,4 +1,7 @@
-import { ecsLine } from '../../../../../../../common/test-helpers/ecs-log-lines.js'
+import {
+  ecsError,
+  ecsLine
+} from '../../../../../../../common/test-helpers/ecs-log-lines.js'
 import { randomUUID } from 'node:crypto'
 import { expect } from 'vitest'
 
@@ -65,13 +68,6 @@ export const driveReturnFromUpload = async ({
   return { ...result, uploadId }
 }
 
-export const loggedErrorOf = (err) => ({
-  type: err.name,
-  message: err.message,
-  stack_trace: expect.any(String),
-  ...(err.code === undefined ? {} : { code: err.code })
-})
-
 const escapeRegExp = (text) =>
   text.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)
 
@@ -80,20 +76,19 @@ export const ANY_VALUE = Symbol('any value')
 const isAsymmetricMatcher = (value) =>
   typeof value?.asymmetricMatch === 'function'
 
-const valuesWithMatchersReplaced = (values) =>
-  Object.fromEntries(
-    Object.entries(values).map(([name, value]) => {
-      if (isAsymmetricMatcher(value)) {
-        throw new TypeError(
-          `${name} is an asymmetric matcher: pass ANY_VALUE to match any value`
-        )
-      }
-      return [name, value]
-    })
-  )
+const refuseAsymmetricMatchers = (values) => {
+  for (const [name, value] of Object.entries(values)) {
+    if (isAsymmetricMatcher(value)) {
+      throw new TypeError(
+        `${name} is an asymmetric matcher: pass ANY_VALUE to match any value`
+      )
+    }
+  }
+}
 
 const tenantMessageMatching = (values) => {
-  const text = namedValuesText(valuesWithMatchersReplaced(values))
+  refuseAsymmetricMatchers(values)
+  const text = namedValuesText(values)
   if (!text?.includes(String(ANY_VALUE))) {
     return text
   }
@@ -126,7 +121,7 @@ export const documentsLineFields = ({
     journeyId,
     reason,
     statusCode: status,
-    error: err === undefined ? undefined : loggedErrorOf(err)
+    error: err === undefined ? undefined : ecsError(err)
   })
   return tenantMessage === undefined
     ? line
