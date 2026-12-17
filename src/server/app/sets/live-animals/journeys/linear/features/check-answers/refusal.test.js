@@ -14,6 +14,9 @@ import {
   stubH
 } from '../../../../../../engine/test-support.js'
 import { dispatchPages } from '../index.js'
+import { completeDraftWithLines } from '../../test-support.js'
+import { readyForCheckYourAnswers } from '../../../../../../flow/section-status.js'
+import { cattleLine, chickenFlockLine } from '../../../../test-support.js'
 import { AMEND, DRAFT } from '../../../../../../engine/index.js'
 import { copy as documentsEn } from '../documents/copy/copy.en.js'
 import { copy as reviewEn } from './copy/copy.en.js'
@@ -212,6 +215,67 @@ describe('#isReviewRefused', () => {
 
     expect(refused).toBe(false)
     expect(logger.entries).toEqual([])
+  })
+})
+
+describe('#isReviewRefused — the identifier record rule', () => {
+  beforeAll(() => {
+    configureRecords(SET_ID, recordsStub)
+    configureSession(SET_ID, sessionStub)
+    buildDispatch(SET_ID, dispatchPages)
+  })
+  beforeEach(() => {
+    store.clear()
+    configureReadyForCheckYourAnswers(SET_ID, readyForCheckYourAnswers)
+  })
+
+  it.each([
+    [
+      'refuse',
+      'a line declaring 3 animals holds 1 identified record',
+      3,
+      1,
+      true
+    ],
+    ['not refuse', 'every declared animal is identified', 3, 3, false],
+    [
+      'not refuse',
+      'a line holds more identified records than the animals it declares',
+      2,
+      3,
+      false
+    ]
+  ])(
+    'Should %s a complete draft when %s',
+    async (_verb, _case, animals, earTags, refused) => {
+      const journey = await seedAnd(
+        completeDraftWithLines(cattleLine({ animals, earTags }))
+      )
+
+      expect(await askRefused(journey.journeyId)).toBe(refused)
+    }
+  )
+
+  it('Should not refuse a complete draft whose chicken line of 500 holds one flock record', async () => {
+    const journey = await seedAnd(
+      completeDraftWithLines(
+        cattleLine({ animals: 1, earTags: 1 }),
+        chickenFlockLine({ animals: 500, flockIds: 1 })
+      )
+    )
+
+    expect(await askRefused(journey.journeyId)).toBe(false)
+  })
+
+  it('Should refuse a complete draft whose chicken line of 500 holds no record', async () => {
+    const journey = await seedAnd(
+      completeDraftWithLines(
+        cattleLine({ animals: 1, earTags: 1 }),
+        chickenFlockLine({ animals: 500, flockIds: 0 })
+      )
+    )
+
+    expect(await askRefused(journey.journeyId)).toBe(true)
   })
 })
 

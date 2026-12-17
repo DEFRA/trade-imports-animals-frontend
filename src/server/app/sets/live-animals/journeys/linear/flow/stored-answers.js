@@ -22,8 +22,7 @@ export const rowStoredErrors = async (row, answers, context) => {
 }
 
 /** The task-row ids whose stored answers no longer pass their own page's
- * rules — what the hub demotes back to "To do" however the engine still
- * counts them. */
+ * rules. */
 export const invalidRowIds = async (answers, context) => {
   const invalid = new Set()
   for (const row of taskRows) {
@@ -34,20 +33,20 @@ export const invalidRowIds = async (answers, context) => {
   return invalid
 }
 
-/** The review page's cards whose stored answers no longer pass their rows'
- * rules, keyed to the first message their rows produced — a card names one
- * broken answer, not every one behind it. */
-export const cardStoredErrors = async (cards, answers, context) => {
+/** The review entries whose stored answers no longer pass their rows' rules,
+ * keyed to the first message their rows produced — an entry names one broken
+ * answer, not every one behind it. */
+export const entryStoredErrors = async (entries, answers, context) => {
   const result = {}
-  for (const card of cards) {
-    for (const rowId of card.rows) {
+  for (const entry of entries) {
+    for (const rowId of entry.rows) {
       const row = taskRowById(rowId)
       const errors = row
         ? await rowStoredErrors(row, answers, context)
         : NO_ERRORS
       const [message] = Object.values(errors)
       if (message) {
-        result[card.id] = message
+        result[entry.id] = message
         break
       }
     }

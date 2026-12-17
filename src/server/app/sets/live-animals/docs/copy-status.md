@@ -19,6 +19,11 @@ clip and unique code — and their character-limit messages under
 `identification.errors.identifierMax` are machine drafts too, as is the hatching
 date's label and its invalid-date message.
 
+The review's Welsh error summary entry for unfinished identification,
+`errors.entries.animalIdentification` in
+`journeys/linear/features/check-answers/copy/copy.cy.js`, is a machine draft.
+A translator must review it.
+
 The transporter list's Welsh results count is a machine draft too. A
 translator must review it in
 `journeys/linear/features/transport/copy/copy.cy.js`, where it is a function of

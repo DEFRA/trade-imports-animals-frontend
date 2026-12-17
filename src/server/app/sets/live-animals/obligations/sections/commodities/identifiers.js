@@ -11,7 +11,7 @@ import {
   horseNameCodeSpecies,
   identificationMarkCommodityCodes,
   identificationNumberCommodityCodes,
-  identifiedCommodityCodes,
+  identifiedOncePerSpeciesCommodityCodes,
   legRingCommodityCodes,
   markClipCommodityCodes,
   microchipCommodityCodes,
@@ -24,10 +24,14 @@ import {
 import {
   allowListed,
   allowListedPairs,
-  moreThanOne,
   notInUnionOf
 } from '../../../../../model/obligations/helpers/index.js'
-import { commodityCode, commodityLine, speciesLatinName } from './lines.js'
+import {
+  commodityCode,
+  commodityLine,
+  numberOfAnimals,
+  speciesLatinName
+} from './lines.js'
 
 const microchipReason = {
   code: 'obligation.microchip.applicable.becauseMicrochipCommodity',
@@ -198,9 +202,15 @@ export const unitRecord = {
       BATCH_NUMBER_ID
     ],
     errorCode: 'obligation.unitRecord.identifiersRequired',
-    floorAppliesToParent: moreThanOne(
-      allowListed(commodityCode, identifiedCommodityCodes, null)
-    )
+    fulfilmentIndexCountAtLeast: {
+      fieldId: numberOfAnimals.id,
+      errorCode: 'obligation.unitRecord.recordPerAnimalRequired',
+      applyToParent: notInUnionOf(
+        commodityCode,
+        identifiedOncePerSpeciesCommodityCodes,
+        null
+      )
+    }
   }
 }
 

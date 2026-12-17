@@ -24,6 +24,7 @@ import {
 import { copy as commoditiesCopy } from '../commodities/copy/copy.en.js'
 import { copy as transportCopy } from '../transport/copy/copy.en.js'
 import { copy } from './copy/copy.en.js'
+import { copy as reviewCopy } from '../check-answers/copy/copy.en.js'
 import { copy as sharedCopy } from '../../../../../../shared/copy.en.js'
 
 const ANIMALS = '25'
@@ -421,7 +422,7 @@ test.describe('hub feature — the Review and submit button', () => {
     await expectDraftReview(page)
   })
 
-  test('a single-species notification reaches the review with no identifier saved', async ({
+  test('a single-species notification with no identifier saved reads Identification details To do, and the review names it', async ({
     page
   }) => {
     test.slow()
@@ -429,11 +430,15 @@ test.describe('hub feature — the Review and submit button', () => {
     await completeAnswerSections(page, { skipAnimalIdentification: true })
 
     const identification = taskRow(page, copy.rows.animalIdentification.title)
-    await expect(identification).toContainText(copy.statuses.complete)
+    await expect(identification).toContainText(copy.statuses.toDo)
 
     await openReviewFromHub(page)
 
-    await expectDraftReview(page)
+    await expect(
+      page.locator('.govuk-error-summary').getByRole('link', {
+        name: reviewCopy.errors.entries.animalIdentification
+      })
+    ).toHaveCount(1)
   })
 
   test('hub with nothing but the origin answered has no serious or critical axe violations', async ({
