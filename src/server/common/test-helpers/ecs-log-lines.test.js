@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'vitest'
 
-import { reasonsCdpWouldNotKeepTheLine } from './ecs-log-lines.js'
+import {
+  reasonsCdpWouldNotKeepTheLine,
+  recordingLogger,
+  recordLogsWrittenTo
+} from './ecs-log-lines.js'
 
 const lineWith = (fields) =>
   JSON.stringify({
@@ -111,4 +115,31 @@ describe('#reasonsCdpWouldNotKeepTheLine', () => {
       )
     ).toEqual([])
   })
+})
+
+describe('#recordingLogger', () => {
+  test.fails(
+    'Should fail the running test on a line CDP would not keep whole',
+    () => {
+      recordingLogger().info(
+        { 'cdp-fields': { uploadId: 'up-1' } },
+        'Page shown'
+      )
+    }
+  )
+})
+
+describe('#recordLogsWrittenTo', () => {
+  test.fails(
+    'Should fail the running test on a line CDP would not keep whole',
+    () => {
+      const destination = { write: () => {} }
+      const recording = recordLogsWrittenTo(destination, [])
+      try {
+        destination.write(lineWith({ 'cdp-fields': { uploadId: 'up-1' } }))
+      } finally {
+        recording.mockRestore()
+      }
+    }
+  )
 })
