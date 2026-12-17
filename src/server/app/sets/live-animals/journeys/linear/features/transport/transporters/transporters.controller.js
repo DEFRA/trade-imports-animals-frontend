@@ -53,6 +53,7 @@ const askedPageLoggingInvalid = (request, requestedPage) =>
   pageAskedForLoggingInvalid(requestedPage, {
     logger: request.logger,
     journeyId: request.params.journeyId,
+    details: { organisationId: organisationIdOf(request) },
     message:
       'Transporter list page is not a page number, serving the first page'
   })
@@ -83,6 +84,7 @@ const render = async (
     {
       logger: request.logger,
       journeyId: journey.journeyId,
+      details: { organisationId: organisationIdOf(request) },
       message:
         'Transporter list page is past the last page, serving the last page'
     }

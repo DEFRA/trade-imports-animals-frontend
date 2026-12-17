@@ -45,7 +45,7 @@ const resultsPageToOpen = (request, party, requestedPage) =>
   pageAskedForLoggingInvalid(requestedPage, {
     logger: request.logger,
     journeyId: request.params.journeyId,
-    details: { partyId: party.id },
+    details: { partyId: party.id, organisationId: organisationIdOf(request) },
     message: 'Address picker page is not a page number, serving the first page'
   }) ?? FIRST_PAGE
 
@@ -76,7 +76,7 @@ const render = async (
     {
       logger: request.logger,
       journeyId: journey.journeyId,
-      details: { partyId: party.id },
+      details: { partyId: party.id, organisationId: orgId },
       message:
         'Address picker page is past the last page, serving the last page'
     }

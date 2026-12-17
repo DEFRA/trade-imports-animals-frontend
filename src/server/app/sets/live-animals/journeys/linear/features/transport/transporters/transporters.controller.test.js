@@ -711,6 +711,7 @@ describe('/transporters — paging the list', () => {
           message:
             'Transporter list page is past the last page, serving the last page',
           journeyId: result.journeyId,
+          organisationId: authenticatedCredentials.organisationId,
           requestedPage: 99,
           servedPage: lastPage
         })
@@ -733,6 +734,7 @@ describe('/transporters — paging the list', () => {
             message:
               'Transporter list page is not a page number, serving the first page',
             journeyId: result.journeyId,
+            organisationId: authenticatedCredentials.organisationId,
             requestedPage: asked,
             servedPage: 1
           })
