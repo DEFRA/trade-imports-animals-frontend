@@ -5,7 +5,6 @@ import { CYA_SLUG } from '../../../../../../../shared/kit.js'
 import { store } from '../../../../../../../engine/store.js'
 import {
   amendmentOpened,
-  authenticatedCredentials,
   driveHandler,
   reviewChangeLinkQuery,
   refusingSaves,
@@ -188,7 +187,6 @@ describe('GET /consignors/select', () => {
         message:
           'Address picker page is past the last page, serving the last page',
         journeyId: result.journeyId,
-        organisationId: authenticatedCredentials.organisationId,
         partyId: 'consignor',
         requestedPage: 40,
         servedPage: 2
@@ -213,7 +211,6 @@ describe('GET /consignors/select', () => {
           message:
             'Address picker page is not a page number, serving the first page',
           journeyId: result.journeyId,
-          organisationId: authenticatedCredentials.organisationId,
           partyId: 'consignor',
           requestedPage: asked,
           servedPage: 1
