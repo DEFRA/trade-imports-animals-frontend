@@ -110,7 +110,7 @@ describe('#startServer', () => {
     const ecsLog = recordEcsLogLines()
     restoreConfigAfterEach(['port'])
 
-    test('Should log one start line with the port it listens on in tenant.message', async () => {
+    test("Should log one start line with the server's port in tenant.message", async () => {
       config.set('port', 0)
 
       const server = await startServer()
