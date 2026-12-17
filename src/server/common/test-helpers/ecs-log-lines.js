@@ -48,7 +48,7 @@ export const ecsRequestFields = (method = 'GET') => ({
 export const ecsError = (err) => ({
   type: err.name,
   message: err.message,
-  ...(err.code === undefined ? {} : { code: err.code }),
+  ...(err.code === undefined ? {} : { code: String(err.code) }),
   stack_trace: expect.stringMatching(new RegExp(`^${err.name}: `))
 })
 

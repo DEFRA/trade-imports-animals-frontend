@@ -3,6 +3,7 @@ import { getTraceId } from '@defra/hapi-tracing'
 import { pino, stdSerializers } from 'pino'
 
 import { mergeLineFields, responseStatusFields } from './log-fields.js'
+import { hasLogValue } from './named-values-text.js'
 import { requestLogFieldsOf } from './request-log-fields.js'
 import { config } from '../../../../config/config.js'
 
@@ -24,7 +25,7 @@ const errorFieldsOf = (err, ecsError) => {
   return {
     ...ecsError,
     stack_trace: stdSerializers.err(err).stack,
-    ...(code === undefined ? {} : { code })
+    ...(hasLogValue(code) ? { code: String(code) } : {})
   }
 }
 
