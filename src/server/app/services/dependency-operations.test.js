@@ -1,5 +1,5 @@
 import { config } from '../../../config/config.js'
-import { withOrganisationId } from '../../common/helpers/organisation-id.js'
+import { withRequestIds } from '../../common/helpers/request-context.js'
 import { recordEmfDocuments } from '../../common/test-helpers/emf-documents.js'
 import {
   fetchMock,
@@ -151,7 +151,8 @@ const answerEveryRequest = (status, body) => {
   fetchMock.mockResponse(() => ({ status, body: JSON.stringify(body) }))
 }
 
-const asOrganisation = (call) => withOrganisationId(ORGANISATION_ID, call)
+const asOrganisation = (call) =>
+  withRequestIds({ organisationId: ORGANISATION_ID }, call)
 
 describe('each animals-backend, address-book, reference-data and cdp-uploader call is recorded under its fixed operation name', () => {
   resetMocksAndConfigAfterTests()

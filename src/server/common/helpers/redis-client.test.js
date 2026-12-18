@@ -8,7 +8,7 @@ import {
   DEPENDENCY_AVAILABLE,
   recordEmfDocuments
 } from '../test-helpers/emf-documents.js'
-import { recordEcsLogLines } from '../test-helpers/ecs-log-lines.js'
+import { recordCdpCheckedLines } from '../test-helpers/ecs-log-lines.js'
 
 vi.mock('ioredis', async () => {
   const { EventEmitter } = await import('node:events')
@@ -27,7 +27,7 @@ vi.mock('ioredis', async () => {
 
 describe('#buildRedisClient', () => {
   describe('When the client connects', () => {
-    const ecsLog = recordEcsLogLines()
+    const ecsLog = recordCdpCheckedLines()
     const emf = recordEmfDocuments()
 
     test('publishes Redis as available and logs the connection once', async () => {

@@ -1,27 +1,39 @@
-const definedOnly = (fields) =>
+import { hasLogValue, namedValuesText } from './named-values-text.js'
+
+const fieldsWithLogValues = (fields) =>
   Object.fromEntries(
-    Object.entries(fields).filter(([, value]) => value != null)
+    Object.entries(fields).filter(([, value]) => hasLogValue(value))
   )
 
 const nestedUnlessEmpty = (key, fields) => {
-  const defined = definedOnly(fields)
-  return Object.keys(defined).length === 0 ? {} : { [key]: defined }
+  const withValues = fieldsWithLogValues(fields)
+  return Object.keys(withValues).length === 0 ? {} : { [key]: withValues }
 }
 
-export const journeyEventFields = ({ journeyId, reason } = {}) =>
+export const eventFields = ({ journeyId, reason } = {}) =>
   nestedUnlessEmpty('event', { reference: journeyId, reason })
 
-export const uploadFields = ({ uploadId, uploadStatus } = {}) =>
-  nestedUnlessEmpty('cdp-uploader', { uploadId, uploadStatus })
+export const tenantFields = ({ organisationId, ...values } = {}) =>
+  nestedUnlessEmpty('tenant', {
+    id: organisationId,
+    message: namedValuesText(values)
+  })
 
-export const responseStatusFields = (statusCode, responseTime) =>
+export const userFields = ({ userId } = {}) =>
+  nestedUnlessEmpty('user', { id: userId })
+
+export const responseStatusFields = (statusCode) =>
   Number.isInteger(statusCode)
-    ? {
-        http: {
-          response: definedOnly({
-            status_code: statusCode,
-            response_time: responseTime
-          })
-        }
-      }
+    ? { http: { response: { status_code: statusCode } } }
     : {}
+
+export const mergeLineFields = (baseFields, winningFields) => {
+  const NESTED_KEYS_JOINED_ONE_LEVEL_DEEP = ['http']
+  const merged = { ...baseFields, ...winningFields }
+  for (const key of NESTED_KEYS_JOINED_ONE_LEVEL_DEEP) {
+    if (baseFields[key] && winningFields[key]) {
+      merged[key] = { ...baseFields[key], ...winningFields[key] }
+    }
+  }
+  return merged
+}

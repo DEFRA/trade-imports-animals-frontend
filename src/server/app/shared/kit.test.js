@@ -14,24 +14,28 @@ import { assembleFulfilments } from '../bridge/assemble-fulfilments.js'
 import { records } from '../services/persistence/records/real/index.js'
 import { BackendRequestError } from '../services/persistence/records/errors.js'
 import { createLogger } from '../../common/helpers/logging/logger.js'
-import { withOrganisationId } from '../../common/helpers/organisation-id.js'
+import { withRequestIds } from '../../common/helpers/request-context.js'
 import {
   backendRefusalLine,
+  ecsError,
   ecsLine,
-  recordEcsLogLines,
-  recordingLogger
+  recordCdpCheckedLines,
+  cdpCheckedRecordingLogger
 } from '../../common/test-helpers/ecs-log-lines.js'
 import { SET_ID } from '../sets/live-animals/set.js'
 import { dispatchPages } from '../sets/live-animals/journeys/linear/features/index.js'
 import { buildDispatch } from '../flow/dispatch.js'
 import { pagePath } from './paths.js'
 import {
-  saveFallbackLogLine,
+  authenticatedCredentials,
+  saveFallbackLogged,
+  journeyLineLogged,
   expectOneLogged,
   expectOneRefusalLogged,
   expectOneSaveFallbackLogged,
   journeyRequest,
-  loggedBackendRefusal
+  loggedBackendRefusal,
+  unopenedPageLogged
 } from '../engine/test-support.js'
 import {
   base,
@@ -43,13 +47,11 @@ import {
   recoverableSave,
   SAVE_FALLBACK_LOG_MESSAGE,
   STALE_SAVE_LOG_MESSAGE,
-  UNOPENED_PAGE_LOG_MESSAGE,
   requestSaveChoice,
   returnedSaveChoice,
   setlessBase,
   withTrail
 } from './kit.js'
-import { messageNaming } from '../../common/helpers/logging/message-naming.js'
 
 describe('#requestSaveChoice — what a request says about how it was saved', () => {
   const params = { journeyId: 'journey-1' }
@@ -209,7 +211,7 @@ describe('#pageRoutes — a save refused as stale', () => {
   ).find((route) => route.method === 'POST')
 
   it('Should log the journey id and posted token, then redirect back to the page with staleAction', async () => {
-    const logger = recordingLogger()
+    const logger = cdpCheckedRecordingLogger()
     const request = {
       logger,
       params: { journeyId: 'journey-1' },
@@ -227,20 +229,22 @@ describe('#pageRoutes — a save refused as stale', () => {
       redirect:
         '/notifications/journey-1/origin?from=notification-view&staleAction=1'
     })
-    expectOneLogged(logger, {
-      level: 'info',
-      fields: { event: { reference: 'journey-1' } },
-      message: messageNaming(STALE_SAVE_LOG_MESSAGE, {
-        postedConcurrencyToken: '3'
+    expectOneLogged(
+      logger,
+      journeyLineLogged({
+        level: 'info',
+        message: STALE_SAVE_LOG_MESSAGE,
+        journeyId: 'journey-1',
+        postedConcurrencyToken: 3
       })
-    })
+    )
   })
 })
 
 describe('#recoverableSave', () => {
   const fallbackResponse = { fallback: true }
   const fallback = () => fallbackResponse
-  const ecsLog = recordEcsLogLines()
+  const ecsLog = recordCdpCheckedLines()
   const fetchMocker = createFetchMock(vi)
 
   beforeEach(() => {
@@ -318,19 +322,10 @@ describe('#recoverableSave', () => {
     )
 
     expect(outcome).toEqual({ failure: fallbackResponse })
-    expectOneLogged(request.logger, {
-      level: 'info',
-      message: SAVE_FALLBACK_LOG_MESSAGE,
-      fields: {
-        event: { reference: 'journey-1' },
-        http: { response: { status_code: 503 } },
-        error: {
-          type: 'BackendRequestError',
-          message:
-            'address-book refused to list addresses: 503 Service Unavailable',
-          stack_trace: expect.stringMatching(/^BackendRequestError: /)
-        }
-      }
+    expectOneSaveFallbackLogged(request.logger, {
+      journeyId: 'journey-1',
+      statusCode: 503,
+      error: ecsError(failure)
     })
   })
 
@@ -347,18 +342,20 @@ describe('#recoverableSave', () => {
     const outcome = await recoverableSave(
       request,
       () =>
-        withOrganisationId('5900001', () =>
-          records.replaceFulfilment(
-            'journey-1',
-            assembleFulfilments({ countryOfOrigin: 'FR' }),
-            {
-              known: {
-                journeyId: 'journey-1',
-                status: DRAFT,
-                concurrencyToken: 0
+        withRequestIds(
+          { organisationId: authenticatedCredentials.organisationId },
+          () =>
+            records.replaceFulfilment(
+              'journey-1',
+              assembleFulfilments({ countryOfOrigin: 'FR' }),
+              {
+                known: {
+                  journeyId: 'journey-1',
+                  status: DRAFT,
+                  concurrencyToken: 0
+                }
               }
-            }
-          )
+            )
         ),
       fallback
     )
@@ -371,6 +368,8 @@ describe('#recoverableSave', () => {
         .filter((line) => line['log.level'] === 'warn')
     ).toEqual([
       backendRefusalLine({
+        tenant: { id: authenticatedCredentials.organisationId },
+        status: 503,
         event: { reference: 'journey-1' },
         error: {
           message:
@@ -379,7 +378,7 @@ describe('#recoverableSave', () => {
       })
     ])
     expect(ecsLog.linesWithMessage(SAVE_FALLBACK_LOG_MESSAGE)).toEqual([
-      ecsLine(saveFallbackLogLine({ journeyId: 'journey-1' }))
+      ecsLine(saveFallbackLogged({ journeyId: 'journey-1' }))
     ])
   })
 
@@ -499,15 +498,15 @@ describe('#nextTarget — Save and continue when a required earlier answer is mi
     expect(target).toBe(
       withTrail(pagePath('j-1', 'commodities'), [PORT_OF_ENTRY])
     )
-    expectOneLogged(request.logger, {
-      level: 'info',
-      fields: { event: { reference: 'j-1' } },
-      message: messageNaming(UNOPENED_PAGE_LOG_MESSAGE, {
+    expectOneLogged(
+      request.logger,
+      unopenedPageLogged({
+        journeyId: 'j-1',
         savedPageId: PORT_OF_ENTRY,
         unopenedPageId: 'transit-countries',
         missingAnswerIds: ['commodityCode']
       })
-    })
+    )
   })
 
   it('Should land on What are you importing? from the main import reason with only the country of origin saved', () => {

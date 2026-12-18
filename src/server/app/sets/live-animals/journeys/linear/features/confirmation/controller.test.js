@@ -21,6 +21,7 @@ import {
   authenticatedCredentials,
   driveHandler,
   itahcAnswers,
+  journeyLineLogged,
   expectOneLogged,
   journeyRequest,
   stubH
@@ -288,11 +289,17 @@ describe('GET /confirmation', () => {
       expect(response).toEqual({
         redirect: pagePath(journeyId, declarationPage.slug)
       })
-      expectOneLogged(logger, {
-        level: 'info',
-        fields: { event: { reference: journeyId, reason: 'not-submitted' } },
-        message: `Confirmation refused for status ${status}, organisationId ${authenticatedCredentials.organisationId}`
-      })
+      expectOneLogged(
+        logger,
+        journeyLineLogged({
+          level: 'info',
+          message: 'Confirmation refused',
+          journeyId,
+          reason: 'not-submitted',
+          organisationId: authenticatedCredentials.organisationId,
+          status
+        })
+      )
     }
   )
 })

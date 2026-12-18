@@ -9,6 +9,7 @@ import { CYA_SLUG, withTrail } from '../../../../../../shared/kit.js'
 import {
   authenticatedCredentials,
   driveHandler,
+  journeyLineLogged,
   expectOneLogged,
   reviewChangeLinkQuery,
   useStubbedJourney,
@@ -83,13 +84,15 @@ export const itOpensOnlyForOwnTransporterType = ({
   payload
 }) => {
   const otherType = otherTransporterTypeTo(ownType)
-  const redirectLoggedWith = (journeyId, storedTransporterType) => ({
-    level: 'info',
-    fields: {
-      event: { reference: journeyId, reason: 'not-own-transporter-type' }
-    },
-    message: `${OWN_TRANSPORTER_TYPE_REDIRECT_MESSAGE} for transporterType ${ownType}, storedTransporterType ${storedTransporterType}`
-  })
+  const redirectLoggedWith = (journeyId, storedTransporterType) =>
+    journeyLineLogged({
+      level: 'info',
+      message: OWN_TRANSPORTER_TYPE_REDIRECT_MESSAGE,
+      journeyId,
+      reason: 'not-own-transporter-type',
+      transporterType: ownType,
+      storedTransporterType
+    })
 
   describe.each([
     {
@@ -153,11 +156,16 @@ export const itCancelsTheAddForEveryStoredType = ({
       expect(
         await addedTransportersOf(authenticatedCredentials.organisationId)
       ).toHaveLength(0)
-      expectOneLogged(result.logger, {
-        level: 'info',
-        fields: { event: { reference: result.journeyId, reason: 'cancelled' } },
-        message: `${CANCEL_LOG_MESSAGE} for transporterType ${transporterType}`
-      })
+      expectOneLogged(
+        result.logger,
+        journeyLineLogged({
+          level: 'info',
+          message: CANCEL_LOG_MESSAGE,
+          journeyId: result.journeyId,
+          reason: 'cancelled',
+          transporterType
+        })
+      )
     })
   })
 }

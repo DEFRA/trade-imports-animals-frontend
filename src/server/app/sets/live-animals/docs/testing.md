@@ -98,7 +98,11 @@ These steps are shared because two or more tests use them:
 - `documentNamed` builds a document entry with a chosen reference and file
   name. The stub uploader rejects a file name holding "virus" and never
   settles one holding "never-scans". `INFECTED_DOCUMENT_FILE_NAME` and
-  `STILL_SCANNING_DOCUMENT_FILE_NAME` hold the two file names.
+  `STILL_SCANNING_DOCUMENT_FILE_NAME` hold the two file names. The stub also
+  refuses a file named with "oversize", "too-big" or "toobig" as too large,
+  because the browser refuses a real oversize file before it is posted. Its
+  route accepts bodies up to 64 MB, above the file cap, so an oversize file
+  reaches the handler and is answered as cdp-uploader answers it.
 - `reviewCardFor` finds the review's summary card as the region named by its title; a card's error message is found inside it with `getByText`.
 - `expectMainImportReasonAndAdditionalDetailsNamed` proves the refused review
   names the main import reason and additional details cards, in the error
