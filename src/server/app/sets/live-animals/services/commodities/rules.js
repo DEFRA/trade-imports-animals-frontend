@@ -24,7 +24,6 @@ const IDENTIFICATION_DETAILS = 'identificationDetails'
 const EGG_MARK = 'eggMark'
 const IDENTIFICATION_MARK = 'identificationMark'
 const BATCH_NUMBER = 'batchNumber'
-const BIRD_BREED = 'birdBreed'
 
 export const ADDITIONAL_DETAILS = [DESCRIPTION, IDENTIFICATION_DETAILS]
 
@@ -75,6 +74,7 @@ export const GAME_BIRD_CLASSIFICATIONS = [
 ]
 
 const DAY_OLD_CHICKS = {
+  identifiedOncePerSpecies: true,
   identifiers: [FLOCK_ID],
   classifications: POULTRY_CLASSIFICATIONS,
   additionalDetails: ADDITIONAL_DETAILS,
@@ -82,12 +82,14 @@ const DAY_OLD_CHICKS = {
 }
 
 const POULTRY_FLOCK = {
+  identifiedOncePerSpecies: true,
   identifiers: [FLOCK_ID],
   classifications: POULTRY_CLASSIFICATIONS,
   additionalDetails: ADDITIONAL_DETAILS
 }
 
 const GAME_BIRD_FLOCK = {
+  identifiedOncePerSpecies: true,
   identifiers: [FLOCK_ID],
   classifications: GAME_BIRD_CLASSIFICATIONS,
   additionalDetails: ADDITIONAL_DETAILS,
@@ -95,6 +97,7 @@ const GAME_BIRD_FLOCK = {
 }
 
 const HATCHING_EGGS = {
+  identifiedOncePerSpecies: true,
   classifications: GAME_BIRD_CLASSIFICATIONS,
   additionalDetails: HATCHING_EGG_DETAILS,
   dates: [COLLECTION_DATE, PRODUCTION_DATE, HATCHING_DATE]
@@ -128,7 +131,7 @@ export const COMMODITY_FIELDS = {
   '01063100': { identifiers: [MICROCHIP, LEG_RING] },
   '01063200': {
     identifiers: [MICROCHIP, LEG_RING],
-    additionalDetails: [BIRD_BREED]
+    additionalDetails: [DESCRIPTION]
   },
   '01063300': {
     identifiers: [MICROCHIP, LEG_RING, MARK_CLIP, UNIQUE_CODE],
@@ -140,8 +143,14 @@ export const COMMODITY_FIELDS = {
     additionalDetails: ADDITIONAL_DETAILS
   },
   '01063980': GAME_BIRD_FLOCK,
-  '01064100': { additionalDetails: ADDITIONAL_DETAILS },
-  '01064900': { additionalDetails: ADDITIONAL_DETAILS },
+  '01064100': {
+    identifiedOncePerSpecies: true,
+    additionalDetails: ADDITIONAL_DETAILS
+  },
+  '01064900': {
+    identifiedOncePerSpecies: true,
+    additionalDetails: ADDITIONAL_DETAILS
+  },
   '04071100': HATCHING_EGGS,
   '04071911': HATCHING_EGGS,
   '04071919': HATCHING_EGGS
@@ -199,6 +208,10 @@ export const IDENTIFIED_CODES = Object.keys(COMMODITY_FIELDS).filter(
   (code) => identifiersOn(code).length > 0
 )
 
+export const IDENTIFIED_ONCE_PER_SPECIES_CODES = Object.keys(
+  COMMODITY_FIELDS
+).filter((code) => COMMODITY_FIELDS[code].identifiedOncePerSpecies === true)
+
 const codesAsked = (field) =>
   Object.keys(COMMODITY_FIELDS).filter((code) =>
     additionalDetailsOn(code).includes(field)
@@ -220,8 +233,6 @@ export const EGG_MARK_CODES = codesAsked(EGG_MARK)
 export const IDENTIFICATION_MARK_CODES = codesAsked(IDENTIFICATION_MARK)
 
 export const BATCH_NUMBER_CODES = codesAsked(BATCH_NUMBER)
-
-export const BIRD_BREED_CODES = codesAsked(BIRD_BREED)
 
 export const CLASSIFICATION_CODES = Object.keys(COMMODITY_FIELDS).filter(
   (code) => classificationsOn(code).length > 0

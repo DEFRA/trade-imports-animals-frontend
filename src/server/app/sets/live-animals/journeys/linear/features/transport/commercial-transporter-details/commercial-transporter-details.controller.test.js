@@ -24,6 +24,7 @@ import {
   itCancelsTheAddForEveryStoredType,
   itCarriesTheTrailOnASaveFromAChangeLink,
   itCarriesTheTrailOnBack,
+  itChecksThePhoneNumberCharacters,
   itOpensOnlyForOwnTransporterType,
   itRemembersAndShowsARefusedSavesValues
 } from '../test-support.js'
@@ -304,6 +305,17 @@ describe('/transporters/add/commercial', () => {
       saveTransporter.mockRestore()
     }
   })
+})
+
+itChecksThePhoneNumberCharacters({
+  setId: SET_ID,
+  dispatchPages,
+  postHandler,
+  transporterType: COMMERCIAL,
+  answerKey: 'commercialTransporter',
+  seed: commercialSeed(),
+  payload: { ...RECORD, country: NORTHERN_IRELAND },
+  phoneFormatError: copy.commercialTransporterDetails.errors.phoneFormat
 })
 
 itOpensOnlyForOwnTransporterType({

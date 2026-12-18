@@ -344,16 +344,28 @@ describe('transport copy module — transporter add forms', () => {
 
   test('Should ask the private form for a phone number and hint the country code', () => {
     expect(copy.privateTransporterDetails.fields.phone).toBe('Phone number')
-    expect(copy.privateTransporterDetails.telephoneHint).toBe(
+    expect(copy.privateTransporterDetails.phoneHint).toBe(
       'For international numbers include the country code'
     )
-    expect(copy.privateTransporterDetails.errors.telephoneRequired).toBe(
+    expect(copy.privateTransporterDetails.errors.phoneRequired).toBe(
       'Enter a phone number'
     )
-    expect(copy.privateTransporterDetails.errors.telephoneMaxLength).toBe(
-      'Phone number must be 20 characters or less'
+    expect(copy.privateTransporterDetails.errors.phoneMaxLength).toBe(
+      'Phone number must be 20 characters or fewer'
     )
   })
+
+  test.each([['commercialTransporterDetails'], ['privateTransporterDetails']])(
+    'Should word the %s phone length error as the edit address details page does',
+    (form) => {
+      expect(copy[form].errors.phoneMaxLength).toBe(
+        'Phone number must be 20 characters or fewer'
+      )
+      expect(copyCy[form].errors.phoneMaxLength).toBe(
+        'Rhaid i’r rhif ffôn fod yn 20 nod neu lai'
+      )
+    }
+  )
 
   test('Should label the private form’s postcode field and name it the same way in both its errors', () => {
     expect(copy.privateTransporterDetails.fields.postcode).toBe(
@@ -403,7 +415,7 @@ describe('transport copy module — transporter add forms', () => {
     expect(copy.commercialTransporterDetails.contactHeading).toBe(
       'Enter contact details'
     )
-    expect(copy.commercialTransporterDetails.telephoneHint).toBe(
+    expect(copy.commercialTransporterDetails.phoneHint).toBe(
       'For international numbers include the country code'
     )
   })

@@ -2,6 +2,7 @@ import { commodityLine } from '../../engine/test-support.js'
 import {
   BOS_TAURUS_ROW,
   FELIS_CATUS_ROW,
+  GALLUS_GALLUS_ROW,
   lineOf
 } from './journeys/linear/features/commodities/search/test-support.js'
 
@@ -23,11 +24,28 @@ export const seedFromFranceWithCommodityLineOfAnimals = (count) =>
     ]
   })
 
-export const cattleLine = ({ animals, earTags }) =>
-  lineOf(BOS_TAURUS_ROW, {
+export const lineWithRecords = (row, { animals, records }) =>
+  lineOf(row, {
     numberOfAnimalsQuantity: String(animals),
-    animalIdentifiers: Array.from({ length: earTags }, (_, index) => ({
-      animalIdentifierEarTag: `UK${index + 1}`
+    animalIdentifiers: records
+  })
+
+const numberedRecords = (count, recordNumbered) =>
+  Array.from({ length: count }, (_, index) => recordNumbered(index + 1))
+
+export const cattleLine = ({ animals, earTags }) =>
+  lineWithRecords(BOS_TAURUS_ROW, {
+    animals,
+    records: numberedRecords(earTags, (number) => ({
+      animalIdentifierEarTag: `UK${number}`
+    }))
+  })
+
+export const chickenFlockLine = ({ animals, flockIds }) =>
+  lineWithRecords(GALLUS_GALLUS_ROW, {
+    animals,
+    records: numberedRecords(flockIds, (number) => ({
+      animalIdentifierFlockId: `FLOCK${number}`
     }))
   })
 

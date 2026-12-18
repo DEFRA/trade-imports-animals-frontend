@@ -7,6 +7,10 @@ import {
   isValidParty,
   partyFrom
 } from './address-rules.js'
+import {
+  PHONE_WITH_EVERY_ALLOWED_SYMBOL,
+  PHONE_WITH_LETTERS
+} from '../../transport/fit/test-support.js'
 
 const COUNTRY_CODES = ['GB', 'FR']
 
@@ -36,7 +40,7 @@ describe('#addressRules — the INS address book rules', () => {
     ['townOrCity', 'Enter a town or city'],
     ['postcode', 'Enter a postcode'],
     ['countryCode', 'Enter a country'],
-    ['phone', 'Enter a telephone number'],
+    ['phone', 'Enter a phone number'],
     ['email', 'Enter an email address']
   ])('Should require %s', (field, message) => {
     expect(errorsFor({ [field]: '' })[field]).toBe(message)
@@ -49,7 +53,6 @@ describe('#addressRules — the INS address book rules', () => {
     ['townOrCity', 100, 'Town or city must be 100 characters or fewer'],
     ['county', 100, 'County must be 100 characters or fewer'],
     ['postcode', 12, 'Postcode must be 12 characters or fewer'],
-    ['phone', 20, 'Telephone number must be 20 characters or fewer'],
     ['email', 254, 'Email address must be 254 characters or fewer']
   ])('Should cap %s at %i characters', (field, max, message) => {
     // A string of `a`s is no email address, so email is measured with a
@@ -62,6 +65,23 @@ describe('#addressRules — the INS address book rules', () => {
       expect(errorsFor({ [field]: 'a'.repeat(max) })?.[field]).toBeUndefined()
     }
     expect(errorsFor({ [field]: tooLong })[field]).toBe(message)
+  })
+
+  it('Should accept a 20-digit phone number and refuse 21 digits with the length message', () => {
+    expect(errorsFor({ phone: '1'.repeat(20) })).toBeNull()
+    expect(errorsFor({ phone: '1'.repeat(21) }).phone).toBe(
+      'Phone number must be 20 characters or fewer'
+    )
+  })
+
+  it('Should reject a phone number holding letters with the format message', () => {
+    expect(errorsFor({ phone: PHONE_WITH_LETTERS }).phone).toBe(
+      'Enter a phone number, like 01632 960 001, 07700 900 982 or +44 808 157 0192'
+    )
+  })
+
+  it('Should accept a phone number of digits, spaces and + ( ) -', () => {
+    expect(errorsFor({ phone: PHONE_WITH_EVERY_ALLOWED_SYMBOL })).toBeNull()
   })
 
   it('Should leave address line 2 and county optional', () => {
@@ -108,6 +128,15 @@ describe('#formValuesOf and #partyFrom', () => {
 describe('#isValidParty', () => {
   it('Should pass a stored copy that meets every rule', () => {
     expect(isValidParty(partyFrom(VALID), COUNTRY_CODES)).toBe(true)
+  })
+
+  it('Should fail a stored copy whose phone number holds letters', () => {
+    expect(
+      isValidParty(
+        partyFrom({ ...VALID, phone: PHONE_WITH_LETTERS }),
+        COUNTRY_CODES
+      )
+    ).toBe(false)
   })
 
   it('Should fail a stored copy missing a required field', () => {

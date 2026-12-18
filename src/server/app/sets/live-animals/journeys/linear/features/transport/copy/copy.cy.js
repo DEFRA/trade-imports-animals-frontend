@@ -1,6 +1,8 @@
 import { copy as sharedCopy } from '../../../../../../../shared/copy.cy.js'
 
 const SELECT_A_COUNTRY = 'Dewiswch wlad'
+const PHONE_FORMAT_ERROR =
+  'Rhowch rif ffôn, fel 01632 960 001, 07700 900 982 neu +44 808 157 0192'
 
 // MACHINE-DRAFT Welsh — not reviewed by a translator. Do not ship user-facing without Welsh Language Standards sign-off.
 export const copy = {
@@ -191,7 +193,7 @@ export const copy = {
       email: 'Cyfeiriad e-bost',
       phone: 'Rhif ffôn'
     },
-    telephoneHint: 'Ar gyfer rhifau rhyngwladol, cynhwyswch god y wlad',
+    phoneHint: 'Ar gyfer rhifau rhyngwladol, cynhwyswch god y wlad',
     country: 'Gogledd Iwerddon',
     errors: {
       approvalNumberRequired: 'Rhowch rif awdurdodiad y cludwr',
@@ -200,7 +202,7 @@ export const copy = {
       townOrCityRequired: 'Rhowch dref neu ddinas',
       postcodeRequired: 'Rhowch god post neu god zip',
       emailRequired: 'Rhowch gyfeiriad e-bost',
-      telephoneRequired: 'Rhowch rif ffôn',
+      phoneRequired: 'Rhowch rif ffôn',
       approvalNumberMaxLength:
         'Rhaid i rif awdurdodiad y cludwr fod yn 50 nod neu lai',
       nameMaxLength: 'Rhaid i’r enw neu enw’r sefydliad fod yn 255 nod neu lai',
@@ -213,7 +215,8 @@ export const copy = {
       postcodeMaxLength:
         'Rhaid i’r cod post neu’r cod zip fod yn 12 nod neu lai',
       emailMaxLength: 'Rhaid i’r cyfeiriad e-bost fod yn 254 nod neu lai',
-      telephoneMaxLength: 'Rhaid i’r rhif ffôn fod yn 20 nod neu lai',
+      phoneMaxLength: 'Rhaid i’r rhif ffôn fod yn 20 nod neu lai',
+      phoneFormat: PHONE_FORMAT_ERROR,
       countryFixed:
         'Rhaid i gludwr masnachol rydych chi’n ei ychwanegu fod yng Ngogledd Iwerddon'
     }
@@ -233,14 +236,14 @@ export const copy = {
       email: 'Cyfeiriad e-bost',
       phone: 'Rhif ffôn'
     },
-    telephoneHint: 'Ar gyfer rhifau rhyngwladol, cynhwyswch god y wlad',
+    phoneHint: 'Ar gyfer rhifau rhyngwladol, cynhwyswch god y wlad',
     errors: {
       nameRequired: 'Rhowch enw neu enw sefydliad',
       addressLine1Required: 'Rhowch linell gyfeiriad 1',
       townOrCityRequired: 'Rhowch dref neu ddinas',
       postcodeRequired: 'Rhowch god post neu god zip',
       countryRequired: SELECT_A_COUNTRY,
-      telephoneRequired: 'Rhowch rif ffôn',
+      phoneRequired: 'Rhowch rif ffôn',
       emailRequired: 'Rhowch gyfeiriad e-bost',
       nameMaxLength: 'Rhaid i’r enw neu enw’r sefydliad fod yn 255 nod neu lai',
       addressLine1MaxLength:
@@ -254,7 +257,8 @@ export const copy = {
       countryFromList: 'Dewiswch wlad o’r rhestr',
       countryNoLongerAvailable:
         "Nid yw'r wlad a arbedwyd ar gael mwyach. Dewiswch wlad o’r rhestr.",
-      telephoneMaxLength: 'Rhaid i’r rhif ffôn fod yn 20 nod neu lai',
+      phoneMaxLength: 'Rhaid i’r rhif ffôn fod yn 20 nod neu lai',
+      phoneFormat: PHONE_FORMAT_ERROR,
       emailMaxLength: 'Rhaid i’r cyfeiriad e-bost fod yn 254 nod neu lai'
     }
   }

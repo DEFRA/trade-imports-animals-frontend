@@ -5,7 +5,6 @@ import {
 } from './sections/commodities/aggregates.js'
 import {
   batchNumber,
-  birdBreed,
   description,
   classification,
   collectionDate,
@@ -98,7 +97,6 @@ export {
   countryOfOriginSubdivisionCode,
   cph,
   batchNumber,
-  birdBreed,
   description,
   classification,
   collectionDate,
@@ -197,7 +195,6 @@ export const obligations = [
   legRing,
   markClip,
   uniqueCode,
-  birdBreed,
   eggMark,
   identificationMark,
   batchNumber,
@@ -262,7 +259,6 @@ export const givenAgainOnCopy = [
   legRing,
   markClip,
   uniqueCode,
-  birdBreed,
   eggMark,
   identificationMark,
   batchNumber,

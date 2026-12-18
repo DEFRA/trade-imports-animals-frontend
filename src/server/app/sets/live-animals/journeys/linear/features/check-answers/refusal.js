@@ -1,6 +1,6 @@
 import * as state from '../../../../../../engine/index.js'
-import { cardStoredErrors } from '../../flow/stored-answers.js'
-import { REVIEW_CARDS } from './view-model/incomplete-cards.js'
+import { entryStoredErrors } from '../../flow/stored-answers.js'
+import { REVIEW_ENTRIES } from './view-model/incomplete-cards.js'
 import { invalidPartyErrors } from './view-model/invalid-parties.js'
 import { toArray } from './view-model/rows/value-text.js'
 import {
@@ -114,11 +114,11 @@ export const isReviewRefused = async (request, h) => {
   if (Object.keys(await invalidPartyErrors(answers)).length > 0) {
     return true
   }
-  const invalidCardErrors = await cardStoredErrors(REVIEW_CARDS, answers, {
+  const invalidEntryErrors = await entryStoredErrors(REVIEW_ENTRIES, answers, {
     request,
     storedAnswers
   })
-  if (Object.keys(invalidCardErrors).length > 0) {
+  if (Object.keys(invalidEntryErrors).length > 0) {
     return true
   }
   if (Object.keys(await documentScanCardErrors(request, answers)).length > 0) {

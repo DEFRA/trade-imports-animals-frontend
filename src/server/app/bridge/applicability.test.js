@@ -96,7 +96,6 @@ describe('#appliesForGateValue', () => {
       'animalIdentifierFlockId',
       'animalIdentifierHatchingDate',
       'horseName',
-      'birdBreed',
       'eggMark',
       'identificationMark',
       'batchNumber'

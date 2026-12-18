@@ -16,6 +16,7 @@ import {
   horseNameCodeSpecies,
   identificationNumberCommodityCodes,
   identifiedCommodityCodes,
+  identifiedOncePerSpeciesCommodityCodes,
   identifiersFor,
   legRingCommodityCodes,
   markClipCommodityCodes,
@@ -178,11 +179,11 @@ describe('#identificationFieldsFor', () => {
     ])
   })
 
-  it('Should give a parrot code its two identifiers then its bird breed', () => {
+  it('Should give a parrot code its two identifiers then its description', () => {
     expect(identificationFieldsFor('01063200')).toEqual([
       'animalIdentifierMicrochip',
       'animalIdentifierLegRing',
-      'birdBreed'
+      'description'
     ])
   })
 })
@@ -386,6 +387,29 @@ describe('the identifier allowlists', () => {
     expect(identifiersFor(HORSES_CODE)).toContain('horseName')
   })
 
+  it('Should identify once per species exactly the day-old chick, poultry flock, game-bird flock, bee, other insect and hatching-egg codes', () => {
+    expect([...identifiedOncePerSpeciesCommodityCodes()].sort()).toEqual(
+      [
+        '01051111',
+        '01051200',
+        '01051300',
+        '01051400',
+        '01051500',
+        '01059400',
+        '01059910',
+        '01059920',
+        '01059930',
+        '01059950',
+        '01063980',
+        '01064100',
+        '01064900',
+        '04071100',
+        '04071911',
+        '04071919'
+      ].sort()
+    )
+  })
+
   it('Should identify exactly the codes that carry at least one identifier', () => {
     expect([...identifiedCommodityCodes()].sort()).toEqual(
       [
@@ -425,8 +449,7 @@ describe('the identifier allowlists', () => {
         GOAT_CODE,
         '01061410',
         OTHER_LIVE_MAMMALS_CODE,
-        '01063100',
-        '01063200'
+        '01063100'
       ].sort()
     )
   })

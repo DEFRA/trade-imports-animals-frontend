@@ -13,6 +13,20 @@ a controller can compose only the rules it owns.
 success or a flat `{ fieldId: message }` map. Validation runs with
 `abortEarly: false`, while only the first message for each field is exposed.
 
+### Required rules are single chains
+
+The optional rules (`maxText`, `pattern`, `integerInRange`, `dateText` and the
+rest) allow the empty string. Composing one onto `requiredText` with `compose()`
+merges that allowance onto the required rule, so a blank value would pass. Each
+save-blocking rule is therefore one Joi chain of its own: `requiredText`,
+`requiredExactDigits`, `requiredMaxText`, `requiredEmail`, `requiredPhone`,
+`requiredOneOf`, `requiredIntegerInRange`, `requiredDateTextInRange`,
+`requiredDateText` and `requiredTime`.
+
+`requiredOneOf` checks membership itself rather than with `Joi.valid()`, which
+with no arguments leaves its `only` flag unset and accepts any non-empty string.
+So an empty allow-list rejects every value.
+
 ## Controller contract
 
 A collecting controller:
@@ -96,10 +110,13 @@ attributes.
 
 `dateText` leaves the field optional: a blank value passes before the calendar
 check runs. `requiredDateText` is the save-blocking form, and takes two messages
-so a blank answer and an unreadable one read differently. It is a primitive
-rather than `compose(requiredText, dateText)` because composing merges
-`dateText`'s empty-string allowance onto the required rule — the same reason
-`requiredMaxText` and `requiredIntegerInRange` exist.
+so a blank answer and an unreadable one read differently (see "Required rules
+are single chains").
+
+`requiredPhone` takes a length cap and three messages: blank, over the cap, and
+holding anything but digits, spaces and `+ ( ) -`. The length check runs first,
+so a value that is both too long and holds other characters shows the length
+message.
 
 `dateTextInRange` layers inclusive `Date` bounds on top of the `dateText`
 calendar check. The caller supplies the bounds, so the policy and the

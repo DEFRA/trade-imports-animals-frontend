@@ -5,16 +5,8 @@ import { copyFor } from '../../shared/copy.js'
 import { validatorDefaults as en } from '../../shared/copy.en.js'
 import { validatorDefaults as cy } from '../../shared/copy.cy.js'
 
-// Default messages when a call site passes no feature message — sourced
-// from the shared copy module so they swap with the locale.
 const defaults = copyFor({ en, cy })
 
-const POSTCODE = /^[A-Za-z]{1,2}\d[A-Za-z\d]?\s*\d[A-Za-z]{2}$/
-const VEHICLE_REG = /^[A-Za-z]{2}\d{2}\s?[A-Za-z]{3}$/
-const PHONE_ALLOWED = /^[0-9+()\-.,;\s]+$/
-const TIME_24_HOUR = /^([01]\d|2[0-3]):[0-5]\d$/
-const UK_PHONE_MIN_DIGITS = 7
-const UK_PHONE_MAX_DIGITS = 15
 const INVALID_ERROR_CODE = 'any.invalid'
 const ONLY_ERROR_CODE = 'any.only'
 const RANGE_ERROR_CODE = 'date.range'
@@ -64,10 +56,7 @@ export const maxText = (name, max, message) =>
   )
 
 /**
- * Save-blocking text with a length cap. One primitive rather than
- * `compose(requiredText, maxText)` because `maxText` allows the empty string,
- * and composing schemas merges that allowance onto the required rule — blank
- * would then pass. `requiredExactDigits` exists for the same reason.
+ * Save-blocking text with a length cap.
  * @param {string} name
  * @param {number} max
  * @param {object} messages
@@ -104,6 +93,19 @@ export const requiredEmail = (name, max, messages) =>
       })
   )
 
+export const requiredPhone = (name, max, messages) => {
+  const phoneCharacters = /^[0-9 +()-]+$/
+  return single(
+    name,
+    Joi.string().trim().required().max(max).pattern(phoneCharacters).messages({
+      'string.empty': messages.required,
+      'any.required': messages.required,
+      'string.max': messages.maxLength,
+      'string.pattern.base': messages.format
+    })
+  )
+}
+
 export const pattern = (name, regex, message) =>
   single(
     name,
@@ -114,39 +116,19 @@ export const pattern = (name, regex, message) =>
       .messages({ 'string.pattern.base': message })
   )
 
-export const postcode = (name, message = defaults.postcode) =>
-  pattern(name, POSTCODE, message)
+export const postcode = (name, message = defaults.postcode) => {
+  const ukPostcode = /^[A-Za-z]{1,2}\d[A-Za-z\d]?\s*\d[A-Za-z]{2}$/
+  return pattern(name, ukPostcode, message)
+}
 
-export const vehicleReg = (name, message = defaults.vehicleReg) =>
-  pattern(name, VEHICLE_REG, message)
-
-export const ukPhone = (name, message = defaults.ukPhone) =>
-  single(
-    name,
-    Joi.string()
-      .trim()
-      .allow('')
-      .pattern(PHONE_ALLOWED)
-      .custom((raw, helpers) => {
-        const digits = raw.replace(/\D/g, '')
-        if (
-          digits.length < UK_PHONE_MIN_DIGITS ||
-          digits.length > UK_PHONE_MAX_DIGITS
-        ) {
-          return helpers.error(INVALID_ERROR_CODE)
-        }
-        return raw
-      })
-      .messages({
-        'string.pattern.base': message,
-        [INVALID_ERROR_CODE]: message
-      })
-  )
+export const vehicleReg = (name, message = defaults.vehicleReg) => {
+  const ukVehicleReg = /^[A-Za-z]{2}\d{2}\s?[A-Za-z]{3}$/
+  return pattern(name, ukVehicleReg, message)
+}
 
 /**
  * Save-blocking membership of an allow-list. An empty allow-list rejects every
- * value: `Joi.valid()` with no arguments leaves the `only` flag unset, so the
- * rule would otherwise degrade to any non-empty string.
+ * value.
  * @param {string} name
  * @param {readonly string[]} values - the values the field accepts.
  * @param {string | { required: string, only?: string }} messageOrMessages -
@@ -192,7 +174,7 @@ export const oneOf = (name, values, message = defaults.oneOf) =>
     Joi.string()
       .allow('')
       .valid('', ...values)
-      .messages({ 'any.only': message })
+      .messages({ [ONLY_ERROR_CODE]: message })
   )
 
 const wholeNumberInRange = (min, max) => (raw, helpers) => {
@@ -242,10 +224,7 @@ export const integerInRange = (name, { min, max, messages } = {}) =>
   )
 
 /**
- * Save-blocking whole number in a range. A separate primitive rather than
- * `compose(requiredText, integerInRange)` because `integerInRange` allows the
- * empty string, and composing schemas merges that allowance onto the required
- * rule — blank would then pass. `requiredMaxText` exists for the same reason.
+ * Save-blocking whole number in a range.
  * @param {string} name
  * @param {object} options
  * @param {number} [options.min] - Inclusive lower bound.
@@ -276,8 +255,6 @@ export const requiredIntegerInRange = (name, { min, max, messages }) =>
       })
   )
 
-// A date field's fill state: none of the three parts entered, some but not
-// all, or all three.
 const classifyDateFill = (filledCount, totalCount) => {
   if (filledCount === 0) {
     return 'empty'
@@ -384,19 +361,21 @@ export const requiredDateTextInRange = (name, { min, max, messages }) =>
       })
   )
 
-export const requiredTime = (name, messages) =>
-  single(
+export const requiredTime = (name, messages) => {
+  const time24Hour = /^([01]\d|2[0-3]):[0-5]\d$/
+  return single(
     name,
     Joi.string()
       .trim()
       .required()
-      .pattern(TIME_24_HOUR)
+      .pattern(time24Hour)
       .messages({
         'string.empty': messages.required,
         'any.required': messages.required,
         'string.pattern.base': messages.invalid ?? defaults.time
       })
   )
+}
 
 export const requiredDateText = (name, messages) =>
   requiredDateTextInRange(name, { messages })

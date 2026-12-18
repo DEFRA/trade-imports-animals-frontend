@@ -35,6 +35,15 @@ import {
 import * as permanentAddress from './controller.js'
 import { cardKeyFor, fieldNameFor } from './cards.js'
 import { copy } from './copy/copy.en.js'
+import {
+  PHONE_WITH_EVERY_ALLOWED_SYMBOL,
+  PHONE_WITH_LETTERS
+} from '../transport/fit/test-support.js'
+
+const CAT_1 = 'Felis catus 1'
+
+const PHONE_FORMAT_MESSAGE =
+  'Enter a phone number, like 01632 960 001, 07700 900 982 or +44 808 157 0192'
 
 const get = getHandlerOf(permanentAddress)
 const post = postHandlerOf(permanentAddress)
@@ -293,7 +302,7 @@ describe('permanent-address — the card list', () => {
     const result = await driveHandler(get, { seed })
 
     expect(cardsFrom(result).map((card) => card.title)).toEqual([
-      'Felis catus 1',
+      CAT_1,
       'Felis catus 2',
       'Mustela putorius furo 1'
     ])
@@ -370,7 +379,7 @@ describe('permanent-address — a new address is checked before it saves', () =>
       result.view.context.errorSummary.errorList.map((e) => e.text)
     ).toEqual(
       REQUIRED_FIELDS.map((field) =>
-        copy.errors.forAnimal(copy.errors[field], 'Felis catus 1')
+        copy.errors.forAnimal(copy.errors[field], CAT_1)
       )
     )
     expect(
@@ -434,7 +443,7 @@ describe('permanent-address — a new address is checked before it saves', () =>
     ).toBe('a'.repeat(100))
   })
 
-  it('Should accept a present but malformed email, phone and postcode, checking those three fields only for being blank', async () => {
+  it('Should accept a present but malformed email and postcode, checking those two fields only for being blank', async () => {
     const result = await driveHandler(post, {
       seed,
       payload: {
@@ -442,7 +451,6 @@ describe('permanent-address — a new address is checked before it saves', () =>
         ...newAddressPayload(key, {
           ...HAND_ENTERED_ADDRESS,
           email: 'not-an-email',
-          phone: 'n/a',
           postcode: 'notapostcode'
         })
       }
@@ -452,8 +460,47 @@ describe('permanent-address — a new address is checked before it saves', () =>
     const address =
       result.after.commodityLines[0].animalIdentifiers[0].permanentAddress
     expect(address.email).toBe('not-an-email')
-    expect(address.phone).toBe('n/a')
     expect(address.address.postcode).toBe('notapostcode')
+  })
+
+  it('Should refuse a phone number holding letters with the format message, on the field and joined to the animal in the summary, at 400 and save nothing', async () => {
+    const result = await driveHandler(post, {
+      seed,
+      payload: {
+        ...optionPayload(key, 'newAddress'),
+        ...newAddressPayload(key, {
+          ...HAND_ENTERED_ADDRESS,
+          phone: PHONE_WITH_LETTERS
+        })
+      }
+    })
+
+    expect(result.response.statusCode).toBe(400)
+    expect(fieldErrorOn(result, 'phone', key)).toBe(PHONE_FORMAT_MESSAGE)
+    expect(
+      result.view.context.errorSummary.errorList.map((e) => e.text)
+    ).toEqual([copy.errors.forAnimal(PHONE_FORMAT_MESSAGE, CAT_1)])
+    expect(
+      result.after.commodityLines[0].animalIdentifiers[0].permanentAddress
+    ).toBeUndefined()
+  })
+
+  it('Should save a phone number of digits, spaces and + ( ) -', async () => {
+    const result = await driveHandler(post, {
+      seed,
+      payload: {
+        ...optionPayload(key, 'newAddress'),
+        ...newAddressPayload(key, {
+          ...HAND_ENTERED_ADDRESS,
+          phone: PHONE_WITH_EVERY_ALLOWED_SYMBOL
+        })
+      }
+    })
+
+    expect(result.response.redirect).toBeDefined()
+    expect(
+      result.after.commodityLines[0].animalIdentifiers[0].permanentAddress.phone
+    ).toBe(PHONE_WITH_EVERY_ALLOWED_SYMBOL)
   })
 })
 

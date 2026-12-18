@@ -9,7 +9,6 @@ import {
   equalsGate,
   includesGate,
   matches,
-  moreThanOne,
   notInUnionOf,
   obligationMetadata,
   present,
@@ -596,53 +595,6 @@ describe('alwaysInScope', () => {
       status: 'mandatory',
       reasons: [{ code: 'x', explanation: 'y' }]
     })
-  })
-})
-
-describe('moreThanOne', () => {
-  const inner = allowListed(codeObl, ['0102'], null)
-
-  it('Should hand back the inner decision where it admits more than one entry', () => {
-    const gate = moreThanOne(inner)
-    expect(gate({ [codeObl.id]: { line1: '0102', line2: '0102' } })).toEqual({
-      inScope: true,
-      fulfilmentIndexes: ['line1', 'line2']
-    })
-  })
-
-  it('Should stand the inner gate down on a single admitted entry', () => {
-    const gate = moreThanOne(inner)
-    expect(
-      gate({ [codeObl.id]: { line1: '0102', line2: '01063300' } })
-    ).toEqual({
-      inScope: false
-    })
-  })
-
-  it('Should stay out of scope where the inner gate admits nothing', () => {
-    const gate = moreThanOne(inner)
-    expect(gate({ [codeObl.id]: { line1: '01063300' } })).toEqual({
-      inScope: false
-    })
-  })
-
-  it('Should stay out of scope for an inner decision naming no entries', () => {
-    const gate = moreThanOne(() => ({ inScope: true }))
-    expect(gate({})).toEqual({ inScope: false })
-  })
-
-  it('Should expose combinator metadata carrying the wrapped gate', () => {
-    const gate = moreThanOne(inner)
-    expect(gate.metadata.gateType).toBeUndefined()
-    expect(gate.metadata.combinator).toBe('moreThanOne')
-    expect(gate.metadata.inner.gateType).toBe('allowListed')
-    expect(gate.metadata.inner.obligationId).toBe(codeObl.id)
-  })
-
-  it('Should derive no dependsOn of its own', () => {
-    expect(
-      obligationMetadata({ applyTo: moreThanOne(inner) }).dependsOn
-    ).toBeUndefined()
   })
 })
 

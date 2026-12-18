@@ -24,6 +24,7 @@ import {
   itCancelsTheAddForEveryStoredType,
   itCarriesTheTrailOnASaveFromAChangeLink,
   itCarriesTheTrailOnBack,
+  itChecksThePhoneNumberCharacters,
   itOpensOnlyForOwnTransporterType,
   itRemembersAndShowsARefusedSavesValues
 } from '../test-support.js'
@@ -31,6 +32,7 @@ import { requiredEarlierAnswers } from '../../../../../test-support.js'
 import { HTTP_STATUS_BAD_REQUEST } from '../../../../../../../lib/http-status.js'
 import { pagePath } from '../../../../../../../shared/paths.js'
 import { dispatchPages } from '../../index.js'
+import { copy } from '../copy/copy.en.js'
 
 import * as privateTransporterDetails from './private-transporter-details.controller.js'
 
@@ -244,6 +246,17 @@ describe('/transporters/add/private', () => {
       ][PRIVATE]
     ).toEqual(RECORD)
   })
+})
+
+itChecksThePhoneNumberCharacters({
+  setId: SET_ID,
+  dispatchPages,
+  postHandler,
+  transporterType: PRIVATE,
+  answerKey: 'privateTransporter',
+  seed: privateSeed(),
+  payload: RECORD,
+  phoneFormatError: copy.privateTransporterDetails.errors.phoneFormat
 })
 
 describe('/transporters/add/private keeps the transporter for the organisation', () => {

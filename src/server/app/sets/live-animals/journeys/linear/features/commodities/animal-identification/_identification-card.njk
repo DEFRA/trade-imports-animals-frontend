@@ -15,10 +15,12 @@
       </ul>
     </div>
     <div class="govuk-summary-card__content">
-      {% if card.counter %}
+      {% if card.fields | length %}
         <div class="govuk-grid-row">
           <div class="govuk-grid-column-two-thirds">
-            <h4 class="govuk-heading-s">{{ card.counter }}</h4>
+            {% if card.counter %}
+              <h4 class="govuk-heading-s">{{ card.counter }}</h4>
+            {% endif %}
 
             {% for field in card.fields %}
               {% if field.datePicker %}

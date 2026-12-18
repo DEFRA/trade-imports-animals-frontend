@@ -194,7 +194,7 @@ test.describe('amend review', () => {
     ).toBeVisible()
     await expect(
       page.getByRole('link', {
-        name: checkAnswersCopy.errors.cards.arrivalDetails
+        name: checkAnswersCopy.errors.entries.arrivalDetails
       })
     ).toBeVisible()
     await expectAmendStrip(page)

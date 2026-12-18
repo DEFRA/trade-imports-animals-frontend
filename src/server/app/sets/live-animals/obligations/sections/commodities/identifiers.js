@@ -1,6 +1,5 @@
 import {
   batchNumberCommodityCodes,
-  birdBreedCommodityCodes,
   classificationCommodityCodes,
   codesWithNoDescription,
   codesWithNoIdentificationDetails,
@@ -12,7 +11,7 @@ import {
   horseNameCodeSpecies,
   identificationMarkCommodityCodes,
   identificationNumberCommodityCodes,
-  identifiedCommodityCodes,
+  identifiedOncePerSpeciesCommodityCodes,
   legRingCommodityCodes,
   markClipCommodityCodes,
   microchipCommodityCodes,
@@ -25,10 +24,14 @@ import {
 import {
   allowListed,
   allowListedPairs,
-  moreThanOne,
   notInUnionOf
 } from '../../../../../model/obligations/helpers/index.js'
-import { commodityCode, commodityLine, speciesLatinName } from './lines.js'
+import {
+  commodityCode,
+  commodityLine,
+  numberOfAnimals,
+  speciesLatinName
+} from './lines.js'
 
 const microchipReason = {
   code: 'obligation.microchip.applicable.becauseMicrochipCommodity',
@@ -144,12 +147,6 @@ const batchNumberReason = {
     'batchNumber applies on units of lines whose commodityCode is in the batch-number list'
 }
 
-const birdBreedReason = {
-  code: 'obligation.birdBreed.applicable.becauseBirdBreedCommodity',
-  explanation:
-    'birdBreed applies on units of lines whose commodityCode is in the bird-breed list'
-}
-
 const permanentAddressReason = {
   code: 'obligation.permanentAddress.applicable.becausePermanentAddressLine',
   explanation:
@@ -181,7 +178,6 @@ const PRODUCTION_DATE_ID = '8b2d3f5a-7c9e-4b1d-8f3a-2c4e6a8b0d2f'
 const EGG_MARK_ID = '8c3e4a6b-8d0f-4c2e-9a4b-3d5f7b9c1e3a'
 const IDENTIFICATION_MARK_ID = '8d4f5b7c-9e1a-4d3f-8b5c-4e6a8c0d2f4b'
 const BATCH_NUMBER_ID = '8e5a6c8d-0f2b-4e4a-9c6d-5f7b9d1e3a5c'
-const BIRD_BREED_ID = '8f6b7d9e-1a3c-4f5b-8d7e-6a8c0e2f4b6d'
 
 export const unitRecord = {
   id: '385d6e7f-8091-4eb5-8234-8ef506172940',
@@ -203,13 +199,18 @@ export const unitRecord = {
       DESCRIPTION_ID,
       EGG_MARK_ID,
       IDENTIFICATION_MARK_ID,
-      BATCH_NUMBER_ID,
-      BIRD_BREED_ID
+      BATCH_NUMBER_ID
     ],
     errorCode: 'obligation.unitRecord.identifiersRequired',
-    floorAppliesToParent: moreThanOne(
-      allowListed(commodityCode, identifiedCommodityCodes, null)
-    )
+    fulfilmentIndexCountAtLeast: {
+      fieldId: numberOfAnimals.id,
+      errorCode: 'obligation.unitRecord.recordPerAnimalRequired',
+      applyToParent: notInUnionOf(
+        commodityCode,
+        identifiedOncePerSpeciesCommodityCodes,
+        null
+      )
+    }
   }
 }
 
@@ -412,17 +413,6 @@ export const batchNumber = {
   status: 'optional',
   applyTo: allowListed(commodityCode, batchNumberCommodityCodes, unitRecord, [
     batchNumberReason
-  ])
-}
-
-export const birdBreed = {
-  id: BIRD_BREED_ID,
-  name: 'birdBreed',
-  code: 'BIRD_BREED',
-  within: unitRecord,
-  status: 'optional',
-  applyTo: allowListed(commodityCode, birdBreedCommodityCodes, unitRecord, [
-    birdBreedReason
   ])
 }
 

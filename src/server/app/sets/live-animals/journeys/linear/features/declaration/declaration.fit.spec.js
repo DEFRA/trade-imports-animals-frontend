@@ -42,13 +42,13 @@ const REFUSED_REVIEW_URL = urlUnderBase(
 )
 const CONFIRMATION_URL = urlUnderBase('/notifications/[^/]+/confirmation')
 const UNFINISHED_CARD_MESSAGES = [
-  checkAnswersCopy.errors.cards.whatAreYouImporting,
-  checkAnswersCopy.errors.cards.mainImportReason,
-  checkAnswersCopy.errors.cards.commodityDetails,
-  checkAnswersCopy.errors.cards.additionalDetails,
-  checkAnswersCopy.errors.cards.arrivalDetails,
-  checkAnswersCopy.errors.cards.transportDetails,
-  checkAnswersCopy.errors.cards.consignmentAddresses
+  checkAnswersCopy.errors.entries.whatAreYouImporting,
+  checkAnswersCopy.errors.entries.mainImportReason,
+  checkAnswersCopy.errors.entries.commodityDetails,
+  checkAnswersCopy.errors.entries.additionalDetails,
+  checkAnswersCopy.errors.entries.arrivalDetails,
+  checkAnswersCopy.errors.entries.transportDetails,
+  checkAnswersCopy.errors.entries.consignmentAddresses
 ]
 
 const declareInAnotherTab = async (page) => {
@@ -320,13 +320,13 @@ test.describe('declaration reached only from the review', () => {
     {
       question: 'main import reason',
       unanswered: 'mainImportReason',
-      cardMessage: checkAnswersCopy.errors.cards.mainImportReason,
+      cardMessage: checkAnswersCopy.errors.entries.mainImportReason,
       blankRowLabel: checkAnswersCopy.rows.mainImportReason
     },
     {
       question: 'certified-for answer',
       unanswered: 'certifiedFor',
-      cardMessage: checkAnswersCopy.errors.cards.additionalDetails,
+      cardMessage: checkAnswersCopy.errors.entries.additionalDetails,
       blankRowLabel: checkAnswersCopy.rows.certifiedFor,
       answeredRowLabel: checkAnswersCopy.rows.unweaned,
       answeredRowValue: 'No'
@@ -334,7 +334,7 @@ test.describe('declaration reached only from the review', () => {
     {
       question: 'unweaned answer',
       unanswered: 'unweaned',
-      cardMessage: checkAnswersCopy.errors.cards.additionalDetails,
+      cardMessage: checkAnswersCopy.errors.entries.additionalDetails,
       blankRowLabel: checkAnswersCopy.rows.unweaned,
       answeredRowLabel: checkAnswersCopy.rows.certifiedFor,
       answeredRowValue: 'Slaughter'

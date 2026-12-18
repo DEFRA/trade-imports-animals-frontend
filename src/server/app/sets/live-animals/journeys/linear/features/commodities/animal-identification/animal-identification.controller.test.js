@@ -387,6 +387,81 @@ describe(`${SUITE} — the in-card save button`, () => {
   })
 })
 
+describe(`${SUITE} — a commodity identified once per species`, () => {
+  setupIdentificationEngine()
+
+  const chickenFlockRecord = (flockId) => ({ animalIdentifierFlockId: flockId })
+
+  it('Should offer the entry fields with no counter, no in-card button and no count mismatch on a line of 500 holding no record', async () => {
+    const [card] = await viewCards({
+      commodityLines: [poultryLine({ numberOfAnimalsQuantity: '500' })]
+    })
+
+    expect(card.fields.map((field) => field.id)).toEqual([
+      'animalIdentifierFlockId-0',
+      CLASSIFICATION_FIELD_0,
+      ...FREE_TEXT_FIELDS_0,
+      HATCHING_DATE_FIELD_0
+    ])
+    expect(card.counter).toBeNull()
+    expect(card.saveButtonText).toBeNull()
+    expect(card.overCountText).toBeNull()
+    expect(card.savedAnimalsTable.rows).toEqual([])
+  })
+
+  it('Should leave only the saved record on a line of 500 once one record is saved', async () => {
+    const [card] = await viewCards({
+      commodityLines: [
+        poultryLine({
+          numberOfAnimalsQuantity: '500',
+          animalIdentifiers: [chickenFlockRecord('FLOCK1')]
+        })
+      ]
+    })
+
+    expect(card.fields).toEqual([])
+    expect(card.counter).toBeNull()
+    expect(card.saveButtonText).toBeNull()
+    expect(card.overCountText).toBeNull()
+    expect(card.savedAnimalsTable.rows).toHaveLength(1)
+  })
+
+  it('Should list every saved record and name no count mismatch on a line of 500 holding 3 records', async () => {
+    const [card] = await viewCards({
+      commodityLines: [
+        poultryLine({
+          numberOfAnimalsQuantity: '500',
+          animalIdentifiers: [
+            chickenFlockRecord('FLOCK1'),
+            chickenFlockRecord('FLOCK2'),
+            chickenFlockRecord('FLOCK3')
+          ]
+        })
+      ]
+    })
+
+    expect(card.fields).toEqual([])
+    expect(card.overCountText).toBeNull()
+    expect(card.savedAnimalsTable.rows).toHaveLength(3)
+  })
+
+  it('Should save the one record a line of 500 asks for through the page primary', async () => {
+    const result = await driveHandler(post, {
+      seed: withOriginSaved({
+        commodityLines: [poultryLine({ numberOfAnimalsQuantity: '500' })]
+      }),
+      payload: { 'animalIdentifierFlockId-0': 'FLOCK1' }
+    })
+
+    expect(result.response).toEqual({
+      redirect: additionalDetailsAfterSaving(result.journeyId)
+    })
+    expect(result.after.commodityLines[0].animalIdentifiers).toEqual([
+      expect.objectContaining(chickenFlockRecord('FLOCK1'))
+    ])
+  })
+})
+
 describe(`${SUITE} — the Selected commodities summary`, () => {
   setupIdentificationEngine()
 
@@ -1127,8 +1202,12 @@ const MATRIX = [
   {
     commodityCode: PARROTS_CODE,
     speciesLatinName: PSITTACIFORMES,
-    fieldIds: [MICROCHIP_FIELD_0, 'animalIdentifierLegRing-0', 'birdBreed-0'],
-    columnHeadings: ['Animal', MICROCHIP_LABEL, LEG_RING_LABEL, 'Bird breed']
+    fieldIds: [
+      MICROCHIP_FIELD_0,
+      'animalIdentifierLegRing-0',
+      DESCRIPTION_FIELD_0
+    ],
+    columnHeadings: ['Animal', MICROCHIP_LABEL, LEG_RING_LABEL, 'Description']
   },
   {
     commodityCode: HATCHING_EGGS_CODE,
@@ -1258,12 +1337,11 @@ describe(`${SUITE} — the classification`, () => {
     ).toBe('GRANDPARENT')
   })
 
-  it('Should offer the select its commodity’s own values, led by the prompt, with the chosen one marked', async () => {
+  it('Should offer the select its commodity’s own values, led by the prompt', async () => {
     const [card] = await viewCards({
       commodityLines: [
         poultryLine({
-          numberOfAnimalsQuantity: '2',
-          animalIdentifiers: [{ animalIdentifierClassification: 'GRANDPARENT' }]
+          numberOfAnimalsQuantity: '2'
         })
       ]
     })
