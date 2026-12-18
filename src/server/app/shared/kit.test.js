@@ -17,6 +17,7 @@ import { createLogger } from '../../common/helpers/logging/logger.js'
 import { withRequestIds } from '../../common/helpers/request-context.js'
 import {
   backendRefusalLine,
+  ecsError,
   ecsLine,
   recordCdpCheckedLines,
   cdpCheckedRecordingLogger
@@ -321,21 +322,11 @@ describe('#recoverableSave', () => {
     )
 
     expect(outcome).toEqual({ failure: fallbackResponse })
-    expectOneLogged(
-      request.logger,
-      journeyLineLogged({
-        level: 'info',
-        message: SAVE_FALLBACK_LOG_MESSAGE,
-        journeyId: 'journey-1',
-        statusCode: 503,
-        error: {
-          type: 'BackendRequestError',
-          message:
-            'address-book refused to list addresses: 503 Service Unavailable',
-          stack_trace: expect.stringMatching(/^BackendRequestError: /)
-        }
-      })
-    )
+    expectOneSaveFallbackLogged(request.logger, {
+      journeyId: 'journey-1',
+      statusCode: 503,
+      error: ecsError(failure)
+    })
   })
 
   it('Should write one warn line beside the external-call line, the backend refusal, and the fallback at info with no error, when the backend refuses a save', async () => {

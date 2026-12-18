@@ -400,7 +400,8 @@ set-up in the test file:
     `expectOneLogged` asserts the logger holds exactly the line a description
     gives; `refusalLogged`, `saveFallbackLogged` and `unopenedPageLogged` build
     the refusal, save fallback and unopened-page descriptions, which
-    `expectOneRefusalLogged` and `expectOneSaveFallbackLogged` assert. A builder
+    `expectOneRefusalLogged` and `expectOneSaveFallbackLogged` assert, and
+    `expectOneLogged` asserts the unopened-page one. A builder
     ending `Logged` returns a description; one ending `Line` returns a whole
     line
   - `loggedBackendRefusal(operation)` builds a 503 backend refusal the records

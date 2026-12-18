@@ -541,8 +541,9 @@ export const refusalLogged = ({
 export const expectOneRefusalLogged = (logger, refusal) =>
   expectOneLogged(logger, refusalLogged(refusal))
 
-/** The save fallback as logged: the journey id as its event, at info, with the ids
- * the page passed in `tenant.message` and no error. */
+/** The save fallback as logged: the journey id as its event, at info, with the
+ * error and status code it is given, and the ids the page passed in
+ * `tenant.message`. */
 export const saveFallbackLogged = ({ journeyId, ...ids }) =>
   journeyLineLogged({
     level: 'info',

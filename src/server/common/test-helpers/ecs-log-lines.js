@@ -9,7 +9,6 @@ import {
   logDestination,
   loggerOptions
 } from '../helpers/logging/logger-options.js'
-import { hasLogValue } from '../helpers/logging/named-values-text.js'
 
 const ECS_PLATFORM_FIELDS = {
   '@timestamp': expect.any(String),
@@ -41,16 +40,12 @@ export const ecsRequestFields = (method = 'GET') => ({
   http: { request: ecsHttpRequest(method) }
 })
 
-/** The ECS `error` that `err` is written as. */
-export const ecsError = (err) => {
-  const code = err.code ?? err.cause?.code
-  return {
-    type: err.name,
-    message: err.message,
-    ...(hasLogValue(code) ? { code: String(code) } : {}),
-    stack_trace: expect.stringMatching(new RegExp(`^${err.name}: `))
-  }
-}
+/** The ECS `error` that `err` is written as, apart from any `code`. */
+export const ecsError = (err) => ({
+  type: err.name,
+  message: err.message,
+  stack_trace: expect.stringMatching(new RegExp(`^${err.name}: `))
+})
 
 const cdpLogPipeline = createPipeline({
   serviceName: config.get('serviceName'),

@@ -45,7 +45,7 @@ describe('getOidcConfigWithRetry', () => {
       fields: {
         tenant: { message: `attempt ${attempt}` },
         url: { full: discoveryUrl },
-        error: ecsError(timedOut())
+        error: { ...ecsError(timedOut()), code: 'ETIMEDOUT' }
       }
     })
 

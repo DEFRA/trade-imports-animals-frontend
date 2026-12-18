@@ -77,6 +77,31 @@ describe('createLogger', () => {
     ])
   })
 
+  test("Should write an err with no code of its own as the ECS error with its cause's code", () => {
+    const err = new Error('fetch failed', {
+      cause: Object.assign(new Error('connect refused'), {
+        code: 'ECONNREFUSED'
+      })
+    })
+
+    createLogger().warn({ err }, 'Call failed')
+
+    expect(ecsLog.lines()).toEqual([
+      ecsLine({
+        level: 'warn',
+        message: 'Call failed',
+        fields: {
+          error: {
+            type: 'Error',
+            message: 'fetch failed',
+            code: 'ECONNREFUSED',
+            stack_trace: expect.stringMatching(/^Error: fetch failed\n/)
+          }
+        }
+      })
+    ])
+  })
+
   test.each([[null], ['']])(
     'Should write an err whose code is %o as the ECS error with no code',
     (code) => {

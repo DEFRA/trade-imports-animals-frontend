@@ -207,7 +207,6 @@ describe('#authController', () => {
       await signInOidc({
         organisationId: null,
         contactId: 2100010101,
-        crn: 2100010101,
         sub: 'defra-id-subject-1'
       })
 
