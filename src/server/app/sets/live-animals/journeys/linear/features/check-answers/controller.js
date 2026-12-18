@@ -26,12 +26,12 @@ import { changeHref } from './view-model/rows/change-link.js'
 import { invalidPartyErrors } from './view-model/invalid-parties.js'
 import { speciesErrors } from './view-model/species-errors.js'
 import {
-  reviewErrorAnchorHref,
-  incompleteCardErrors,
-  REVIEW_CARDS,
+  reviewErrorHref,
+  incompleteEntryErrors,
+  REVIEW_ENTRIES,
   withCardErrors
 } from './view-model/incomplete-cards.js'
-import { cardStoredErrors } from '../../flow/stored-answers.js'
+import { entryStoredErrors } from '../../flow/stored-answers.js'
 import { partiesFromStoredAnswers } from '../addresses/frozen-parties.js'
 import { permanentAddressesFromStoredAnswers } from '../permanent-address/saved-addresses.js'
 import { partyOf } from '../addresses/parties.js'
@@ -61,11 +61,12 @@ const reviewErrorSummary = (
   journeyId,
   changeLinkTrail,
   reviewPageTrail,
-  cardErrors,
+  entryErrors,
   partyErrors,
   { disableAutoFocus, pageAnchors }
-) =>
-  errorSummary(
+) => {
+  const changeContext = { journeyId, changeLinkTrail }
+  return errorSummary(
     {
       ...Object.fromEntries(
         Object.entries(partyErrors).map(([id, text]) => [
@@ -73,7 +74,7 @@ const reviewErrorSummary = (
           text
         ])
       ),
-      ...cardErrors
+      ...entryErrors
     },
     {
       href: (key) =>
@@ -84,11 +85,12 @@ const reviewErrorSummary = (
               CYA_SLUG,
               reviewPageTrail
             )
-          : (reviewErrorAnchorHref(key, pageAnchors) ??
-            changeHref({ journeyId, changeLinkTrail }, key)),
+          : (reviewErrorHref(key, { pageAnchors, changeContext }) ??
+            changeHref(changeContext, key)),
       disableAutoFocus
     }
   )
+}
 
 const backLinkFor = (request, journey) =>
   trailBackLink(request, {
@@ -123,7 +125,7 @@ const renderCya = async (
     parties = answers,
     partyErrors = {},
     permanentAddresses = [],
-    cardErrors = {},
+    entryErrors = {},
     disableAutoFocus = true
   }
 ) => {
@@ -141,7 +143,7 @@ const renderCya = async (
       partyErrors,
       permanentAddresses
     }),
-    cardErrors
+    entryErrors
   )
   const header = viewHeader(journey)
   const title = header ? header.reference : reviewTitle(journey)
@@ -158,7 +160,7 @@ const renderCya = async (
       journey.journeyId,
       changeLinkTrail,
       reviewPageTrail,
-      cardErrors,
+      entryErrors,
       partyErrors,
       { disableAutoFocus, pageAnchors: anchorsOf(sections) }
     ),
@@ -172,7 +174,7 @@ const renderCya = async (
   })
 }
 
-const mergeCardErrorsByPrecedence = ({
+const mergeEntryErrorsByPrecedence = ({
   invalid,
   scan,
   unlisted,
@@ -201,9 +203,12 @@ export const renderNotificationView = async (
     partiesFromStoredAnswers(answers),
     permanentAddressesFromStoredAnswers(answers, evaluation)
   ])
-  const invalidCardErrors = hidesAnswerErrors
+  const invalidEntryErrors = hidesAnswerErrors
     ? {}
-    : await cardStoredErrors(REVIEW_CARDS, answers, { request, storedAnswers })
+    : await entryStoredErrors(REVIEW_ENTRIES, answers, {
+        request,
+        storedAnswers
+      })
   const scanDocErrors = hidesAnswerErrors
     ? {}
     : await documentScanCardErrors(request, answers, {
@@ -221,13 +226,13 @@ export const renderNotificationView = async (
     parties,
     permanentAddresses,
     partyErrors: hidesAnswerErrors ? {} : await invalidPartyErrors(answers),
-    cardErrors: hidesAnswerErrors
+    entryErrors: hidesAnswerErrors
       ? {}
-      : mergeCardErrorsByPrecedence({
-          invalid: invalidCardErrors,
+      : mergeEntryErrorsByPrecedence({
+          invalid: invalidEntryErrors,
           scan: scanDocErrors,
           unlisted: unlistedErrors,
-          incomplete: incompleteCardErrors(answers, scope, evaluation),
+          incomplete: incompleteEntryErrors(answers, scope, evaluation),
           speciesBlocks: speciesErrors(answers, evaluation)
         }),
     disableAutoFocus: !refused

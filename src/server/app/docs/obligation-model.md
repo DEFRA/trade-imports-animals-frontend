@@ -60,9 +60,6 @@ Which helper to pick:
 - `branchedGate` for a predicate that cannot be derived. Pair it with
   `predicateMeta` so the prover can build a witness.
 - `present`, a predicate rather than an `applyTo`, for `branchedGate` to compose.
-- `moreThanOne` is a combinator, not a gate: it stands another helper down unless
-  that helper admits more than one entry. It goes on a group's `requires` (for
-  example `floorAppliesToParent`), never on an obligation's `applyTo`.
 
 The reachability prover builds a witness for a complement gate (`notInUnionOf`,
 `anyNotInUnionOf`) from a stable sentinel string that is not in the gate's derived

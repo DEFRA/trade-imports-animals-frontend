@@ -51,7 +51,7 @@ import { taskRows } from '../../flow/task-rows.js'
 import { dispatchPages } from '../index.js'
 import { routes } from './controller.js'
 import { buildSections } from './view-model/index.js'
-import { REVIEW_CARDS } from './view-model/incomplete-cards.js'
+import { REVIEW_ENTRIES } from './view-model/incomplete-cards.js'
 import { notApplicableCell } from './view-model/rows/value-text.js'
 import { copy as copyEn } from './copy/copy.en.js'
 import { nunjucksConfig } from '../../../../../../../../config/nunjucks/nunjucks.js'
@@ -59,6 +59,7 @@ import { documentOf } from '../../../../../../../common/test-helpers/document-of
 import { copy as transportCopy } from '../transport/copy/copy.en.js'
 import { copy as documentsEn } from '../documents/copy/copy.en.js'
 import {
+  ALECTORIS_ROW,
   BISON_BISON_ROW,
   BOS_TAURUS_ROW,
   EQUUS_CABALUS_ROW,
@@ -66,10 +67,23 @@ import {
   GALLUS_GALLUS_ROW,
   MUSTELA_PUTORIUS_FURO_ROW,
   OSTRICHES_CODE,
+  PHASIANUS_ROW,
   POULTRY_DAY_OLD_CHICKS_CODE,
   SUS_SCROFA_DOMESTICUS_ROW
 } from '../commodities/search/test-support.js'
-import { petConsignmentSeed } from '../../test-support.js'
+import {
+  ITAHC_FILENAME,
+  TRANSPORTER_ADDRESS_LINE_1,
+  completeDraft,
+  completeDraftWithLines,
+  petConsignmentSeed
+} from '../../test-support.js'
+import {
+  cattleLine,
+  chickenFlockLine,
+  lineWithRecords
+} from '../../../../test-support.js'
+import { animalIdentificationPage } from '../commodities/page.js'
 import {
   CATTLE_CODE,
   GOAT_CODE,
@@ -232,6 +246,11 @@ const CONSIGNOR_ERROR = 'Correct the address details for the consignor'
 const ORIGIN_OF_IMPORT_INCOMPLETE = 'Complete origin of import'
 const ADDRESSES_INCOMPLETE = 'Complete consignment addresses'
 const COMMODITY_DETAILS_INCOMPLETE = 'Complete commodity details'
+const BOS_TAURUS_COUNT_MISSING = 'Enter the number of animals for bos taurus'
+const IDENTIFICATION_INCOMPLETE = 'Complete identification details'
+const IDENTIFICATION_PAGE_HREF = hrefEndingWithFromReview(
+  animalIdentificationPage.slug
+)
 const WHAT_ARE_YOU_IMPORTING_INCOMPLETE = 'Complete what are you importing?'
 const DOCUMENTS_INCOMPLETE = 'Complete documents'
 const ARRIVAL_DETAILS_INCOMPLETE = 'Complete arrival details'
@@ -241,8 +260,8 @@ const withoutParty = (seed, partyId) => {
   delete next[partyId]
   return next
 }
-const ADDRESS_LINE_1 = '43 East Hague Extension'
 const CONSIGNOR_NAME = 'Astra Rosales'
+const CONSIGNOR_ADDRESS_LINE_1 = '43 East Hague Extension'
 const CONSIGNOR_ADDRESS_ID = 'astra-rosales'
 const PRIVATE_TRANSPORTER_TYPE = 'Private'
 const PRIVATE_TRANSPORTER_NAME = 'Jean Dupont'
@@ -307,7 +326,6 @@ const DOCUMENT_TYPE_KEY = 'Document type'
 const DOCUMENT_REFERENCE_KEY = 'Document reference'
 const ATTACHMENT_KEY = 'Attachment'
 const DATE_OF_ISSUE_KEY = 'Date of issue'
-const ATTACHMENT_FILENAME = 'itahc-certificate.pdf'
 const DOCUMENTS_SLUG = 'accompanying-documents'
 const DESTINATION_COUNTRY_KEY = 'Destination country'
 const EXIT_DATE_KEY = 'Exit date'
@@ -340,66 +358,14 @@ const DOMESTIC_CAT_1_LABEL = 'Domestic Cat 1'
 const CAT_1_MICROCHIP = 'MICROCHIP-1'
 const CAT_2_MICROCHIP = 'MICROCHIP-2'
 
-const fullSeed = {
-  countryOfOrigin: 'FR',
-  regionOfOriginCodeRequirement: 'yes',
-  regionOfOriginCode: 'FR-75',
-  internalReferenceNumber: 'Imports456GB',
-  commodityLines: [
-    {
-      ...BOS_TAURUS_ROW,
-      numberOfAnimalsQuantity: '25',
-      numberOfPackages: '5',
-      animalIdentifiers: [
-        {
-          animalIdentifierEarTag: 'UK1',
-          animalIdentifierPassport: 'UK123456789'
-        }
-      ]
-    }
-  ],
-  reasonForImport: 'internalMarket',
-  purposeInInternalMarket: 'breeding',
-  animalsCertifiedFor: 'slaughter',
-  containsUnweanedAnimals: 'no',
-  documents: [
-    {
-      accompanyingDocumentType: 'VETERINARY_HEALTH_CERTIFICATE',
-      accompanyingDocumentAttachmentType: 'PDF',
-      filename: ATTACHMENT_FILENAME,
-      accompanyingDocumentReference: 'GBHC1234567890',
-      accompanyingDocumentDateOfIssue: { day: '12', month: '12', year: '2025' }
-    }
-  ],
-  placeOfOrigin: copyOf('origin-farm'),
-  consignor: copyOf(CONSIGNOR_ADDRESS_ID),
-  consignee: copyOf('british-livestock-ltd'),
-  importer: copyOf('import-co-uk'),
-  placeOfDestination: copyOf('tech-imports-ltd'),
-  countyParishHoldingCph: '123456789',
-  portOfEntry: 'GB ABD',
-  arrivalDateAtPort: { day: '12', month: '12', year: '2026' },
-  meansOfTransport: 'ROAD_VEHICLE',
-  transportIdentification: 'FR-892-LK',
-  transportDocumentReference: 'CMR-2026-884721',
-  transitedCountries: ['FR', 'BE'],
-  transporterType: 'Commercial',
-  commercialTransporter: {
-    name: 'García Livestock Transport SL',
-    approvalNumber: 'ES-T2-45001294',
-    address: {
-      addressLine1: ADDRESS_LINE_1,
-      country: 'Switzerland'
-    }
-  }
-}
+const fullSeed = completeDraft()
 
 const privateTransporterSeed = {
   ...fullSeed,
   transporterType: PRIVATE_TRANSPORTER_TYPE,
   privateTransporter: {
     name: PRIVATE_TRANSPORTER_NAME,
-    address: { addressLine1: ADDRESS_LINE_1, country: 'Germany' }
+    address: { addressLine1: TRANSPORTER_ADDRESS_LINE_1, country: 'Germany' }
   }
 }
 
@@ -761,7 +727,7 @@ describe(`${SUITE} — fully-populated notification`, () => {
       TRANSPORT_DETAILS_CARD
     )
     expect(valueOf(card.rows, 'Name')).toBe('García Livestock Transport SL')
-    expect(htmlOf(card.rows, 'Address')).toBe(ADDRESS_LINE_1)
+    expect(htmlOf(card.rows, 'Address')).toBe(TRANSPORTER_ADDRESS_LINE_1)
     expect(valueOf(card.rows, 'Country')).toBe('Switzerland')
     expect(valueOf(card.rows, APPROVAL_NUMBER_KEY)).toBe('ES-T2-45001294')
     expect(valueOf(card.rows, 'Type')).toBe('Commercial')
@@ -845,7 +811,7 @@ describe(`${SUITE} — commodity selection and species blocks`, () => {
       BOS_TAURUS_HEADING
     )
     expect(keysOf(block.rows)).toEqual([NUMBER_OF_ANIMALS_KEY, PACKAGES_KEY])
-    expect(valueOf(block.rows, NUMBER_OF_ANIMALS_KEY)).toBe('25')
+    expect(valueOf(block.rows, NUMBER_OF_ANIMALS_KEY)).toBe('1')
     expect(valueOf(block.rows, PACKAGES_KEY)).toBe('5')
   })
 
@@ -903,7 +869,7 @@ describe(`${SUITE} — fully-populated notification, documents and change links`
       'Other veterinary certificate / veterinary declaration'
     )
     expect(valueOf(card.rows, DATE_OF_ISSUE_KEY)).toBe('12/12/2025')
-    expect(valueOf(card.rows, ATTACHMENT_KEY)).toBe(ATTACHMENT_FILENAME)
+    expect(valueOf(card.rows, ATTACHMENT_KEY)).toBe(ITAHC_FILENAME)
   })
 
   it('Should give each of two uploaded documents its own card, in upload order, with a Change link naming it and the anchor only on the first', async () => {
@@ -920,7 +886,7 @@ describe(`${SUITE} — fully-populated notification, documents and change links`
 
     expect(
       documentCards.map((card) => valueOf(card.rows, ATTACHMENT_KEY))
-    ).toEqual([ATTACHMENT_FILENAME, 'second.pdf'])
+    ).toEqual([ITAHC_FILENAME, 'second.pdf'])
     expect(
       documentCards.map((card) => card.actions.items[0].visuallyHiddenText)
     ).toEqual(['document 1', 'document 2'])
@@ -947,7 +913,7 @@ describe(`${SUITE} — fully-populated notification, documents and change links`
   it('Should read party rows back as the stored name, address lines and country, each on its own line', async () => {
     const card = cardByTitle(await sectionsFor(fullSeed), ADDRESSES_CARD)
     expect(htmlOf(card.rows, 'Consignor')).toBe(
-      `<strong>${CONSIGNOR_NAME}</strong><br>${ADDRESS_LINE_1}<br>Bern<br>30055<br>Switzerland`
+      `<strong>${CONSIGNOR_NAME}</strong><br>${CONSIGNOR_ADDRESS_LINE_1}<br>Bern<br>30055<br>Switzerland`
     )
     expect(htmlOf(card.rows, PLACE_OF_DESTINATION_KEY)).toBe(
       '<strong>Tech Imports Ltd</strong><br>18 Dockside Road<br>London<br>E14 9GE<br>United Kingdom'
@@ -1239,7 +1205,7 @@ describe(`${SUITE} — Permanent address subsection of the Consignment addresses
     expect(htmlOf(entries, 'Domestic Cat 2')).toBe(PET_OWNER_ADDRESS_HTML)
   })
 
-  it('Should list the answered animal alone in the subsection and name both commodity details and consignment addresses as outstanding', async () => {
+  it('Should list the answered animal alone in the subsection and name both identification details and consignment addresses as outstanding', async () => {
     const { card, seed } = await addressesCardForCats([
       {
         animalIdentifierMicrochip: CAT_1_MICROCHIP,
@@ -1255,7 +1221,7 @@ describe(`${SUITE} — Permanent address subsection of the Consignment addresses
     expect(htmlOf(entries, DOMESTIC_CAT_1_LABEL)).toBe(PET_OWNER_ADDRESS_HTML)
     const summary = await summaryFor(seed)
     const errorTexts = summary.errorList.map((entry) => entry.text)
-    expect(errorTexts).toContain(COMMODITY_DETAILS_INCOMPLETE)
+    expect(errorTexts).toContain(IDENTIFICATION_INCOMPLETE)
     expect(errorTexts).toContain(ADDRESSES_INCOMPLETE)
   })
 
@@ -1842,7 +1808,7 @@ describe(`${SUITE} — copied party addresses`, () => {
     )
 
     expect(htmlOf(card.rows, 'Consignor')).toContain(CONSIGNOR_NAME)
-    expect(htmlOf(card.rows, 'Consignor')).toContain(ADDRESS_LINE_1)
+    expect(htmlOf(card.rows, 'Consignor')).toContain(CONSIGNOR_ADDRESS_LINE_1)
   })
 
   it('Should show the error above a copy that breaks the rules, keeping its details visible', async () => {
@@ -1869,7 +1835,7 @@ describe(`${SUITE} — copied party addresses`, () => {
     )
     const html = htmlOf(card.rows, 'Consignor')
 
-    const readBack = `<strong>${CONSIGNOR_NAME}</strong><br>${ADDRESS_LINE_1}<br>Bern<br>30055<br>Switzerland`
+    const readBack = `<strong>${CONSIGNOR_NAME}</strong><br>${CONSIGNOR_ADDRESS_LINE_1}<br>Bern<br>30055<br>Switzerland`
 
     expect(html).toContain(CONSIGNOR_ERROR)
     expect(html).toContain(readBack)
@@ -2488,17 +2454,17 @@ describe(`${SUITE} — the unfinished notification`, () => {
     expect(commodityCards.map((card) => card.error)).toEqual([undefined])
   })
 
-  it('Should build a card for every REVIEW_CARDS entry that carries a card id', async () => {
+  it('Should build a card for every review entry that names an anchor of its own card', async () => {
     const sections = await sectionsFor(fullSeed)
     const builtIds = cardsOf(sections).map((card) => card.id)
-    const cardIds = REVIEW_CARDS.filter(
-      (card) => card.id !== 'commodityDetails'
-    ).map((card) => card.id)
+    const cardIds = REVIEW_ENTRIES.filter((entry) => entry.anchor)
+      .filter((entry) => entry.id !== 'commodityDetails')
+      .map((entry) => entry.id)
 
     expect(builtIds).toEqual(expect.arrayContaining(cardIds))
   })
 
-  it('Should anchor every summary entry to an id the page carries', async () => {
+  it('Should anchor every summary entry to an id the page carries, except identification details, which links to its page', async () => {
     const seed = {
       commodityLines: [
         { ...BOS_TAURUS_ROW, numberOfAnimalsQuantity: '1' },
@@ -2516,15 +2482,23 @@ describe(`${SUITE} — the unfinished notification`, () => {
         (card.speciesBlocks ?? []).map((block) => block.anchor)
       )
     ]
+    const inPageEntries = summary.errorList.filter(
+      (entry) => entry.text !== IDENTIFICATION_INCOMPLETE
+    )
 
-    expect(summary.errorList.length).toBeGreaterThan(1)
-    for (const entry of summary.errorList) {
+    expect(inPageEntries.length).toBeGreaterThan(1)
+    for (const entry of inPageEntries) {
       expect(ids, entry.text).toContain(entry.href.slice(1))
     }
+    expect(
+      summary.errorList.find(
+        (entry) => entry.text === IDENTIFICATION_INCOMPLETE
+      ).href
+    ).toMatch(IDENTIFICATION_PAGE_HREF)
   })
 })
 
-describe(`${SUITE} — species still owing a count or an identifier`, () => {
+describe(`${SUITE} — identification details and species still owing a count`, () => {
   setupCheckAnswersEngine()
 
   const twoCattleSpecies = (bosTaurus, bisonBison) => ({
@@ -2537,6 +2511,11 @@ describe(`${SUITE} — species still owing a count or an identifier`, () => {
   const summaryLinks = async (seed) =>
     (await summaryFor(seed)).errorList.map(({ text, href }) => [text, href])
 
+  const identificationEntry = [
+    IDENTIFICATION_INCOMPLETE,
+    expect.stringMatching(IDENTIFICATION_PAGE_HREF)
+  ]
+
   it('Should name a species with no count and link it to its block, which carries that anchor and heading', async () => {
     const seed = twoCattleSpecies({ numberOfAnimalsQuantity: '1' }, {})
     const sections = await sectionsFor(seed)
@@ -2548,39 +2527,100 @@ describe(`${SUITE} — species still owing a count or an identifier`, () => {
     ])
   })
 
-  it('Should name a species with a count and no identifier and link it to its block', async () => {
-    const seed = twoCattleSpecies(
-      { numberOfAnimalsQuantity: '1' },
-      { numberOfAnimalsQuantity: '1' }
-    )
+  it('Should name commodity details, identification details and the species count, linking the count to its block, for a single species with no count', async () => {
+    const seed = completeDraftWithLines(BOS_TAURUS_ROW)
     const sections = await sectionsFor(seed)
-    const bosTaurus = speciesBlockOf(sections, CATTLE_CODE, BOS_TAURUS_HEADING)
-    const bisonBison = speciesBlockOf(
-      sections,
-      CATTLE_CODE,
-      BISON_BISON_HEADING
+    const commodityCard = cardsOf(sections).find((card) => card.speciesBlocks)
+    const block = speciesBlockOf(sections, CATTLE_CODE, BOS_TAURUS_HEADING)
+
+    expect(await summaryLinks(seed)).toEqual([
+      [COMMODITY_DETAILS_INCOMPLETE, `#${commodityCard.anchor}`],
+      identificationEntry,
+      [BOS_TAURUS_COUNT_MISSING, `#${block.anchor}`]
+    ])
+  })
+
+  it('Should name identification details once, linking to the identification page with the review trail, when two species have a count and no identifier', async () => {
+    const summary = await summaryFor(
+      completeDraftWithLines(
+        cattleLine({ animals: 1, earTags: 0 }),
+        lineWithRecords(BISON_BISON_ROW, { animals: 1, records: [] })
+      )
     )
 
-    expect(await summaryLinks(seed)).toEqual(
-      expect.arrayContaining([
-        [
-          'Enter at least 1 animal identifier for bos taurus',
-          `#${bosTaurus.anchor}`
-        ],
-        [
-          'Enter at least 1 animal identifier for bison bison',
-          `#${bisonBison.anchor}`
-        ]
-      ])
+    expect(summary.errorList.map(({ text, href }) => [text, href])).toEqual([
+      identificationEntry
+    ])
+  })
+
+  it('Should name identification details alone when a line declares 3 animals and holds 1 identified record', async () => {
+    expect(
+      await summaryLinks(
+        completeDraftWithLines(cattleLine({ animals: 3, earTags: 1 }))
+      )
+    ).toEqual([identificationEntry])
+  })
+
+  it.each([
+    ['every animal on a line has an identifier', 3, 3],
+    ['a line holds more identified records than the animals it declares', 2, 3]
+  ])('Should name nothing when %s', async (_case, animals, earTags) => {
+    expect(
+      await summaryFor(completeDraftWithLines(cattleLine({ animals, earTags })))
+    ).toBeNull()
+  })
+
+  it('Should keep the user on the review naming identification details, with focus on the summary, when an animal has no identifier', async () => {
+    const view = await reviewAfterRefusal(
+      completeDraftWithLines(cattleLine({ animals: 3, earTags: 1 }))
     )
+
+    expect(view.context.errorSummary.titleText).toBe('There is a problem')
+    expect(view.context.errorSummary.disableAutoFocus).toBe(false)
+    expect(
+      view.context.errorSummary.errorList.map(({ text, href }) => [text, href])
+    ).toEqual([identificationEntry])
+  })
+
+  it('Should show the declaration on Continue once every animal has an identifier', async () => {
+    const { view } = await continueFromReview(
+      completeDraftWithLines(cattleLine({ animals: 3, earTags: 3 }))
+    )
+
+    expect(view.view).toMatch(/\/declaration\/template$/)
+  })
+
+  it('Should show the declaration on Continue for a chicken line of 500 holding one flock record', async () => {
+    const { view } = await continueFromReview(
+      completeDraftWithLines(
+        cattleLine({ animals: 1, earTags: 1 }),
+        chickenFlockLine({ animals: 500, flockIds: 1 })
+      )
+    )
+
+    expect(view.view).toMatch(/\/declaration\/template$/)
+  })
+
+  it('Should keep the user on the review naming identification details when one game-bird species of two holds no record', async () => {
+    const view = await reviewAfterRefusal(
+      completeDraftWithLines(
+        cattleLine({ animals: 1, earTags: 1 }),
+        lineWithRecords(PHASIANUS_ROW, {
+          animals: 20,
+          records: [{ animalIdentifierFlockId: 'FLOCK1' }]
+        }),
+        lineWithRecords(ALECTORIS_ROW, { animals: 30, records: [] })
+      )
+    )
+
+    expect(
+      view.context.errorSummary.errorList.map(({ text, href }) => [text, href])
+    ).toEqual([identificationEntry])
   })
 
   it('Should show no message inside a named species block', async () => {
     const { view } = await driveHandler(getHandler, {
-      seed: twoCattleSpecies(
-        { numberOfAnimalsQuantity: '1' },
-        { numberOfAnimalsQuantity: '1' }
-      )
+      seed: twoCattleSpecies({}, { numberOfAnimalsQuantity: '1' })
     })
     const document = renderedReviewOf(view)
     const block = document.getElementById(
@@ -2588,24 +2628,12 @@ describe(`${SUITE} — species still owing a count or an identifier`, () => {
         .anchor
     )
 
+    expect(
+      view.context.errorSummary.errorList.map(({ text }) => text)
+    ).toContain(BOS_TAURUS_COUNT_MISSING)
     expect(block.textContent).toContain(BOS_TAURUS_HEADING)
     expect(block.querySelectorAll('.govuk-error-message')).toHaveLength(0)
-    expect(block.textContent).not.toContain(
-      copyEn.errors.species.noIdentifier('bos taurus')
-    )
-    expect(block.textContent).not.toContain(
-      copyEn.errors.species.noCount('bos taurus')
-    )
-  })
-
-  it('Should name no species when a single identified species has a count and no identifier', async () => {
-    const texts = (
-      await summaryLinks({
-        commodityLines: [{ ...BOS_TAURUS_ROW, numberOfAnimalsQuantity: '1' }]
-      })
-    ).map(([text]) => text)
-
-    expect(texts.filter((text) => text.startsWith('Enter '))).toEqual([])
+    expect(block.textContent).not.toContain(BOS_TAURUS_COUNT_MISSING)
   })
 })
 
@@ -2757,16 +2785,16 @@ describe(`${SUITE} — document scan card errors`, () => {
   })
 })
 
-describe('#REVIEW_CARDS — the cards cover the task rows exactly', () => {
-  it('Should map every task row to exactly one card', () => {
-    const covered = REVIEW_CARDS.flatMap((card) => card.rows)
+describe('#REVIEW_ENTRIES — the entries cover the task rows exactly', () => {
+  it('Should map every task row to exactly one review entry', () => {
+    const covered = REVIEW_ENTRIES.flatMap((entry) => entry.rows)
 
     expect([...covered].sort()).toEqual(taskRows.map((row) => row.id).sort())
   })
 
-  it('Should carry a message for every card', () => {
-    for (const card of REVIEW_CARDS) {
-      expect(typeof copyEn.errors.cards[card.id]).toBe('string')
+  it('Should carry a message for every review entry', () => {
+    for (const entry of REVIEW_ENTRIES) {
+      expect(typeof copyEn.errors.entries[entry.id]).toBe('string')
     }
   })
 })

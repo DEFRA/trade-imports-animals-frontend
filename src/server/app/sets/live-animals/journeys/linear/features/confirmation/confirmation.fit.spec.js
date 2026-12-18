@@ -4,9 +4,11 @@ import {
   expectNoSeriousOrCriticalViolations,
   journeyIdFromPage,
   journeyUrl,
+  listFollowing,
   signIn,
   startNotification,
   submitCompleteNotification,
+  paragraphFollowing,
   urlUnderBase,
   expectDraftReview
 } from '../../../../../../../../../fit/live-animals-journey.js'
@@ -27,14 +29,12 @@ const expectPanelBodyIsReferenceOnly = async (page, reference) => {
   )
 }
 
-const expectOutstandingCopy = async (page) => {
-  await expect(
-    page.getByRole('heading', { name: copy.outstanding.heading })
-  ).toBeVisible()
-  await expect(page.getByText(copy.outstanding.intro)).toBeVisible()
-  await expect(
-    page.getByText(copy.outstanding.documents, { exact: true })
-  ).toBeVisible()
+const expectOutstandingItems = async (page, items) => {
+  const heading = page.getByRole('heading', { name: copy.outstanding.heading })
+  const intro = paragraphFollowing(heading)
+  await expect(heading).toBeVisible()
+  await expect(intro).toHaveText(copy.outstanding.intro)
+  await expect(listFollowing(intro).getByRole('listitem')).toHaveText(items)
 }
 
 const expectTransportingCopy = async (page) => {
@@ -112,7 +112,7 @@ test.describe('confirmation feature after an ITAHC was uploaded', () => {
 
   test.describe.configure({ timeout: 90000 })
 
-  test('shows only the transporting, view or amend and help sections once an ITAHC is uploaded', async ({
+  test('lists only the identifier item as outstanding once an ITAHC is uploaded, ahead of the transporting, view or amend and help sections', async ({
     page
   }) => {
     await submitCompleteNotification(page, { withItahc: true })
@@ -123,10 +123,12 @@ test.describe('confirmation feature after an ITAHC was uploaded', () => {
     await expect(
       page.getByRole('main').getByRole('heading', { level: 2 })
     ).toHaveText([
+      copy.outstanding.heading,
       copy.transporting.heading,
       copy.viewOrAmend.heading,
       copy.help.heading
     ])
+    await expectOutstandingItems(page, [copy.outstanding.completeIdentifiers])
   })
 })
 
@@ -149,7 +151,10 @@ test.describe('submitted confirmation feature', () => {
   }) => {
     await expectPanelCopy(page)
     await expectPanelBodyIsReferenceOnly(page, journeyIdFromPage(page))
-    await expectOutstandingCopy(page)
+    await expectOutstandingItems(page, [
+      copy.outstanding.documents,
+      copy.outstanding.completeIdentifiers
+    ])
     await expectTransportingCopy(page)
     await expectViewOrAmendCopy(page)
     await expectHelpCopy(page)

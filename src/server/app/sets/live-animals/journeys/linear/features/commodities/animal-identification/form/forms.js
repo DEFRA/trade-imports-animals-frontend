@@ -8,7 +8,7 @@ import {
   identifierValuesFromPayload,
   scopedFields
 } from '../identifier/fields.js'
-import { holdsOneAnimal, identifierCapOf, isAtCap } from '../line-cap.js'
+import { acceptsOneRecord, identifierCapOf, isAtCap } from '../line-cap.js'
 
 const copy = copyFor({ en, cy }).identification
 
@@ -20,14 +20,14 @@ export const parseAddAction = (action) =>
 
 const isImplicitSubmitAction = (action) => action === 'implicit-submit'
 
-const lineHoldsOneAnimal = (answers, index) =>
-  holdsOneAnimal(identifierCapOf(answers, index))
+const lineAcceptsOneRecord = (answers, index) =>
+  acceptsOneRecord(identifierCapOf(answers, index))
 
 export const staysOnIdentification = (action, forms, answers) =>
   parseAddAction(action) !== null ||
   (isImplicitSubmitAction(action) &&
     [...forms].some(
-      ([index, form]) => form.holdsData && !lineHoldsOneAnimal(answers, index)
+      ([index, form]) => form.holdsData && !lineAcceptsOneRecord(answers, index)
     ))
 
 const buildLineForm = (payload, entry, index) => {
@@ -59,7 +59,7 @@ const capIfAtCap = (answers, { index, entry }) => {
 const linesToReadFormsFor = (action, answers, lines) =>
   isImplicitSubmitAction(action) || parseAddAction(action) !== null
     ? lines
-    : lines.filter(({ index }) => lineHoldsOneAnimal(answers, index))
+    : lines.filter(({ index }) => lineAcceptsOneRecord(answers, index))
 
 export const buildLineForms = (payload, answers, lines, action) => {
   const capByLineAtCap = new Map(

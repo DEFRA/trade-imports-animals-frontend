@@ -6,7 +6,7 @@ import { buildDispatch } from '../../../../../flow/dispatch.js'
 import { copy as transportCopy } from '../features/transport/copy/copy.en.js'
 import { taskRowById } from './task-rows.js'
 import {
-  cardStoredErrors,
+  entryStoredErrors,
   invalidRowIds,
   rowStoredErrors
 } from './stored-answers.js'
@@ -59,24 +59,21 @@ describe('#invalidRowIds', () => {
   })
 })
 
-describe('#cardStoredErrors', () => {
-  // A card-shaped list, not REVIEW_CARDS itself: `cardStoredErrors` is generic
-  // over any list of `{ id, rows }`, and this exercises "first row to produce
-  // a message wins" without depending on which pages carry a validation today.
-  const twoRowCard = { id: 'test', rows: ['origin', 'arrivalDetails'] }
+describe('#entryStoredErrors', () => {
+  const twoRowEntry = { id: 'test', rows: ['origin', 'arrivalDetails'] }
 
-  it('Should take the first message a card rows produced', async () => {
-    const errors = await cardStoredErrors(
-      [twoRowCard],
+  it("Should take the first message an entry's rows produced", async () => {
+    const errors = await entryStoredErrors(
+      [twoRowEntry],
       { portOfEntry: STALE_PORT },
       {}
     )
     expect(errors).toEqual({ test: portMessage })
   })
 
-  it('Should carry no entry for a card whose rows all pass', async () => {
-    const errors = await cardStoredErrors(
-      [twoRowCard],
+  it('Should carry nothing for an entry whose rows all pass', async () => {
+    const errors = await entryStoredErrors(
+      [twoRowEntry],
       { portOfEntry: KNOWN_PORT },
       {}
     )

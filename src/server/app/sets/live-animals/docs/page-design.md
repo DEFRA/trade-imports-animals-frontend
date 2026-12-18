@@ -133,11 +133,15 @@ code comments. Commodity rules are in [Set-owned services](services.md).
   every blank cell, required or not, has no visible text and no flag, and
   "Missing" is announced only to a screen reader. The card's red left border
   and "Complete ..." line are the only visible marking.
-- Every task row belongs to exactly one card, so "no unfinished card" and
-  `readyForCheckYourAnswers` give the same verdict.
+- Every task row belongs to exactly one review entry, so "no unfinished entry"
+  and `readyForCheckYourAnswers` give the same verdict.
 - Commodity cards carry no card id, so the error summary names commodity details
-  without marking a card, and names each short species and links to its own
-  block, which shows no message.
+  without marking a card, and names each species with no number of animals and
+  links to its own block, which shows no message.
+- Unfinished identification is one error summary entry, "Complete
+  identification details", however many lines owe a record. It has no card on
+  the review and links to the Identification details page, which returns to
+  the review.
 - The documents section always shows, because documents are part of the
   notification even when none are uploaded. Each uploaded document has its own
   card titled "Document n", with rows Document reference, Document type, Date
@@ -172,7 +176,7 @@ code comments. Commodity rules are in [Set-owned services](services.md).
 - The main-import-reason card carries the exit answers, and its one Change
   link reaches the page that collects them.
 - A summary entry for a card that is out of scope is absent, so every entry
-  links to an anchor the page carries.
+  links to an anchor the page carries or, for identification, to its page.
 - Each card's Change link ends, for screen readers, with the card's title in
   lower-case words.
 - The review's form ends with one button group, and no heading or sentence
@@ -189,9 +193,10 @@ code comments. Commodity rules are in [Set-owned services](services.md).
 - Documents are not required to submit. The page lists the ITAHC as still owed
   unless an ITAHC is among the journey's documents, whatever its scan state.
 - After the ITAHC item, the page lists "complete the animal identifier
-  information in the notification" when a line whose species asks for
-  identifiers holds fewer identified animals than it declares. One filled
-  identifier identifies an animal.
+  information in the notification" when any field asked of a saved
+  identification record is blank, on any commodity, classification and dates
+  included. A classification or a date still does not count as the record's
+  identifier.
 - The help links to HMRC open in a new tab. Their visible text is unchanged
   and a visually hidden "(opens in a new tab)" tells screen reader users.
 - The customs link goes to HMRC's customs, international trade and excise
@@ -311,6 +316,10 @@ code comments. Commodity rules are in [Set-owned services](services.md).
   validation in any card blocks the save and every typed value stays in its
   field. The pressed card must hold a value itself, whatever the other cards
   hold. A line of one animal has no in-card button.
+- A line whose commodity is identified once per species asks for one record,
+  whatever its number of animals. Its card shows no "Enter details for ...
+  n of m" heading and no in-card button, saves its record like a line of one
+  animal, and shows no over-count message however many records it holds.
 - "Save and continue" and "Save and return to overview"
   save only the forms of species with one animal. Values typed into the form
   of a species with more animals are neither validated nor saved by them.
