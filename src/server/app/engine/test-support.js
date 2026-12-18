@@ -16,17 +16,18 @@ import { records as recordsStub } from '../services/persistence/records/stub/ind
 import { session as sessionStub } from '../services/persistence/session/stub.js'
 import { BackendRequestError } from '../services/persistence/records/errors.js'
 import { markErrorLogged } from '../../common/helpers/logging/logged-error.js'
-import { journeyEventFields } from '../../common/helpers/logging/log-fields.js'
-import { messageNaming } from '../../common/helpers/logging/message-naming.js'
+import { namedValuesText } from '../../common/helpers/logging/named-values-text.js'
+import { JOURNEY_ACTION_REFUSED_MESSAGE } from './journey.js'
 import {
   ecsLine,
-  recordingLogger
+  cdpCheckedRecordingLogger
 } from '../../common/test-helpers/ecs-log-lines.js'
 import { BACKEND_DEPENDENCY } from '../../common/helpers/backend-client/backend-dependency.js'
 import {
   CYA_SLUG,
   REFUSAL_LOG_MESSAGE,
-  SAVE_FALLBACK_LOG_MESSAGE
+  SAVE_FALLBACK_LOG_MESSAGE,
+  UNOPENED_PAGE_LOG_MESSAGE
 } from '../shared/kit.js'
 import { purgeFulfilments, wipeSet } from '../bridge/purge.js'
 import { assembleFulfilments } from '../bridge/assemble-fulfilments.js'
@@ -39,10 +40,8 @@ import {
   knownJourneysCookie
 } from './persistence/session.js'
 import { configureReadyForCheckYourAnswers } from './read.js'
-import {
-  organisationIdOf,
-  withOrganisationId
-} from '../../common/helpers/organisation-id.js'
+import { organisationIdOf } from '../../common/helpers/organisation-id.js'
+import { withRequestIds } from '../../common/helpers/request-context.js'
 
 export const authenticatedCredentials = Object.freeze({
   contactId: 2100010101,
@@ -52,11 +51,11 @@ export const authenticatedCredentials = Object.freeze({
 })
 
 export const authenticatedActor = Object.freeze({
-  id: '2100010101',
+  id: String(authenticatedCredentials.contactId),
   source: 'dynamics-contact',
   userType: 'B2C',
-  displayName: 'Andrew Farmer',
-  organisationId: '5900001'
+  displayName: authenticatedCredentials.name,
+  organisationId: authenticatedCredentials.organisationId
 })
 
 const chainableResponse = (fields) => {
@@ -88,13 +87,15 @@ const stubView = (captured) => (view, context) => {
 }
 
 export const registerTestRequestLogger = (server) => {
-  server.decorate('request', 'logger', () => recordingLogger(), { apply: true })
+  server.decorate('request', 'logger', () => cdpCheckedRecordingLogger(), {
+    apply: true
+  })
 }
 
 /** Decorates every request with one shared recording logger and returns it, so
  * a test can read every line logged across several injects. */
 export const registerSharedTestRequestLogger = (server) => {
-  const logger = recordingLogger()
+  const logger = cdpCheckedRecordingLogger()
   server.decorate('request', 'logger', logger)
   return logger
 }
@@ -155,7 +156,7 @@ export const stubH = (request) => {
 }
 
 export const actWithSessionOrganisation = (request, fn) =>
-  withOrganisationId(organisationIdOf(request), fn)
+  withRequestIds({ organisationId: organisationIdOf(request) }, fn)
 
 export const journeyRequest = (
   journeyId,
@@ -166,7 +167,7 @@ export const journeyRequest = (
     payload: {},
     query: {},
     headers: {},
-    logger: recordingLogger(),
+    logger: cdpCheckedRecordingLogger(),
     auth: {
       isAuthenticated: true,
       credentials: authenticatedCredentials
@@ -479,34 +480,98 @@ export const entriesWithMessageStarting = (logger, text) =>
 export const expectNoRefusalLogged = (logger) =>
   expect(entriesWithMessageStarting(logger, REFUSAL_LOG_MESSAGE)).toEqual([])
 
+export const journeyLineLogged = ({
+  level,
+  message,
+  journeyId,
+  reason,
+  organisationId,
+  error,
+  statusCode,
+  ...values
+}) => {
+  const tenantMessage = namedValuesText(values)
+  const hasTenant = organisationId !== undefined || tenantMessage !== undefined
+  return {
+    level,
+    message,
+    fields: {
+      event: { reference: journeyId, reason },
+      ...(hasTenant
+        ? { tenant: { id: organisationId, message: tenantMessage } }
+        : {}),
+      error,
+      http:
+        statusCode === undefined
+          ? undefined
+          : { response: { status_code: statusCode } }
+    }
+  }
+}
+
+export const journeyActionRefusedLogged = (refusal) =>
+  journeyLineLogged({
+    level: 'info',
+    message: JOURNEY_ACTION_REFUSED_MESSAGE,
+    ...refusal
+  })
+
+export const expectOneJourneyActionRefusedLogged = (logger, refusal) =>
+  expectOneLogged(logger, journeyActionRefusedLogged(refusal))
+
 /** The refusal as logged: the journey id and reason as its event, at info unless
- * `level` says otherwise, with the other details and the error codes named in
- * its message. */
-export const refusalLogLine = ({
+ * `level` says otherwise, with the other details and the error codes in
+ * `tenant.message`. */
+export const refusalLogged = ({
   journeyId,
   reason,
   errorCodes = [],
   level = 'info',
   ...details
-}) => ({
-  level,
-  message: messageNaming(REFUSAL_LOG_MESSAGE, { ...details, errorCodes }),
-  fields: journeyEventFields({ journeyId, reason })
-})
+}) =>
+  journeyLineLogged({
+    level,
+    message: REFUSAL_LOG_MESSAGE,
+    journeyId,
+    reason,
+    ...details,
+    errorCodes
+  })
 
 export const expectOneRefusalLogged = (logger, refusal) =>
-  expectOneLogged(logger, refusalLogLine(refusal))
+  expectOneLogged(logger, refusalLogged(refusal))
 
-/** The save fallback as logged: the journey id as its event, at info, with the ids
- * the page passed named in its message and no error. */
-export const saveFallbackLogLine = ({ journeyId, ...ids }) => ({
-  level: 'info',
-  message: messageNaming(SAVE_FALLBACK_LOG_MESSAGE, ids),
-  fields: journeyEventFields({ journeyId })
-})
+/** The save fallback as logged: the journey id as its event, at info, with the
+ * error and status code it is given, and the ids the page passed in
+ * `tenant.message`. */
+export const saveFallbackLogged = ({ journeyId, ...ids }) =>
+  journeyLineLogged({
+    level: 'info',
+    message: SAVE_FALLBACK_LOG_MESSAGE,
+    journeyId,
+    ...ids
+  })
 
 export const expectOneSaveFallbackLogged = (logger, fallback) =>
-  expectOneLogged(logger, saveFallbackLogLine(fallback))
+  expectOneLogged(logger, saveFallbackLogged(fallback))
+
+/** Save and continue landing on a page that asks for a missing earlier answer,
+ * as logged: the journey id as its event, at info, with the saved page, the
+ * page landed on and the missing answers in `tenant.message`. */
+export const unopenedPageLogged = ({
+  journeyId,
+  savedPageId,
+  unopenedPageId,
+  missingAnswerIds
+}) =>
+  journeyLineLogged({
+    level: 'info',
+    message: UNOPENED_PAGE_LOG_MESSAGE,
+    journeyId,
+    savedPageId,
+    unopenedPageId,
+    missingAnswerIds
+  })
 
 /** Asserts a save fallback: the page re-rendered with its recoverable
  * banner at HTTP 500, having logged the fallback once, at info, with the ids

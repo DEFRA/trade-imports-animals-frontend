@@ -11,8 +11,7 @@ import { pageRouteOptions } from '../../../../../../../shared/kit.js'
 import { addressesPage } from '../page.js'
 import { isRecoverableBackendError } from '../../../../../../../services/persistence/records/errors.js'
 import { organisationIdOf } from '../../../../../../../../common/helpers/organisation-id.js'
-import { journeyEventFields } from '../../../../../../../../common/helpers/logging/log-fields.js'
-import { messageNaming } from '../../../../../../../../common/helpers/logging/message-naming.js'
+import { journeyLogArguments } from '../../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import { partyForFulfilmentId } from '../party-for-fulfilment-id.js'
 import {
   ADDRESS_LANDING,
@@ -44,16 +43,20 @@ const logAndRefuse = (
   message
 ) => {
   request.logger.warn(
-    journeyEventFields({ journeyId, reason }),
-    messageNaming('Address return refused', { fulfilmentId, landing, partyId })
+    ...journeyLogArguments(
+      { journeyId, reason, fulfilmentId, landing, partyId },
+      'Address return refused'
+    )
   )
   return Boom.badRequest(message)
 }
 
 const logLanding = (request, { journeyId, ...details }) => {
   request.logger.info(
-    journeyEventFields({ journeyId }),
-    messageNaming('Returned from the address book', details)
+    ...journeyLogArguments(
+      { journeyId, ...details },
+      'Returned from the address book'
+    )
   )
 }
 
@@ -87,10 +90,11 @@ const readReturnedAddress = async (
   request,
   { journeyId, party, addressId }
 ) => {
-  const namedIds = { partyId: party.id, addressId }
+  const organisationId = organisationIdOf(request)
+  const returnedAddressIds = { partyId: party.id, addressId }
   try {
     const chosen = await chosenPartyFor(
-      organisationIdOf(request),
+      organisationId,
       addressId,
       party.addressBookRole
     )
@@ -98,10 +102,14 @@ const readReturnedAddress = async (
       return { chosen }
     }
     request.logger.info(
-      journeyEventFields({ journeyId, reason: 'address-not-found' }),
-      messageNaming(
-        'Returned address not found, party page shown again',
-        namedIds
+      ...journeyLogArguments(
+        {
+          journeyId,
+          reason: 'address-not-found',
+          organisationId,
+          ...returnedAddressIds
+        },
+        'Returned address not found, party page shown again'
       )
     )
     return { handshakeError: 'not-found' }
@@ -110,10 +118,9 @@ const readReturnedAddress = async (
       throw error
     }
     request.logger.warn(
-      { err: error, ...journeyEventFields({ journeyId }) },
-      messageNaming(
-        'Returned address could not be read, party page shown again',
-        namedIds
+      ...journeyLogArguments(
+        { journeyId, err: error, organisationId, ...returnedAddressIds },
+        'Returned address could not be read, party page shown again'
       )
     )
     return { handshakeError: 'unavailable' }

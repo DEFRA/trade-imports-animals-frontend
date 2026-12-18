@@ -3,8 +3,10 @@ import { beforeEach, describe, expect, it } from 'vitest'
 
 import { addressHandshakeTokensCookie } from '../../../../../../../engine/persistence/session.js'
 import {
+  authenticatedCredentials,
   driveHandler,
   refusingSaves,
+  journeyLineLogged,
   expectOneLogged,
   expectOneSaveFallbackLogged,
   resetMocksAndConfigAfterTests,
@@ -62,11 +64,13 @@ const newAddressBody = () =>
     countryCode: 'GB'
   })
 
-const landedLog = (journeyId, message) => ({
-  level: 'info',
-  fields: { event: { reference: journeyId } },
-  message
-})
+const landedLog = (journeyId, values) =>
+  journeyLineLogged({
+    level: 'info',
+    message: 'Returned from the address book',
+    journeyId,
+    ...values
+  })
 
 const heldAnswers = { consignor: { name: 'Held Farm' } }
 
@@ -89,15 +93,20 @@ const refusalOf = async (query, state = handshakeState()) => {
 
 const expectRefused = (
   { error, logger, journeyId, answersAfter },
-  { message, reason }
+  { reason, ...values }
 ) => {
   expect(error.output.statusCode).toBe(400)
   expect(answersAfter).toEqual(heldAnswers)
-  expectOneLogged(logger, {
-    level: 'warn',
-    fields: { event: { reference: journeyId, reason } },
-    message
-  })
+  expectOneLogged(
+    logger,
+    journeyLineLogged({
+      level: 'warn',
+      message: 'Address return refused',
+      journeyId,
+      reason,
+      ...values
+    })
+  )
 }
 
 describe('GET /address-return', () => {
@@ -113,10 +122,7 @@ describe('GET /address-return', () => {
       expect(result.response.redirect).toBe(consignorPicker(result.journeyId))
       expectOneLogged(
         result.logger,
-        landedLog(
-          result.journeyId,
-          'Returned from the address book for partyId consignor, landing back'
-        )
+        landedLog(result.journeyId, { partyId: 'consignor', landing: 'back' })
       )
     })
   })
@@ -141,10 +147,11 @@ describe('GET /address-return', () => {
       expect(result.cookies).toEqual(addedAddressBannerState(storedName))
       expectOneLogged(
         result.logger,
-        landedLog(
-          result.journeyId,
-          'Returned from the address book for partyId consignor, landing select, addressId new-address-id'
-        )
+        landedLog(result.journeyId, {
+          partyId: 'consignor',
+          landing: 'select',
+          addressId: newAddressId
+        })
       )
     })
 
@@ -216,10 +223,11 @@ describe('GET /address-return', () => {
       expect(result.cookies).toEqual(addedAddressBannerState(storedName))
       expectOneLogged(
         result.logger,
-        landedLog(
-          result.journeyId,
-          'Returned from the address book for partyId consignor, landing return, addressId new-address-id'
-        )
+        landedLog(result.journeyId, {
+          partyId: 'consignor',
+          landing: 'return',
+          addressId: newAddressId
+        })
       )
     })
   })
@@ -236,10 +244,7 @@ describe('GET /address-return', () => {
       expect(result.cookies).toEqual({})
       expectOneLogged(
         result.logger,
-        landedLog(
-          result.journeyId,
-          'Returned from the address book for partyId consignor, landing cancel'
-        )
+        landedLog(result.journeyId, { partyId: 'consignor', landing: 'cancel' })
       )
     })
   })
@@ -283,20 +288,24 @@ function addressNotReadableTests() {
         )
         expect(result.after.consignor).toBeUndefined()
         expect(result.cookies).toEqual({})
-        expectOneLogged(result.logger, {
-          level: 'info',
-          fields: {
-            event: { reference: result.journeyId, reason: 'address-not-found' }
-          },
-          message:
-            'Returned address not found, party page shown again for partyId consignor, addressId missing-address'
-        })
+        expectOneLogged(
+          result.logger,
+          journeyLineLogged({
+            level: 'info',
+            message: 'Returned address not found, party page shown again',
+            journeyId: result.journeyId,
+            reason: 'address-not-found',
+            organisationId: authenticatedCredentials.organisationId,
+            partyId: 'consignor',
+            addressId: 'missing-address'
+          })
+        )
       })
 
       it('Should redirect to the party page when the address id belongs to another organisation', async () => {
         addressBookAnswering((request) =>
           request.url.includes(
-            '/organisation/5900001/addresses/other-org-address'
+            `/organisation/${authenticatedCredentials.organisationId}/addresses/other-org-address`
           )
             ? { status: 404 }
             : { status: 503, statusText: 'Service Unavailable' }
@@ -326,18 +335,24 @@ function addressNotReadableTests() {
         )
         expect(result.after.consignor).toBeUndefined()
         expect(result.cookies).toEqual({})
-        expectOneLogged(result.logger, {
-          level: 'warn',
-          fields: {
-            event: { reference: result.journeyId },
+        expectOneLogged(
+          result.logger,
+          journeyLineLogged({
+            level: 'warn',
+            message:
+              'Returned address could not be read, party page shown again',
+            journeyId: result.journeyId,
+            statusCode: 503,
+            organisationId: authenticatedCredentials.organisationId,
             error: {
               type: 'BackendRequestError',
               message: expect.stringMatching(/: 503 Service Unavailable$/),
               stack_trace: expect.stringMatching(/^BackendRequestError: /)
-            }
-          },
-          message: `Returned address could not be read, party page shown again for partyId consignor, addressId ${newAddressId}`
-        })
+            },
+            partyId: 'consignor',
+            addressId: newAddressId
+          })
+        )
       })
     }
   )
@@ -360,7 +375,9 @@ function refusalTests() {
       })
 
       expectRefused(refused, {
-        message: `Address return refused for fulfilmentId 9ad1e2f3-a4b5-4c60-8d1c-9e0f1a2b3c4d, landing ${landing}, partyId consignor`,
+        fulfilmentId: consignor.id,
+        landing,
+        partyId: 'consignor',
         reason: 'invalid-handshake'
       })
     })
@@ -372,7 +389,9 @@ function refusalTests() {
       })
 
       expectRefused(refused, {
-        message: `Address return refused for fulfilmentId 9ad1e2f3-a4b5-4c60-8d1c-9e0f1a2b3c4d, landing ${landing}, partyId consignor`,
+        fulfilmentId: consignor.id,
+        landing,
+        partyId: 'consignor',
         reason: 'invalid-handshake'
       })
     })
@@ -384,7 +403,8 @@ function refusalTests() {
       })
 
       expectRefused(refused, {
-        message: `Address return refused for fulfilmentId not-a-real-obligation, landing ${landing}`,
+        fulfilmentId: UNKNOWN_FULFILMENT_ID,
+        landing,
         reason: 'unknown-fulfilment'
       })
     })
@@ -402,8 +422,7 @@ function refusalTests() {
       )
 
       expectRefused(refused, {
-        message:
-          'Address return refused for fulfilmentId not-a-real-obligation',
+        fulfilmentId: UNKNOWN_FULFILMENT_ID,
         reason: 'unknown-fulfilment'
       })
     })
@@ -414,8 +433,9 @@ function refusalTests() {
       )
 
       expectRefused(refused, {
-        message:
-          'Address return refused for fulfilmentId 9ad1e2f3-a4b5-4c60-8d1c-9e0f1a2b3c4d, landing elsewhere, partyId consignor',
+        fulfilmentId: consignor.id,
+        landing: 'elsewhere',
+        partyId: 'consignor',
         reason: 'unknown-landing'
       })
     })
@@ -426,8 +446,9 @@ function refusalTests() {
       )
 
       expectRefused(refused, {
-        message:
-          'Address return refused for fulfilmentId 9ad1e2f3-a4b5-4c60-8d1c-9e0f1a2b3c4d, landing back, partyId consignor',
+        fulfilmentId: consignor.id,
+        landing: 'back',
+        partyId: 'consignor',
         reason: 'unknown-landing'
       })
       expect(refused.error.message).toBe('Unknown landing')
@@ -441,7 +462,9 @@ function refusalTests() {
         )
 
         expectRefused(refused, {
-          message: `Address return refused for fulfilmentId 9ad1e2f3-a4b5-4c60-8d1c-9e0f1a2b3c4d, landing ${landing}, partyId consignor`,
+          fulfilmentId: consignor.id,
+          landing,
+          partyId: 'consignor',
           reason: 'address-missing'
         })
       }

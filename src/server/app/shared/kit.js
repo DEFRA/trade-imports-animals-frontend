@@ -151,7 +151,7 @@ export const SAVE_FALLBACK_LOG_MESSAGE =
  *
  * @param {object} request - the request being answered.
  * @param {object} [options] - other keys (ids, the values decided about) are
- * named in the message.
+ * named in `tenant.message`, except an `organisationId`, written as `tenant.id`.
  * @param {string} [options.reason] - the named reason, logged as `event.reason`.
  * @param {'info'|'warn'} [options.level='info'] - the pino level to log at.
  * @param {object} [options.fieldErrors] - map of field key to the message the
@@ -355,7 +355,8 @@ export const setlessBase = (title) => ({
  * @param {() => Promise<*>} saveThunk - makes the save.
  * @param {(error: Error) => *} onRecoverableFailure - builds the response for a
  * recoverable backend failure, from the failure itself.
- * @param {object} [ids] - ids named in the message.
+ * @param {object} [ids] - ids named in `tenant.message`, except an
+ * `organisationId`, written as `tenant.id`.
  * @returns {Promise<{value: *}|{failure: *}>} the save's value, or the
  * fallback's response as `failure`.
  */

@@ -27,6 +27,7 @@ import { store } from '../../../../../../engine/store.js'
 import {
   actWithSessionOrganisation,
   expectOneLogged,
+  journeyLineLogged,
   journeyRequest,
   stubH
 } from '../../../../../../engine/test-support.js'
@@ -148,16 +149,16 @@ describe('cancel amendment routes', () => {
 
     await get(request, stubH())
 
-    expectOneLogged(request.logger, {
-      level: 'info',
-      fields: {
-        event: {
-          reference: submitted.journeyId,
-          reason: CANCEL_AMEND_REFUSAL.notInAmend
-        }
-      },
-      message: `Cancel amend refused for status ${SUBMITTED}`
-    })
+    expectOneLogged(
+      request.logger,
+      journeyLineLogged({
+        level: 'info',
+        message: 'Cancel amend refused',
+        journeyId: submitted.journeyId,
+        reason: CANCEL_AMEND_REFUSAL.notInAmend,
+        status: SUBMITTED
+      })
+    )
   })
 
   it('Should reject an unknown journey at the known-journey gate', async () => {

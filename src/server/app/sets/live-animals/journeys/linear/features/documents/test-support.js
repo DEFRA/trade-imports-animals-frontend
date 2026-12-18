@@ -1,10 +1,14 @@
-import { ecsLine } from '../../../../../../../common/test-helpers/ecs-log-lines.js'
+import {
+  ecsError,
+  ecsLine
+} from '../../../../../../../common/test-helpers/ecs-log-lines.js'
 import { randomUUID } from 'node:crypto'
 import { expect } from 'vitest'
 
 import { store } from '../../../../../../engine/store.js'
 import {
   driveHandler,
+  journeyLineLogged,
   getHandlerEndingWith
 } from '../../../../../../engine/test-support.js'
 import { documentUploadSessions } from '../../../../../../services/cdp-uploader/index.js'
@@ -14,12 +18,7 @@ import * as documents from './controller.js'
 import { RETURNED_HANDLE_QUERY } from './contracts/upload-session.js'
 import { documentsPage as page } from './page.js'
 import { ALLOWED_MIME_TYPES, MAX_FILE_SIZE_BYTES } from './upload-config.js'
-import {
-  journeyEventFields,
-  responseStatusFields,
-  uploadFields
-} from '../../../../../../../common/helpers/logging/log-fields.js'
-import { messageNaming } from '../../../../../../../common/helpers/logging/message-naming.js'
+import { namedValuesText } from '../../../../../../../common/helpers/logging/named-values-text.js'
 
 export const documentsPageHandler = getHandlerEndingWith(documents, page.slug)
 
@@ -69,30 +68,36 @@ export const driveReturnFromUpload = async ({
   return { ...result, uploadId }
 }
 
-export const loggedErrorOf = (err) => ({
-  type: err.name,
-  message: err.message,
-  stack_trace: expect.any(String),
-  ...(err.code === undefined ? {} : { code: err.code })
-})
-
 const escapeRegExp = (text) =>
   text.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)
 
-export const ANY_CORRELATION_ID = Symbol('any correlation id')
+export const ANY_VALUE = Symbol('any value')
 
-export const messageForAnyCorrelationId = (message, details = {}) => {
-  const named = escapeRegExp(
-    messageNaming(message, { correlationId: ANY_CORRELATION_ID, ...details })
-  )
-  const anyId = named.replace(
-    escapeRegExp(String(ANY_CORRELATION_ID)),
-    String.raw`\S+`
-  )
-  return expect.stringMatching(new RegExp(`^${anyId}$`))
+const isAsymmetricMatcher = (value) =>
+  typeof value?.asymmetricMatch === 'function'
+
+const refuseAsymmetricMatchers = (values) => {
+  for (const [name, value] of Object.entries(values)) {
+    if (isAsymmetricMatcher(value)) {
+      throw new TypeError(
+        `${name} is an asymmetric matcher: pass ANY_VALUE to match any value`
+      )
+    }
+  }
 }
 
-export const documentsLineFields = ({
+const tenantMessageMatching = (values) => {
+  refuseAsymmetricMatchers(values)
+  const text = namedValuesText(values)
+  if (!text?.includes(String(ANY_VALUE))) {
+    return text
+  }
+  const anyValue = escapeRegExp(String(ANY_VALUE))
+  const pattern = escapeRegExp(text).replaceAll(anyValue, String.raw`\S+`)
+  return expect.stringMatching(new RegExp(`^${pattern}$`))
+}
+
+export const documentsLogged = ({
   level,
   message,
   journeyId,
@@ -103,18 +108,27 @@ export const documentsLineFields = ({
   status,
   correlationId,
   ...details
-}) => ({
-  level,
-  message:
-    correlationId === ANY_CORRELATION_ID
-      ? messageForAnyCorrelationId(message, details)
-      : messageNaming(message, { correlationId, ...details }),
-  fields: {
-    ...(err === undefined ? {} : { error: loggedErrorOf(err) }),
-    ...responseStatusFields(status),
-    ...journeyEventFields({ journeyId, reason }),
-    ...uploadFields({ uploadId, uploadStatus })
-  }
-})
+}) => {
+  const tenantMessage = tenantMessageMatching({
+    uploadId,
+    uploadStatus,
+    correlationId,
+    ...details
+  })
+  const line = journeyLineLogged({
+    level,
+    message,
+    journeyId,
+    reason,
+    statusCode: status,
+    error: err === undefined ? undefined : ecsError(err)
+  })
+  return tenantMessage === undefined
+    ? line
+    : {
+        ...line,
+        fields: { ...line.fields, tenant: { message: tenantMessage } }
+      }
+}
 
-export const documentsLine = (upload) => ecsLine(documentsLineFields(upload))
+export const documentsLine = (upload) => ecsLine(documentsLogged(upload))

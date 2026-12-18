@@ -1,6 +1,5 @@
 import { SET_ID } from '../../../../set.js'
-import { recordingLogger } from '../../../../../../../common/test-helpers/ecs-log-lines.js'
-import { messageNaming } from '../../../../../../../common/helpers/logging/message-naming.js'
+import { cdpCheckedRecordingLogger } from '../../../../../../../common/test-helpers/ecs-log-lines.js'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import { pagePath } from '../../../../../../shared/paths.js'
@@ -10,6 +9,7 @@ import { records as recordsStub } from '../../../../../../services/persistence/r
 import { records as realRecords } from '../../../../../../services/persistence/records/real/index.js'
 import { configureReadyForCheckYourAnswers } from '../../../../../../engine/read.js'
 import {
+  journeyLineLogged,
   expectOneLogged,
   expectNoRefusalLogged,
   fetchMock,
@@ -63,7 +63,7 @@ const drivePost = async ({
     await store.get(journeyId)
   await afterReview(journeyId)
   const h = stubH()
-  const logger = recordingLogger()
+  const logger = cdpCheckedRecordingLogger()
   const request = journeyRequest(journeyId, {
     logger,
     payload: {
@@ -91,19 +91,17 @@ const drivePost = async ({
   }
 }
 
-const expectRefusalLogged = async (result, expectedRefusal) => {
-  const { status, concurrencyToken } = await store.get(result.journeyId)
-  expectOneLogged(result.logger, {
-    level: 'info',
-    fields: {
-      event: { reference: result.journeyId, reason: expectedRefusal }
-    },
-    message: messageNaming('Declaration refused', {
-      status,
-      concurrencyToken,
-      postedConcurrencyToken: result.reviewedConcurrencyToken
+const expectRefusalLogged = (result, expectedRefusal, values) => {
+  expectOneLogged(
+    result.logger,
+    journeyLineLogged({
+      level: 'info',
+      message: 'Declaration refused',
+      journeyId: result.journeyId,
+      reason: expectedRefusal,
+      ...values
     })
-  })
+  )
 }
 
 const editElsewhere = (journeyId) =>
@@ -111,6 +109,18 @@ const editElsewhere = (journeyId) =>
 
 const CHANGED = '?staleAction=1'
 const REFUSED = '?refused=1'
+const UNCHANGED_DRAFT_VALUES = {
+  status: 'draft',
+  concurrencyToken: 1,
+  postedConcurrencyToken: 1
+}
+
+const expectReviewRedirectWithRefusalLogged = (result, expectedRefusal) => {
+  expect(result.response).toEqual({
+    redirect: reviewPath(result.journeyId, REFUSED)
+  })
+  expectRefusalLogged(result, expectedRefusal, UNCHANGED_DRAFT_VALUES)
+}
 
 const useReadyDeclarationJourney = () => {
   useStubbedJourney(SET_ID, dispatchPages)
@@ -129,9 +139,10 @@ describe('#declaration', () => {
       const response = await get(request, stubH())
 
       expect(response).toEqual({ redirect: reviewPath(journeyId) })
-      await expectRefusalLogged(
+      expectRefusalLogged(
         { journeyId, logger: request.logger },
-        declaration.DECLARATION_REFUSAL.openedBeforeReview
+        declaration.DECLARATION_REFUSAL.openedBeforeReview,
+        { status: 'draft', concurrencyToken: 0 }
       )
     })
 
@@ -145,9 +156,10 @@ describe('#declaration', () => {
       expect(response).toEqual({
         redirect: pagePath(journeyId, 'confirmation')
       })
-      await expectRefusalLogged(
+      expectRefusalLogged(
         { journeyId, logger: request.logger },
-        declaration.DECLARATION_REFUSAL.alreadySubmitted
+        declaration.DECLARATION_REFUSAL.alreadySubmitted,
+        { status: 'submitted', concurrencyToken: 1 }
       )
     })
   })
@@ -174,9 +186,10 @@ describe('#declaration', () => {
       expect(result.response).toEqual({
         redirect: reviewPath(result.journeyId, CHANGED)
       })
-      await expectRefusalLogged(
+      expectRefusalLogged(
         result,
-        declaration.DECLARATION_REFUSAL.changedSinceReview
+        declaration.DECLARATION_REFUSAL.changedSinceReview,
+        { status: 'draft', concurrencyToken: 2, postedConcurrencyToken: 1 }
       )
     })
 
@@ -185,10 +198,7 @@ describe('#declaration', () => {
 
       const result = await drivePost({ step: 'review' })
 
-      expect(result.response).toEqual({
-        redirect: reviewPath(result.journeyId, REFUSED)
-      })
-      await expectRefusalLogged(
+      expectReviewRedirectWithRefusalLogged(
         result,
         declaration.DECLARATION_REFUSAL.reviewRefused
       )
@@ -215,9 +225,10 @@ describe('#declaration', () => {
           redirect: reviewPath(result.journeyId)
         })
         expect((await store.get(result.journeyId)).status).toBe('draft')
-        await expectRefusalLogged(
+        expectRefusalLogged(
           result,
-          declaration.DECLARATION_REFUSAL.reviewNotRecorded
+          declaration.DECLARATION_REFUSAL.reviewNotRecorded,
+          UNCHANGED_DRAFT_VALUES
         )
       }
     )
@@ -245,9 +256,10 @@ describe('#declaration', () => {
         redirect: reviewPath(result.journeyId)
       })
       expect((await store.get(result.journeyId)).status).toBe('draft')
-      await expectRefusalLogged(
+      expectRefusalLogged(
         result,
-        declaration.DECLARATION_REFUSAL.unknownStep
+        declaration.DECLARATION_REFUSAL.unknownStep,
+        UNCHANGED_DRAFT_VALUES
       )
     })
   })
@@ -324,10 +336,7 @@ describe('#declaration submit', () => {
         seed: { consignor: { ...VALID_COPY, email: 'not-an-email' } }
       })
 
-      expect(result.response).toEqual({
-        redirect: reviewPath(result.journeyId, REFUSED)
-      })
-      await expectRefusalLogged(
+      expectReviewRedirectWithRefusalLogged(
         result,
         declaration.DECLARATION_REFUSAL.reviewRefused
       )
@@ -339,10 +348,7 @@ describe('#declaration submit', () => {
 
       const result = await drivePost({ payload: { declaration: 'confirmed' } })
 
-      expect(result.response).toEqual({
-        redirect: reviewPath(result.journeyId, REFUSED)
-      })
-      await expectRefusalLogged(
+      expectReviewRedirectWithRefusalLogged(
         result,
         declaration.DECLARATION_REFUSAL.reviewRefused
       )
@@ -357,10 +363,7 @@ describe('#declaration submit', () => {
 
       const result = await drivePost({ payload: { declaration: 'confirmed' } })
 
-      expect(result.response).toEqual({
-        redirect: reviewPath(result.journeyId, REFUSED)
-      })
-      await expectRefusalLogged(
+      expectReviewRedirectWithRefusalLogged(
         result,
         declaration.DECLARATION_REFUSAL.notReadyToSubmit
       )
@@ -372,10 +375,7 @@ describe('#declaration submit', () => {
         seed: { animalsCertifiedFor: 'not-a-purpose' }
       })
 
-      expect(result.response).toEqual({
-        redirect: reviewPath(result.journeyId, REFUSED)
-      })
-      await expectRefusalLogged(
+      expectReviewRedirectWithRefusalLogged(
         result,
         declaration.DECLARATION_REFUSAL.reviewRefused
       )
@@ -388,10 +388,7 @@ describe('#declaration submit', () => {
         seed: { portOfEntry: 'GB ZZZ' }
       })
 
-      expect(result.response).toEqual({
-        redirect: reviewPath(result.journeyId, REFUSED)
-      })
-      await expectRefusalLogged(
+      expectReviewRedirectWithRefusalLogged(
         result,
         declaration.DECLARATION_REFUSAL.reviewRefused
       )
@@ -411,9 +408,10 @@ describe('#declaration submit', () => {
       expect(response).toEqual({
         redirect: pagePath(journeyId, 'confirmation')
       })
-      await expectRefusalLogged(
+      expectRefusalLogged(
         { journeyId, logger: request.logger },
-        declaration.DECLARATION_REFUSAL.alreadySubmitted
+        declaration.DECLARATION_REFUSAL.alreadySubmitted,
+        { status: 'submitted', concurrencyToken: 1 }
       )
     })
   })
@@ -482,7 +480,7 @@ describe('#declaration submit against the real records adapter', () => {
       })
       expect(failed.response.statusCode).toBe(500)
       await editElsewhere(failed.journeyId)
-      const logger = recordingLogger()
+      const logger = cdpCheckedRecordingLogger()
 
       const response = await post(
         journeyRequest(failed.journeyId, {
@@ -503,13 +501,13 @@ describe('#declaration submit against the real records adapter', () => {
       expect(response).toEqual({
         redirect: reviewPath(failed.journeyId, CHANGED)
       })
-      await expectRefusalLogged(
+      expectRefusalLogged(
         {
           journeyId: failed.journeyId,
-          reviewedConcurrencyToken: failed.reviewedConcurrencyToken,
           logger
         },
-        declaration.DECLARATION_REFUSAL.changedSinceReview
+        declaration.DECLARATION_REFUSAL.changedSinceReview,
+        { status: 'draft', concurrencyToken: 2, postedConcurrencyToken: 1 }
       )
       expect((await store.get(failed.journeyId)).status).toBe('draft')
     })

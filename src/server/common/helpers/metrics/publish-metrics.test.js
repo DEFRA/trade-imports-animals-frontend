@@ -10,9 +10,9 @@ import {
   recordEmfDocuments
 } from '../../test-helpers/emf-documents.js'
 import {
-  ECS_PLATFORM_FIELDS,
   ecsError,
-  recordEcsLogLines
+  ecsLine,
+  recordCdpCheckedLines
 } from '../../test-helpers/ecs-log-lines.js'
 
 const FLUSH_FAILURE = 'agent unavailable'
@@ -30,7 +30,7 @@ const failEveryFlush = () => {
 }
 
 describe('publish metrics', () => {
-  const ecsLog = recordEcsLogLines()
+  const ecsLog = recordCdpCheckedLines()
   const emf = recordEmfDocuments()
 
   test('Should publish a count of 1 with exactly the dimensions given when counting an event', async () => {
@@ -64,7 +64,7 @@ describe('publish metrics', () => {
     expect(document['journey.started']).toBe(1)
   })
 
-  test('Should log a document that cannot be written at warn with the error, and its metric names and dimensions in the message', async () => {
+  test('Should log a document that cannot be written at warn with the error, and its metric names and dimensions in tenant.message', async () => {
     failEveryFlush()
 
     publishMetricsInBackground(
@@ -77,24 +77,28 @@ describe('publish metrics', () => {
 
     await vi.waitFor(() => expect(ecsLog.lines()).toHaveLength(1))
     expect(ecsLog.lines()).toEqual([
-      {
-        ...ECS_PLATFORM_FIELDS,
-        'log.level': 'warn',
-        message:
-          'Could not publish metrics external.call.duration, external.call.failure for dependency address-book, operation list-addresses',
-        error: ecsError(FLUSH_FAILURE)
-      }
+      ecsLine({
+        level: 'warn',
+        message: 'Could not publish metrics',
+        fields: {
+          tenant: {
+            message:
+              'metricNames external.call.duration,external.call.failure, dependency address-book, operation list-addresses'
+          },
+          error: ecsError(new Error(FLUSH_FAILURE))
+        }
+      })
     ])
   })
 
-  test('Should log a document with no dimensions that cannot be written without a dangling "for"', async () => {
+  test('Should log a document with no dimensions that cannot be written with only its metric names in tenant.message', async () => {
     failEveryFlush()
 
     countEventInBackground('journey.started')
 
     await vi.waitFor(() => expect(ecsLog.lines()).toHaveLength(1))
-    expect(ecsLog.lines()[0].message).toBe(
-      'Could not publish metrics journey.started'
-    )
+    expect(ecsLog.lines()[0].tenant).toEqual({
+      message: 'metricNames journey.started'
+    })
   })
 })

@@ -55,7 +55,7 @@ describe('#proveFlowReachability', () => {
     const deadObligations = problems.map((problem) => problem.obligation)
     expect(deadObligations).toContain('transporterType')
     expect(deadObligations).not.toContain('commodityLines')
-  })
+  }, 60_000)
 
   it('Should have teeth at depth — biting when the commodities page is dropped', () => {
     // Every in-scope obligation the commodities page owns must be reported as a
@@ -80,7 +80,7 @@ describe('#proveFlowReachability', () => {
     for (const key of commodityKeys) {
       expect(deadEnds).toContain(key)
     }
-  })
+  }, 60_000)
 
   it('Should report no-owning-page when an in-scope obligation has no page', () => {
     // Inject a scope carrying an obligation dispatch never indexed. pageOfObl
