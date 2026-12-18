@@ -42,12 +42,15 @@ export const ecsRequestFields = (method = 'GET') => ({
 })
 
 /** The ECS `error` that `err` is written as. */
-export const ecsError = (err) => ({
-  type: err.name,
-  message: err.message,
-  ...(hasLogValue(err.code) ? { code: String(err.code) } : {}),
-  stack_trace: expect.stringMatching(new RegExp(`^${err.name}: `))
-})
+export const ecsError = (err) => {
+  const code = err.code ?? err.cause?.code
+  return {
+    type: err.name,
+    message: err.message,
+    ...(hasLogValue(code) ? { code: String(code) } : {}),
+    stack_trace: expect.stringMatching(new RegExp(`^${err.name}: `))
+  }
+}
 
 const cdpLogPipeline = createPipeline({
   serviceName: config.get('serviceName'),
