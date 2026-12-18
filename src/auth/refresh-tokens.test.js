@@ -5,7 +5,11 @@ import {
   defraIdDiscoveryCall,
   useDefraIdNetwork
 } from '../server/common/test-helpers/defra-id-network.js'
-import { recordEcsLogLines } from '../server/common/test-helpers/ecs-log-lines.js'
+import {
+  ecsError,
+  expectedExternalCallLine,
+  recordCdpCheckedLines
+} from '../server/common/test-helpers/ecs-log-lines.js'
 import { recordEmfDocuments } from '../server/common/test-helpers/emf-documents.js'
 import { replyAfter } from '../server/common/test-helpers/reply-after.js'
 import { restoreConfigAfterEach } from '../server/common/test-helpers/restore-config-after-each.js'
@@ -42,7 +46,7 @@ describe('refreshTokens', () => {
   const { defraId, serveDiscovery } = useDefraIdNetwork()
   restoreConfigAfterEach(Object.keys(DEFRA_ID_CONFIG))
   const emf = recordEmfDocuments()
-  const ecsLog = recordEcsLogLines()
+  const ecsLog = recordCdpCheckedLines()
   let tracingHeader
 
   const interceptRefresh = () => defraId().post('/idp/token', refreshForm)
@@ -74,9 +78,13 @@ describe('refreshTokens', () => {
         { ...tokenRefresh, failure: 0 }
       ])
     )
-    expect(refreshLine()['log.level']).toBe('info')
-    expect(refreshLine().message).toMatch(
-      /^External call defra-id\/token-refresh \(SYN-13\) success in \d+ ms$/
+    expect(refreshLine()).toEqual(
+      expectedExternalCallLine({
+        level: 'info',
+        action: 'defra-id/token-refresh',
+        outcome: 'success',
+        interfaceId: 'SYN-13'
+      })
     )
   })
 
@@ -125,10 +133,17 @@ describe('refreshTokens', () => {
         { ...tokenRefresh, failure: 1 }
       ])
     )
-    expect(refreshLine()['log.level']).toBe('warn')
-    expect(refreshLine().http).toEqual({ response: { status_code: 503 } })
-    expect(refreshLine().message).toMatch(
-      /^External call defra-id\/token-refresh \(SYN-13\) failure in \d+ ms$/
+    expect(refreshLine()).toEqual(
+      expectedExternalCallLine({
+        level: 'warn',
+        action: 'defra-id/token-refresh',
+        outcome: 'failure',
+        statusCode: 503,
+        interfaceId: 'SYN-13',
+        fields: {
+          error: ecsError(new Error('Response Error: 503 Service Unavailable'))
+        }
+      })
     )
   })
 })

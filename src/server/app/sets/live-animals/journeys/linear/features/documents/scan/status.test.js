@@ -5,6 +5,7 @@ import { config } from '../../../../../../../../../config/config.js'
 import {
   actWithSessionOrganisation,
   expectOneLogged,
+  journeyLineLogged,
   journeyRequest
 } from '../../../../../../../engine/test-support.js'
 import { SCAN_STATUS } from '../scan-poll.js'
@@ -36,20 +37,22 @@ describe('scanStatusOf', () => {
     )
 
     expect(status).toEqual({ scanStatus: SCAN_STATUS.PENDING })
-    expectOneLogged(request.logger, {
-      level: 'warn',
-      fields: {
-        event: { reference: 'journey-1' },
-        'cdp-uploader': { uploadId: 'up-1' },
+    expectOneLogged(
+      request.logger,
+      journeyLineLogged({
+        level: 'warn',
+        message:
+          'Could not read the document scan status, treating it as pending',
+        journeyId: 'journey-1',
         error: {
           type: 'Error',
           message: 'upload service unavailable',
           stack_trace: expect.stringMatching(
             /^Error: upload service unavailable\n/
           )
-        }
-      },
-      message: 'Could not read the document scan status, treating it as pending'
-    })
+        },
+        uploadId: 'up-1'
+      })
+    )
   })
 })

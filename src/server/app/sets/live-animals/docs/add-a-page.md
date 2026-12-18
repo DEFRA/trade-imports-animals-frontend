@@ -390,13 +390,20 @@ set-up in the test file:
   - `expectOneSaveFallbackLogged` asserts it holds exactly one save fallback line
   - `expectRemovalRefusedLogged` asserts it holds exactly one refused removal line
   - the logging test helpers, each exported by the module named. The logger keeps
-    each line as the ECS JSON CDP receives, and fails the test on a field CDP's
-    logging schema drops. From `common/test-helpers/ecs-log-lines.js`:
-    `recordingLogger` builds the logger and `ecsLine` builds one expected line.
-    From `engine/test-support.js`: `expectOneLogged` asserts a whole line;
-    `refusalLogLine` and `saveFallbackLogLine` build the expected refusal and
-    save fallback lines, which `expectOneRefusalLogged` and
-    `expectOneSaveFallbackLogged` assert
+    each line as the ECS JSON CDP receives, and fails the test on a line CDP's
+    log pipeline would not keep whole. From `common/test-helpers/ecs-log-lines.js`:
+    `cdpCheckedRecordingLogger` builds the logger and `ecsLine` builds the
+    whole expected line from a `{ level, message, fields }` description. From
+    `engine/test-support.js`: `journeyLineLogged` builds the description of any
+    journey line from its level, message, journey id, reason, organisation id,
+    error and status code, with every other value named in `tenant.message`;
+    `expectOneLogged` asserts the logger holds exactly the line a description
+    gives; `refusalLogged`, `saveFallbackLogged` and `unopenedPageLogged` build
+    the refusal, save fallback and unopened-page descriptions, which
+    `expectOneRefusalLogged` and `expectOneSaveFallbackLogged` assert, and
+    `expectOneLogged` asserts the unopened-page one. A builder
+    ending `Logged` returns a description; one ending `Line` returns a whole
+    line
   - `loggedBackendRefusal(operation)` builds a 503 backend refusal the records
     adapter has already logged, the error a save failure is given
   - `useBackendRecords(setId)` registers the real records and the stub session

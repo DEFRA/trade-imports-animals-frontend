@@ -6,7 +6,11 @@ import {
   defraIdDiscoveryDocument,
   useDefraIdNetwork
 } from '../server/common/test-helpers/defra-id-network.js'
-import { recordEcsLogLines } from '../server/common/test-helpers/ecs-log-lines.js'
+import {
+  ecsError,
+  expectedExternalCallLine,
+  recordCdpCheckedLines
+} from '../server/common/test-helpers/ecs-log-lines.js'
 import { recordEmfDocuments } from '../server/common/test-helpers/emf-documents.js'
 import { replyAfter } from '../server/common/test-helpers/reply-after.js'
 import { restoreConfigAfterEach } from '../server/common/test-helpers/restore-config-after-each.js'
@@ -26,7 +30,7 @@ describe('getOidcConfig', () => {
   const { discoverAt, interceptDiscovery } = useDefraIdNetwork()
   restoreConfigAfterEach(STACK_DEFRA_ID_REWRITE_KEYS)
   const emf = recordEmfDocuments()
-  const ecsLog = recordEcsLogLines()
+  const ecsLog = recordCdpCheckedLines()
   let tracingHeader
 
   beforeEach(() => {
@@ -47,10 +51,12 @@ describe('getOidcConfig', () => {
       ...defraIdDiscoveryCall,
       failure: 0
     })
-    const line = ecsLog.onlyExternalCallLine()
-    expect(line['log.level']).toBe('info')
-    expect(line.message).toMatch(
-      /^External call defra-id\/openid-configuration success in \d+ ms$/
+    expect(ecsLog.onlyExternalCallLine()).toEqual(
+      expectedExternalCallLine({
+        level: 'info',
+        action: 'defra-id/openid-configuration',
+        outcome: 'success'
+      })
     )
   })
 
@@ -90,11 +96,16 @@ describe('getOidcConfig', () => {
       ...defraIdDiscoveryCall,
       failure: 1
     })
-    const line = ecsLog.onlyExternalCallLine()
-    expect(line['log.level']).toBe('warn')
-    expect(line.http).toEqual({ response: { status_code: 503 } })
-    expect(line.message).toMatch(
-      /^External call defra-id\/openid-configuration failure in \d+ ms$/
+    expect(ecsLog.onlyExternalCallLine()).toEqual(
+      expectedExternalCallLine({
+        level: 'warn',
+        action: 'defra-id/openid-configuration',
+        outcome: 'failure',
+        statusCode: 503,
+        fields: {
+          error: ecsError(new Error('Response Error: 503 Service Unavailable'))
+        }
+      })
     )
   })
 

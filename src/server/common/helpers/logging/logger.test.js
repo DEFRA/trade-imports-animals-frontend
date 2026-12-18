@@ -1,11 +1,11 @@
-import { createLogger, createLoggerWriting } from './logger.js'
+import { createLogger } from './logger.js'
 import {
-  ECS_PLATFORM_FIELDS,
-  recordEcsLogLines
+  ecsLine,
+  recordCdpCheckedLines
 } from '../../test-helpers/ecs-log-lines.js'
 
 describe('createLogger', () => {
-  const ecsLog = recordEcsLogLines()
+  const ecsLog = recordCdpCheckedLines()
 
   test('Should write a fatal line from a child logger in ECS, with the child bindings', () => {
     createLogger()
@@ -13,29 +13,19 @@ describe('createLogger', () => {
       .fatal('Redis unreachable')
 
     expect(ecsLog.lines()).toEqual([
-      {
-        ...ECS_PLATFORM_FIELDS,
-        'log.level': 'fatal',
+      ecsLine({
+        level: 'fatal',
         message: 'Redis unreachable',
-        server: { address: 'redis:6379' }
-      }
+        fields: { server: { address: 'redis:6379' } }
+      })
     ])
   })
 
-  test('Should write a line built by createLoggerWriting in the same ECS shape as the module logger', () => {
-    const written = []
-    createLoggerWriting((text) => written.push(JSON.parse(text)), {
-      enabled: true,
-      level: 'debug'
-    }).debug({ server: { address: 'cache:6380' } }, 'Cache up')
+  test('Should write a line logged with hapi tags without the tags field', () => {
+    createLogger().info({ tags: ['cache'] }, 'Cache up')
 
-    expect(written).toEqual([
-      {
-        ...ECS_PLATFORM_FIELDS,
-        'log.level': 'debug',
-        message: 'Cache up',
-        server: { address: 'cache:6380' }
-      }
+    expect(ecsLog.lines()).toEqual([
+      ecsLine({ level: 'info', message: 'Cache up' })
     ])
   })
 
@@ -46,13 +36,94 @@ describe('createLogger', () => {
 
     createLogger().warn({ err }, 'Save refused')
 
-    expect(ecsLog.lines()[0].error).toEqual({
-      type: 'Error',
-      message: 'token stale',
-      code: 'STALE_CONCURRENCY_TOKEN',
-      stack_trace: expect.stringMatching(/^Error: token stale\n/)
-    })
+    expect(ecsLog.lines()).toEqual([
+      ecsLine({
+        level: 'warn',
+        message: 'Save refused',
+        fields: {
+          error: {
+            type: 'Error',
+            message: 'token stale',
+            code: 'STALE_CONCURRENCY_TOKEN',
+            stack_trace: expect.stringMatching(/^Error: token stale\n/)
+          }
+        }
+      })
+    ])
   })
+
+  test('Should write a numeric err code as the ECS error code text', () => {
+    const err = Object.assign(new Error('The operation was aborted'), {
+      code: 23
+    })
+
+    createLogger().warn({ err }, 'Call timed out')
+
+    expect(ecsLog.lines()).toEqual([
+      ecsLine({
+        level: 'warn',
+        message: 'Call timed out',
+        fields: {
+          error: {
+            type: 'Error',
+            message: 'The operation was aborted',
+            code: '23',
+            stack_trace: expect.stringMatching(
+              /^Error: The operation was aborted\n/
+            )
+          }
+        }
+      })
+    ])
+  })
+
+  test("Should write an err with no code of its own as the ECS error with its cause's code", () => {
+    const err = new Error('fetch failed', {
+      cause: Object.assign(new Error('connect refused'), {
+        code: 'ECONNREFUSED'
+      })
+    })
+
+    createLogger().warn({ err }, 'Call failed')
+
+    expect(ecsLog.lines()).toEqual([
+      ecsLine({
+        level: 'warn',
+        message: 'Call failed',
+        fields: {
+          error: {
+            type: 'Error',
+            message: 'fetch failed',
+            code: 'ECONNREFUSED',
+            stack_trace: expect.stringMatching(/^Error: fetch failed\n/)
+          }
+        }
+      })
+    ])
+  })
+
+  test.each([[null], ['']])(
+    'Should write an err whose code is %o as the ECS error with no code',
+    (code) => {
+      const err = Object.assign(new Error('upstream refused'), { code })
+
+      createLogger().warn({ err }, 'Upstream refused the save')
+
+      expect(ecsLog.lines()).toEqual([
+        ecsLine({
+          level: 'warn',
+          message: 'Upstream refused the save',
+          fields: {
+            error: {
+              type: 'Error',
+              message: 'upstream refused',
+              stack_trace: expect.stringMatching(/^Error: upstream refused\n/)
+            }
+          }
+        })
+      ])
+    }
+  )
 
   test.each([
     ['text', 'access_denied', 'access_denied'],
@@ -63,12 +134,11 @@ describe('createLogger', () => {
       createLogger().error({ err }, 'Sign-in failed')
 
       expect(ecsLog.lines()).toEqual([
-        {
-          ...ECS_PLATFORM_FIELDS,
-          'log.level': 'error',
+        ecsLine({
+          level: 'error',
           message: 'Sign-in failed',
-          error: { message }
-        }
+          fields: { error: { message } }
+        })
       ])
     }
   )
@@ -76,6 +146,12 @@ describe('createLogger', () => {
   test('Should write a field named error that is not an err as it was given', () => {
     createLogger().warn({ error: { code: 'QUOTA' } }, 'Refused')
 
-    expect(ecsLog.lines()[0].error).toEqual({ code: 'QUOTA' })
+    expect(ecsLog.lines()).toEqual([
+      ecsLine({
+        level: 'warn',
+        message: 'Refused',
+        fields: { error: { code: 'QUOTA' } }
+      })
+    ])
   })
 })

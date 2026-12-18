@@ -5,8 +5,10 @@ import {
   expectBackLinkIsPath,
   expectNoRefusalLogged,
   expectOneLogged,
+  journeyLineLogged,
   postHandlerOf,
   trailQuery,
+  unopenedPageLogged,
   useStubbedJourney
 } from '../../../../../../engine/test-support.js'
 import { SET_ID } from '../../../../set.js'
@@ -255,11 +257,15 @@ describe('cph-number — Save and continue when the country of origin is still m
     expect(result.response).toEqual({
       redirect: pagePath(result.journeyId, originPage.slug)
     })
-    expectOneLogged(result.logger, {
-      level: 'info',
-      message: `Save and continue opened the page that asks for a missing earlier answer for savedPageId ${cphNumberPage.id}, unopenedPageId ${addressesPage.id}, missingAnswerIds countryOfOrigin`,
-      fields: { event: { reference: result.journeyId } }
-    })
+    expectOneLogged(
+      result.logger,
+      unopenedPageLogged({
+        journeyId: result.journeyId,
+        savedPageId: cphNumberPage.id,
+        unopenedPageId: addressesPage.id,
+        missingAnswerIds: ['countryOfOrigin']
+      })
+    )
   })
 })
 
@@ -277,17 +283,17 @@ describe('cph-number — a consignment whose commodities do not call for the num
     expect(result.response).toEqual({
       redirect: pagePath(result.journeyId, addressesPage.slug)
     })
-    expectOneLogged(result.logger, {
-      level: 'info',
-      message:
-        'County parish holding number skipped: no commodity on this consignment needs one for commodityCodes 0101',
-      fields: {
-        event: {
-          reference: result.journeyId,
-          reason: 'cph-number-not-in-scope'
-        }
-      }
-    })
+    expectOneLogged(
+      result.logger,
+      journeyLineLogged({
+        level: 'info',
+        message:
+          'County parish holding number skipped: no commodity on this consignment needs one',
+        journeyId: result.journeyId,
+        reason: 'cph-number-not-in-scope',
+        commodityCodes: ['0101']
+      })
+    )
   })
 
   it('Should save nothing and answer the consignment addresses page on a POST', async () => {

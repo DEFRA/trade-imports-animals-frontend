@@ -8,7 +8,7 @@ import {
   availabilityPublish,
   recordEmfDocuments
 } from '../test-helpers/emf-documents.js'
-import { recordEcsLogLines } from '../test-helpers/ecs-log-lines.js'
+import { recordCdpCheckedLines } from '../test-helpers/ecs-log-lines.js'
 
 const ONE_MINUTE_MS = 60_000
 const ERROR = 'external.dependency.error'
@@ -30,7 +30,7 @@ const clientEvent = (action) => ({
 })
 
 describe('reportRedisConnectionEvents', () => {
-  const ecsLog = recordEcsLogLines()
+  const ecsLog = recordCdpCheckedLines()
   const emf = recordEmfDocuments()
 
   const connectionErrorLines = () =>

@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { journeyEventFields } from '../../common/helpers/logging/log-fields.js'
-import { messageNaming } from '../../common/helpers/logging/message-naming.js'
-import { recordingLogger } from '../../common/test-helpers/ecs-log-lines.js'
+import {
+  ecsLine,
+  cdpCheckedRecordingLogger
+} from '../../common/test-helpers/ecs-log-lines.js'
+import { journeyLineLogged } from '../engine/test-support.js'
 
 import {
   itemsOnPage,
@@ -60,7 +62,7 @@ const loggingFor = (logger, message) => ({
 
 describe('#pageAskedForLoggingInvalid', () => {
   it('Should give the page asked for and log nothing when it is a page number', () => {
-    const logger = recordingLogger()
+    const logger = cdpCheckedRecordingLogger()
 
     const asked = pageAskedForLoggingInvalid(
       '2',
@@ -72,7 +74,7 @@ describe('#pageAskedForLoggingInvalid', () => {
   })
 
   it('Should give no page and log nothing when none was asked for', () => {
-    const logger = recordingLogger()
+    const logger = cdpCheckedRecordingLogger()
 
     const asked = pageAskedForLoggingInvalid(
       undefined,
@@ -84,7 +86,7 @@ describe('#pageAskedForLoggingInvalid', () => {
   })
 
   it('Should give the first page and log the value asked for, at info and once, when it is not a page number', () => {
-    const logger = recordingLogger()
+    const logger = cdpCheckedRecordingLogger()
 
     const asked = pageAskedForLoggingInvalid(
       '3abc',
@@ -93,22 +95,23 @@ describe('#pageAskedForLoggingInvalid', () => {
 
     expect(asked).toBe(1)
     expect(logger.entries).toEqual([
-      expect.objectContaining({
-        'log.level': 'info',
-        ...journeyEventFields({ journeyId: 'abc' }),
-        message: messageNaming(NOT_A_PAGE_MESSAGE, {
+      ecsLine(
+        journeyLineLogged({
+          level: 'info',
+          message: NOT_A_PAGE_MESSAGE,
+          journeyId: 'abc',
           partyId: 'consignor',
           requestedPage: '3abc',
           servedPage: 1
         })
-      })
+      )
     ])
   })
 })
 
 describe('#servedPageLoggingClamp', () => {
   it('Should serve the page asked for and log nothing while the list reaches it', () => {
-    const logger = recordingLogger()
+    const logger = cdpCheckedRecordingLogger()
 
     const served = servedPageLoggingClamp(
       2,
@@ -122,7 +125,7 @@ describe('#servedPageLoggingClamp', () => {
   })
 
   it('Should serve the last page and log the page asked for, at info and once, when the list stops short of it', () => {
-    const logger = recordingLogger()
+    const logger = cdpCheckedRecordingLogger()
 
     const served = servedPageLoggingClamp(
       9,
@@ -133,15 +136,16 @@ describe('#servedPageLoggingClamp', () => {
 
     expect(served).toBe(2)
     expect(logger.entries).toEqual([
-      expect.objectContaining({
-        'log.level': 'info',
-        ...journeyEventFields({ journeyId: 'abc' }),
-        message: messageNaming(PAST_THE_LAST_MESSAGE, {
+      ecsLine(
+        journeyLineLogged({
+          level: 'info',
+          message: PAST_THE_LAST_MESSAGE,
+          journeyId: 'abc',
           partyId: 'consignor',
           requestedPage: 9,
           servedPage: 2
         })
-      })
+      )
     ])
   })
 })

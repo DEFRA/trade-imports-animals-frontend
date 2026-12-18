@@ -14,6 +14,7 @@ import {
 import {
   actWithSessionOrganisation,
   authenticatedCredentials,
+  journeyLineLogged,
   expectOneLogged,
   journeyRequest,
   stubH,
@@ -79,11 +80,15 @@ describe('amend routes', () => {
 
     await post(request, stubH())
 
-    expectOneLogged(request.logger, {
-      level: 'info',
-      fields: { event: { reference: journeyId } },
-      message: `Amendment started for organisationId ${authenticatedCredentials.organisationId}`
-    })
+    expectOneLogged(
+      request.logger,
+      journeyLineLogged({
+        level: 'info',
+        message: 'Amendment started',
+        journeyId,
+        organisationId: authenticatedCredentials.organisationId
+      })
+    )
   })
 
   it('Should change nothing and open the notification list for a reference no record exists for', async () => {

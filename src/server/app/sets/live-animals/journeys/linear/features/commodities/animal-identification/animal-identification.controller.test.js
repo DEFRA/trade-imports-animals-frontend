@@ -15,10 +15,12 @@ import {
   expectNoRefusalLogged,
   expectOneRefusalLogged,
   expectRemovalRefusedLogged,
+  journeyLineLogged,
   journeyRequest,
   postHandlerOf,
   crumbProtectedServerMounting,
-  stubH
+  stubH,
+  unopenedPageLogged
 } from '../../../../../../../engine/test-support.js'
 import { HTTP_STATUS_BAD_REQUEST } from '../../../../../../../lib/http-status.js'
 import { dispatchPages } from '../../index.js'
@@ -1568,18 +1570,22 @@ describe(`${SUITE} — a notification that holds no commodity line`, () => {
     expect(result.view).toBeUndefined()
     expect(result.after).toEqual(untouchedEmptyAnswers)
     expect(result.logger.entries).toEqual([
-      ecsLine({
-        level: 'info',
-        fields: { event: { reference: result.journeyId } },
-        message:
-          'Animal identification skipped: the notification holds no commodity line to identify'
-      }),
-      ecsLine({
-        level: 'info',
-        fields: { event: { reference: result.journeyId } },
-        message:
-          'Save and continue opened the page that asks for a missing earlier answer for savedPageId animalIdentification, unopenedPageId additional-details, missingAnswerIds commodityCode'
-      })
+      ecsLine(
+        journeyLineLogged({
+          level: 'info',
+          message:
+            'Animal identification skipped: the notification holds no commodity line to identify',
+          journeyId: result.journeyId
+        })
+      ),
+      ecsLine(
+        unopenedPageLogged({
+          journeyId: result.journeyId,
+          savedPageId: 'animalIdentification',
+          unopenedPageId: 'additional-details',
+          missingAnswerIds: ['commodityCode']
+        })
+      )
     ])
   })
 
