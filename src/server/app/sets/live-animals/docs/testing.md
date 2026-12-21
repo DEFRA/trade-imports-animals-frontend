@@ -14,8 +14,9 @@ fixed arrival date passes only for a few months. A test that validates the
 arrival date in `completeDraft()` or `completeDraftWithLines()` calls
 `useFixtureToday()` from `journeys/linear/test-support.js`, which sets the
 clock to the day those answers are dated for. A test that needs another date
-computes it from the clock, as `arrivalWindow()` does. The browser tests run
-against the real clock, so they type an arrival date worked out from today
+computes it from the clock, as `arrivalWindow()` does. The browser tests and
+the Lighthouse seed (`scripts/lighthouse/seed-notification.js`) run against
+the real clock, so they send an arrival date a month from today
 (`ARRIVAL_DATE_IN_WINDOW` in `fit/live-animals-journey.js`).
 
 ## Feature browser tests
