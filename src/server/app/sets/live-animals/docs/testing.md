@@ -9,6 +9,16 @@ controllers, copy, bindings, flow policy and journey behaviour.
 It does not run L1 or L2 tests. Run `npm test` for route composition, dispatch,
 fulfilment-registry, copy-convention and controller contract checks.
 
+The arrival date at the port of entry must fall in a window around today, so a
+fixed arrival date passes only for a few months. A test that validates the
+arrival date in `completeDraft()` or `completeDraftWithLines()` calls
+`useFixtureToday()` from `journeys/linear/test-support.js`, which sets the
+clock to the day those answers are dated for. A test that needs another date
+computes it from the clock, as `arrivalWindow()` does. The browser tests and
+the Lighthouse seed (`scripts/lighthouse/seed-notification.js`) run against
+the real clock, so they send an arrival date a month from today
+(`ARRIVAL_DATE_IN_WINDOW` in `fit/live-animals-journey.js`).
+
 ## Feature browser tests
 
 `PORT=3050 npm run test:fit:features` builds the frontend and runs co-located

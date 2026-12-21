@@ -76,7 +76,8 @@ import {
   TRANSPORTER_ADDRESS_LINE_1,
   completeDraft,
   completeDraftWithLines,
-  petConsignmentSeed
+  petConsignmentSeed,
+  useFixtureToday
 } from '../../test-support.js'
 import {
   cattleLine,
@@ -357,6 +358,8 @@ const addressesCardForCats = async (units, options) => {
 const DOMESTIC_CAT_1_LABEL = 'Domestic Cat 1'
 const CAT_1_MICROCHIP = 'MICROCHIP-1'
 const CAT_2_MICROCHIP = 'MICROCHIP-2'
+
+useFixtureToday()
 
 const fullSeed = completeDraft()
 

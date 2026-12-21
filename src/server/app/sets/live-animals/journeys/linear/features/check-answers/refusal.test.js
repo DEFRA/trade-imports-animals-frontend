@@ -14,7 +14,7 @@ import {
   stubH
 } from '../../../../../../engine/test-support.js'
 import { dispatchPages } from '../index.js'
-import { completeDraftWithLines } from '../../test-support.js'
+import { completeDraftWithLines, useFixtureToday } from '../../test-support.js'
 import { readyForCheckYourAnswers } from '../../../../../../flow/section-status.js'
 import { cattleLine, chickenFlockLine } from '../../../../test-support.js'
 import { AMEND, DRAFT } from '../../../../../../engine/index.js'
@@ -25,6 +25,8 @@ import {
   isReviewRefused,
   unlistedSpeciesErrors
 } from './refusal.js'
+
+useFixtureToday()
 
 const LISTED_SPECIES_LINE = {
   commodityCode: '0102',

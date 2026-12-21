@@ -5,6 +5,10 @@ import {
   dashboardPath,
   pagePath
 } from '../../src/server/app/shared/paths.js'
+import {
+  addUtcMonths,
+  formatDateText
+} from '../../src/server/app/lib/validate/calendar.js'
 import { registerSetMount } from '../../src/server/app/shared/set-context.js'
 import { SET_BASE, SET_ID } from '../../src/server/app/sets/live-animals/set.js'
 import { lineKey } from '../../src/server/app/sets/live-animals/journeys/linear/features/commodities/search/selection/line-key.js'
@@ -31,7 +35,6 @@ export const { values } = JSON.parse(
 
 const [firstLine] = values.commodityLines
 const [firstUnit] = firstLine.animalIdentifiers
-const arrival = values.arrivalDateAtPort
 const { commercialTransporter, privateTransporter } = values
 
 const shippedTransporterIdFor = ({ name }) => {
@@ -41,8 +44,6 @@ const shippedTransporterIdFor = ({ name }) => {
   }
   return record.id
 }
-
-const ukDate = ({ day, month, year }) => `${day}/${month}/${year}`
 
 const REGION_CODE_SEPARATOR = '-'
 const regionCodeSuffix = values.regionOfOriginCode.slice(
@@ -145,7 +146,7 @@ const AFTER_REASON = [
   {
     slug: 'port-of-entry',
     fields: {
-      arrivalDateAtPort: ukDate(arrival),
+      arrivalDateAtPort: formatDateText(addUtcMonths(new Date(), 1)),
       portOfEntry: values.portOfEntry,
       meansOfTransport: values.meansOfTransport,
       transportIdentification: values.transportIdentification,
