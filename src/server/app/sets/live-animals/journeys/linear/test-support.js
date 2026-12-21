@@ -1,4 +1,4 @@
-import { describe, it } from 'vitest'
+import { afterAll, beforeAll, describe, it, vi } from 'vitest'
 import { hubPath, pagePath } from '../../../../shared/paths.js'
 import { CYA_SLUG, TRAIL_START, withTrail } from '../../../../shared/kit.js'
 import {
@@ -125,9 +125,24 @@ export const TRANSPORTER_ADDRESS_LINE_1 = '43 East Hague Extension'
 const addressBookCopyOf = (id) =>
   answerForInlineParty(STUB_BOOK.find((record) => record.id === id))
 
+/** The day the complete-draft answers are dated for: their arrival date is inside its arrival window. */
+export const FIXTURE_TODAY = new Date('2026-12-01T09:00:00Z')
+
+/**
+ * Sets the clock's date to `FIXTURE_TODAY` for every test in the calling
+ * scope, and puts the real clock back after them.
+ */
+export const useFixtureToday = () => {
+  beforeAll(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(FIXTURE_TODAY)
+  })
+  afterAll(() => vi.useRealTimers())
+}
+
 /**
  * A draft whose every task row is complete and whose every stored answer
- * passes its own rules, ready to continue from the review.
+ * passes its own rules on `FIXTURE_TODAY`, ready to continue from the review.
  *
  * @returns {object} a fresh copy of the answers.
  */
