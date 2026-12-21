@@ -142,13 +142,9 @@
     "blankie": {
       "@hapi/joi": "npm:joi@17.13.9"
     },
-    "get-uri": {
-      "basic-ftp": "6.2.3"
-    },
     "hapi-pulse": {
-      "joi": "18.3.1"
-    },
-    "tmp": "0.2.7"
+      "joi": "$joi"
+    }
   },
   "lint-staged": {
     "*.{js,cjs,md,json}": [
