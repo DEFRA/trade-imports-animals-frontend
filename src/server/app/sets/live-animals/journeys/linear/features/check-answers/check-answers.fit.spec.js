@@ -1648,9 +1648,9 @@ test.describe('check-answers feature — Copy as new from the review page', () =
 
     await openReviewFromHub(page)
 
-    await expect(
-      reviewCardFor(page, copy.cards.arrivalDetails).getByRole('term')
-    ).toContainText([copy.rows.meansOfTransport])
+    await expect(rowKeysOf(page, copy.cards.arrivalDetails)).toContainText([
+      copy.rows.meansOfTransport
+    ])
     await expect(answerCellFor(page, copy.rows.meansOfTransport)).toHaveText(
       transportCopy.portOfEntry.means.options[values.meansOfTransport]
     )

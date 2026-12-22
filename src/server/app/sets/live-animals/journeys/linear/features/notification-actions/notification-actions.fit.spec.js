@@ -19,6 +19,8 @@ import {
   values
 } from '../../../../../../../../../fit/live-animals-journey.js'
 import { copy as sharedCopy } from '../../../../../../shared/copy.en.js'
+import { copy as additionalDetailsCopy } from '../additional-details/copy/copy.en.js'
+import { copy as addressesCopy } from '../addresses/copy/copy.en.js'
 import { copy as commoditiesCopy } from '../commodities/copy/copy.en.js'
 import { copy as hubCopy } from '../hub/copy/copy.en.js'
 import { copy as originCopy } from '../origin/copy/copy.en.js'
@@ -27,48 +29,16 @@ import { copy as transportCopy } from '../transport/copy/copy.en.js'
 const expectRowStatus = (page, title, status) =>
   expect(taskRow(page, title)).toContainText(status)
 
+const signInAndCopyAnAnsweredNotification = async (page) => {
+  await signIn(page)
+  const sourceReference = await createAnsweredNotification(page)
+  await copyNotification(page, sourceReference)
+  return sourceReference
+}
+
 test.describe('notification-actions feature', () => {
   test.beforeEach(async ({ page }) => {
     await signIn(page)
-  })
-
-  test('copy creates a separate draft notification', async ({ page }) => {
-    const sourceReference = await createAnsweredNotification(page)
-
-    await copyNotification(page, sourceReference)
-
-    await expect(
-      page.getByRole('heading', { name: hubCopy.title })
-    ).toBeVisible()
-    const copiedReference = journeyIdFromPage(page)
-    expect(copiedReference).not.toBe(sourceReference)
-    await expect(page.getByText('Draft', { exact: true })).toBeVisible()
-  })
-
-  test('copy leaves both source and copied notifications on the dashboard', async ({
-    page
-  }) => {
-    const sourceReference = await createAnsweredNotification(page)
-    await copyNotification(page, sourceReference)
-    const copiedReference = journeyIdFromPage(page)
-
-    await page.goto(BASE)
-
-    await expect(
-      page.getByRole('heading', { name: sourceReference, exact: true })
-    ).toBeVisible()
-    await expect(
-      page.getByRole('heading', { name: copiedReference, exact: true })
-    ).toBeVisible()
-  })
-
-  test('copied notification hub has no serious or critical axe violations', async ({
-    page
-  }) => {
-    const sourceReference = await createAnsweredNotification(page)
-    await copyNotification(page, sourceReference)
-
-    await expectNoSeriousOrCriticalViolations(page, 'Copied notification hub')
   })
 
   test('a copy pressed on the notification view after the notification changed in another tab leaves the trader on that view with the updated-notification banner and the changed answer', async ({
@@ -115,10 +85,45 @@ test.describe('notification-actions feature', () => {
 })
 
 test.describe('notification-actions feature — a copy of an answered notification', () => {
+  let sourceReference
+
   test.beforeEach(async ({ page }) => {
-    await signIn(page)
-    const sourceReference = await createAnsweredNotification(page)
-    await copyNotification(page, sourceReference)
+    sourceReference = await signInAndCopyAnAnsweredNotification(page)
+  })
+
+  test('copy creates a separate draft notification', async ({ page }) => {
+    await expect(
+      page.getByRole('heading', { name: hubCopy.title })
+    ).toBeVisible()
+    expect(journeyIdFromPage(page)).not.toBe(sourceReference)
+    await expect(page.getByText('Draft', { exact: true })).toBeVisible()
+  })
+
+  test('copy leaves both source and copied notifications on the dashboard', async ({
+    page
+  }) => {
+    const copiedReference = journeyIdFromPage(page)
+
+    await page.goto(BASE)
+
+    await expect(
+      page.getByRole('heading', { name: sourceReference, exact: true })
+    ).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: copiedReference, exact: true })
+    ).toBeVisible()
+  })
+
+  test('copied notification hub has no serious or critical axe violations', async ({
+    page
+  }) => {
+    await expectNoSeriousOrCriticalViolations(page, 'Copied notification hub')
+  })
+})
+
+test.describe('notification-actions feature — what a copy of an answered notification keeps and clears', () => {
+  test.beforeEach(async ({ page }) => {
+    await signInAndCopyAnAnsweredNotification(page)
   })
 
   test('copy shows the commodities and import reason tasks Complete and every other task, transit countries included, To do', async ({
@@ -224,9 +229,12 @@ test.describe('notification-actions feature — a copy of an answered notificati
 
     await expect(page.getByRole('radio', { name: 'Slaughter' })).toBeChecked()
     const unweaned = page.getByRole('group', {
-      name: 'Does the consignment contain any unweaned animals?'
+      name: additionalDetailsCopy.unweaned.legend
     })
-    for (const answer of ['Yes', 'No']) {
+    for (const answer of [
+      additionalDetailsCopy.unweaned.yes,
+      additionalDetailsCopy.unweaned.no
+    ]) {
       await expect(
         unweaned.getByRole('radio', { name: answer, exact: true })
       ).not.toBeChecked()
@@ -260,7 +268,7 @@ test.describe('notification-actions feature — a copy of an answered notificati
       page.getByText(values.consignor.name, { exact: true })
     ).toBeVisible()
     await expect(
-      page.getByRole('link', { name: 'Add a CPH number', exact: true })
+      page.getByRole('link', { name: addressesCopy.hub.cph.add, exact: true })
     ).toBeVisible()
   })
 

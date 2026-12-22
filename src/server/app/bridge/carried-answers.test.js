@@ -8,9 +8,9 @@ import { purgeFulfilments } from './purge.js'
 import { obligationByName } from '../model/obligations/manifest.js'
 import { carriedFulfilmentsFrom } from './carried-answers.js'
 
-const keptIds = new Set(
-  obligationNamesKeptOnCopy.map((name) => obligationByName(name).id)
-)
+const idsOf = (...names) => names.map((name) => obligationByName(name).id)
+
+const keptIds = new Set(idsOf(...obligationNamesKeptOnCopy))
 
 const sourceFulfilments = () =>
   purgeFulfilments(assembleFulfilments(completeNotification())).fulfilments
@@ -33,10 +33,7 @@ const expectCarriedExactlyTheKeptAnswersOf = (source) => {
   for (const id of expectedIds) {
     expect(carried[id]).toEqual(source[id])
   }
-  return carried
 }
-
-const idsOf = (...names) => names.map((name) => obligationByName(name).id)
 
 describe('#carriedFulfilmentsFrom', () => {
   it('Should carry exactly the kept answers a complete source holds, each at its source value, losing none to the purge', () => {
@@ -52,14 +49,10 @@ describe('#carriedFulfilmentsFrom', () => {
       }
     )
     expect(Object.keys(source)).toEqual(
-      expect.arrayContaining(idsOf('exitDate', 'portOfExit'))
+      expect.arrayContaining(idsOf('reasonForImport', 'exitDate', 'portOfExit'))
     )
 
-    const carried = expectCarriedExactlyTheKeptAnswersOf(source)
-
-    expect(carried[obligationByName('reasonForImport').id]).toEqual(
-      source[obligationByName('reasonForImport').id]
-    )
+    expectCarriedExactlyTheKeptAnswersOf(source)
   })
 
   it("Should carry a transit source's main import reason and exactly its kept answers, without its destination country or port of exit", () => {
@@ -68,13 +61,11 @@ describe('#carriedFulfilmentsFrom', () => {
       destinationCountry: 'IE'
     })
     expect(Object.keys(source)).toEqual(
-      expect.arrayContaining(idsOf('destinationCountry', 'portOfExit'))
+      expect.arrayContaining(
+        idsOf('reasonForImport', 'destinationCountry', 'portOfExit')
+      )
     )
 
-    const carried = expectCarriedExactlyTheKeptAnswersOf(source)
-
-    expect(carried[obligationByName('reasonForImport').id]).toEqual(
-      source[obligationByName('reasonForImport').id]
-    )
+    expectCarriedExactlyTheKeptAnswersOf(source)
   })
 })
