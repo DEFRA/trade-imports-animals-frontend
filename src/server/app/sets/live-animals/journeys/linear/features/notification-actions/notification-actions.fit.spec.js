@@ -2,10 +2,8 @@ import { expect, test } from '@playwright/test'
 import {
   ANOTHER_TAB_INTERNAL_REFERENCE,
   BASE,
-  LANDINGS,
   BOS_TAURUS_ROW,
   changeAnswerInAnotherTab,
-  chooseMeansAndSave,
   copyNotification,
   createAnsweredNotification,
   expectNoSeriousOrCriticalViolations,
@@ -45,155 +43,6 @@ test.describe('notification-actions feature', () => {
     const copiedReference = journeyIdFromPage(page)
     expect(copiedReference).not.toBe(sourceReference)
     await expect(page.getByText('Draft', { exact: true })).toBeVisible()
-  })
-
-  test('copy keeps the trade answers and clears the shipment answers', async ({
-    page
-  }) => {
-    const sourceReference = await createAnsweredNotification(page)
-
-    await copyNotification(page, sourceReference)
-
-    for (const title of [
-      hubCopy.rows.origin.title,
-      hubCopy.rows.commodities.title,
-      hubCopy.rows.importReason.title,
-      hubCopy.rows.additionalDetails.title,
-      hubCopy.rows.addresses.title
-    ]) {
-      await expectRowStatus(page, title, hubCopy.statuses.complete)
-    }
-    for (const title of [
-      hubCopy.rows.consignmentDetails.title,
-      hubCopy.rows.animalIdentification.title,
-      hubCopy.rows.arrivalDetails.title,
-      hubCopy.rows.transporter.title,
-      hubCopy.rows.documents.title
-    ]) {
-      await expectRowStatus(page, title, hubCopy.statuses.toDo)
-    }
-    await expect(
-      taskRow(page, hubCopy.rows.transitCountries.title)
-    ).toHaveCount(0)
-  })
-
-  test('copy reads 0 animals and 0 packages on the overview, with no commodity line answered', async ({
-    page
-  }) => {
-    const sourceReference = await createAnsweredNotification(page)
-
-    await copyNotification(page, sourceReference)
-
-    await expect(
-      page.getByRole('region', {
-        name: hubCopy.commodityTotals.animalsRegionLabel
-      })
-    ).toContainText('0')
-    await expect(
-      page
-        .getByRole('region', {
-          name: hubCopy.commodityTotals.packagesRegionLabel
-        })
-        .getByText('0', { exact: true })
-    ).toBeVisible()
-  })
-
-  test("copy's origin page shows the source's internal reference number", async ({
-    page
-  }) => {
-    const sourceReference = await createAnsweredNotification(page)
-
-    await copyNotification(page, sourceReference)
-    await openFromOverviewRow(page, hubCopy.rows.origin.title)
-
-    await expect(
-      page.getByLabel(originCopy.internalReference.label)
-    ).toHaveValue(values.internalReferenceNumber)
-    await expect(page.locator('select#countryOfOrigin-select')).toHaveValue(
-      values.countryOfOrigin
-    )
-  })
-
-  test("copy's commodity pages show the source's commodity, its selections and its selected species", async ({
-    page
-  }) => {
-    const sourceReference = await createAnsweredNotification(page)
-
-    await copyNotification(page, sourceReference)
-    await openFromOverviewRow(page, hubCopy.rows.commodities.title)
-
-    await expectSpeciesSelected(page, BOS_TAURUS_ROW)
-
-    await openFromOverviewRow(page, hubCopy.rows.consignmentDetails.title)
-
-    await expect(
-      page.getByRole('heading', {
-        level: 3,
-        name: labelFor(BOS_TAURUS_ROW.speciesLatinName)
-      })
-    ).toBeVisible()
-    await expect(
-      page.getByLabel(commoditiesCopy.consignmentDetails.animals.label)
-    ).toHaveValue('')
-  })
-
-  test("copy's import reason page shows the source's main reason and its internal market purpose follow-up", async ({
-    page
-  }) => {
-    const sourceReference = await createAnsweredNotification(page)
-
-    await copyNotification(page, sourceReference)
-    await openFromOverviewRow(page, hubCopy.rows.importReason.title)
-
-    await expect(
-      page.getByRole('radio', { name: 'Internal market' })
-    ).toBeChecked()
-    await expect(page.getByRole('radio', { name: 'Breeding' })).toBeChecked()
-  })
-
-  test("copy's additional details page shows the source's certified-for and unweaned answers", async ({
-    page
-  }) => {
-    const sourceReference = await createAnsweredNotification(page)
-
-    await copyNotification(page, sourceReference)
-    await openFromOverviewRow(page, hubCopy.rows.additionalDetails.title)
-
-    await expect(page.getByRole('radio', { name: 'Slaughter' })).toBeChecked()
-    await expect(
-      page
-        .getByRole('group', {
-          name: 'Does the consignment contain any unweaned animals?'
-        })
-        .getByRole('radio', { name: 'No' })
-    ).toBeChecked()
-  })
-
-  test('copy offers the transit countries page with no country chosen once a rail or road means of transport is saved on it', async ({
-    page
-  }) => {
-    const sourceReference = await createAnsweredNotification(page)
-
-    await copyNotification(page, sourceReference)
-    await openFromOverviewRow(page, hubCopy.rows.arrivalDetails.title)
-    await expect(
-      page.getByRole('heading', { name: transportCopy.portOfEntry.title })
-    ).toBeVisible()
-    await chooseMeansAndSave(page, values.meansOfTransport, {
-      landing: LANDINGS.transitCountries
-    })
-
-    await page
-      .getByRole('link', {
-        name: hubCopy.rows.transitCountries.title,
-        exact: true
-      })
-      .click()
-
-    await expect(
-      page.getByRole('heading', { name: transportCopy.transitCountries.title })
-    ).toBeVisible()
-    await expect(page.getByRole('table')).toHaveCount(0)
   })
 
   test('copy leaves both source and copied notifications on the dashboard', async ({
@@ -262,5 +111,172 @@ test.describe('notification-actions feature', () => {
       page.locator('.govuk-summary-card').getByRole('heading', { level: 3 })
     ).toHaveText([sourceReference])
     await expect(page.getByText('Draft', { exact: true })).toBeVisible()
+  })
+})
+
+test.describe('notification-actions feature — a copy of an answered notification', () => {
+  test.beforeEach(async ({ page }) => {
+    await signIn(page)
+    const sourceReference = await createAnsweredNotification(page)
+    await copyNotification(page, sourceReference)
+  })
+
+  test('copy shows the commodities and import reason tasks Complete and every other task, transit countries included, To do', async ({
+    page
+  }) => {
+    for (const title of [
+      hubCopy.rows.commodities.title,
+      hubCopy.rows.importReason.title
+    ]) {
+      await expectRowStatus(page, title, hubCopy.statuses.complete)
+    }
+    for (const title of [
+      hubCopy.rows.origin.title,
+      hubCopy.rows.additionalDetails.title,
+      hubCopy.rows.addresses.title,
+      hubCopy.rows.consignmentDetails.title,
+      hubCopy.rows.animalIdentification.title,
+      hubCopy.rows.arrivalDetails.title,
+      hubCopy.rows.transitCountries.title,
+      hubCopy.rows.transporter.title,
+      hubCopy.rows.documents.title
+    ]) {
+      await expectRowStatus(page, title, hubCopy.statuses.toDo)
+    }
+  })
+
+  test('copy reads 0 animals and 0 packages on the overview, with no commodity line answered', async ({
+    page
+  }) => {
+    await expect(
+      page.getByRole('region', {
+        name: hubCopy.commodityTotals.animalsRegionLabel
+      })
+    ).toContainText('0')
+    await expect(
+      page
+        .getByRole('region', {
+          name: hubCopy.commodityTotals.packagesRegionLabel
+        })
+        .getByText('0', { exact: true })
+    ).toBeVisible()
+  })
+
+  test("copy's origin page shows the source's country of origin, an empty internal reference and no region of origin code answer chosen", async ({
+    page
+  }) => {
+    await openFromOverviewRow(page, hubCopy.rows.origin.title)
+
+    await expect(page.locator('select#countryOfOrigin-select')).toHaveValue(
+      values.countryOfOrigin
+    )
+    await expect(
+      page.getByLabel(originCopy.internalReference.label)
+    ).toHaveValue('')
+    const regionRequirement = page.getByRole('group', {
+      name: originCopy.regionRequirement.legend
+    })
+    for (const answer of [
+      originCopy.regionRequirement.yes,
+      originCopy.regionRequirement.no
+    ]) {
+      await expect(
+        regionRequirement.getByRole('radio', { name: answer, exact: true })
+      ).not.toBeChecked()
+    }
+  })
+
+  test("copy's commodity pages show the source's commodity, its selections and its selected species", async ({
+    page
+  }) => {
+    await openFromOverviewRow(page, hubCopy.rows.commodities.title)
+
+    await expectSpeciesSelected(page, BOS_TAURUS_ROW)
+
+    await openFromOverviewRow(page, hubCopy.rows.consignmentDetails.title)
+
+    await expect(
+      page.getByRole('heading', {
+        level: 3,
+        name: labelFor(BOS_TAURUS_ROW.speciesLatinName)
+      })
+    ).toBeVisible()
+    await expect(
+      page.getByLabel(commoditiesCopy.consignmentDetails.animals.label)
+    ).toHaveValue('')
+  })
+
+  test("copy's import reason page shows the source's main reason and its internal market purpose follow-up", async ({
+    page
+  }) => {
+    await openFromOverviewRow(page, hubCopy.rows.importReason.title)
+
+    await expect(
+      page.getByRole('radio', { name: 'Internal market' })
+    ).toBeChecked()
+    await expect(page.getByRole('radio', { name: 'Breeding' })).toBeChecked()
+  })
+
+  test("copy's additional details page shows the source's certified-for answer and no unweaned animals answer chosen", async ({
+    page
+  }) => {
+    await openFromOverviewRow(page, hubCopy.rows.additionalDetails.title)
+
+    await expect(page.getByRole('radio', { name: 'Slaughter' })).toBeChecked()
+    const unweaned = page.getByRole('group', {
+      name: 'Does the consignment contain any unweaned animals?'
+    })
+    for (const answer of ['Yes', 'No']) {
+      await expect(
+        unweaned.getByRole('radio', { name: answer, exact: true })
+      ).not.toBeChecked()
+    }
+  })
+
+  test("copy's arrival details page shows the source's means of transport, with port of entry, arrival date, transport identification and transport document reference empty", async ({
+    page
+  }) => {
+    await openFromOverviewRow(page, hubCopy.rows.arrivalDetails.title)
+
+    await expect(
+      page.getByLabel(transportCopy.portOfEntry.means.label, { exact: true })
+    ).toHaveValue(values.meansOfTransport)
+    for (const label of [
+      transportCopy.portOfEntry.port.label,
+      transportCopy.portOfEntry.arrivalDate.label,
+      transportCopy.portOfEntry.identification.label,
+      transportCopy.portOfEntry.documentReference.label
+    ]) {
+      await expect(page.getByLabel(label, { exact: true })).toHaveValue('')
+    }
+  })
+
+  test("copy's addresses page shows the source's consignor and offers to add a CPH number", async ({
+    page
+  }) => {
+    await openFromOverviewRow(page, hubCopy.rows.addresses.title)
+
+    await expect(
+      page.getByText(values.consignor.name, { exact: true })
+    ).toBeVisible()
+    await expect(
+      page.getByRole('link', { name: 'Add a CPH number', exact: true })
+    ).toBeVisible()
+  })
+
+  test('copy offers the transit countries page with no country chosen straight from the overview', async ({
+    page
+  }) => {
+    await page
+      .getByRole('link', {
+        name: hubCopy.rows.transitCountries.title,
+        exact: true
+      })
+      .click()
+
+    await expect(
+      page.getByRole('heading', { name: transportCopy.transitCountries.title })
+    ).toBeVisible()
+    await expect(page.getByRole('table')).toHaveCount(0)
   })
 })

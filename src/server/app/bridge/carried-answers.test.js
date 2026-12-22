@@ -1,16 +1,15 @@
 import { describe, it, expect } from 'vitest'
-import { completeNotification } from '../engine/test-support.js'
+import {
+  completeNotification,
+  obligationNamesKeptOnCopy
+} from '../engine/test-support.js'
 import { assembleFulfilments } from './assemble-fulfilments.js'
 import { purgeFulfilments } from './purge.js'
-import {
-  obligationByName,
-  obligationSet
-} from '../model/obligations/manifest.js'
+import { obligationByName } from '../model/obligations/manifest.js'
 import { carriedFulfilmentsFrom } from './carried-answers.js'
 
-const { carriedOnCopy } = obligationSet()
-const carriedIds = new Set(
-  carriedOnCopy.map((name) => obligationByName(name).id)
+const keptIds = new Set(
+  obligationNamesKeptOnCopy.map((name) => obligationByName(name).id)
 )
 
 const sourceFulfilments = () =>
@@ -25,8 +24,8 @@ const sourceFulfilmentsWithReasonForImport = (reasonForImport, answers) =>
     })
   ).fulfilments
 
-const expectCarriedExactlyTheAnsweredCarriedObligations = (source) => {
-  const expectedIds = Object.keys(source).filter((id) => carriedIds.has(id))
+const expectCarriedExactlyTheKeptAnswersOf = (source) => {
+  const expectedIds = Object.keys(source).filter((id) => keptIds.has(id))
 
   const carried = carriedFulfilmentsFrom(source)
 
@@ -37,12 +36,14 @@ const expectCarriedExactlyTheAnsweredCarriedObligations = (source) => {
   return carried
 }
 
+const idsOf = (...names) => names.map((name) => obligationByName(name).id)
+
 describe('#carriedFulfilmentsFrom', () => {
-  it('Should carry every answered carried obligation at its source value, losing none to the purge the drop triggers, and carry no obligation given again', () => {
-    expectCarriedExactlyTheAnsweredCarriedObligations(sourceFulfilments())
+  it('Should carry exactly the kept answers a complete source holds, each at its source value, losing none to the purge', () => {
+    expectCarriedExactlyTheKeptAnswersOf(sourceFulfilments())
   })
 
-  it("Should carry a temporary-admission source's exit date and port of exit at their answered values", () => {
+  it("Should carry a temporary-admission source's main import reason and exactly its kept answers, without its exit date or port of exit", () => {
     const source = sourceFulfilmentsWithReasonForImport(
       'temporaryAdmissionHorses',
       {
@@ -50,30 +51,30 @@ describe('#carriedFulfilmentsFrom', () => {
         portOfExit: 'GB DVR'
       }
     )
-
-    const carried = expectCarriedExactlyTheAnsweredCarriedObligations(source)
-
-    expect(carried[obligationByName('exitDate').id]).toEqual(
-      source[obligationByName('exitDate').id]
+    expect(Object.keys(source)).toEqual(
+      expect.arrayContaining(idsOf('exitDate', 'portOfExit'))
     )
-    expect(carried[obligationByName('portOfExit').id]).toEqual(
-      source[obligationByName('portOfExit').id]
+
+    const carried = expectCarriedExactlyTheKeptAnswersOf(source)
+
+    expect(carried[obligationByName('reasonForImport').id]).toEqual(
+      source[obligationByName('reasonForImport').id]
     )
   })
 
-  it("Should carry a transit source's destination country and port of exit at their answered values", () => {
+  it("Should carry a transit source's main import reason and exactly its kept answers, without its destination country or port of exit", () => {
     const source = sourceFulfilmentsWithReasonForImport('transit', {
       portOfExit: 'GB DVR',
       destinationCountry: 'IE'
     })
-
-    const carried = expectCarriedExactlyTheAnsweredCarriedObligations(source)
-
-    expect(carried[obligationByName('destinationCountry').id]).toEqual(
-      source[obligationByName('destinationCountry').id]
+    expect(Object.keys(source)).toEqual(
+      expect.arrayContaining(idsOf('destinationCountry', 'portOfExit'))
     )
-    expect(carried[obligationByName('portOfExit').id]).toEqual(
-      source[obligationByName('portOfExit').id]
+
+    const carried = expectCarriedExactlyTheKeptAnswersOf(source)
+
+    expect(carried[obligationByName('reasonForImport').id]).toEqual(
+      source[obligationByName('reasonForImport').id]
     )
   })
 })

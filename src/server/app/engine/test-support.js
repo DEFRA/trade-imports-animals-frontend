@@ -379,6 +379,26 @@ const happyPathValues = JSON.parse(
 /** A complete notification, a fresh copy of the happy-path fixture. */
 export const completeNotification = () => structuredClone(happyPathValues)
 
+/** The names of the live-animals obligations whose answers a copy keeps. */
+export const obligationNamesKeptOnCopy = [
+  'poApprovedReferenceNumber',
+  'countryOfOrigin',
+  'countryOfOriginSubdivisionCode',
+  'commodityLines',
+  'commodityCode',
+  'speciesLatinName',
+  'speciesCommonName',
+  'reasonForImport',
+  'purposeInInternalMarket',
+  'animalsCertifiedFor',
+  'meansOfTransport',
+  'placeOfOrigin',
+  'consignor',
+  'consignee',
+  'importer',
+  'placeOfDestination'
+]
+
 export const itahcAnswers = () => ({
   documents: [
     {

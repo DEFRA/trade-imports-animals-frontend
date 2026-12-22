@@ -38,11 +38,12 @@ import {
   expectOneJourneyActionRefusedLogged,
   expectOneLogged,
   journeyRequest,
+  obligationNamesKeptOnCopy,
   recordingH
 } from './test-support.js'
 import { obligationSet } from '../model/obligations/manifest.js'
 
-const { countryOfOrigin, carriedOnCopy } = obligationSet()
+const { countryOfOrigin } = obligationSet()
 
 const fetchMocker = createFetchMock(vi)
 fetchMocker.enableMocks()
@@ -318,7 +319,7 @@ describe('#copyJourney', () => {
     })
   })
 
-  it('Should hold only the carried trade answers after copying a fully answered submitted notification', async () => {
+  it('Should hold exactly the kept answers, at their source values, after copying a fully answered submitted notification', async () => {
     const source = await store.create()
     await store.seedAnswers(source.journeyId, completeNotification())
     const submitted = await store.submit(source.journeyId)
@@ -332,32 +333,20 @@ describe('#copyJourney', () => {
 
     const loaded = await store.get(copied.journeyId)
     const complete = completeNotification()
-    const expectedCarriedIds = carriedOnCopy.filter((name) => name in complete)
+    const expectedKeptNames = obligationNamesKeptOnCopy.filter(
+      (name) => name in complete
+    )
 
-    expect(Object.keys(loaded.answers).sort()).toEqual(
-      expectedCarriedIds.sort()
-    )
+    expect(Object.keys(loaded.answers).sort()).toEqual(expectedKeptNames.sort())
     expect(loaded.answers.countryOfOrigin).toBe(complete.countryOfOrigin)
-    expect(loaded.answers.regionOfOriginCodeRequirement).toBe(
-      complete.regionOfOriginCodeRequirement
-    )
-    expect(loaded.answers.regionOfOriginCode).toBe(complete.regionOfOriginCode)
-    expect(loaded.answers.internalReferenceNumber).toBe(
-      complete.internalReferenceNumber
-    )
     expect(loaded.answers.reasonForImport).toBe(complete.reasonForImport)
     expect(loaded.answers.purposeInInternalMarket).toBe(
       complete.purposeInInternalMarket
     )
-    expect(loaded.answers.containsUnweanedAnimals).toBe(
-      complete.containsUnweanedAnimals
-    )
     expect(loaded.answers.animalsCertifiedFor).toBe(
       complete.animalsCertifiedFor
     )
-    expect(loaded.answers.countyParishHoldingCph).toBe(
-      complete.countyParishHoldingCph
-    )
+    expect(loaded.answers.meansOfTransport).toBe(complete.meansOfTransport)
     expect(loaded.answers.consignor).toEqual(complete.consignor)
     expect(loaded.answers.consignee).toEqual(complete.consignee)
     expect(loaded.answers.importer).toEqual(complete.importer)

@@ -1632,7 +1632,7 @@ test.describe('check-answers feature amendment review after a cancelled amendmen
   })
 })
 
-test.describe('check-answers feature — Copy as new carries the trade answers', () => {
+test.describe('check-answers feature — Copy as new from the review page', () => {
   test.beforeEach(async ({ page }) => {
     await signIn(page)
     await startNotification(page)
@@ -1640,7 +1640,7 @@ test.describe('check-answers feature — Copy as new carries the trade answers',
     await openReviewFromHub(page)
   })
 
-  test("Copy as new's review page shows the source's internal reference number", async ({
+  test("Copy as new's review page reads the source's means of transport in its arrival details card and only the hidden missing marker for internal reference", async ({
     page
   }) => {
     await clickCopyAsNew(page)
@@ -1648,8 +1648,15 @@ test.describe('check-answers feature — Copy as new carries the trade answers',
 
     await openReviewFromHub(page)
 
-    await expect(rowFor(page, copy.rows.internalReference)).toContainText(
-      values.internalReferenceNumber
+    await expect(
+      reviewCardFor(page, copy.cards.arrivalDetails).getByRole('term')
+    ).toContainText([copy.rows.meansOfTransport])
+    await expect(answerCellFor(page, copy.rows.meansOfTransport)).toHaveText(
+      transportCopy.portOfEntry.means.options[values.meansOfTransport]
+    )
+    await expectOnlyHiddenMissing(
+      page,
+      answerCellFor(page, copy.rows.internalReference)
     )
   })
 })
