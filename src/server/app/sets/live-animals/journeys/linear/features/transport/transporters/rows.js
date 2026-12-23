@@ -41,7 +41,7 @@ const searchTextOf = (record) =>
 export const matchingTransporters = (records, query = '') =>
   records.filter((record) => containsTerm(searchTextOf(record), query))
 
-/** One table row per transporter, with the radio that picks it. */
+/** The values each transporter's table row shows, marking the selected one as checked. */
 export const transporterRows = (records, { selectedId }) =>
   records.map((record, index) => ({
     id: record.id,
