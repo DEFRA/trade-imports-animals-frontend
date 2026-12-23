@@ -379,6 +379,47 @@ const happyPathValues = JSON.parse(
 /** A complete notification, a fresh copy of the happy-path fixture. */
 export const completeNotification = () => structuredClone(happyPathValues)
 
+/** A complete notification whose main reason for import is `reasonForImport`:
+ * `transit`, `transhipmentOrOnwardTravel` or `temporaryAdmissionHorses`. It
+ * holds every follow-up answer that reason asks for. */
+export const completeNotificationImportedFor = (reasonForImport) => {
+  const followUpAnswersByReason = {
+    transit: { portOfExit: 'GB DVR', destinationCountry: 'IE' },
+    transhipmentOrOnwardTravel: { destinationCountry: 'IE' },
+    temporaryAdmissionHorses: {
+      exitDate: { day: '20', month: '12', year: '2026' },
+      portOfExit: 'GB DVR'
+    }
+  }
+  const answers = {
+    ...completeNotification(),
+    reasonForImport,
+    ...followUpAnswersByReason[reasonForImport]
+  }
+  delete answers.purposeInInternalMarket
+  return answers
+}
+
+/** The names of the live-animals obligations whose answers a copy keeps. */
+export const obligationNamesKeptOnCopy = [
+  'poApprovedReferenceNumber',
+  'countryOfOrigin',
+  'countryOfOriginSubdivisionCode',
+  'commodityLines',
+  'commodityCode',
+  'speciesLatinName',
+  'speciesCommonName',
+  'reasonForImport',
+  'purposeInInternalMarket',
+  'animalsCertifiedFor',
+  'meansOfTransport',
+  'placeOfOrigin',
+  'consignor',
+  'consignee',
+  'importer',
+  'placeOfDestination'
+]
+
 export const itahcAnswers = () => ({
   documents: [
     {
