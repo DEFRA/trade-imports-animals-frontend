@@ -385,11 +385,11 @@ describe('#copyJourney against the backend', () => {
     },
     { method: 'PUT', url: `${notificationsUrl}/${copyId}` }
   ]
-  const copyCarryFailedMessage =
-    'Copying notification failed to carry its answers — removing the copy'
+  const keptAnswersWriteFailedMessage =
+    'Copying notification failed to keep its answers — removing the copy'
 
   const copyRemovalFailedMessage =
-    'Removing a copy whose carried-answers write failed also failed'
+    'Removing a copy whose kept-answers write failed also failed'
 
   const copyBackendNotification = (overrides) =>
     backendNotification({ journeyId: copyJourneyId, ...overrides })
@@ -402,7 +402,7 @@ describe('#copyJourney against the backend', () => {
       copyJourney(request, recordingH(), backendJourneyId, 7)
     )
 
-  it('Should remove the copy and rethrow when the carried-answers write fails', async () => {
+  it('Should remove the copy and rethrow when the kept-answers write fails', async () => {
     fetchMocker.mockResponses(
       [backendNotification(), { status: 200 }],
       [copyBackendNotification(), { status: 200 }],
@@ -426,7 +426,7 @@ describe('#copyJourney against the backend', () => {
       request.logger,
       journeyLineLogged({
         level: 'warn',
-        message: copyCarryFailedMessage,
+        message: keptAnswersWriteFailedMessage,
         journeyId: backendJourneyId,
         copyJourneyId
       })
@@ -449,7 +449,7 @@ describe('#copyJourney against the backend', () => {
       ecsLine(
         journeyLineLogged({
           level: 'warn',
-          message: copyCarryFailedMessage,
+          message: keptAnswersWriteFailedMessage,
           journeyId: backendJourneyId,
           copyJourneyId
         })
@@ -470,7 +470,7 @@ describe('#copyJourney against the backend', () => {
     ])
   })
 
-  it('Should still carry the error when the carried-answers write fails with one not already logged', async () => {
+  it('Should still carry the error when the kept-answers write fails with one not already logged', async () => {
     const unloggedError = new Error('network dropped mid-request')
     fetchMocker.mockResponseOnce(backendNotification())
     fetchMocker.mockResponseOnce(copyBackendNotification())
@@ -486,7 +486,7 @@ describe('#copyJourney against the backend', () => {
       request.logger,
       journeyLineLogged({
         level: 'warn',
-        message: copyCarryFailedMessage,
+        message: keptAnswersWriteFailedMessage,
         journeyId: backendJourneyId,
         error: {
           type: 'Error',

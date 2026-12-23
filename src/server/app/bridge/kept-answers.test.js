@@ -6,7 +6,7 @@ import {
 import { assembleFulfilments } from './assemble-fulfilments.js'
 import { purgeFulfilments } from './purge.js'
 import { obligationByName } from '../model/obligations/manifest.js'
-import { carriedFulfilmentsFrom } from './carried-answers.js'
+import { keptFulfilmentsFrom } from './kept-answers.js'
 
 const idsOf = (...names) => names.map((name) => obligationByName(name).id)
 
@@ -17,23 +17,23 @@ const sourceFulfilments = (answers = {}) =>
     assembleFulfilments({ ...completeNotification(), ...answers })
   ).fulfilments
 
-const expectCarriedExactlyTheKeptAnswersOf = (source) => {
+const expectExactlyTheKeptAnswersOf = (source) => {
   const expectedIds = Object.keys(source).filter((id) => keptIds.has(id))
 
-  const carried = carriedFulfilmentsFrom(source)
+  const kept = keptFulfilmentsFrom(source)
 
-  expect(Object.keys(carried).sort()).toEqual(expectedIds.sort())
+  expect(Object.keys(kept).sort()).toEqual(expectedIds.sort())
   for (const id of expectedIds) {
-    expect(carried[id]).toEqual(source[id])
+    expect(kept[id]).toEqual(source[id])
   }
 }
 
-describe('#carriedFulfilmentsFrom', () => {
-  it('Should carry exactly the kept answers a complete source holds, each at its source value, losing none to the purge', () => {
-    expectCarriedExactlyTheKeptAnswersOf(sourceFulfilments())
+describe('#keptFulfilmentsFrom', () => {
+  it('Should keep exactly the kept answers a complete source holds, each at its source value, losing none to the purge', () => {
+    expectExactlyTheKeptAnswersOf(sourceFulfilments())
   })
 
-  it("Should carry a Canary Islands source's country of origin subdivision and exactly its kept answers", () => {
+  it("Should keep a Canary Islands source's country of origin subdivision and exactly its kept answers", () => {
     const source = sourceFulfilments({
       countryOfOrigin: 'ES',
       countryOfOriginSubdivisionCode: 'ES-CN'
@@ -41,10 +41,10 @@ describe('#carriedFulfilmentsFrom', () => {
     const [subdivisionId] = idsOf('countryOfOriginSubdivisionCode')
     expect(source[subdivisionId]).toBe('ES-CN')
 
-    expectCarriedExactlyTheKeptAnswersOf(source)
+    expectExactlyTheKeptAnswersOf(source)
   })
 
-  it("Should carry a temporary-admission source's main import reason and exactly its kept answers, without its exit date or port of exit", () => {
+  it("Should keep a temporary-admission source's main import reason and exactly its kept answers, without its exit date or port of exit", () => {
     const source = sourceFulfilments({
       reasonForImport: 'temporaryAdmissionHorses',
       exitDate: { day: '20', month: '12', year: '2026' },
@@ -54,10 +54,10 @@ describe('#carriedFulfilmentsFrom', () => {
       expect.arrayContaining(idsOf('reasonForImport', 'exitDate', 'portOfExit'))
     )
 
-    expectCarriedExactlyTheKeptAnswersOf(source)
+    expectExactlyTheKeptAnswersOf(source)
   })
 
-  it("Should carry a transit source's main import reason and exactly its kept answers, without its destination country or port of exit", () => {
+  it("Should keep a transit source's main import reason and exactly its kept answers, without its destination country or port of exit", () => {
     const source = sourceFulfilments({
       reasonForImport: 'transit',
       portOfExit: 'GB DVR',
@@ -69,6 +69,6 @@ describe('#carriedFulfilmentsFrom', () => {
       )
     )
 
-    expectCarriedExactlyTheKeptAnswersOf(source)
+    expectExactlyTheKeptAnswersOf(source)
   })
 })

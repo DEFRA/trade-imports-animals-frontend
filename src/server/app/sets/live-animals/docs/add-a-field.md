@@ -47,14 +47,14 @@ Import and export the object in
 [`obligations/index.js`](../obligations/index.js), then
 add it to the `obligations` array.
 
-Add it to exactly one of `carriedOnCopy` (the answers "Copy as new" keeps)
-or `givenAgainOnCopy` (the answers it clears), in the same file. The design
-for copying a notification decides which list, field by field: ask for it
-when the ticket does not say. An obligation on neither list, or on both,
+Add it to exactly one of `keptOnCopy` or `clearedOnCopy`, the answers "Copy as
+new" keeps and clears, in the same file. The design for copying a notification
+decides which list, field by field: ask for it when the ticket does not say.
+An obligation on neither list, or on both,
 [`obligations/coverage.test.js`](../obligations/coverage.test.js) fails.
-An obligation on `carriedOnCopy` also goes on `obligationNamesKeptOnCopy` in
+An obligation on `keptOnCopy` also goes on `obligationNamesKeptOnCopy` in
 [`engine/test-support.js`](../../../engine/test-support.js), which the copy
-unit tests check the carried answers against.
+unit tests check the kept answers against.
 
 Do not put a label, title, hint, legend, option or other display logic in the
 model. Obligations and domain code stay copy-free. Copy belongs to the feature.

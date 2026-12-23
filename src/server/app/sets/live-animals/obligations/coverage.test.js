@@ -3,7 +3,7 @@
  */
 
 import { describe, it, expect } from 'vitest'
-import { carriedOnCopy, givenAgainOnCopy, obligations } from './index.js'
+import { keptOnCopy, clearedOnCopy, obligations } from './index.js'
 import { obligationMetadata } from '../../../model/obligations/helpers/index.js'
 
 // Guard against a self-loop or a cycle hanging buildAncestorGroups' `while
@@ -147,14 +147,13 @@ describe('coverage — every gated obligation carries (or derives) dependsOn', (
 })
 
 describe('coverage — every obligation is on exactly one of the two copy lists', () => {
-  it('appears on carriedOnCopy or givenAgainOnCopy, and never both', () => {
+  it('appears on keptOnCopy or clearedOnCopy, and never both', () => {
     const names = obligations.map((obligation) => obligation.name)
     const onNeither = names.filter(
-      (name) =>
-        !carriedOnCopy.includes(name) && !givenAgainOnCopy.includes(name)
+      (name) => !keptOnCopy.includes(name) && !clearedOnCopy.includes(name)
     )
     const onBoth = names.filter(
-      (name) => carriedOnCopy.includes(name) && givenAgainOnCopy.includes(name)
+      (name) => keptOnCopy.includes(name) && clearedOnCopy.includes(name)
     )
 
     expect(onNeither).toEqual([])
@@ -164,7 +163,7 @@ describe('coverage — every obligation is on exactly one of the two copy lists'
   it('names only obligations that exist on the manifest', () => {
     const names = new Set(obligations.map((obligation) => obligation.name))
 
-    expect(carriedOnCopy.filter((name) => !names.has(name))).toEqual([])
-    expect(givenAgainOnCopy.filter((name) => !names.has(name))).toEqual([])
+    expect(keptOnCopy.filter((name) => !names.has(name))).toEqual([])
+    expect(clearedOnCopy.filter((name) => !names.has(name))).toEqual([])
   })
 })

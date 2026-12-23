@@ -185,7 +185,7 @@ describe('copy notification action', () => {
       expect(response.context.recoverableError).toBe(true)
     })
 
-    it('Should re-render the source notification view at 500, under the source reference, when a copy started from the notification view fails to carry its answers', async () => {
+    it('Should re-render the source notification view at 500, under the source reference, when a copy started from the notification view fails to keep its answers', async () => {
       fetchMock.mockResponse(async (request) => {
         if (request.url.includes('/copy')) {
           return {
