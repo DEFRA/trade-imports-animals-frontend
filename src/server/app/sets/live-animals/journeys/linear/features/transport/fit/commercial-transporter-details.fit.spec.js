@@ -74,7 +74,7 @@ const formatValidations = [
   ...phoneCharacterValidations
 ]
 
-const expectSavedFirstOnTheListAndReopenedWhole = async (page, transporter) => {
+const expectAddedFirstOnTheListAndChosen = async (page, transporter) => {
   await expectTransporterListShowsAddedBanner(
     page,
     sentenceCasedTransporterName(transporter.nameOrOrganisationName)
@@ -90,7 +90,9 @@ const expectSavedFirstOnTheListAndReopenedWhole = async (page, transporter) => {
     })
   ).toBeVisible()
   await expect(firstRow.getByRole('radio')).toBeChecked()
+}
 
+const saveListAndExpectFormReopenedWith = async (page, transporter) => {
   await saveAndReturnToHub(page).click()
   await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible()
 
@@ -211,10 +213,8 @@ test.describe('adding a commercial transporter that is not on the list', () => {
     await fillCommercialTransporter(page)
     await saveAndContinue(page).click()
 
-    await expectSavedFirstOnTheListAndReopenedWhole(
-      page,
-      validCommercialTransporter
-    )
+    await expectAddedFirstOnTheListAndChosen(page, validCommercialTransporter)
+    await saveListAndExpectFormReopenedWith(page, validCommercialTransporter)
   })
 
   test('saves a 255-character authorisation number, shows it whole in the first row of the transporter list and keeps it whole on the reopened form', async ({
@@ -229,7 +229,11 @@ test.describe('adding a commercial transporter that is not on the list', () => {
     await fillCommercialTransporter(page, longestApprovalNumberTransporter)
     await saveAndContinue(page).click()
 
-    await expectSavedFirstOnTheListAndReopenedWhole(
+    await expectAddedFirstOnTheListAndChosen(
+      page,
+      longestApprovalNumberTransporter
+    )
+    await saveListAndExpectFormReopenedWith(
       page,
       longestApprovalNumberTransporter
     )
