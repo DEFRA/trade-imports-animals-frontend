@@ -296,7 +296,7 @@ describe('/transporters/add/commercial', () => {
 describe('/transporters/add/commercial authorisation number length', () => {
   useStubbedJourney(SET_ID, dispatchPages)
 
-  it('Should refuse an authorisation number over 255 characters with the over-length error and save nothing', async () => {
+  it('Should refuse an authorisation number over 255 characters with the over-length error and save nothing for the notification', async () => {
     const result = await driveHandler(postHandler, {
       seed: commercialSeed(),
       payload: {
