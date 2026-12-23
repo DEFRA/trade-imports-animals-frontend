@@ -38,11 +38,12 @@ import {
   expectOneJourneyActionRefusedLogged,
   expectOneLogged,
   journeyRequest,
+  obligationNamesKeptOnCopy,
   recordingH
 } from './test-support.js'
 import { obligationSet } from '../model/obligations/manifest.js'
 
-const { countryOfOrigin, carriedOnCopy } = obligationSet()
+const { countryOfOrigin } = obligationSet()
 
 const fetchMocker = createFetchMock(vi)
 fetchMocker.enableMocks()
@@ -318,7 +319,7 @@ describe('#copyJourney', () => {
     })
   })
 
-  it('Should hold only the carried trade answers after copying a fully answered submitted notification', async () => {
+  it('Should hold exactly the kept answers, at their source values, after copying a fully answered submitted notification', async () => {
     const source = await store.create()
     await store.seedAnswers(source.journeyId, completeNotification())
     const submitted = await store.submit(source.journeyId)
@@ -332,32 +333,20 @@ describe('#copyJourney', () => {
 
     const loaded = await store.get(copied.journeyId)
     const complete = completeNotification()
-    const expectedCarriedIds = carriedOnCopy.filter((name) => name in complete)
+    const expectedKeptNames = obligationNamesKeptOnCopy.filter(
+      (name) => name in complete
+    )
 
-    expect(Object.keys(loaded.answers).sort()).toEqual(
-      expectedCarriedIds.sort()
-    )
+    expect(Object.keys(loaded.answers).sort()).toEqual(expectedKeptNames.sort())
     expect(loaded.answers.countryOfOrigin).toBe(complete.countryOfOrigin)
-    expect(loaded.answers.regionOfOriginCodeRequirement).toBe(
-      complete.regionOfOriginCodeRequirement
-    )
-    expect(loaded.answers.regionOfOriginCode).toBe(complete.regionOfOriginCode)
-    expect(loaded.answers.internalReferenceNumber).toBe(
-      complete.internalReferenceNumber
-    )
     expect(loaded.answers.reasonForImport).toBe(complete.reasonForImport)
     expect(loaded.answers.purposeInInternalMarket).toBe(
       complete.purposeInInternalMarket
     )
-    expect(loaded.answers.containsUnweanedAnimals).toBe(
-      complete.containsUnweanedAnimals
-    )
     expect(loaded.answers.animalsCertifiedFor).toBe(
       complete.animalsCertifiedFor
     )
-    expect(loaded.answers.countyParishHoldingCph).toBe(
-      complete.countyParishHoldingCph
-    )
+    expect(loaded.answers.meansOfTransport).toBe(complete.meansOfTransport)
     expect(loaded.answers.consignor).toEqual(complete.consignor)
     expect(loaded.answers.consignee).toEqual(complete.consignee)
     expect(loaded.answers.importer).toEqual(complete.importer)
@@ -396,11 +385,11 @@ describe('#copyJourney against the backend', () => {
     },
     { method: 'PUT', url: `${notificationsUrl}/${copyId}` }
   ]
-  const copyCarryFailedMessage =
-    'Copying notification failed to carry its answers — removing the copy'
+  const keptAnswersWriteFailedMessage =
+    'Copying notification failed to keep its answers — removing the copy'
 
   const copyRemovalFailedMessage =
-    'Removing a copy whose carried-answers write failed also failed'
+    'Removing a copy whose kept-answers write failed also failed'
 
   const copyBackendNotification = (overrides) =>
     backendNotification({ journeyId: copyJourneyId, ...overrides })
@@ -413,7 +402,7 @@ describe('#copyJourney against the backend', () => {
       copyJourney(request, recordingH(), backendJourneyId, 7)
     )
 
-  it('Should remove the copy and rethrow when the carried-answers write fails', async () => {
+  it('Should remove the copy and rethrow when the kept-answers write fails', async () => {
     fetchMocker.mockResponses(
       [backendNotification(), { status: 200 }],
       [copyBackendNotification(), { status: 200 }],
@@ -437,7 +426,7 @@ describe('#copyJourney against the backend', () => {
       request.logger,
       journeyLineLogged({
         level: 'warn',
-        message: copyCarryFailedMessage,
+        message: keptAnswersWriteFailedMessage,
         journeyId: backendJourneyId,
         copyJourneyId
       })
@@ -460,7 +449,7 @@ describe('#copyJourney against the backend', () => {
       ecsLine(
         journeyLineLogged({
           level: 'warn',
-          message: copyCarryFailedMessage,
+          message: keptAnswersWriteFailedMessage,
           journeyId: backendJourneyId,
           copyJourneyId
         })
@@ -481,7 +470,7 @@ describe('#copyJourney against the backend', () => {
     ])
   })
 
-  it('Should still carry the error when the carried-answers write fails with one not already logged', async () => {
+  it('Should still carry the error when the kept-answers write fails with one not already logged', async () => {
     const unloggedError = new Error('network dropped mid-request')
     fetchMocker.mockResponseOnce(backendNotification())
     fetchMocker.mockResponseOnce(copyBackendNotification())
@@ -497,7 +486,7 @@ describe('#copyJourney against the backend', () => {
       request.logger,
       journeyLineLogged({
         level: 'warn',
-        message: copyCarryFailedMessage,
+        message: keptAnswersWriteFailedMessage,
         journeyId: backendJourneyId,
         error: {
           type: 'Error',

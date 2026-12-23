@@ -215,25 +215,18 @@ export const groups = obligations.filter((obligation) =>
   obligations.some((other) => other.within === obligation)
 )
 
-export const carriedOnCopy = [
+export const keptOnCopy = [
   poApprovedReferenceNumber,
   countryOfOrigin,
   countryOfOriginSubdivisionCode,
-  regionCodeRequirement,
-  regionCode,
-  internalReferenceNumber,
   reasonForImport,
   purposeInInternalMarket,
-  destinationCountry,
-  portOfExit,
-  exitDate,
-  containsUnweanedAnimals,
   animalsCertifiedFor,
   commodityLine,
   commodityCode,
   speciesLatinName,
   speciesCommonName,
-  cph,
+  meansOfTransport,
   placeOfOrigin,
   consignor,
   consignee,
@@ -241,7 +234,15 @@ export const carriedOnCopy = [
   placeOfDestination
 ].map((obligation) => obligation.name)
 
-export const givenAgainOnCopy = [
+export const clearedOnCopy = [
+  regionCodeRequirement,
+  regionCode,
+  internalReferenceNumber,
+  destinationCountry,
+  portOfExit,
+  exitDate,
+  containsUnweanedAnimals,
+  cph,
   numberOfAnimals,
   numberOfPackages,
   unitRecord,
@@ -268,7 +269,6 @@ export const givenAgainOnCopy = [
   permanentAddressOrigin,
   portOfEntry,
   arrivalDateAtPort,
-  meansOfTransport,
   transportIdentification,
   transportDocumentReference,
   transitedCountries,

@@ -9,25 +9,30 @@ import {
 import { CYA_SLUG } from '../../../../../../shared/kit.js'
 import { records } from '../../../../../../engine/persistence/records.js'
 import { knownJourneysCookie } from '../../../../../../engine/persistence/session.js'
+import { store } from '../../../../../../engine/store.js'
 import {
   actWithSessionOrganisation,
   backendJourneyId,
   backendNotification,
+  completeNotificationImportedFor,
   expectOneLogged,
   journeyLineLogged,
   fetchMock,
+  getHandlerOf,
   journeyRequest,
   stubH,
   useBackendRecords,
   useStubbedJourney
 } from '../../../../../../engine/test-support.js'
-
-const copyWithOrganisation = (request, h) =>
-  actWithSessionOrganisation(request, () => copyPost(request, h))
 import { dispatchPages } from '../index.js'
+import * as hub from '../hub/controller.js'
+import { copy as hubCopy } from '../hub/copy/copy.en.js'
 import { routes } from './controller.js'
 
 const copyPost = routes[0].handler
+
+const copyWithOrganisation = (request, h) =>
+  actWithSessionOrganisation(request, () => copyPost(request, h))
 
 const copyPayload = { concurrencyToken: '0', copyOrigin: 'dashboard' }
 
@@ -72,6 +77,36 @@ const expectCopyRefusedAsStaleLogged = (request, copyOrigin) =>
       postedConcurrencyToken: 0
     })
   )
+
+const importReasonTaskStatusOf = async (journeyId) => {
+  const request = journeyRequest(journeyId)
+  const { context } = await actWithSessionOrganisation(request, () =>
+    getHandlerOf(hub)(request, stubH(request))
+  )
+  const importReasonTask = context.groups
+    .flatMap(({ items }) => items)
+    .find(({ title }) => title.text === hubCopy.rows.importReason.title)
+  return importReasonTask.status.tag.text
+}
+
+const createNotificationImportedFor = async (reasonForImport) => {
+  const { journeyId } = await store.create()
+  return store.seedAnswers(
+    journeyId,
+    completeNotificationImportedFor(reasonForImport)
+  )
+}
+
+const copyNotification = async ({ journeyId, concurrencyToken }) => {
+  const h = stubH()
+  const request = journeyRequest(journeyId, {
+    payload: { ...copyPayload, concurrencyToken: String(concurrencyToken) },
+    knownJourneyIds: []
+  })
+  await copyWithOrganisation(request, h)
+  const [copiedJourneyId] = h.cookies[knownJourneysCookie()]
+  return store.get(copiedJourneyId)
+}
 
 describe('copy notification action', () => {
   describe('against the stub store', () => {
@@ -163,6 +198,40 @@ describe('copy notification action', () => {
       expect(await records.has(unknownJourneyId)).toBe(false)
       expect(h.cookies).toEqual({})
     })
+
+    describe.each([
+      'transit',
+      'transhipmentOrOnwardTravel',
+      'temporaryAdmissionHorses'
+    ])('of a complete notification imported for %s', (reasonForImport) => {
+      it("Should show the copy's main import reason task as To do, where the source's is Complete", async () => {
+        const source = await createNotificationImportedFor(reasonForImport)
+        expect(await importReasonTaskStatusOf(source.journeyId)).toBe(
+          hubCopy.statuses.complete
+        )
+
+        const copied = await copyNotification(source)
+
+        expect(await importReasonTaskStatusOf(copied.journeyId)).toBe(
+          hubCopy.statuses.toDo
+        )
+      })
+
+      it("Should keep the source's main reason for import on the copy, with no destination country, port of exit or exit date", async () => {
+        const source = await createNotificationImportedFor(reasonForImport)
+        expect(await importReasonTaskStatusOf(source.journeyId)).toBe(
+          hubCopy.statuses.complete
+        )
+
+        const { answers } = await copyNotification(source)
+
+        expect(answers.reasonForImport).toBe(reasonForImport)
+        const answeredNames = Object.keys(answers)
+        expect(answeredNames).not.toContain('destinationCountry')
+        expect(answeredNames).not.toContain('portOfExit')
+        expect(answeredNames).not.toContain('exitDate')
+      })
+    })
   })
 
   describe('against the backend', () => {
@@ -185,7 +254,7 @@ describe('copy notification action', () => {
       expect(response.context.recoverableError).toBe(true)
     })
 
-    it('Should re-render the source notification view at 500, under the source reference, when a copy started from the notification view fails to carry its answers', async () => {
+    it('Should re-render the source notification view at 500, under the source reference, when a copy started from the notification view fails to keep its answers', async () => {
       fetchMock.mockResponse(async (request) => {
         if (request.url.includes('/copy')) {
           return {
