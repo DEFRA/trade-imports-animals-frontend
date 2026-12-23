@@ -7,6 +7,7 @@ import {
   errorSummaryLinks,
   followErrorLinkToField,
   expectCaptionAboveHeading,
+  expectNoHorizontalOverflow,
   expectNoSeriousOrCriticalViolations,
   expectPageEndsWithPrimaryAndCancel,
   expectTransporterListShowsAddedBanner,
@@ -217,7 +218,7 @@ test.describe('adding a commercial transporter that is not on the list', () => {
     await saveListAndExpectFormReopenedWith(page, validCommercialTransporter)
   })
 
-  test('saves a 255-character authorisation number, shows it whole in the first row of the transporter list and keeps it whole on the reopened form', async ({
+  test('saves a 255-character authorisation number, shows it whole in the first row of the transporter list with no sideways scrolling and keeps it whole on the reopened form', async ({
     page
   }) => {
     const longestApprovalNumberTransporter = {
@@ -233,6 +234,7 @@ test.describe('adding a commercial transporter that is not on the list', () => {
       page,
       longestApprovalNumberTransporter
     )
+    await expectNoHorizontalOverflow(page.locator('html'), 'Transporter list')
     await saveListAndExpectFormReopenedWith(
       page,
       longestApprovalNumberTransporter
