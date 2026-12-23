@@ -203,7 +203,7 @@ export const copy = {
       emailRequired: 'Enter an email address',
       phoneRequired: 'Enter a phone number',
       approvalNumberMaxLength:
-        'Transporter authorisation number must be 50 characters or less',
+        'Transporter authorisation number must be 255 characters or less',
       nameMaxLength: 'Name or organisation name must be 255 characters or less',
       addressLine1MaxLength: 'Address line 1 must be 255 characters or less',
       addressLine2MaxLength: 'Address line 2 must be 255 characters or less',

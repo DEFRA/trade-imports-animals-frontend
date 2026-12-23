@@ -399,6 +399,15 @@ describe('transport copy module — transporter add forms', () => {
     ).toBe('Enter a transporter authorisation number')
   })
 
+  test('Should refuse a commercial authorisation number over 255 characters with an error naming the limit, in both languages', () => {
+    expect(
+      copy.commercialTransporterDetails.errors.approvalNumberMaxLength
+    ).toBe('Transporter authorisation number must be 255 characters or less')
+    expect(
+      copyCy.commercialTransporterDetails.errors.approvalNumberMaxLength
+    ).toBe('Rhaid i rif awdurdodiad y cludwr fod yn 255 nod neu lai')
+  })
+
   test('Should title the commercial form’s guidance banner "Important" and head its content with the authorisation guidance, in both languages', () => {
     expect(copy.commercialTransporterDetails.guidanceBannerTitle).toBe(
       'Important'

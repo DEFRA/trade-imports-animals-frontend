@@ -805,6 +805,9 @@ code comments. Commodity rules are in [Set-owned services](services.md).
   been tampered with and is refused.
 - The commercial form opens with the authorisation rules the list states,
   read from the list's own copy.
+- The commercial form takes an authorisation number of up to 255 characters,
+  the data dictionary's limit and the address book's, so a transporter saved
+  here is one the address book accepts.
 - Both add forms close the address at the country, then head the contact
   details, email before phone. Both hint the international dialling code.
 - Both add forms refuse a phone number holding anything but digits, spaces
