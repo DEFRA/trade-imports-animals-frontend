@@ -54,8 +54,8 @@ describe('uniqueness — every obligation has a distinct id and name', () => {
   })
 })
 
-describe('system-populated fields declared but not presented', () => {
-  it('poApprovedReferenceNumber is on the manifest', () => {
+describe('poApprovedReferenceNumber', () => {
+  it('is on the manifest', () => {
     const names = obligations.map((o) => o.name)
     expect(names).toContain('poApprovedReferenceNumber')
   })
