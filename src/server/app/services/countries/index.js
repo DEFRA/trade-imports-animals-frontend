@@ -128,10 +128,23 @@ const ensureAddressBookCountriesLoaded = async () => {
   }
 }
 
-export const addressBookCountries = async () => {
+/**
+ * @param {{ unitedKingdomOnly?: boolean }} [options]
+ * @returns {Promise<{ code: string, name: string }[]>} the United Kingdom,
+ * then every other address book country; the United Kingdom alone, loading
+ * nothing, when `unitedKingdomOnly` is set.
+ * @throws {import('@hapi/boom').Boom} a 503 when the load fails.
+ */
+export const addressBookCountries = async ({
+  unitedKingdomOnly = false
+} = {}) => {
+  const unitedKingdom = { code: UNITED_KINGDOM_CODE, name: UNITED_KINGDOM }
+  if (unitedKingdomOnly) {
+    return [unitedKingdom]
+  }
   await ensureAddressBookCountriesLoaded()
   return [
-    { code: UNITED_KINGDOM_CODE, name: UNITED_KINGDOM },
+    unitedKingdom,
     ...Object.entries(addressBookLabels)
       .filter(([code]) => code !== UNITED_KINGDOM_CODE)
       .map(([code, name]) => ({ code, name }))

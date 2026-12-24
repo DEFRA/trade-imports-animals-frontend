@@ -483,6 +483,12 @@ code comments. Commodity rules are in [Set-owned services](services.md).
   before anything is saved. A phone number over 20 characters shows the
   length error instead. The edit page writes only to the notification, never
   to the address book.
+- The edit page's Country select offers every address book country for a
+  place of origin or consignor, and the United Kingdom alone for a
+  consignee, importer or place of destination. A copy of one of those three
+  held outside the United Kingdom opens with no country selected, and saving
+  it is refused with "Enter a country" until the trader chooses the United
+  Kingdom.
 - Reopening a party's picker pre-ticks the record that party's address was
   picked from, when the role's list still holds it.
 - An inset above the results names whichever address the picker currently
