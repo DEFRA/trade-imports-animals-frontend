@@ -53,7 +53,7 @@ const FORM = {
   townOrCity: 'Bern',
   county: 'Bern',
   postcode: '30056',
-  countryCode: 'CH',
+  countryCode: 'GB',
   phone: '01632 960001',
   email: 'office@astra.example.com'
 }
@@ -128,7 +128,7 @@ describe.each(PARTIES)('Edit $id address details', (party) => {
         townOrCity: 'Bern',
         county: 'Bern',
         postcode: '30056',
-        countryCode: 'CH'
+        countryCode: 'GB'
       }
     })
   })
@@ -211,6 +211,49 @@ describe.each(PARTIES)('Edit $id address details', (party) => {
     expect(result.after[party.id]).toEqual(STORED)
   })
 })
+
+describe.each(PARTIES.filter((party) => party.isReceivingParty))(
+  'Edit $id address details — country',
+  (party) => {
+    useStubbedJourney(SET_ID, dispatchPages)
+    resetMocksAndConfigAfterTests()
+
+    const UNITED_KINGDOM_ONLY_ITEMS = [
+      { value: '', text: 'Select a country' },
+      { value: 'GB', text: 'United Kingdom' }
+    ]
+    const get = handlerFor('GET', party)
+    const post = handlerFor('POST', party)
+
+    it('Should offer Select a country then United Kingdom alone, keeping a copy held outside the United Kingdom pre-filled', async () => {
+      const result = await driveHandler(get, { seed: { [party.id]: STORED } })
+
+      expect(result.view.context.countryItems).toEqual(
+        UNITED_KINGDOM_ONLY_ITEMS
+      )
+      expect(result.view.context.values.countryCode).toBe('CH')
+    })
+
+    it('Should refuse a country other than the United Kingdom with Enter a country at 400, offer United Kingdom alone again and save nothing', async () => {
+      const result = await driveHandler(post, {
+        seed: { [party.id]: STORED },
+        payload: { ...FORM, countryCode: 'CH' }
+      })
+
+      expect(result.response.statusCode).toBe(HTTP_STATUS_BAD_REQUEST)
+      expect(result.view.context.errors).toEqual({
+        countryCode: 'Enter a country'
+      })
+      expect(result.view.context.errorSummary.errorList).toEqual([
+        { text: 'Enter a country', href: '#countryCode' }
+      ])
+      expect(result.view.context.countryItems).toEqual(
+        UNITED_KINGDOM_ONLY_ITEMS
+      )
+      expect(result.after[party.id]).toEqual(STORED)
+    })
+  }
+)
 
 describe('Edit address details — where the trader returns to', () => {
   useStubbedJourney(SET_ID, dispatchPages)
