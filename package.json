@@ -104,7 +104,7 @@
     "@lhci/cli": "0.17.0",
     "@playwright/test": "1.66.1",
     "@vitest/coverage-v8": "5.1.2",
-    "audit-ci": "7.1.1",
+    "audit-ci": "8.0.1",
     "autoprefixer": "10.7.1",
     "babel-loader": "10.1.1",
     "clean-webpack-plugin": "4.0.0",
