@@ -101,7 +101,7 @@
     "@axe-core/playwright": "4.14.1",
     "@babel/preset-env": "8.1.5",
     "@defra/cdp-log-pipeline": "0.1.0",
-    "@lhci/cli": "0.17.0",
+    "@lhci/cli": "0.18.0",
     "@playwright/test": "1.66.1",
     "@vitest/coverage-v8": "5.1.2",
     "audit-ci": "8.0.1",
