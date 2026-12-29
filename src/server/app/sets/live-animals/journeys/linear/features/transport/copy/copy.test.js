@@ -393,10 +393,19 @@ describe('transport copy module — transporter add forms', () => {
     expect(copyCy.commercialTransporterDetails.country).toBe('Gogledd Iwerddon')
   })
 
-  test('Should refuse a blank commercial authorisation number with the indefinite article the design source sets', () => {
+  test('Should word the blank commercial authorisation number error with the indefinite article', () => {
     expect(
       copy.commercialTransporterDetails.errors.approvalNumberRequired
     ).toBe('Enter a transporter authorisation number')
+  })
+
+  test('Should name the 255-character limit in the commercial authorisation number error, in both languages', () => {
+    expect(
+      copy.commercialTransporterDetails.errors.approvalNumberMaxLength
+    ).toBe('Transporter authorisation number must be 255 characters or less')
+    expect(
+      copyCy.commercialTransporterDetails.errors.approvalNumberMaxLength
+    ).toBe('Rhaid i rif awdurdodiad y cludwr fod yn 255 nod neu lai')
   })
 
   test('Should title the commercial form’s guidance banner "Important" and head its content with the authorisation guidance, in both languages', () => {

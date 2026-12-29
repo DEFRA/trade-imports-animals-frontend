@@ -204,7 +204,7 @@ export const copy = {
       emailRequired: 'Rhowch gyfeiriad e-bost',
       phoneRequired: 'Rhowch rif ffôn',
       approvalNumberMaxLength:
-        'Rhaid i rif awdurdodiad y cludwr fod yn 50 nod neu lai',
+        'Rhaid i rif awdurdodiad y cludwr fod yn 255 nod neu lai',
       nameMaxLength: 'Rhaid i’r enw neu enw’r sefydliad fod yn 255 nod neu lai',
       addressLine1MaxLength:
         'Rhaid i linell gyfeiriad 1 fod yn 255 nod neu lai',

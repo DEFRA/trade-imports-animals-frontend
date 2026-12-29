@@ -7,6 +7,7 @@ import {
   errorSummaryLinks,
   followErrorLinkToField,
   expectCaptionAboveHeading,
+  expectNoHorizontalOverflow,
   expectNoSeriousOrCriticalViolations,
   expectPageEndsWithPrimaryAndCancel,
   expectTransporterListShowsAddedBanner,
@@ -60,11 +61,11 @@ const BLANK_COMMERCIAL_FORM_ERRORS = [
   'phoneRequired'
 ]
 
-const MAX_APPROVAL_NUMBER_LENGTH = 50
+const MAX_APPROVAL_NUMBER_LENGTH = 255
 
 const formatValidations = [
   [
-    'authorisation number over 50 characters',
+    'authorisation number over 255 characters',
     'approvalNumber',
     'A'.repeat(MAX_APPROVAL_NUMBER_LENGTH + 1),
     'approvalNumberMaxLength'
@@ -73,6 +74,35 @@ const formatValidations = [
   ...contactOverLengthValidations,
   ...phoneCharacterValidations
 ]
+
+const expectAddedFirstOnTheListAndChosen = async (page, transporter) => {
+  await expectTransporterListShowsAddedBanner(
+    page,
+    sentenceCasedTransporterName(transporter.nameOrOrganisationName)
+  )
+  const firstRow = page
+    .getByRole('row')
+    .filter({ has: page.getByRole('radio') })
+    .first()
+  await expect(
+    firstRow.getByRole('cell', {
+      name: transporter.approvalNumber,
+      exact: true
+    })
+  ).toBeVisible()
+  await expect(firstRow.getByRole('radio')).toBeChecked()
+}
+
+const saveListAndExpectFormReopenedWith = async (page, transporter) => {
+  await saveAndReturnToHub(page).click()
+  await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible()
+
+  await page.goto(journeyUrl(page, COMMERCIAL_SLUG))
+  for (const [field, value] of Object.entries(transporter)) {
+    await expect(page.locator(`#${field}`)).toHaveValue(value)
+  }
+  await expect(page.locator('#country')).toHaveValue(NORTHERN_IRELAND)
+}
 
 test.describe('adding a commercial transporter that is not on the list', () => {
   test.beforeEach(async ({ page }) => {
@@ -184,32 +214,31 @@ test.describe('adding a commercial transporter that is not on the list', () => {
     await fillCommercialTransporter(page)
     await saveAndContinue(page).click()
 
-    await expectTransporterListShowsAddedBanner(
-      page,
-      sentenceCasedTransporterName(
-        validCommercialTransporter.nameOrOrganisationName
-      )
-    )
-    const firstRow = page
-      .getByRole('row')
-      .filter({ has: page.getByRole('radio') })
-      .first()
-    await expect(
-      firstRow.getByRole('cell', {
-        name: validCommercialTransporter.approvalNumber,
-        exact: true
-      })
-    ).toBeVisible()
-    await expect(firstRow.getByRole('radio')).toBeChecked()
+    await expectAddedFirstOnTheListAndChosen(page, validCommercialTransporter)
+    await saveListAndExpectFormReopenedWith(page, validCommercialTransporter)
+  })
 
-    await saveAndReturnToHub(page).click()
-    await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible()
-
-    await page.goto(journeyUrl(page, COMMERCIAL_SLUG))
-    for (const [field, value] of Object.entries(validCommercialTransporter)) {
-      await expect(page.locator(`#${field}`)).toHaveValue(value)
+  test('saves a 255-character authorisation number, shows it whole in the first row of the transporter list with no sideways scrolling and keeps it whole on the reopened form', async ({
+    page
+  }) => {
+    const longestApprovalNumberTransporter = {
+      ...validCommercialTransporter,
+      approvalNumber: 'A'.repeat(MAX_APPROVAL_NUMBER_LENGTH)
     }
-    await expect(page.locator('#country')).toHaveValue(NORTHERN_IRELAND)
+    await signInWithOwnTransporterStore(page)
+    await answerTransporterType(page, COMMERCIAL)
+    await fillCommercialTransporter(page, longestApprovalNumberTransporter)
+    await saveAndContinue(page).click()
+
+    await expectAddedFirstOnTheListAndChosen(
+      page,
+      longestApprovalNumberTransporter
+    )
+    await expectNoHorizontalOverflow(page.locator('html'), 'Transporter list')
+    await saveListAndExpectFormReopenedWith(
+      page,
+      longestApprovalNumberTransporter
+    )
   })
 
   test('cancelling leaves the commercial transporter already chosen still checked, adds no row and returns to the dashboard with no error', async ({

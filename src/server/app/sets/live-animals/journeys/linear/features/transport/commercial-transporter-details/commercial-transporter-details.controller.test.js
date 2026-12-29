@@ -38,7 +38,9 @@ import * as commercialTransporterDetails from './commercial-transporter-details.
 
 const ADD_SLUG = 'transporters/add'
 const NORTHERN_IRELAND = 'Northern Ireland'
-const MAX_APPROVAL_NUMBER_LENGTH = 50
+const MAX_APPROVAL_NUMBER_LENGTH = 255
+const LONGEST_APPROVAL_NUMBER = 'A'.repeat(MAX_APPROVAL_NUMBER_LENGTH)
+const OVER_LENGTH_APPROVAL_NUMBER = 'A'.repeat(MAX_APPROVAL_NUMBER_LENGTH + 1)
 const SAVE_TRANSPORTER_OPERATION = 'save the transporter'
 
 const RECORD = {
@@ -177,22 +179,6 @@ describe('/transporters/add/commercial', () => {
     expectNoRefusalLogged(result.logger)
   })
 
-  it('Should hold the authorisation number to its length', async () => {
-    const result = await driveHandler(postHandler, {
-      seed: commercialSeed(),
-      payload: {
-        ...RECORD,
-        approvalNumber: 'A'.repeat(MAX_APPROVAL_NUMBER_LENGTH + 1),
-        country: NORTHERN_IRELAND
-      }
-    })
-
-    expect(result.view.context.errors.approvalNumber).toBe(
-      copy.commercialTransporterDetails.errors.approvalNumberMaxLength
-    )
-    expect(result.after.commercialTransporter).toBeUndefined()
-  })
-
   it('Should refuse a country the page did not offer', async () => {
     const result = await driveHandler(postHandler, {
       seed: commercialSeed(),
@@ -307,6 +293,44 @@ describe('/transporters/add/commercial', () => {
   })
 })
 
+describe('/transporters/add/commercial authorisation number length', () => {
+  useStubbedJourney(SET_ID, dispatchPages)
+
+  it('Should refuse an authorisation number over 255 characters with the over-length error and save nothing for the notification', async () => {
+    const result = await driveHandler(postHandler, {
+      seed: commercialSeed(),
+      payload: {
+        ...RECORD,
+        approvalNumber: OVER_LENGTH_APPROVAL_NUMBER,
+        country: NORTHERN_IRELAND
+      }
+    })
+
+    expect(result.view.context.errors.approvalNumber).toBe(
+      copy.commercialTransporterDetails.errors.approvalNumberMaxLength
+    )
+    expect(result.after.commercialTransporter).toBeUndefined()
+  })
+
+  it('Should save a 255-character authorisation number whole on the notification and redirect to the transporter list', async () => {
+    const result = await driveHandler(postHandler, {
+      seed: commercialSeed(),
+      payload: {
+        ...RECORD,
+        approvalNumber: LONGEST_APPROVAL_NUMBER,
+        country: NORTHERN_IRELAND
+      }
+    })
+
+    expect(result.after.commercialTransporter.approvalNumber).toBe(
+      LONGEST_APPROVAL_NUMBER
+    )
+    expect(result.response).toEqual({
+      redirect: pagePath(result.journeyId, 'transporters')
+    })
+  })
+})
+
 itChecksThePhoneNumberCharacters({
   setId: SET_ID,
   dispatchPages,
@@ -372,6 +396,26 @@ describe('/transporters/add/commercial keeps the transporter for the organisatio
     await driveHandler(postHandler, {
       seed: commercialSeed(),
       payload: { country: NORTHERN_IRELAND }
+    })
+
+    expect(await added()).toHaveLength(0)
+  })
+
+  it('Should keep a 255-character authorisation number whole on the organisation list', async () => {
+    await driveHandler(postHandler, {
+      seed: commercialSeed(),
+      payload: { ...HAULIER, approvalNumber: LONGEST_APPROVAL_NUMBER }
+    })
+
+    const [kept, ...rest] = await added()
+    expect(rest).toHaveLength(0)
+    expect(kept.approvalNumber).toBe(LONGEST_APPROVAL_NUMBER)
+  })
+
+  it('Should keep nothing when an authorisation number over 255 characters is refused', async () => {
+    await driveHandler(postHandler, {
+      seed: commercialSeed(),
+      payload: { ...HAULIER, approvalNumber: OVER_LENGTH_APPROVAL_NUMBER }
     })
 
     expect(await added()).toHaveLength(0)
