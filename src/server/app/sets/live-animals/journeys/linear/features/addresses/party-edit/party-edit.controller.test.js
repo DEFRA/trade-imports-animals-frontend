@@ -1,6 +1,8 @@
 import { SET_ID } from '../../../../../set.js'
 import { describe, expect, it } from 'vitest'
 import { CYA_SLUG } from '../../../../../../../shared/kit.js'
+import { nunjucksConfig } from '../../../../../../../../../config/nunjucks/nunjucks.js'
+import { documentOf } from '../../../../../../../../common/test-helpers/document-of.js'
 
 import {
   driveHandler,
@@ -62,6 +64,14 @@ const handlerFor = (method, party) =>
   partyEdit.routes.find(
     (route) => route.method === method && route.path.endsWith(party.editSlug)
   ).handler
+
+const renderedCountrySelectOf = ({ view, context }) =>
+  documentOf(
+    nunjucksConfig.options.compileOptions.environment.render(`${view}.njk`, {
+      ...context,
+      getAssetPath: (asset) => `/assets/${asset}`
+    })
+  ).querySelector('#countryCode')
 
 describe.each(PARTIES)('Edit $id address details', (party) => {
   useStubbedJourney(SET_ID, dispatchPages)
@@ -226,13 +236,28 @@ describe.each(['consignee', 'importer', 'placeOfDestination'])(
     const get = handlerFor('GET', party)
     const post = handlerFor('POST', party)
 
-    it('Should offer Select a country then United Kingdom alone, keeping a copy held outside the United Kingdom pre-filled', async () => {
+    it('Should open a copy held outside the United Kingdom with no country selected, offering Select a country then United Kingdom alone', async () => {
       const result = await driveHandler(get, { seed: { [party.id]: STORED } })
+      const countrySelect = renderedCountrySelectOf(result.view)
 
       expect(result.view.context.countryItems).toEqual(
         UNITED_KINGDOM_ONLY_ITEMS
       )
-      expect(result.view.context.values.countryCode).toBe('CH')
+      expect(countrySelect.querySelector('option[selected]')).toBeNull()
+      expect(countrySelect.value).toBe('')
+    })
+
+    it('Should open a copy held in the United Kingdom with United Kingdom selected', async () => {
+      const result = await driveHandler(get, {
+        seed: {
+          [party.id]: {
+            ...STORED,
+            address: { ...STORED.address, countryCode: 'GB' }
+          }
+        }
+      })
+
+      expect(renderedCountrySelectOf(result.view).value).toBe('GB')
     })
 
     it('Should refuse a country other than the United Kingdom with Enter a country at 400, offer United Kingdom alone again and save nothing', async () => {
