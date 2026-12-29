@@ -30,6 +30,15 @@ PERSISTENCE_IT_MODE=real npm run test:live-animals -- real.integration
 The backend base URL comes from `TRADE_IMPORTS_ANIMALS_BACKEND_URL` and defaults to
 `http://localhost:8085`.
 
+`npm run test:redis-cluster` takes the session path only CDP takes: a Redis
+Cluster client with TLS. It starts a three-node Redis cluster that accepts only
+TLS in Testcontainers, trusted only through a self-signed certificate passed in
+a `TRUSTSTORE_` variable to `@defra/hapi-secure-context`, then writes a session
+too large for the cookie and reads it back through the server `createServer`
+builds. It needs Docker and `openssl`, and host ports 6379 to 6381 free,
+because each node announces its own port to the client. CI runs it in Run Pull
+Request Checks; the default `npm test` skips it.
+
 Vitest gives each test file its own module registry, so a test file that
 reconfigures a seam leaks to no other file. The global set-up wires the real
 readiness roll-up; a suite that wants a fixed answer overrides it with its own

@@ -38,6 +38,9 @@ jobs:
           npm run lint
           npm test
 
+      - name: Test sessions through a Redis cluster with TLS
+        run: npm run test:redis-cluster
+
       - name: Test Docker Image Build
         if: >
           github.event_name != 'pull_request' ||
