@@ -36,6 +36,18 @@ updates:
           - 'vitest'
           - '@vitest/*'
 
+      # On CDP every outbound fetch, Wreck and Bell call goes through the
+      # proxy these packages wire, and CI and the stack set no proxy, so a
+      # bump of one alone merges on green and can break every outbound call on
+      # CDP. Each service's real-proxy test proves the pair together, so they
+      # move in one pull request. Once every service wires the proxy without
+      # global-agent, the set holds undici alone.
+      outbound-proxy:
+        applies-to: version-updates
+        patterns:
+          - 'undici'
+          - 'global-agent'
+
       # One rolling PR for every other patch and minor bump. Majors match no
       # group, so Dependabot raises each one on its own: they are the
       # likeliest to break, and the nightly job reads their changelogs before
