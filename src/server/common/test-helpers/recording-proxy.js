@@ -11,6 +11,8 @@ const tunnelTo = (proxied, clientSocket, head) => {
   })
   targetSocket.on('error', () => clientSocket.destroy())
   clientSocket.on('error', () => targetSocket.destroy())
+  targetSocket.on('close', () => clientSocket.destroy())
+  clientSocket.on('close', () => targetSocket.destroy())
 }
 
 const forwardTo = (proxied, response) => {
