@@ -1,10 +1,13 @@
 import { subscribe, unsubscribe } from 'node:diagnostics_channel'
 import { createServer } from 'node:http'
+import { createServer as createTcpServer } from 'node:net'
 import { Readable } from 'node:stream'
 
 import { backendFetch } from './backend-fetch.js'
+import { listenAsRecordingProxy } from '../../test-helpers/recording-proxy.js'
 
 const CONNECT_ERROR_CHANNEL = 'undici:client:connectError'
+const LIST_NOTIFICATIONS = 'list-notifications'
 
 const listen = async (handler) => {
   const server = createServer(handler)
@@ -81,7 +84,7 @@ describe('backendFetch over a real connection', () => {
 
     try {
       const response = await backendFetch(
-        'list-notifications',
+        LIST_NOTIFICATIONS,
         `http://127.0.0.1:${port}/notifications`
       )
 
@@ -97,4 +100,78 @@ describe('backendFetch over a real connection', () => {
       await close(backend)
     }
   })
+})
+
+const listenWithoutAnswering = async () => {
+  const sockets = new Set()
+  const server = createTcpServer((socket) => sockets.add(socket))
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const closeAll = () => {
+    sockets.forEach((socket) => socket.destroy())
+    return close(server)
+  }
+  return { port: server.address().port, closeAll }
+}
+
+const importBackendFetchWithProxy = async (proxyUrl) => {
+  vi.stubEnv('HTTP_PROXY', proxyUrl)
+  vi.resetModules()
+  return import('./backend-fetch.js')
+}
+
+describe('backendFetch through an HTTP proxy', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.resetModules()
+  })
+
+  test('sends the request to the proxy and returns the backend response', async () => {
+    const { proxy, proxyUrl, requestLines } = await listenAsRecordingProxy()
+    const backend = await listen((request, response) => {
+      response.writeHead(200, { 'content-type': 'application/json' })
+      response.end(JSON.stringify({ url: request.url }))
+    })
+    const backendAddress = `127.0.0.1:${backend.address().port}`
+
+    try {
+      const { backendFetch: proxiedBackendFetch } =
+        await importBackendFetchWithProxy(proxyUrl)
+      const response = await proxiedBackendFetch(
+        LIST_NOTIFICATIONS,
+        `http://${backendAddress}/notifications`
+      )
+
+      expect({ body: await response.json(), requestLines }).toEqual({
+        body: { url: '/notifications' },
+        requestLines: [`GET http://${backendAddress}/notifications`]
+      })
+    } finally {
+      await close(backend)
+      await close(proxy)
+    }
+  })
+
+  test('gives up on a proxy connection that has not opened after two seconds, twice', async () => {
+    const silentProxy = await listenWithoutAnswering()
+
+    try {
+      const { backendFetch: proxiedBackendFetch } =
+        await importBackendFetchWithProxy(
+          `https://localhost:${silentProxy.port}`
+        )
+      const startedAt = performance.now()
+      const error = await proxiedBackendFetch(
+        LIST_NOTIFICATIONS,
+        'http://backend.example.test/notifications'
+      ).catch((failure) => failure)
+      const elapsedMs = performance.now() - startedAt
+
+      expect({
+        code: error.cause.code,
+        tookTwoTimeouts: elapsedMs >= 4000 && elapsedMs < 7000
+      }).toEqual({ code: 'UND_ERR_CONNECT_TIMEOUT', tookTwoTimeouts: true })
+    } finally {
+      await silentProxy.closeAll()
+    }
+  }, 15000)
 })
