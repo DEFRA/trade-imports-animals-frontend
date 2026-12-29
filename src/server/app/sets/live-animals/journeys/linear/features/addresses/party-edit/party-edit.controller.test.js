@@ -297,17 +297,19 @@ describe.each(['placeOfOrigin', 'consignor'])(
       expect(result.after[party.id].address.countryCode).toBe('US')
     })
 
-    it('Should offer the address-book country list on the form', async () => {
+    it('Should offer Select a country then every address book country', async () => {
       addressBookRefusingAddresses()
 
       const result = await driveHandler(handlerFor('GET', party), {
         seed: { [party.id]: STORED }
       })
 
-      expect(result.view.context.countryItems).toContainEqual({
-        value: 'US',
-        text: 'United States'
-      })
+      expect(result.view.context.countryItems).toEqual([
+        { value: '', text: 'Select a country' },
+        { value: 'GB', text: 'United Kingdom' },
+        { value: 'CH', text: 'Switzerland' },
+        { value: 'US', text: 'United States' }
+      ])
     })
   }
 )
