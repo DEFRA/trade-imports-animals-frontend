@@ -1,6 +1,11 @@
 import hapi from '@hapi/hapi'
 import { vi } from 'vitest'
 
+import {
+  ecsError,
+  ecsLine,
+  recordCdpCheckedLines
+} from '../test-helpers/ecs-log-lines.js'
 import { stopOnShutdownSignals } from './graceful-stop.js'
 
 const startServerWithSlowRoute = async (releaseSlowRequest) => {
@@ -96,6 +101,39 @@ describe('stopOnShutdownSignals with a signal repeated while stopping', () => {
 
     expect(server.listener.listening).toBe(false)
     expect(process.exit).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('stopOnShutdownSignals when stopping fails', () => {
+  const ecsLog = recordCdpCheckedLines()
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  test('logs the error and exits with 1', async () => {
+    const stopFailure = new Error('stop failed')
+    const server = await startServerWithSlowRoute(Promise.resolve())
+    server.ext('onPreStop', () => {
+      throw stopFailure
+    })
+    const exited = exitCalled()
+
+    process.emit('SIGTERM')
+
+    expect({
+      exitCode: await exited,
+      lines: ecsLog.linesAtLevel('error')
+    }).toEqual({
+      exitCode: 1,
+      lines: [
+        ecsLine({
+          level: 'error',
+          message: 'Error during server shutdown',
+          fields: { error: ecsError(stopFailure) }
+        })
+      ]
+    })
   })
 })
 
