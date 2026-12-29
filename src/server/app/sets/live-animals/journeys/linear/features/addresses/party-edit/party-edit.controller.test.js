@@ -22,7 +22,7 @@ import {
 } from '../../../../../../../lib/http-status.js'
 import { pagePath } from '../../../../../../../shared/paths.js'
 import { dispatchPages } from '../../index.js'
-import { PARTIES } from '../parties.js'
+import { PARTIES, partyOf } from '../parties.js'
 import { addressesPage } from '../page.js'
 import * as partyEdit from './party-edit.controller.js'
 import {
@@ -212,12 +212,13 @@ describe.each(PARTIES)('Edit $id address details', (party) => {
   })
 })
 
-describe.each(PARTIES.filter((party) => party.isReceivingParty))(
-  'Edit $id address details — country',
-  (party) => {
+describe.each(['consignee', 'importer', 'placeOfDestination'])(
+  'Edit %s address details — United Kingdom alone',
+  (partyId) => {
     useStubbedJourney(SET_ID, dispatchPages)
     resetMocksAndConfigAfterTests()
 
+    const party = partyOf(partyId)
     const UNITED_KINGDOM_ONLY_ITEMS = [
       { value: '', text: 'Select a country' },
       { value: 'GB', text: 'United Kingdom' }
@@ -251,6 +252,43 @@ describe.each(PARTIES.filter((party) => party.isReceivingParty))(
         UNITED_KINGDOM_ONLY_ITEMS
       )
       expect(result.after[party.id]).toEqual(STORED)
+    })
+  }
+)
+
+describe.each(['placeOfOrigin', 'consignor'])(
+  'Edit %s address details — every address book country',
+  (partyId) => {
+    useStubbedJourney(SET_ID, dispatchPages)
+    resetMocksAndConfigAfterTests()
+
+    const party = partyOf(partyId)
+
+    it('Should accept a country the address book allows outside the SPS origin block', async () => {
+      addressBookRefusingAddresses()
+
+      const result = await driveHandler(handlerFor('POST', party), {
+        seed: { [party.id]: STORED },
+        payload: { ...FORM, countryCode: 'US' }
+      })
+
+      expect(result.response).toEqual({
+        redirect: pagePath(result.journeyId, 'addresses')
+      })
+      expect(result.after[party.id].address.countryCode).toBe('US')
+    })
+
+    it('Should offer the address-book country list on the form', async () => {
+      addressBookRefusingAddresses()
+
+      const result = await driveHandler(handlerFor('GET', party), {
+        seed: { [party.id]: STORED }
+      })
+
+      expect(result.view.context.countryItems).toContainEqual({
+        value: 'US',
+        text: 'United States'
+      })
     })
   }
 )
@@ -296,31 +334,6 @@ describe('Edit address details — where the trader returns to', () => {
 
     expect(result.response).toEqual({
       redirect: pagePath(result.journeyId, 'addresses')
-    })
-  })
-
-  it('Should accept a country the address book allows outside the SPS origin block', async () => {
-    addressBookRefusingAddresses()
-
-    const result = await driveHandler(post, {
-      seed: { consignor: STORED },
-      payload: { ...FORM, countryCode: 'US' }
-    })
-
-    expect(result.response).toEqual({
-      redirect: pagePath(result.journeyId, 'addresses')
-    })
-    expect(result.after.consignor.address.countryCode).toBe('US')
-  })
-
-  it('Should offer the address-book country list on the form', async () => {
-    addressBookRefusingAddresses()
-
-    const result = await driveHandler(get, { seed: { consignor: STORED } })
-
-    expect(result.view.context.countryItems).toContainEqual({
-      value: 'US',
-      text: 'United States'
     })
   })
 
