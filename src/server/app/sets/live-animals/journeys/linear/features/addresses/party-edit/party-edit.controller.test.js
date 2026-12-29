@@ -1,8 +1,7 @@
 import { SET_ID } from '../../../../../set.js'
 import { describe, expect, it } from 'vitest'
 import { CYA_SLUG } from '../../../../../../../shared/kit.js'
-import { nunjucksConfig } from '../../../../../../../../../config/nunjucks/nunjucks.js'
-import { documentOf } from '../../../../../../../../common/test-helpers/document-of.js'
+import { renderedPageOf } from '../../../../../../../../common/test-helpers/rendered-page-of.js'
 
 import {
   driveHandler,
@@ -65,13 +64,8 @@ const handlerFor = (method, party) =>
     (route) => route.method === method && route.path.endsWith(party.editSlug)
   ).handler
 
-const renderedCountrySelectOf = ({ view, context }) =>
-  documentOf(
-    nunjucksConfig.options.compileOptions.environment.render(`${view}.njk`, {
-      ...context,
-      getAssetPath: (asset) => `/assets/${asset}`
-    })
-  ).querySelector('#countryCode')
+const countrySelectOf = (view) =>
+  renderedPageOf(view).querySelector('#countryCode')
 
 describe.each(PARTIES)('Edit $id address details', (party) => {
   useStubbedJourney(SET_ID, dispatchPages)
@@ -238,7 +232,7 @@ describe.each(['consignee', 'importer', 'placeOfDestination'])(
 
     it('Should open a copy held outside the United Kingdom with no country selected, offering Select a country then United Kingdom alone', async () => {
       const result = await driveHandler(get, { seed: { [party.id]: STORED } })
-      const countrySelect = renderedCountrySelectOf(result.view)
+      const countrySelect = countrySelectOf(result.view)
 
       expect(result.view.context.countryItems).toEqual(
         UNITED_KINGDOM_ONLY_ITEMS
@@ -257,7 +251,7 @@ describe.each(['consignee', 'importer', 'placeOfDestination'])(
         }
       })
 
-      expect(renderedCountrySelectOf(result.view).value).toBe('GB')
+      expect(countrySelectOf(result.view).value).toBe('GB')
     })
 
     it('Should refuse a country other than the United Kingdom with Enter a country at 400, offer United Kingdom alone again and save nothing', async () => {

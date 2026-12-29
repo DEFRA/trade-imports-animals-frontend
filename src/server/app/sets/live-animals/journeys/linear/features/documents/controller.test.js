@@ -3,10 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { SET_BASE, SET_ID } from '../../../../set.js'
 import Crumb from '@hapi/crumb'
 import Hapi from '@hapi/hapi'
-import {
-  documentOf,
-  trimmedTextOf
-} from '../../../../../../../common/test-helpers/document-of.js'
+import { trimmedTextOf } from '../../../../../../../common/test-helpers/document-of.js'
 import {
   afterEach,
   beforeAll,
@@ -17,7 +14,7 @@ import {
   vi
 } from 'vitest'
 
-import { nunjucksConfig } from '../../../../../../../../config/nunjucks/nunjucks.js'
+import { renderedPageOf } from '../../../../../../../common/test-helpers/rendered-page-of.js'
 import { buildDispatch } from '../../../../../../flow/dispatch.js'
 import { hubPath, pagePath } from '../../../../../../shared/paths.js'
 import { addressesPage } from '../addresses/page.js'
@@ -112,16 +109,6 @@ const serverWithDocumentRoutes = async ({
 const post = postHandlerOf(documents)
 const get = getHandlerOf(documents)
 
-const environment = nunjucksConfig.options.compileOptions.environment
-
-const renderedPageOf = ({ view: { view, context } }) =>
-  documentOf(
-    environment.render(`${view}.njk`, {
-      ...context,
-      userSession: { isAuthenticated: true, displayName: 'Sam Example' },
-      getAssetPath: (asset) => `/assets/${asset}`
-    })
-  )
 const statusRoute = documents.routes.find((route) =>
   route.path.endsWith('/status')
 )
@@ -1897,7 +1884,7 @@ describe('documents — the add form when no upload session can be opened', () =
         })
       ])
 
-      const page = renderedPageOf(result)
+      const page = renderedPageOf(result.view)
       const addButton = page.querySelector('button[name="action"][value="add"]')
       expect(addButton.getAttribute('formaction')).toBeNull()
       expect(addButton.getAttribute('formenctype')).toBeNull()
@@ -2283,9 +2270,8 @@ describe('documents — the add form on a notification at its cap', () => {
   })
 
   it('Should render the add button with no formaction, so it cannot post a file to the upload service', async () => {
-    const page = renderedPageOf(
-      await driveHandler(get, { seed: documentsAtCapacity() })
-    )
+    const { view } = await driveHandler(get, { seed: documentsAtCapacity() })
+    const page = renderedPageOf(view)
 
     const addButton = page.querySelector('#add-document')
     expect(addButton.getAttribute('formaction')).toBeNull()
@@ -2300,7 +2286,9 @@ describe('documents — where the save buttons post', () => {
 
   const saveButtonsOf = (result) =>
     [
-      ...renderedPageOf(result).querySelectorAll('.govuk-button-group button')
+      ...renderedPageOf(result.view).querySelectorAll(
+        '.govuk-button-group button'
+      )
     ].filter((button) =>
       [SAVE_AND_CONTINUE_LABEL, SAVE_AND_RETURN_TO_OVERVIEW_LABEL].includes(
         trimmedTextOf(button)
@@ -2308,7 +2296,7 @@ describe('documents — where the save buttons post', () => {
     )
 
   const addButtonOf = (result) =>
-    renderedPageOf(result).querySelector('#add-document')
+    renderedPageOf(result.view).querySelector('#add-document')
 
   it('Should post the add button and both save buttons to the upload session as multipart while the add form is open', async () => {
     const result = await driveHandler(get)

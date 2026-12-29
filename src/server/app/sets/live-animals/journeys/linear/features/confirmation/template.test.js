@@ -1,37 +1,28 @@
 import { describe, expect, it } from 'vitest'
 
-import { nunjucksConfig } from '../../../../../../../../config/nunjucks/nunjucks.js'
-import {
-  documentOf,
-  trimmedTextOf
-} from '../../../../../../../common/test-helpers/document-of.js'
+import { trimmedTextOf } from '../../../../../../../common/test-helpers/document-of.js'
+import { renderedPageOf } from '../../../../../../../common/test-helpers/rendered-page-of.js'
 import { copy as sharedCopy } from '../../../../../../shared/copy.en.js'
 import { copy } from './copy/copy.en.js'
-
-const environment = nunjucksConfig.options.compileOptions.environment
 
 const CUSTOMS_ENQUIRIES_HREF =
   'https://www.gov.uk/government/organisations/hm-revenue-customs/contact/customs-international-trade-and-excise-enquiries'
 const CALL_CHARGES_HREF = 'https://www.gov.uk/call-charges'
 
 const render = (outstandingItems) =>
-  documentOf(
-    environment.render(
-      'live-animals/journeys/linear/features/confirmation/template.njk',
-      {
-        pageTitle: copy.title,
-        sharedCopy,
-        copy,
-        userSession: { isAuthenticated: true, displayName: 'Sam Example' },
-        getAssetPath: (asset) => `/assets/${asset}`,
-        referenceNumber: 'ABC-123',
-        outstandingItems,
-        dashboardHref: '/',
-        createAction: '/notifications',
-        crumb: 'test-crumb'
-      }
-    )
-  )
+  renderedPageOf({
+    view: 'live-animals/journeys/linear/features/confirmation/template',
+    context: {
+      pageTitle: copy.title,
+      sharedCopy,
+      copy,
+      referenceNumber: 'ABC-123',
+      outstandingItems,
+      dashboardHref: '/',
+      createAction: '/notifications',
+      crumb: 'test-crumb'
+    }
+  })
 
 const headingsOf = (document) =>
   [...document.querySelectorAll('main h2')].map(trimmedTextOf)
