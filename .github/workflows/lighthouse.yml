@@ -48,7 +48,7 @@ jobs:
       tag: ${{ steps.branch-tag.outputs.sanitised }}
     steps:
       - name: Checkout workspace
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: DEFRA/trade-imports-workspace
           ref: main
@@ -65,7 +65,7 @@ jobs:
           echo "sanitised=$tag" >> "$GITHUB_OUTPUT"
 
       - name: Set up Node for tim
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: npm
@@ -82,14 +82,14 @@ jobs:
         run: node tim/src/cli.js docker up --workspace "$GITHUB_WORKSPACE" --branch "$BRANCH"
 
       - name: Checkout frontend
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: DEFRA/trade-imports-animals-frontend
           ref: ${{ inputs.branch || github.event.workflow_run.head_branch || github.ref_name }}
           path: frontend
 
       - name: Setup Node
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: frontend/.nvmrc
           cache: npm
@@ -115,7 +115,7 @@ jobs:
 
       - name: Upload this shard's Lighthouse report
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lighthouse-report-shard-${{ matrix.shard }}
           path: frontend/lighthouse-report/
@@ -131,7 +131,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout frontend scripts
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: DEFRA/trade-imports-animals-frontend
           ref: ${{ inputs.branch || github.event.workflow_run.head_branch || github.ref_name }}
@@ -139,7 +139,7 @@ jobs:
           sparse-checkout: scripts/lighthouse
 
       - name: Download every shard's Lighthouse report
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: lighthouse-report-shard-*
           path: frontend/lighthouse-shards/
@@ -175,7 +175,7 @@ jobs:
         working-directory: frontend
 
       - name: Upload Lighthouse report artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lighthouse-report
           path: frontend/lighthouse-report/
@@ -196,7 +196,7 @@ jobs:
       report-url: ${{ steps.report-url.outputs.url }}
     steps:
       - name: Download Lighthouse report artifact
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: lighthouse-report
           path: lighthouse-report/
@@ -208,7 +208,7 @@ jobs:
       - name: Deploy Lighthouse report to GitHub Pages
         id: deploy
         continue-on-error: true
-        uses: peaceiris/actions-gh-pages@v4
+        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./lighthouse-report
@@ -223,7 +223,7 @@ jobs:
         id: deploy-again
         if: steps.deploy.outcome == 'failure'
         continue-on-error: true
-        uses: peaceiris/actions-gh-pages@v4
+        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./lighthouse-report
@@ -236,7 +236,7 @@ jobs:
 
       - name: Deploy Lighthouse report to GitHub Pages (last attempt)
         if: steps.deploy-again.outcome == 'failure'
-        uses: peaceiris/actions-gh-pages@v4
+        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./lighthouse-report
@@ -266,7 +266,7 @@ jobs:
     steps:
       - name: Download Lighthouse report artifact
         if: needs.lighthouse-merge.result == 'success'
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: lighthouse-report
           path: lighthouse-report/
