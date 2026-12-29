@@ -6,6 +6,7 @@ import { Redis } from 'ioredis'
 import { GenericContainer } from 'testcontainers'
 import { session } from './real.js'
 import { runsIt } from '../it-mode.js'
+import { containerImage } from '../../../../common/test-helpers/containers/container-image.js'
 
 let container
 let client
@@ -59,7 +60,7 @@ const cookieOf = (res) => res.headers['set-cookie']?.[0]?.split(';')[0]
 
 describe.skipIf(!runsIt('testcontainer'))('#session (real, Redis)', () => {
   beforeAll(async () => {
-    container = await new GenericContainer('redis:7.2.3-alpine3.18')
+    container = await new GenericContainer(containerImage('redis'))
       .withExposedPorts(REDIS_PORT)
       .start()
     client = new Redis({

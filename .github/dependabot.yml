@@ -132,3 +132,19 @@ updates:
       interval: daily
       time: '10:30'
       timezone: 'Europe/London'
+
+  # Update the images Dockerfiles are built from
+  - package-ecosystem: docker
+    directory: /src/server/common/test-helpers/containers
+    open-pull-requests-limit: 10
+
+    # Wait 7 days after a release before proposing it, so a broken release is
+    # usually withdrawn first.
+    cooldown:
+      default-days: 7
+
+    # Check for updates on this schedule, local time
+    schedule:
+      interval: weekly
+      time: '10:30'
+      timezone: 'Europe/London'

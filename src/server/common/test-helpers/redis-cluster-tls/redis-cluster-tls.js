@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { GenericContainer, Wait } from 'testcontainers'
+import { containerImage } from '../containers/container-image.js'
 
 const firstNodePort = 6379
 const nodeCount = 3
@@ -56,7 +57,7 @@ export const startTlsRedisCluster = async () => {
     new URL('./start-cluster.sh', import.meta.url)
   )
 
-  const container = await new GenericContainer('redis:7.2.3-alpine3.18')
+  const container = await new GenericContainer(containerImage('redis'))
     .withExposedPorts(
       ...clusterPorts.map((port) => ({ container: port, host: port }))
     )
