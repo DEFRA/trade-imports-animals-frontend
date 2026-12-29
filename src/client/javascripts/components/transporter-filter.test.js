@@ -19,7 +19,7 @@ import {
   pageAskedFor,
   servedPageOf
 } from '../../../server/app/shared/paging.js'
-import { nunjucksConfig } from '../../../config/nunjucks/nunjucks.js'
+import { renderedHtmlOf } from '../../../server/common/test-helpers/rendered-page-of.js'
 import { copy as sharedCopy } from '../../../server/app/shared/copy.en.js'
 import { copy } from '../../../server/app/sets/live-animals/journeys/linear/features/transport/copy/copy.en.js'
 import TransporterFilter from './transporter-filter.js'
@@ -46,13 +46,11 @@ const betaTransport = Array.from({ length: 8 }, (_, index) =>
 const gammaFreight = record('gamma-1', 'Gamma Freight', NEW)
 const records = [...betaTransport, ...alphaHaulage, gammaFreight]
 
-const TRANSPORTERS_TEMPLATE =
-  'live-animals/journeys/linear/features/transport/transporters/transporters.njk'
+const TRANSPORTERS_VIEW =
+  'live-animals/journeys/linear/features/transport/transporters/transporters'
 const JOURNEY_ID = 'abc'
 const RETURN_PATH = `/live-animals/notifications/${JOURNEY_ID}/transporters`
 const STATUS_COLUMN = 5
-
-const environment = nunjucksConfig.options.compileOptions.environment
 
 const listPageHtml = (url) => {
   const term = url.searchParams.get('search') ?? ''
@@ -70,20 +68,20 @@ const listPageHtml = (url) => {
     hrefForPage: (number) =>
       listHref(JOURNEY_ID, { query: term, page: number, selectedId, trail: [] })
   })
-  return environment.render(TRANSPORTERS_TEMPLATE, {
-    assetPath: '/public/assets',
-    getAssetPath: (asset) => `/public/${asset}`,
-    userSession: { isAuthenticated: true, displayName: 'Andrew Farmer' },
-    copy: copy.transporters,
-    sharedCopy,
-    errors: {},
-    query: term,
-    selectedId,
-    page: list.page,
-    announcement: list.announcement,
-    pagination: list.pagination,
-    transporterRows: list.rows,
-    transporterTableRows: list.tableRows
+  return renderedHtmlOf({
+    view: TRANSPORTERS_VIEW,
+    context: {
+      copy: copy.transporters,
+      sharedCopy,
+      errors: {},
+      query: term,
+      selectedId,
+      page: list.page,
+      announcement: list.announcement,
+      pagination: list.pagination,
+      transporterRows: list.rows,
+      transporterTableRows: list.tableRows
+    }
   })
 }
 

@@ -1,22 +1,18 @@
 import { describe, expect, it } from 'vitest'
 
-import { nunjucksConfig } from '../../../config/nunjucks/nunjucks.js'
-import {
-  documentOf,
-  trimmedTextOf
-} from '../../common/test-helpers/document-of.js'
+import { trimmedTextOf } from '../../common/test-helpers/document-of.js'
+import { renderedPageOf } from '../../common/test-helpers/rendered-page-of.js'
 import { copy as sharedCopy } from '../shared/copy.en.js'
 
-const environment = nunjucksConfig.options.compileOptions.environment
-
 const renderUnauthorised = () =>
-  documentOf(
-    environment.render('auth/unauthorised.njk', {
+  renderedPageOf({
+    view: 'auth/unauthorised',
+    context: {
       pageTitle: sharedCopy.unauthorised.title,
       sharedCopy,
-      getAssetPath: (asset) => `/assets/${asset}`
-    })
-  )
+      userSession: { isAuthenticated: false }
+    }
+  })
 
 const { unauthorised } = sharedCopy
 
