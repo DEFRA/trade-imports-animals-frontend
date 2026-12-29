@@ -1,0 +1,15 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  "entry": ["postcss.config.js"],
+  "ignoreDependencies": [
+    // Kept until product says whether this service sends audit events.
+    "@defra/cdp-auditing",
+    // Loaded by name at runtime, not imported.
+    "pino-pretty",
+    "husky",
+    "@lhci/cli",
+    "postcss-load-config"
+  ],
+  // Graphviz, installed on the machine, for depcruise:graph.
+  "ignoreBinaries": ["dot"]
+}
