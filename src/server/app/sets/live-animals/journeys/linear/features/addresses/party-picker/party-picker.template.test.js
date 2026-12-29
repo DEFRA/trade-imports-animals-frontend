@@ -52,7 +52,7 @@ describe('party picker page add-address control', () => {
     expect(headingRow.nextElementSibling.matches('p.govuk-body')).toBe(true)
   })
 
-  it('Should offer no add-address control in stub mode', () => {
+  it('Should offer no add-address control when given no add-address link', () => {
     expect(addControlsIn(render().body)).toHaveLength(0)
   })
 })
