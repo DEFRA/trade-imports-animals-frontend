@@ -106,15 +106,22 @@ describe('stopOnShutdownSignals with a signal repeated while stopping', () => {
 
 describe('stopOnShutdownSignals when stopping fails', () => {
   const ecsLog = recordCdpCheckedLines()
+  let server
 
-  afterEach(() => {
+  afterEach(async () => {
+    await server.stop()
     vi.restoreAllMocks()
   })
 
   test('logs the error and exits with 1', async () => {
     const stopFailure = new Error('stop failed')
-    const server = await startServerWithSlowRoute(Promise.resolve())
+    server = await startServerWithSlowRoute(Promise.resolve())
+    let stopHasFailed = false
     server.ext('onPreStop', () => {
+      if (stopHasFailed) {
+        return
+      }
+      stopHasFailed = true
       throw stopFailure
     })
     const exited = exitCalled()
