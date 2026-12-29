@@ -1,22 +1,15 @@
-import { createServer } from 'node:http'
 import Wreck from '@hapi/wreck'
 import { getGlobalDispatcher, setGlobalDispatcher } from 'undici'
 
 import { setupProxy } from './setup-proxy.js'
 import { config } from '../../../../config/config.js'
 import { listenAsRecordingProxy } from '../../test-helpers/recording-proxy.js'
+import {
+  answerWithUrl,
+  closeServer,
+  listenOnFreePort
+} from '../../test-helpers/local-servers.js'
 import { restoreConfigAfterEach } from '../../test-helpers/restore-config-after-each.js'
-
-const close = (server) => new Promise((resolve) => server.close(resolve))
-
-const listenAnsweringWithUrl = async () => {
-  const server = createServer((request, response) => {
-    response.writeHead(200, { 'content-type': 'application/json' })
-    response.end(JSON.stringify({ url: request.url }))
-  })
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
-  return server
-}
 
 describe('setupProxy through a real proxy', () => {
   restoreConfigAfterEach(['httpProxy'])
@@ -30,7 +23,7 @@ describe('setupProxy through a real proxy', () => {
 
   beforeAll(async () => {
     ;({ proxy, proxyUrl, requestLines } = await listenAsRecordingProxy())
-    target = await listenAnsweringWithUrl()
+    target = await listenOnFreePort(answerWithUrl)
     targetAddress = `127.0.0.1:${target.address().port}`
   })
 
@@ -41,8 +34,8 @@ describe('setupProxy through a real proxy', () => {
   })
 
   afterAll(async () => {
-    await close(target)
-    await close(proxy)
+    await closeServer(target)
+    await closeServer(proxy)
   })
 
   test('sends a fetch and a Wreck call to the proxy and returns what the target answered', async () => {

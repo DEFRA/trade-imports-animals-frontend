@@ -226,12 +226,19 @@ dependency and operation. A new client call adds its row there.
 On CDP every outbound call goes through the proxy `HTTP_PROXY` names.
 [`setupProxy`](../../common/helpers/proxy/setup-proxy.js) wires it one way:
 
-- `fetch`: npm undici's `EnvHttpProxyAgent`, set as the global dispatcher. It
-  sends a call through the proxy when one is set and straight to the target
-  when none is, with the same options on both routes, so `backendFetch` builds
-  its own from the same function and keeps its two-second connect timeout on
-  either route. `connectTimeout`, not `connect.timeout`, is the option that
-  also bounds the connection to the proxy.
+- `fetch`: `createProxyDispatcher` gives npm undici's `ProxyAgent` when a
+  proxy is set, and a plain `Agent` when none is, with the same options on
+  both, set as the global dispatcher. `backendFetch` builds its own from the
+  same function and keeps its two-second connect timeout on either route.
+  `connectTimeout`, not `connect.timeout`, is the option that also bounds the
+  connection to the proxy. undici waits for the proxy's answer to a `CONNECT`
+  (an `https://` target) under the proxy client's `headersTimeout`, 300 seconds
+  by default, not `connectTimeout`. So with a `connectTimeout`, the proxy
+  client waits that long instead, and a `CONNECT` it times out fails as a
+  connect timeout, which `backendFetch` retries once like any connection that
+  did not open.
+- Neither route reads `http_proxy`, `HTTPS_PROXY` or `https_proxy`: only
+  `HTTP_PROXY`, through config, decides whether a call goes through the proxy.
 - Wreck, and Bell through it: Node's own `http.Agent` and `https.Agent` with
   `proxyEnv`, so no package patches Node's HTTP modules for the whole process.
 

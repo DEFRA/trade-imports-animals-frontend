@@ -46,8 +46,9 @@ const fetchRetryingConnection = async (operation, url, init) => {
 /**
  * Makes one call to the journey backend, recorded as one external call under
  * the operation it names, timed from the first attempt. A connection that is
- * refused, or times out before it opens (after two seconds, to the proxy when
- * one is set), is logged at warn on the service logger and tried once more.
+ * refused, or has not opened after two seconds (when a proxy is set: the
+ * connection to the proxy, and the proxy's answer to the CONNECT for an
+ * HTTPS backend), is logged at warn on the service logger and tried once more.
  *
  * @param {string} operation - the backend operation, a fixed name such as `get-fulfilment`
  * @param {string | URL} url - the backend URL
