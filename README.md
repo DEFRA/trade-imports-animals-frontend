@@ -125,25 +125,21 @@ ratios in the trade-imports-performance-tests README.
 
 ## Proxy
 
-We are using forward-proxy which is set up by default. To make use of this: `import { fetch } from 'undici'` then
-because of the `setGlobalDispatcher(new ProxyAgent(proxyUrl))` calls will use the ProxyAgent Dispatcher
-
-If you are not using Wreck, Axios or Undici or a similar http that uses `Request`. Then you may have to provide the
-proxy dispatcher:
-
-To add the dispatcher to your own client:
+When `HTTP_PROXY` is set, `setupProxy` sends every `fetch` and every Wreck
+call through it. A `fetch` that needs its own dispatcher, such as one with a
+connect timeout, builds it with `createProxyDispatcher` so it takes the same
+route:
 
 ```javascript
-import { ProxyAgent } from 'undici'
+import { createProxyDispatcher } from './src/server/common/helpers/proxy/setup-proxy.js'
 
-return await fetch(url, {
-  dispatcher: new ProxyAgent({
-    uri: proxyUrl,
-    keepAliveTimeout: 10,
-    keepAliveMaxTimeout: 10
-  })
+const dispatcher = createProxyDispatcher(config.get('httpProxy'), {
+  connectTimeout: 2000
 })
 ```
+
+[Outbound proxy](src/server/app/docs/architecture.md#outbound-proxy) says how
+each route is wired.
 
 ## Local Development
 
