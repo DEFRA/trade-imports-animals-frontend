@@ -35,7 +35,8 @@ Cluster client with TLS. It starts a three-node Redis cluster that accepts only
 TLS in Testcontainers, trusted only through a self-signed certificate passed in
 a `TRUSTSTORE_` variable to `@defra/hapi-secure-context`, then writes a session
 too large for the cookie and reads it back through the server `createServer`
-builds. It needs Docker and `openssl`, and host ports 6379 to 6381 free,
+builds. It needs Docker and `openssl`, and host ports 6379 to 6381 free (the
+workspace stack publishes its Redis on 6379, so stop the stack first),
 because each node announces its own port to the client. CI runs it in Run Pull
 Request Checks; the default `npm test` skips it.
 
