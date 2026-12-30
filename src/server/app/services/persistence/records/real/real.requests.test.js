@@ -15,11 +15,11 @@ import {
 import { fulfilmentToNotification } from '../mapper.js'
 import { isRecoverableBackendError } from '../errors.js'
 import { isErrorLogged } from '../../../../../common/helpers/logging/logged-error.js'
-import { withOrganisationId } from '../../../../../common/helpers/organisation-id.js'
+import { withRequestIds } from '../../../../../common/helpers/request-context.js'
 import {
-  ECS_PLATFORM_FIELDS,
   backendRefusalLine,
-  recordEcsLogLines
+  ecsLine,
+  recordCdpCheckedLines
 } from '../../../../../common/test-helpers/ecs-log-lines.js'
 import { withSetContext } from '../../../../shared/set-context.js'
 import { SET_ID as GERMINAL_PRODUCTS } from '../../../../sets/germinal-products/set.js'
@@ -29,11 +29,18 @@ const LIVE_ANIMALS_CATEGORY = 'live-animals'
 const GERMINAL_PRODUCTS_CATEGORY = 'germinal-products'
 const DEFAULT_TEST_ORG = '5900001'
 const LIST_TEST_ORG = '5900042'
+const SIGNED_IN_USER_ID = '2100010101'
 
 const asOrganisation = (organisationId, run) =>
-  withOrganisationId(organisationId, run)
+  withRequestIds({ organisationId }, run)
 
 const asDefaultOrganisation = (run) => asOrganisation(DEFAULT_TEST_ORG, run)
+
+const asSignedInUser = (run) =>
+  withRequestIds(
+    { organisationId: DEFAULT_TEST_ORG, userId: SIGNED_IN_USER_ID },
+    run
+  )
 
 const fetchMocker = createFetchMock(vi)
 fetchMocker.enableMocks()
@@ -79,7 +86,7 @@ const backendAnswersServerError = () =>
   })
 
 describe('real records adapter — canonical fulfilment boundary', () => {
-  const ecsLog = recordEcsLogLines()
+  const ecsLog = recordCdpCheckedLines()
 
   beforeEach(() => {
     fetchMocker.resetMocks()
@@ -197,22 +204,23 @@ describe('real records adapter — canonical fulfilment boundary', () => {
     }
   )
 
-  it('Should log one warn line with the journey as event.reference, the organisation in the message and the status as http.response.status_code, when the fulfilment GET returns 403', async () => {
+  it('Should log one warn line with the journey as event.reference, the organisation as tenant.id, the user as user.id and the status as http.response.status_code, when the fulfilment GET returns 403', async () => {
     fetchMocker.mockResponse('Forbidden', { status: 403 })
 
-    const loaded = await asDefaultOrganisation(() =>
-      records.load({ journeyId })
-    )
+    const loaded = await asSignedInUser(() => records.load({ journeyId }))
 
     expect(loaded).toBeUndefined()
     expect(ecsLog.linesBesideExternalCalls()).toEqual([
-      {
-        ...ECS_PLATFORM_FIELDS,
-        'log.level': 'warn',
-        message: `Backend refused fulfilment read for organisationId ${DEFAULT_TEST_ORG}`,
-        http: { response: { status_code: 403 } },
-        event: { reference: journeyId }
-      }
+      ecsLine({
+        level: 'warn',
+        message: 'Backend refused fulfilment read',
+        fields: {
+          http: { response: { status_code: 403 } },
+          event: { reference: journeyId },
+          tenant: { id: DEFAULT_TEST_ORG },
+          user: { id: SIGNED_IN_USER_ID }
+        }
+      })
     ])
   })
 
@@ -229,13 +237,13 @@ describe('real records adapter — canonical fulfilment boundary', () => {
 })
 
 describe('real records adapter — set category', () => {
-  const ecsLog = recordEcsLogLines()
+  const ecsLog = recordCdpCheckedLines()
 
   beforeEach(() => {
     fetchMocker.resetMocks()
   })
 
-  it('Should answer another set notification as not found and log one warn line with the journey as event.reference and the organisation, stored category and requesting set in the message', async () => {
+  it('Should answer another set notification as not found and log one warn line with the journey as event.reference, the organisation as tenant.id and the stored category and requesting set in tenant.message', async () => {
     fetchMocker.mockResponse(
       JSON.stringify(canonical({ category: GERMINAL_PRODUCTS_CATEGORY }))
     )
@@ -246,16 +254,22 @@ describe('real records adapter — set category', () => {
 
     expect(loaded).toBeUndefined()
     expect(ecsLog.linesBesideExternalCalls()).toEqual([
-      {
-        ...ECS_PLATFORM_FIELDS,
-        'log.level': 'warn',
-        message: `Backend returned a notification of another set, answered as not found for organisationId ${DEFAULT_TEST_ORG}, category ${GERMINAL_PRODUCTS_CATEGORY}, setId ${LIVE_ANIMALS_CATEGORY}`,
-        event: { reference: journeyId }
-      }
+      ecsLine({
+        level: 'warn',
+        message:
+          'Backend returned a notification of another set, answered as not found',
+        fields: {
+          event: { reference: journeyId },
+          tenant: {
+            id: DEFAULT_TEST_ORG,
+            message: `category ${GERMINAL_PRODUCTS_CATEGORY}, setId ${LIVE_ANIMALS_CATEGORY}`
+          }
+        }
+      })
     ])
   })
 
-  it('Should answer a live animals notification as not found inside the germinal products set and log one warn line with the journey as event.reference and the organisation, stored category and requesting set in the message', async () => {
+  it('Should answer a live animals notification as not found inside the germinal products set and log one warn line with the journey as event.reference, the organisation as tenant.id and the stored category and requesting set in tenant.message', async () => {
     fetchMocker.mockResponse(
       JSON.stringify(canonical({ category: LIVE_ANIMALS_CATEGORY }))
     )
@@ -266,12 +280,18 @@ describe('real records adapter — set category', () => {
 
     expect(loaded).toBeUndefined()
     expect(ecsLog.linesBesideExternalCalls()).toEqual([
-      {
-        ...ECS_PLATFORM_FIELDS,
-        'log.level': 'warn',
-        message: `Backend returned a notification of another set, answered as not found for organisationId ${DEFAULT_TEST_ORG}, category ${LIVE_ANIMALS_CATEGORY}, setId ${GERMINAL_PRODUCTS_CATEGORY}`,
-        event: { reference: journeyId }
-      }
+      ecsLine({
+        level: 'warn',
+        message:
+          'Backend returned a notification of another set, answered as not found',
+        fields: {
+          event: { reference: journeyId },
+          tenant: {
+            id: DEFAULT_TEST_ORG,
+            message: `category ${LIVE_ANIMALS_CATEGORY}, setId ${GERMINAL_PRODUCTS_CATEGORY}`
+          }
+        }
+      })
     ])
   })
 
@@ -617,19 +637,19 @@ describe('real records adapter — lifecycle and list', () => {
 })
 
 describe('real records adapter — backend refusals', () => {
-  const ecsLog = recordEcsLogLines()
+  const ecsLog = recordCdpCheckedLines()
 
   beforeEach(() => {
     fetchMocker.resetMocks()
   })
 
-  it('Should log one warn line naming the operation and status in its error, with the journey as event.reference, when the backend refuses the notification PUT', async () => {
+  it('Should log one warn line naming the operation and status in its error, with the journey as event.reference, the organisation as tenant.id and the signed-in user as user.id, when the backend refuses the notification PUT', async () => {
     fetchMocker.mockResponse('Unprocessable', {
       status: 422,
       statusText: 'Unprocessable Entity'
     })
 
-    await asDefaultOrganisation(() =>
+    await asSignedInUser(() =>
       records.replaceFulfilment(
         journeyId,
         assembleFulfilments({ countryOfOrigin: 'FR' }),
@@ -639,6 +659,9 @@ describe('real records adapter — backend refusals', () => {
 
     expect(ecsLog.linesAtLevel('warn')).toEqual([
       backendRefusalLine({
+        tenant: { id: DEFAULT_TEST_ORG },
+        status: 422,
+        user: { id: SIGNED_IN_USER_ID },
         event: { reference: journeyId },
         error: {
           message:
@@ -661,6 +684,8 @@ describe('real records adapter — backend refusals', () => {
     expect(isErrorLogged(surfaced)).toBe(true)
     expect(ecsLog.linesAtLevel('warn')).toEqual([
       backendRefusalLine({
+        tenant: { id: DEFAULT_TEST_ORG },
+        status: 409,
         event: { reference: journeyId },
         error: {
           message: 'animals-backend refused to copy notification: 409 Conflict',
@@ -676,7 +701,7 @@ describe('real records adapter — backend refusals', () => {
       statusText: 'Conflict'
     })
 
-    const surfaced = await asDefaultOrganisation(() =>
+    const surfaced = await asSignedInUser(() =>
       records.submit(journeyId, actor, 4)
     ).catch((error) => error)
 
@@ -685,19 +710,25 @@ describe('real records adapter — backend refusals', () => {
     expect(surfaced.cause).toBeUndefined()
     expect(isErrorLogged(surfaced)).toBe(true)
     expect(ecsLog.linesAtLevel('warn')).toEqual([
-      {
-        ...ECS_PLATFORM_FIELDS,
-        'log.level': 'warn',
+      ecsLine({
+        level: 'warn',
         message: 'Backend refusal code could not be read',
-        http: { response: { status_code: 409 } },
-        event: { reference: journeyId },
-        error: {
-          type: 'SyntaxError',
-          message: `Unexpected token 'C', "Conflict" is not valid JSON`,
-          stack_trace: expect.stringMatching(/^SyntaxError: /)
+        fields: {
+          http: { response: { status_code: 409 } },
+          event: { reference: journeyId },
+          tenant: { id: DEFAULT_TEST_ORG },
+          user: { id: SIGNED_IN_USER_ID },
+          error: {
+            type: 'SyntaxError',
+            message: `Unexpected token 'C', "Conflict" is not valid JSON`,
+            stack_trace: expect.stringMatching(/^SyntaxError: /)
+          }
         }
-      },
+      }),
       backendRefusalLine({
+        tenant: { id: DEFAULT_TEST_ORG },
+        status: 409,
+        user: { id: SIGNED_IN_USER_ID },
         event: { reference: journeyId },
         error: {
           message:
@@ -719,6 +750,8 @@ describe('real records adapter — backend refusals', () => {
 
     expect(ecsLog.linesAtLevel('warn')).toEqual([
       backendRefusalLine({
+        tenant: { id: DEFAULT_TEST_ORG },
+        status: 400,
         error: {
           message:
             'animals-backend refused to create notification: 400 Bad Request'
@@ -738,6 +771,8 @@ describe('real records adapter — backend refusals', () => {
 
     expect(ecsLog.linesBesideExternalCalls()).toEqual([
       backendRefusalLine({
+        tenant: { id: DEFAULT_TEST_ORG },
+        status: 500,
         event: { reference: journeyId },
         error: {
           message:
@@ -756,6 +791,8 @@ describe('real records adapter — backend refusals', () => {
 
     expect(ecsLog.linesBesideExternalCalls()).toEqual([
       backendRefusalLine({
+        tenant: { id: DEFAULT_TEST_ORG },
+        status: 500,
         error: {
           message:
             'animals-backend refused to list notifications: 500 Internal Server Error'

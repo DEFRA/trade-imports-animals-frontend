@@ -1,12 +1,16 @@
 import { REVIEW_SLUG } from '../check-answers/page.js'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import { HTTP_STATUS_INTERNAL_SERVER_ERROR } from '../../../../../../lib/http-status.js'
+import {
+  HTTP_STATUS_BAD_REQUEST,
+  HTTP_STATUS_INTERNAL_SERVER_ERROR
+} from '../../../../../../lib/http-status.js'
 import { dashboardPath, pagePath } from '../../../../../../shared/paths.js'
 import { withTrail } from '../../../../../../shared/kit.js'
 import {
   authenticatedCredentials,
   driveHandler,
+  journeyLineLogged,
   expectOneLogged,
   reviewChangeLinkQuery,
   useStubbedJourney,
@@ -30,6 +34,10 @@ import {
   CANCEL_LOG_MESSAGE
 } from './transporter-details-save.js'
 import { TRANSPORTER_ADD_IN_PROGRESS } from './transporter-add-session.js'
+import {
+  PHONE_WITH_EVERY_ALLOWED_SYMBOL,
+  PHONE_WITH_LETTERS
+} from './fit/test-support.js'
 
 export const addedTransportersOf = async (organisationId) => {
   const available = await listedTransporters(organisationId)
@@ -64,13 +72,15 @@ export const itOpensOnlyForOwnTransporterType = ({
   payload
 }) => {
   const otherType = otherTransporterTypeTo(ownType)
-  const redirectLoggedWith = (journeyId, storedTransporterType) => ({
-    level: 'info',
-    fields: {
-      event: { reference: journeyId, reason: 'not-own-transporter-type' }
-    },
-    message: `${OWN_TRANSPORTER_TYPE_REDIRECT_MESSAGE} for transporterType ${ownType}, storedTransporterType ${storedTransporterType}`
-  })
+  const redirectLoggedWith = (journeyId, storedTransporterType) =>
+    journeyLineLogged({
+      level: 'info',
+      message: OWN_TRANSPORTER_TYPE_REDIRECT_MESSAGE,
+      journeyId,
+      reason: 'not-own-transporter-type',
+      transporterType: ownType,
+      storedTransporterType
+    })
 
   describe.each([
     {
@@ -134,11 +144,16 @@ export const itCancelsTheAddForEveryStoredType = ({
       expect(
         await addedTransportersOf(authenticatedCredentials.organisationId)
       ).toHaveLength(0)
-      expectOneLogged(result.logger, {
-        level: 'info',
-        fields: { event: { reference: result.journeyId, reason: 'cancelled' } },
-        message: `${CANCEL_LOG_MESSAGE} for transporterType ${transporterType}`
-      })
+      expectOneLogged(
+        result.logger,
+        journeyLineLogged({
+          level: 'info',
+          message: CANCEL_LOG_MESSAGE,
+          journeyId: result.journeyId,
+          reason: 'cancelled',
+          transporterType
+        })
+      )
     })
   })
 }
@@ -237,6 +252,55 @@ export const expectRecoverableSaveFailureKeepingValues = (
   expect(response.statusCode).toBe(HTTP_STATUS_INTERNAL_SERVER_ERROR)
   expect(response.context.recoverableError).toBe(true)
   expect(keptIn(response.context)).toEqual(values)
+}
+
+export const itChecksThePhoneNumberCharacters = ({
+  setId,
+  dispatchPages,
+  postHandler,
+  transporterType,
+  answerKey,
+  seed,
+  payload,
+  phoneFormatError
+}) => {
+  describe(`the ${transporterType} form’s phone number characters`, () => {
+    useStubbedJourney(setId, dispatchPages)
+    forgetAddedTransportersAroundEachTest()
+
+    it('Should refuse a phone number holding letters with the format message at 400 and save nothing', async () => {
+      const result = await driveHandler(postHandler, {
+        seed,
+        payload: { ...payload, phone: PHONE_WITH_LETTERS }
+      })
+
+      expect(result.view.context.errors).toEqual({ phone: phoneFormatError })
+      expect(result.view.statusCode).toBe(HTTP_STATUS_BAD_REQUEST)
+      expect(result.after[answerKey]).toBeUndefined()
+    })
+
+    it('Should keep nothing when a phone number holding letters is refused', async () => {
+      await driveHandler(postHandler, {
+        seed,
+        payload: { ...payload, phone: PHONE_WITH_LETTERS }
+      })
+
+      expect(
+        await addedTransportersOf(authenticatedCredentials.organisationId)
+      ).toHaveLength(0)
+    })
+
+    it('Should save a 20-character phone number of digits, spaces and + ( ) -', async () => {
+      const result = await driveHandler(postHandler, {
+        seed,
+        payload: { ...payload, phone: PHONE_WITH_EVERY_ALLOWED_SYMBOL }
+      })
+
+      expect(result.after[answerKey].address.phone).toBe(
+        PHONE_WITH_EVERY_ALLOWED_SYMBOL
+      )
+    })
+  })
 }
 
 export const itCarriesTheTrailOnBack = (getHandler, { seed = {}, backSlug }) =>

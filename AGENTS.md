@@ -14,6 +14,6 @@ journey change follow the recipes in
 - No history: no before/after narration, no `REMOVED_*`, no "renamed from".
 - A name predicts what the code returns and changes. No positional boolean flags, no metaphors, one name per concept. A rename covers the whole vocabulary.
 - Set-up used by two tests goes in the shared helper; promoting a helper deletes the local copies.
-- Every branch that changes an outcome logs once through `request.logger` with the ids support searches by. Log `{ err }`, never only a message. No bodies at INFO.
+- Every branch that changes an outcome logs once through `request.logger` with the ids support searches by. Log `{ err }`, never only a message. The message is fixed text: each piece of context goes in the field [`docs/best-practices/logging.md`](https://github.com/DEFRA/trade-imports-workspace/blob/main/docs/best-practices/logging.md) maps for it, and a value no field holds goes in `tenant.message`. No personal or sensitive data, bodies included, in any field at any level, apart from the excerpt that guide's Rule 6 allows.
 - A test title states what its assertions prove, and the test fails without the change it covers.
 - Canonical text: `.claude/rules/code-quality.md` in the trade-imports-workspace repo.

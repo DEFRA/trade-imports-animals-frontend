@@ -193,7 +193,8 @@ describe('#transporterTableRows', () => {
       },
       {
         text: COMMERCIAL_APPROVAL_NUMBER,
-        attributes: { 'data-search-words': '' }
+        attributes: { 'data-search-words': '' },
+        classes: 'app-table__cell--break-anywhere'
       },
       { text: 'Commercial', attributes: { 'data-search-words': '' } }
     ])
@@ -219,7 +220,8 @@ describe('#transporterTableRows', () => {
 
     expect(approvalNumberCell).toEqual({
       text: NOT_APPLICABLE,
-      attributes: { 'data-search-words': '' }
+      attributes: { 'data-search-words': '' },
+      classes: 'app-table__cell--break-anywhere'
     })
   })
 

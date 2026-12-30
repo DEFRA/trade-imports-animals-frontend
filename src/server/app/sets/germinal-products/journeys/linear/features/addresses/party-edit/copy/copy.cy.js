@@ -45,7 +45,9 @@ export const copy = {
     },
     phone: {
       required: 'Rhowch rif ffôn',
-      maxLength: (max) => `Rhaid i’r rhif ffôn fod yn ${max} nod neu lai`
+      maxLength: (max) => `Rhaid i’r rhif ffôn fod yn ${max} nod neu lai`,
+      format:
+        'Rhowch rif ffôn, fel 01632 960 001, 07700 900 982 neu +44 808 157 0192'
     },
     email: {
       required: 'Rhowch gyfeiriad e-bost',

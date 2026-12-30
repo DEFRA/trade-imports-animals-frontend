@@ -2,8 +2,8 @@ import { createServer } from 'node:http'
 import Wreck from '@hapi/wreck'
 
 import {
-  ECS_PLATFORM_FIELDS,
-  recordingLogger
+  cdpCheckedRecordingLogger,
+  ecsLine
 } from '../server/common/test-helpers/ecs-log-lines.js'
 import {
   createRetryingKeepAliveAgent,
@@ -32,7 +32,7 @@ const portNobodyListensOn = async () => {
   return port
 }
 
-const loggerCalling = (onLine) => recordingLogger({ onLine })
+const loggerCalling = (onLine) => cdpCheckedRecordingLogger({ onLine })
 
 describe('createRetryingKeepAliveAgent over a real connection', () => {
   test('connects on the second attempt after the first is refused, and logs the retry with the port', async () => {
@@ -49,18 +49,21 @@ describe('createRetryingKeepAliveAgent over a real connection', () => {
 
       expect({ lines: logger.entries, payload }).toEqual({
         lines: [
-          {
-            ...ECS_PLATFORM_FIELDS,
-            'log.level': 'warn',
+          ecsLine({
+            level: 'warn',
             message: RETRY_WARNING,
-            server: { address: `127.0.0.1:${port}` },
-            error: {
-              type: 'Error',
-              message: `connect ECONNREFUSED 127.0.0.1:${port}`,
-              code: 'ECONNREFUSED',
-              stack_trace: expect.stringMatching(/^Error: connect ECONNREFUSED/)
+            fields: {
+              server: { address: `127.0.0.1:${port}` },
+              error: {
+                type: 'Error',
+                message: `connect ECONNREFUSED 127.0.0.1:${port}`,
+                code: 'ECONNREFUSED',
+                stack_trace: expect.stringMatching(
+                  /^Error: connect ECONNREFUSED/
+                )
+              }
             }
-          }
+          })
         ],
         payload: { url: '/keys' }
       })

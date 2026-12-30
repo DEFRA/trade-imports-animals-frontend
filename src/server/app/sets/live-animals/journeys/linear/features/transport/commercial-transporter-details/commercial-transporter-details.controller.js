@@ -6,6 +6,7 @@ import {
   maxText,
   oneOf,
   requiredMaxText,
+  requiredPhone,
   validate
 } from '../../../../../../../lib/validate/index.js'
 import * as kit from '../../../../../../../shared/kit.js'
@@ -63,7 +64,7 @@ const SAVED_ADDRESS_FIELDS = ENTERED_FIELDS.filter(
   (field) => !RECORD_FIELDS.includes(field)
 )
 
-const MAX_APPROVAL_NUMBER_LENGTH = 50
+const MAX_APPROVAL_NUMBER_LENGTH = 255
 const MAX_NAME_LENGTH = 255
 const MAX_TOWN_LENGTH = 100
 const MAX_POSTCODE_LENGTH = 12
@@ -98,9 +99,10 @@ const fields = compose(
     required: copy.errors.emailRequired,
     maxLength: copy.errors.emailMaxLength
   }),
-  requiredMaxText('phone', MAX_PHONE_LENGTH, {
-    required: copy.errors.telephoneRequired,
-    maxLength: copy.errors.telephoneMaxLength
+  requiredPhone('phone', MAX_PHONE_LENGTH, {
+    required: copy.errors.phoneRequired,
+    maxLength: copy.errors.phoneMaxLength,
+    format: copy.errors.phoneFormat
   })
 )
 

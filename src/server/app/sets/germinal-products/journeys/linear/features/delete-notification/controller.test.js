@@ -24,6 +24,7 @@ import {
 import {
   actWithSessionOrganisation,
   expectOneLogged,
+  journeyLineLogged,
   journeyRequest,
   stubH
 } from '../../../../../../engine/test-support.js'
@@ -126,18 +127,16 @@ describe('delete notification routes', () => {
     await get(getRequest, stubH())
     await post(postRequest, stubH())
 
-    const deleteRefusedLine = {
+    const deleteRefusedLogged = journeyLineLogged({
       level: 'info',
-      fields: {
-        event: {
-          reference: journey.journeyId,
-          reason: DELETE_REFUSAL.notDeletable
-        }
-      },
-      message: `${DELETE_REFUSED_MESSAGE} for status ${DELETED}, setId ${SET_ID}`
-    }
-    expectOneLogged(getRequest.logger, deleteRefusedLine)
-    expectOneLogged(postRequest.logger, deleteRefusedLine)
+      message: DELETE_REFUSED_MESSAGE,
+      journeyId: journey.journeyId,
+      reason: DELETE_REFUSAL.notDeletable,
+      status: DELETED,
+      setId: SET_ID
+    })
+    expectOneLogged(getRequest.logger, deleteRefusedLogged)
+    expectOneLogged(postRequest.logger, deleteRefusedLogged)
   })
 
   it('Should open the notification list without the deleted banner and log the refusal once when no journey is found to delete', async () => {
@@ -151,16 +150,16 @@ describe('delete notification routes', () => {
     const response = await post(request, stubH())
 
     expect(response).toEqual({ redirect: dashboardPath() })
-    expectOneLogged(request.logger, {
-      level: 'info',
-      fields: {
-        event: {
-          reference: journey.journeyId,
-          reason: DELETE_REFUSAL.journeyNotFound
-        }
-      },
-      message: `${DELETE_REFUSED_MESSAGE} for setId ${SET_ID}`
-    })
+    expectOneLogged(
+      request.logger,
+      journeyLineLogged({
+        level: 'info',
+        message: DELETE_REFUSED_MESSAGE,
+        journeyId: journey.journeyId,
+        reason: DELETE_REFUSAL.journeyNotFound,
+        setId: SET_ID
+      })
+    )
   })
 
   it('Should ask the question for a notification the trader reached from the dashboard without opening it in this session', async () => {

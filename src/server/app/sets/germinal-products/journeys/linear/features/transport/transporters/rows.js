@@ -7,6 +7,7 @@ import { addressSummary } from './address-summary.js'
 import { copyFor } from '../../../../../../../shared/copy.js'
 import { containsTerm } from '../../../../../../../../../client/common/helpers/search-fold.js'
 import { renderMacro } from '../../../../../../../shared/render-macro.js'
+import { wrappingCell } from '../../../../../../../../common/constants/table-cells.js'
 import { insViewTransporterUrl } from '../../../../../../../../common/helpers/ins-address-book-urls.js'
 import { copy as en } from '../copy/copy.en.js'
 import { copy as cy } from '../copy/copy.cy.js'
@@ -41,7 +42,7 @@ export const shownCountMessages = (rowCount) =>
 export const matchingTransporters = (records, query = '') =>
   records.filter((record) => containsTerm(searchTextOf(record), query))
 
-/** One table row per transporter, with the radio that picks it. */
+/** The values each transporter's table row shows, marking the selected one as checked. */
 export const transporterRows = (records, { selectedId }) =>
   records.map((record, index) => ({
     id: record.id,
@@ -70,7 +71,10 @@ export const transporterTableRows = (rows, { returnPath }) =>
     },
     { text: row.name, attributes: { 'data-search-words': '' } },
     { text: row.addressText, attributes: { 'data-search-words': '' } },
-    { text: row.approvalNumberText, attributes: { 'data-search-words': '' } },
+    wrappingCell({
+      text: row.approvalNumberText,
+      attributes: { 'data-search-words': '' }
+    }),
     { text: row.type, attributes: { 'data-search-words': '' } },
     {
       html: renderMacro(CELLS_TEMPLATE, 'transporterStatusCell', row),

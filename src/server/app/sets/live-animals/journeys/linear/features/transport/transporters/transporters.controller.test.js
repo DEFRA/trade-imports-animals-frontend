@@ -1,7 +1,5 @@
 import { REVIEW_SLUG } from '../../check-answers/page.js'
 import { ecsLine } from '../../../../../../../../common/test-helpers/ecs-log-lines.js'
-import { journeyEventFields } from '../../../../../../../../common/helpers/logging/log-fields.js'
-import { messageNaming } from '../../../../../../../../common/helpers/logging/message-naming.js'
 import { SET_ID } from '../../../../../set.js'
 import { describe, expect, it } from 'vitest'
 
@@ -13,6 +11,7 @@ import {
   authenticatedCredentials,
   driveHandler,
   entriesWithMessageStarting,
+  journeyLineLogged,
   expectOneLogged,
   resetMocksAndConfigAfterTests,
   refusingSaves,
@@ -697,14 +696,16 @@ describe('/transporters — paging the list', () => {
     )
     expect(result.view.context.page).toBe(lastPage)
     expect(pagingLogsOf(result.logger)).toEqual([
-      ecsLine({
-        level: 'info',
-        fields: journeyEventFields({ journeyId: result.journeyId }),
-        message: messageNaming(
-          'Transporter list page is past the last page, serving the last page',
-          { requestedPage: 99, servedPage: lastPage }
-        )
-      })
+      ecsLine(
+        journeyLineLogged({
+          level: 'info',
+          message:
+            'Transporter list page is past the last page, serving the last page',
+          journeyId: result.journeyId,
+          requestedPage: 99,
+          servedPage: lastPage
+        })
+      )
     ])
   })
 
@@ -717,14 +718,16 @@ describe('/transporters — paging the list', () => {
 
       expect(result.view.context.page).toBe(1)
       expect(pagingLogsOf(result.logger)).toEqual([
-        ecsLine({
-          level: 'info',
-          fields: journeyEventFields({ journeyId: result.journeyId }),
-          message: messageNaming(
-            'Transporter list page is not a page number, serving the first page',
-            { requestedPage: asked, servedPage: 1 }
-          )
-        })
+        ecsLine(
+          journeyLineLogged({
+            level: 'info',
+            message:
+              'Transporter list page is not a page number, serving the first page',
+            journeyId: result.journeyId,
+            requestedPage: asked,
+            servedPage: 1
+          })
+        )
       ])
     }
   )
@@ -1080,11 +1083,16 @@ describe('GET /transporters — an unfinished add', () => {
     })
 
     expect(restartFlagOf(first)).toBe(true)
-    expectOneLogged(first.logger, {
-      level: 'info',
-      message: `${RESTART_LOG_MESSAGE} for transporterType ${PRIVATE}`,
-      fields: { event: { reference: first.journeyId } }
-    })
+    expectOneLogged(
+      first.logger,
+      journeyLineLogged({
+        level: 'info',
+        message: RESTART_LOG_MESSAGE,
+        journeyId: first.journeyId,
+        organisationId: authenticatedCredentials.organisationId,
+        transporterType: PRIVATE
+      })
+    )
 
     const second = await driveHandler(getHandler, {
       journeyId: first.journeyId,
@@ -1124,20 +1132,22 @@ describe('/transporters — the address book unavailable while a stored pick is 
     expect(
       entriesWithMessageStarting(result.logger, 'Address book unavailable')
     ).toEqual([
-      ecsLine({
-        level: 'warn',
-        message: `Address book unavailable while checking a stored transporter pick is still on the list; falling back to the shipped list for organisationId ${authenticatedCredentials.organisationId}`,
-        fields: {
+      ecsLine(
+        journeyLineLogged({
+          level: 'warn',
+          message:
+            'Address book unavailable while checking a stored transporter pick is still on the list; falling back to the shipped list',
+          journeyId: result.journeyId,
+          statusCode: 503,
+          organisationId: authenticatedCredentials.organisationId,
           error: {
             type: 'BackendRequestError',
             message:
               'address-book refused to list transporters: 503 Service Unavailable',
             stack_trace: expect.stringMatching(/^BackendRequestError: /)
-          },
-          event: { reference: result.journeyId },
-          http: { response: { status_code: 503 } }
-        }
-      })
+          }
+        })
+      )
     ])
   })
 })
@@ -1356,13 +1366,15 @@ describe('POST /transporters — Remove', () => {
         REVIEW_SLUG
       ])
     })
-    expectOneLogged(result.logger, {
-      level: 'info',
-      fields: journeyEventFields({ journeyId: result.journeyId }),
-      message: messageNaming('Transporter removed from the notification', {
+    expectOneLogged(
+      result.logger,
+      journeyLineLogged({
+        level: 'info',
+        message: 'Transporter removed from the notification',
+        journeyId: result.journeyId,
         transporterType: COMMERCIAL
       })
-    })
+    )
   })
 
   it('Should show the summary of the transporter still held at 500 when the save is refused', async () => {

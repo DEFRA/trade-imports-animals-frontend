@@ -1,4 +1,4 @@
-import { journeyEventFields } from '../../../../../../../common/helpers/logging/log-fields.js'
+import { journeyLogArguments } from '../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import * as state from '../../../../../../engine/index.js'
 import {
   HTTP_STATUS_BAD_REQUEST,
@@ -137,8 +137,10 @@ const skipWhenNoCommodityLine = (request, { answers, evaluation, scope }) => {
     return null
   }
   request.logger.info(
-    journeyEventFields({ journeyId: request.params.journeyId }),
-    'Identification details skipped: the notification holds no commodity line to identify'
+    ...journeyLogArguments(
+      { journeyId: request.params.journeyId },
+      'Identification details skipped: the notification holds no commodity line to identify'
+    )
   )
   return kit.nextTargetKeepingTrail(request, page, scope)
 }

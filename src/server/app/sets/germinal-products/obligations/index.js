@@ -154,7 +154,7 @@ export const groups = obligations.filter((obligation) =>
   obligations.some((other) => other.within === obligation)
 )
 
-export const carriedOnCopy = [
+export const keptOnCopy = [
   poApprovedReferenceNumber,
   countryOfOrigin,
   countryOfOriginSubdivisionCode,
@@ -178,7 +178,7 @@ export const carriedOnCopy = [
   placeOfDestination
 ].map((obligation) => obligation.name)
 
-export const givenAgainOnCopy = [
+export const clearedOnCopy = [
   quantity,
   numberOfPackages,
   totalGrossWeight,

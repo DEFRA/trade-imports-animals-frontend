@@ -8,4 +8,4 @@ export const markErrorLogged = (error) => {
 export const isErrorLogged = (error) => error?.[LOGGED_ERROR] === true
 
 export const errFieldUnlessLogged = (error) =>
-  isErrorLogged(error) ? {} : { err: error }
+  error === undefined || isErrorLogged(error) ? {} : { err: error }

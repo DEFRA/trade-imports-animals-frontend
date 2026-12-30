@@ -19,6 +19,11 @@ clip and unique code — and their character-limit messages under
 `identification.errors.identifierMax` are machine drafts too, as is the hatching
 date's label and its invalid-date message.
 
+The review's Welsh error summary entry for unfinished identification,
+`errors.entries.animalIdentification` in
+`journeys/linear/features/check-answers/copy/copy.cy.js`, is a machine draft.
+A translator must review it.
+
 The transporter list's Welsh results count is a machine draft too. A
 translator must review it in
 `journeys/linear/features/transport/copy/copy.cy.js`, where it is a function of
@@ -33,6 +38,12 @@ table is a machine draft, a function of the transporter name, in the same file.
 The transporter list's Welsh added-transporter banner text is a machine
 draft as well. A translator must review it in the same file, where it is a
 function of the sentence-cased transporter name.
+
+The private and commercial transporter forms' Welsh phone number format error,
+`phoneFormat`, is a machine draft too. A translator must review it in the
+same file, on both forms. The edit address details page carries the same
+Welsh text as `errors.phone.format` in
+`journeys/linear/features/addresses/party-edit/copy/copy.cy.js`.
 
 The address pickers' Welsh results count is a machine draft as well. A
 translator must review it in

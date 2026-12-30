@@ -20,6 +20,7 @@ import { projectAnswers } from '../../../../../../bridge/fulfilments/index.js'
 import {
   authenticatedActor,
   expectOneLogged,
+  journeyLineLogged,
   journeyRequest,
   pagePathFrom,
   stubH
@@ -365,11 +366,18 @@ describe('germinal products dashboard, queried and started', () => {
       await handler(request, h)
 
       const newJourneyId = h.cookies[knownJourneysCookie()].at(-1)
-      expectOneLogged(request.logger, {
-        level: 'info',
-        fields: { event: { reference: newJourneyId } },
-        message: `New notification opened for setId ${SET_ID}, startPlace ${startPlace}, organisationId ${authenticatedActor.organisationId}, openingAnswerNames animalsCertifiedFor`
-      })
+      expectOneLogged(
+        request.logger,
+        journeyLineLogged({
+          level: 'info',
+          message: 'New notification opened',
+          journeyId: newJourneyId,
+          organisationId: authenticatedActor.organisationId,
+          setId: SET_ID,
+          startPlace,
+          openingAnswerNames: ['animalsCertifiedFor']
+        })
+      )
     })
   })
 

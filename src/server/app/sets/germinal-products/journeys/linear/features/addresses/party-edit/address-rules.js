@@ -4,6 +4,7 @@ import {
   requiredEmail,
   requiredMaxText,
   requiredOneOf,
+  requiredPhone,
   validate
 } from '../../../../../../../lib/validate/index.js'
 import { copyFor } from '../../../../../../../shared/copy.js'
@@ -89,6 +90,28 @@ export const requiredTextRule = (
 export const optionalTextRule = (field, { key = field } = {}) =>
   maxText(key, maxLengthOf(field), maxLengthMessageFor(field))
 
+/**
+ * The phone rule for an address: blank refuses with `required`, over the cap
+ * `FIELD_RULES` sets for phone refuses with this feature's over-long message,
+ * and any character but digits, spaces and `+ ( ) -` refuses with this
+ * feature's format message.
+ *
+ * @param {object} [options]
+ * @param {string} [options.key] - the key the rule reports its error under,
+ * defaulting to `phone`.
+ * @param {string} [options.required] - the message shown when the value is
+ * blank, defaulting to this feature's own required message for phone.
+ */
+export const requiredPhoneRule = ({
+  key = 'phone',
+  required = errors.phone.required
+} = {}) =>
+  requiredPhone(key, maxLengthOf('phone'), {
+    required,
+    maxLength: maxLengthMessageFor('phone'),
+    format: errors.phone.format
+  })
+
 export const addressRules = (countryCodes) =>
   compose(
     requiredTextRule('name'),
@@ -98,7 +121,7 @@ export const addressRules = (countryCodes) =>
     optionalTextRule('county'),
     requiredTextRule('postcode'),
     requiredOneOf('countryCode', countryCodes, errors.countryCode.required),
-    requiredTextRule('phone'),
+    requiredPhoneRule(),
     requiredEmail('email', maxLengthOf('email'), {
       required: errors.email.required,
       maxLength: maxLengthMessageFor('email'),

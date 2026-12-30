@@ -8,6 +8,7 @@ import {
 } from '../../../../../services/commodities/rules.js'
 import { speciesLabel } from '../species-label.js'
 
+export const ALECTORIS = 'Alectoris spp.'
 export const BISON_BISON = 'Bison bison'
 export const BOS_TAURUS = 'Bos taurus'
 export const BUBALUS_BUBALIS = 'Bubalus bubalis'
@@ -122,6 +123,12 @@ export const PHASIANUS_ROW = {
   commodityCode: GAME_BIRDS_CODE,
   speciesLatinName: PHASIANUS,
   speciesCommonName: 'Pheasants'
+}
+
+export const ALECTORIS_ROW = {
+  commodityCode: GAME_BIRDS_CODE,
+  speciesLatinName: ALECTORIS,
+  speciesCommonName: 'Partridges'
 }
 
 export const SUS_SCROFA_DOMESTICUS_ROW = {

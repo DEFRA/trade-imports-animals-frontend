@@ -14,6 +14,7 @@ import {
 import {
   actWithSessionOrganisation,
   authenticatedCredentials,
+  journeyLineLogged,
   expectOneLogged,
   journeyRequest,
   stubH,
@@ -80,11 +81,16 @@ describe('amend routes', () => {
 
     await post(request, stubH())
 
-    expectOneLogged(request.logger, {
-      level: 'info',
-      fields: { event: { reference: journeyId } },
-      message: `Amendment started for setId ${SET_ID}, organisationId ${authenticatedCredentials.organisationId}`
-    })
+    expectOneLogged(
+      request.logger,
+      journeyLineLogged({
+        level: 'info',
+        message: 'Amendment started',
+        setId: SET_ID,
+        journeyId,
+        organisationId: authenticatedCredentials.organisationId
+      })
+    )
   })
 
   it('Should change nothing and open the notification list for a reference no record exists for', async () => {
@@ -148,13 +154,16 @@ describe('amend routes', () => {
     const response = await post(request, stubH())
 
     expect(response).toEqual({ redirect: dashboardPath() })
-    expectOneLogged(request.logger, {
-      level: 'info',
-      fields: {
-        event: { reference: journeyId, reason: AMEND_REFUSAL.notStarted }
-      },
-      message: `Amend refused for setId ${SET_ID}`
-    })
+    expectOneLogged(
+      request.logger,
+      journeyLineLogged({
+        level: 'info',
+        message: 'Amend refused',
+        journeyId,
+        reason: AMEND_REFUSAL.notStarted,
+        setId: SET_ID
+      })
+    )
   })
 
   const postAmendWithBackendFailure = async (status, statusText) => {

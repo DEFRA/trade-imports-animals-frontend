@@ -11,6 +11,7 @@ import {
   reviewChangeLinkQuery,
   trailQuery,
   expectBackLinkIsPath,
+  journeyLineLogged,
   expectOneLogged,
   expectOneSaveFallbackLogged,
   expectRemovalRefusedLogged,
@@ -22,7 +23,6 @@ import {
   useStubbedJourney
 } from '../../../../../../../engine/test-support.js'
 import { HTTP_STATUS_BAD_REQUEST } from '../../../../../../../lib/http-status.js'
-import { messageNaming } from '../../../../../../../../common/helpers/logging/message-naming.js'
 import { dispatchPages } from '../../index.js'
 import { itSendsBackToWhereTheTraderCameFrom } from '../../../../../../../engine/back-link-test-support.js'
 import { importReasonPage } from '../../import-reason/page.js'
@@ -127,40 +127,48 @@ const seedTwoSpeciesOfOneCommodity = () => ({
 
 const expectRedirectedToCommodityQuestionLogged = (
   result,
-  { reason, ...details }
+  { reason, ...values }
 ) =>
-  expectOneLogged(result.logger, {
-    level: 'info',
-    fields: { event: { reference: result.journeyId, reason } },
-    message: messageNaming('Redirected to the commodity question', details)
-  })
+  expectOneLogged(
+    result.logger,
+    journeyLineLogged({
+      level: 'info',
+      message: 'Redirected to the commodity question',
+      journeyId: result.journeyId,
+      reason,
+      ...values
+    })
+  )
 
-const expectSettledRemovalLogged = ({ logger, journeyId }, details) =>
-  expectOneLogged(logger, {
-    level: 'warn',
-    fields: { event: { reference: journeyId } },
-    message: messageNaming(
-      'A removal named an entry the selection no longer holds: the page is shown as it now stands',
-      details
-    )
-  })
+const expectSettledRemovalLogged = ({ logger, journeyId }, values) =>
+  expectOneLogged(
+    logger,
+    journeyLineLogged({
+      level: 'warn',
+      message:
+        'A removal named an entry the selection no longer holds: the page is shown as it now stands',
+      journeyId,
+      reason: 'removal-already-settled',
+      ...values
+    })
+  )
 
 const expectStoredAnswerShownLogged = (
   { logger, journeyId },
   { removedLine, survivingLine, questions }
 ) =>
-  expectOneLogged(logger, {
-    level: 'warn',
-    fields: { event: { reference: journeyId } },
-    message: messageNaming(
-      'A removal post named no answer the page renders for a surviving line: its stored value is shown',
-      {
-        action: `remove-species:${lineKey(removedLine)}`,
-        lineKeys: [lineKey(survivingLine)],
-        questions
-      }
-    )
-  })
+  expectOneLogged(
+    logger,
+    journeyLineLogged({
+      level: 'warn',
+      message:
+        'A removal post named no answer the page renders for a surviving line: its stored value is shown',
+      journeyId,
+      action: `remove-species:${lineKey(removedLine)}`,
+      lineKeys: [lineKey(survivingLine)],
+      questions
+    })
+  )
 
 const SPECIES_REMOVAL_REFUSED = {
   reason: 'no-species-for-key'

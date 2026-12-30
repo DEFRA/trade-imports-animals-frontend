@@ -28,6 +28,7 @@ import { store } from '../../../../../../engine/store.js'
 import {
   actWithSessionOrganisation,
   expectOneLogged,
+  journeyLineLogged,
   journeyRequest,
   stubH
 } from '../../../../../../engine/test-support.js'
@@ -151,16 +152,17 @@ describe('cancel amendment routes', () => {
 
     await get(request, stubH())
 
-    expectOneLogged(request.logger, {
-      level: 'info',
-      fields: {
-        event: {
-          reference: submitted.journeyId,
-          reason: CANCEL_AMEND_REFUSAL.notInAmend
-        }
-      },
-      message: `Cancel amend refused for status ${SUBMITTED}, setId ${SET_ID}`
-    })
+    expectOneLogged(
+      request.logger,
+      journeyLineLogged({
+        level: 'info',
+        message: 'Cancel amend refused',
+        journeyId: submitted.journeyId,
+        reason: CANCEL_AMEND_REFUSAL.notInAmend,
+        status: SUBMITTED,
+        setId: SET_ID
+      })
+    )
   })
 
   it('Should open the notification list and log the refusal once when no journey is found to restore', async () => {
@@ -174,16 +176,16 @@ describe('cancel amendment routes', () => {
     const response = await post(request, stubH())
 
     expect(response).toEqual({ redirect: dashboardPath() })
-    expectOneLogged(request.logger, {
-      level: 'info',
-      fields: {
-        event: {
-          reference: journeyId,
-          reason: CANCEL_AMEND_REFUSAL.journeyNotFound
-        }
-      },
-      message: `Cancel amend refused for setId ${SET_ID}`
-    })
+    expectOneLogged(
+      request.logger,
+      journeyLineLogged({
+        level: 'info',
+        message: 'Cancel amend refused',
+        journeyId,
+        reason: CANCEL_AMEND_REFUSAL.journeyNotFound,
+        setId: SET_ID
+      })
+    )
   })
 
   it('Should reject an unknown journey at the known-journey gate', async () => {

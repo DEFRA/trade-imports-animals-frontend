@@ -32,6 +32,7 @@ import {
   addressOverLengthValidations,
   cancelToDashboardExpectingNoError,
   contactOverLengthValidations,
+  phoneCharacterValidations,
   expectFormShows,
   testEachFieldRefused,
   transporterRadio
@@ -49,12 +50,13 @@ const REQUIRED_FIELD_ERRORS = [
   ['townOrCity', 'townOrCityRequired'],
   ['postcode', 'postcodeRequired'],
   ['email', 'emailRequired'],
-  ['phone', 'telephoneRequired']
+  ['phone', 'phoneRequired']
 ]
 
 const OVER_LENGTH_VALIDATIONS = [
   ...addressOverLengthValidations,
-  ...contactOverLengthValidations
+  ...contactOverLengthValidations,
+  ...phoneCharacterValidations
 ]
 
 const offeredCountries = [

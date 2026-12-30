@@ -9,6 +9,16 @@ controllers, copy, bindings, flow policy and journey behaviour.
 It does not run L1 or L2 tests. Run `npm test` for route composition, dispatch,
 fulfilment-registry, copy-convention and controller contract checks.
 
+The arrival date at the port of entry must fall in a window around today, so a
+fixed arrival date passes only for a few months. A test that validates the
+arrival date in `completeDraft()` or `completeDraftWithLines()` calls
+`useFixtureToday()` from `journeys/linear/test-support.js`, which sets the
+clock to the day those answers are dated for. A test that needs another date
+computes it from the clock, as `arrivalWindow()` does. The browser tests and
+the Lighthouse seed (`scripts/lighthouse/seed-notification.js`) run against
+the real clock, so they send an arrival date a month from today
+(`ARRIVAL_DATE_IN_WINDOW` in `fit/live-animals-journey.js`).
+
 ## Feature browser tests
 
 `PORT=3050 npm run test:fit:features` builds the frontend and runs co-located
@@ -98,7 +108,11 @@ These steps are shared because two or more tests use them:
 - `documentNamed` builds a document entry with a chosen reference and file
   name. The stub uploader rejects a file name holding "virus" and never
   settles one holding "never-scans". `INFECTED_DOCUMENT_FILE_NAME` and
-  `STILL_SCANNING_DOCUMENT_FILE_NAME` hold the two file names.
+  `STILL_SCANNING_DOCUMENT_FILE_NAME` hold the two file names. The stub also
+  refuses a file named with "oversize", "too-big" or "toobig" as too large,
+  because the browser refuses a real oversize file before it is posted. Its
+  route accepts bodies up to 64 MB, above the file cap, so an oversize file
+  reaches the handler and is answered as cdp-uploader answers it.
 - `reviewCardFor` finds the review's summary card as the region named by its title; a card's error message is found inside it with `getByText`.
 - `expectMainImportReasonAndAdditionalDetailsNamed` proves the refused review
   names the main import reason and additional details cards, in the error

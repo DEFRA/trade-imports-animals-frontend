@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
-import { withOrganisationId } from '../../../../../../common/helpers/organisation-id.js'
+import { withRequestIds } from '../../../../../../common/helpers/request-context.js'
 import { headers, ORGANISATION_ID_HEADER } from './headers.js'
 
 describe('notification backend headers', () => {
   it('Should send the bound organisation id', () => {
-    withOrganisationId('5900042', () => {
+    withRequestIds({ organisationId: '5900042' }, () => {
       expect(headers()[ORGANISATION_ID_HEADER]).toBe('5900042')
     })
   })

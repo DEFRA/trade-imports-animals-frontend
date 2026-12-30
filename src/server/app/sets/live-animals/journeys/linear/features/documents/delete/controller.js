@@ -9,7 +9,7 @@ import { deleteDocumentRoutePath } from '../contracts/delete-document-path.js'
 import { removeActionFor } from '../contracts/remove-action.js'
 import { UPLOAD_ID_PATTERN, heldUpload } from '../contracts/upload-id.js'
 import { documentsPageHref } from '../contracts/upload-session.js'
-import { documentsLogArguments } from '../documents-log-arguments.js'
+import { journeyLogArguments } from '../../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import { copy as en } from './copy/copy.en.js'
 import { copy as cy } from './copy/copy.cy.js'
 import { deleteDocumentSummaryRows } from './view-model/summary.js'
@@ -25,7 +25,7 @@ const get = async (request, h) => {
   const held = heldUpload(answers, evaluation, uploadId)
   if (!held) {
     request.logger.info(
-      ...documentsLogArguments(
+      ...journeyLogArguments(
         { journeyId, uploadId, reason: DOCUMENTS_REFUSAL.uploadNotHeld },
         'Delete document page refused: upload not held by the journey'
       )

@@ -1,6 +1,7 @@
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import path from 'path'
+import { NodePackageImporter } from 'sass-embedded'
 import CopyPlugin from 'copy-webpack-plugin'
 import { CleanWebpackPlugin } from 'clean-webpack-plugin'
 import TerserPlugin from 'terser-webpack-plugin'
@@ -99,6 +100,7 @@ export default {
             loader: 'sass-loader',
             options: {
               sassOptions: {
+                importers: [new NodePackageImporter()],
                 loadPaths: [
                   dirname,
                   path.join(dirname, 'src/client/stylesheets'),

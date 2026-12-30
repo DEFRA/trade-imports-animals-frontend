@@ -5,7 +5,10 @@ import {
   timeTokenExchange,
   TOKEN_EXCHANGE_STARTED_AT_KEY
 } from './token-exchange-timer.js'
-import { recordEcsLogLines } from '../server/common/test-helpers/ecs-log-lines.js'
+import {
+  expectedExternalCallLine,
+  recordCdpCheckedLines
+} from '../server/common/test-helpers/ecs-log-lines.js'
 import { recordEmfDocuments } from '../server/common/test-helpers/emf-documents.js'
 
 describe('token exchange timer', () => {
@@ -13,7 +16,7 @@ describe('token exchange timer', () => {
   const tokenExchange = { dependency: 'defra-id', operation: 'token-exchange' }
 
   const emf = recordEmfDocuments()
-  const ecsLog = recordEcsLogLines()
+  const ecsLog = recordCdpCheckedLines()
 
   const recordExchangeTaking = (durationMs, { isAuthenticated }) => {
     const startedAt = 1000
@@ -44,11 +47,14 @@ describe('token exchange timer', () => {
       failure: 0
     })
     expect(emf.valuesOf('external.call.duration')).toEqual([250])
-    const line = ecsLog.onlyExternalCallLine()
-    expect(line['log.level']).toBe('info')
-    expect(line.event.duration).toBe(250_000_000)
-    expect(line.message).toBe(
-      'External call defra-id/token-exchange (SYN-11) success in 250 ms'
+    expect(ecsLog.onlyExternalCallLine()).toEqual(
+      expectedExternalCallLine({
+        level: 'info',
+        action: 'defra-id/token-exchange',
+        outcome: 'success',
+        duration: 250_000_000,
+        interfaceId: 'SYN-11'
+      })
     )
   })
 
@@ -59,10 +65,14 @@ describe('token exchange timer', () => {
       ...tokenExchange,
       failure: 1
     })
-    const line = ecsLog.onlyExternalCallLine()
-    expect(line['log.level']).toBe('warn')
-    expect(line.message).toBe(
-      'External call defra-id/token-exchange (SYN-11) failure in 250 ms'
+    expect(ecsLog.onlyExternalCallLine()).toEqual(
+      expectedExternalCallLine({
+        level: 'warn',
+        action: 'defra-id/token-exchange',
+        outcome: 'failure',
+        duration: 250_000_000,
+        interfaceId: 'SYN-11'
+      })
     )
   })
 

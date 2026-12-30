@@ -569,7 +569,7 @@ describe('Mapper A — the four kinds of answer the mapping asks of each animal'
     ])
   })
 
-  test("Should carry a parrot line's bird breed onto the species entry", () => {
+  test("Should carry a parrot line's description onto the species entry", () => {
     const notification = currentNotificationFrom({
       commodityLines: [
         {
@@ -581,7 +581,7 @@ describe('Mapper A — the four kinds of answer the mapping asks of each animal'
             {
               animalIdentifierMicrochip: '900123456789012',
               animalIdentifierLegRing: LEG_RING,
-              birdBreed: 'African grey'
+              description: 'Grey with red tail feathers'
             }
           ]
         }
@@ -593,7 +593,7 @@ describe('Mapper A — the four kinds of answer the mapping asks of each animal'
         answers: {
           MICROCHIP: '900123456789012',
           LEG_RING,
-          BIRD_BREED: 'African grey'
+          DESCRIPTION: 'Grey with red tail feathers'
         }
       }
     ])

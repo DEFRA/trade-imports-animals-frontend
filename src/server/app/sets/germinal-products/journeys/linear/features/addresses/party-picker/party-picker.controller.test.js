@@ -9,6 +9,7 @@ import {
   driveHandler,
   reviewChangeLinkQuery,
   refusingSaves,
+  journeyLineLogged,
   expectOneLogged,
   expectOneRefusalLogged,
   expectRecoverableSaveFallback,
@@ -182,12 +183,18 @@ describe('GET /consignors/select', () => {
     })
 
     expect(idsOf(pickerFrom(result))).toEqual(listedFor('CONSIGNOR').slice(8))
-    expectOneLogged(result.logger, {
-      level: 'info',
-      message:
-        'Address picker page is past the last page, serving the last page for partyId consignor, requestedPage 40, servedPage 2',
-      fields: { event: { reference: result.journeyId } }
-    })
+    expectOneLogged(
+      result.logger,
+      journeyLineLogged({
+        level: 'info',
+        message:
+          'Address picker page is past the last page, serving the last page',
+        journeyId: result.journeyId,
+        partyId: 'consignor',
+        requestedPage: 40,
+        servedPage: 2
+      })
+    )
   })
 
   it.each(['nonsense', '3abc', '2.9', '1e3', '0', '-1'])(
@@ -200,11 +207,18 @@ describe('GET /consignors/select', () => {
       expect(idsOf(pickerFrom(result))).toEqual(
         listedFor('CONSIGNOR').slice(0, 8)
       )
-      expectOneLogged(result.logger, {
-        level: 'info',
-        message: `Address picker page is not a page number, serving the first page for partyId consignor, requestedPage ${asked}, servedPage 1`,
-        fields: { event: { reference: result.journeyId } }
-      })
+      expectOneLogged(
+        result.logger,
+        journeyLineLogged({
+          level: 'info',
+          message:
+            'Address picker page is not a page number, serving the first page',
+          journeyId: result.journeyId,
+          partyId: 'consignor',
+          requestedPage: asked,
+          servedPage: 1
+        })
+      )
     }
   )
 
@@ -401,12 +415,16 @@ describe('POST /consignors/select', () => {
       redirect: pagePath(result.journeyId, 'addresses')
     })
     expect(result.after.consignor).toBeUndefined()
-    expectOneLogged(result.logger, {
-      level: 'info',
-      fields: { event: { reference: result.journeyId } },
-      message:
-        'Address picker saved with no address chosen, nothing committed for partyId consignor'
-    })
+    expectOneLogged(
+      result.logger,
+      journeyLineLogged({
+        level: 'info',
+        message:
+          'Address picker saved with no address chosen, nothing committed',
+        journeyId: result.journeyId,
+        partyId: 'consignor'
+      })
+    )
   })
 
   it('Should return to the addresses page when saved with nothing selected after a search that matched nothing', async () => {

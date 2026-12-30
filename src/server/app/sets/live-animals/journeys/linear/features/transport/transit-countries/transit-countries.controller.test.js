@@ -7,6 +7,7 @@ import {
   expectBackLinkIsPath,
   refusingSaves,
   expectOneLogged,
+  journeyLineLogged,
   expectOneRefusalLogged,
   expectOneSaveFallbackLogged,
   postHandlerOf,
@@ -472,16 +473,16 @@ describe('GET transit-countries — a stored list containing a code the page no 
       seed: { ...seed, transitedCountries: ['FR', 'BE', 'ZZ'] }
     })
 
-    expectOneLogged(result.logger, {
-      level: 'info',
-      fields: {
-        event: {
-          reference: result.journeyId,
-          reason: TRANSIT_REFUSAL.noLongerAvailable
-        }
-      },
-      message: 'Stored transit countries refused: banner shown for codes ZZ'
-    })
+    expectOneLogged(
+      result.logger,
+      journeyLineLogged({
+        level: 'info',
+        message: 'Stored transit countries refused: banner shown',
+        journeyId: result.journeyId,
+        reason: TRANSIT_REFUSAL.noLongerAvailable,
+        codes: ['ZZ']
+      })
+    )
   })
 
   it('Should not surface the banner when every stored code is still offered', async () => {
@@ -603,16 +604,16 @@ describe('transit-countries — when the page is out of scope for the means of t
     'Redirected to the overview: transit countries is out of scope for the means of transport'
 
   const expectOutOfScopeLogged = (result, means) =>
-    expectOneLogged(result.logger, {
-      level: 'info',
-      fields: {
-        event: {
-          reference: result.journeyId,
-          reason: 'out-of-scope-for-means-of-transport'
-        }
-      },
-      message: `${OUT_OF_SCOPE_REDIRECT_MESSAGE} for meansOfTransport ${means}`
-    })
+    expectOneLogged(
+      result.logger,
+      journeyLineLogged({
+        level: 'info',
+        message: OUT_OF_SCOPE_REDIRECT_MESSAGE,
+        journeyId: result.journeyId,
+        reason: 'out-of-scope-for-means-of-transport',
+        meansOfTransport: means
+      })
+    )
 
   const outOfScopeSeeds = [
     {
@@ -789,16 +790,16 @@ describe('transit-countries — when a required earlier answer is missing', () =
         seed: seedFor({ meansOfTransport: meansValue })
       })
 
-      expectOneLogged(result.logger, {
-        level: 'info',
-        fields: {
-          event: {
-            reference: result.journeyId,
-            reason: 'required-earlier-answer-missing'
-          }
-        },
-        message: `${MISSING_ANSWER_REDIRECT_MESSAGE} for missingAnswerIds ${missingAnswerIds.join(',')}`
-      })
+      expectOneLogged(
+        result.logger,
+        journeyLineLogged({
+          level: 'info',
+          message: MISSING_ANSWER_REDIRECT_MESSAGE,
+          journeyId: result.journeyId,
+          reason: 'required-earlier-answer-missing',
+          missingAnswerIds
+        })
+      )
     }
   )
 })

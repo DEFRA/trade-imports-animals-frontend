@@ -347,16 +347,28 @@ describe('transport copy module — transporter add forms', () => {
 
   test('Should ask the private form for a phone number and hint the country code', () => {
     expect(copy.privateTransporterDetails.fields.phone).toBe('Phone number')
-    expect(copy.privateTransporterDetails.telephoneHint).toBe(
+    expect(copy.privateTransporterDetails.phoneHint).toBe(
       'For international numbers include the country code'
     )
-    expect(copy.privateTransporterDetails.errors.telephoneRequired).toBe(
+    expect(copy.privateTransporterDetails.errors.phoneRequired).toBe(
       'Enter a phone number'
     )
-    expect(copy.privateTransporterDetails.errors.telephoneMaxLength).toBe(
-      'Phone number must be 20 characters or less'
+    expect(copy.privateTransporterDetails.errors.phoneMaxLength).toBe(
+      'Phone number must be 20 characters or fewer'
     )
   })
+
+  test.each([['commercialTransporterDetails'], ['privateTransporterDetails']])(
+    'Should word the %s phone length error as the edit address details page does',
+    (form) => {
+      expect(copy[form].errors.phoneMaxLength).toBe(
+        'Phone number must be 20 characters or fewer'
+      )
+      expect(copyCy[form].errors.phoneMaxLength).toBe(
+        'Rhaid i’r rhif ffôn fod yn 20 nod neu lai'
+      )
+    }
+  )
 
   test('Should label the private form’s postcode field and name it the same way in both its errors', () => {
     expect(copy.privateTransporterDetails.fields.postcode).toBe(
@@ -384,10 +396,19 @@ describe('transport copy module — transporter add forms', () => {
     expect(copyCy.commercialTransporterDetails.country).toBe('Gogledd Iwerddon')
   })
 
-  test('Should refuse a blank commercial authorisation number with the indefinite article the design source sets', () => {
+  test('Should word the blank commercial authorisation number error with the indefinite article', () => {
     expect(
       copy.commercialTransporterDetails.errors.approvalNumberRequired
     ).toBe('Enter a transporter authorisation number')
+  })
+
+  test('Should name the 255-character limit in the commercial authorisation number error, in both languages', () => {
+    expect(
+      copy.commercialTransporterDetails.errors.approvalNumberMaxLength
+    ).toBe('Transporter authorisation number must be 255 characters or less')
+    expect(
+      copyCy.commercialTransporterDetails.errors.approvalNumberMaxLength
+    ).toBe('Rhaid i rif awdurdodiad y cludwr fod yn 255 nod neu lai')
   })
 
   test('Should title the commercial form’s guidance banner "Important" and head its content with the authorisation guidance, in both languages', () => {
@@ -406,7 +427,7 @@ describe('transport copy module — transporter add forms', () => {
     expect(copy.commercialTransporterDetails.contactHeading).toBe(
       'Enter contact details'
     )
-    expect(copy.commercialTransporterDetails.telephoneHint).toBe(
+    expect(copy.commercialTransporterDetails.phoneHint).toBe(
       'For international numbers include the country code'
     )
   })

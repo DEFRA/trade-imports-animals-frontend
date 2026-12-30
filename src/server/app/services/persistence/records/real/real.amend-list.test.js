@@ -5,10 +5,10 @@ import {
   DRAFT,
   SUBMITTED
 } from '../../../../engine/persistence/records.js'
-import { withOrganisationId } from '../../../../../common/helpers/organisation-id.js'
+import { withRequestIds } from '../../../../../common/helpers/request-context.js'
 import { records } from './index.js'
 
-const asTestOrg = (run) => withOrganisationId('5900001', run)
+const asTestOrg = (run) => withRequestIds({ organisationId: '5900001' }, run)
 
 const fetchMocker = createFetchMock(vi)
 fetchMocker.enableMocks()

@@ -7,12 +7,6 @@ import { validatorDefaults as cy } from '../../shared/copy.cy.js'
 
 const defaults = copyFor({ en, cy })
 
-const POSTCODE = /^[A-Za-z]{1,2}\d[A-Za-z\d]?\s*\d[A-Za-z]{2}$/
-const VEHICLE_REG = /^[A-Za-z]{2}\d{2}\s?[A-Za-z]{3}$/
-const PHONE_ALLOWED = /^[0-9+()\-.,;\s]+$/
-const TIME_24_HOUR = /^([01]\d|2[0-3]):[0-5]\d$/
-const UK_PHONE_MIN_DIGITS = 7
-const UK_PHONE_MAX_DIGITS = 15
 const INVALID_ERROR_CODE = 'any.invalid'
 const ONLY_ERROR_CODE = 'any.only'
 const RANGE_ERROR_CODE = 'date.range'
@@ -102,6 +96,19 @@ export const requiredEmail = (name, max, messages) =>
       })
   )
 
+export const requiredPhone = (name, max, messages) => {
+  const phoneCharacters = /^[0-9 +()-]+$/
+  return single(
+    name,
+    Joi.string().trim().required().max(max).pattern(phoneCharacters).messages({
+      'string.empty': messages.required,
+      'any.required': messages.required,
+      'string.max': messages.maxLength,
+      'string.pattern.base': messages.format
+    })
+  )
+}
+
 export const pattern = (name, regex, message) =>
   single(
     name,
@@ -112,34 +119,15 @@ export const pattern = (name, regex, message) =>
       .messages({ 'string.pattern.base': message })
   )
 
-export const postcode = (name, message = defaults.postcode) =>
-  pattern(name, POSTCODE, message)
+export const postcode = (name, message = defaults.postcode) => {
+  const ukPostcode = /^[A-Za-z]{1,2}\d[A-Za-z\d]?\s*\d[A-Za-z]{2}$/
+  return pattern(name, ukPostcode, message)
+}
 
-export const vehicleReg = (name, message = defaults.vehicleReg) =>
-  pattern(name, VEHICLE_REG, message)
-
-export const ukPhone = (name, message = defaults.ukPhone) =>
-  single(
-    name,
-    Joi.string()
-      .trim()
-      .allow('')
-      .pattern(PHONE_ALLOWED)
-      .custom((raw, helpers) => {
-        const digits = raw.replace(/\D/g, '')
-        if (
-          digits.length < UK_PHONE_MIN_DIGITS ||
-          digits.length > UK_PHONE_MAX_DIGITS
-        ) {
-          return helpers.error(INVALID_ERROR_CODE)
-        }
-        return raw
-      })
-      .messages({
-        'string.pattern.base': message,
-        [INVALID_ERROR_CODE]: message
-      })
-  )
+export const vehicleReg = (name, message = defaults.vehicleReg) => {
+  const ukVehicleReg = /^[A-Za-z]{2}\d{2}\s?[A-Za-z]{3}$/
+  return pattern(name, ukVehicleReg, message)
+}
 
 /**
  * Save-blocking membership of an allow-list. An empty allow-list rejects every
@@ -189,7 +177,7 @@ export const oneOf = (name, values, message = defaults.oneOf) =>
     Joi.string()
       .allow('')
       .valid('', ...values)
-      .messages({ 'any.only': message })
+      .messages({ [ONLY_ERROR_CODE]: message })
   )
 
 /**
@@ -449,19 +437,21 @@ export const requiredDateTextInRange = (name, { min, max, messages }) =>
       })
   )
 
-export const requiredTime = (name, messages) =>
-  single(
+export const requiredTime = (name, messages) => {
+  const time24Hour = /^([01]\d|2[0-3]):[0-5]\d$/
+  return single(
     name,
     Joi.string()
       .trim()
       .required()
-      .pattern(TIME_24_HOUR)
+      .pattern(time24Hour)
       .messages({
         'string.empty': messages.required,
         'any.required': messages.required,
         'string.pattern.base': messages.invalid ?? defaults.time
       })
   )
+}
 
 export const requiredDateText = (name, messages) =>
   requiredDateTextInRange(name, { messages })

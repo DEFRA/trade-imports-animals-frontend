@@ -6,6 +6,7 @@ import {
   maxText,
   requiredMaxText,
   requiredOneOf,
+  requiredPhone,
   validate
 } from '../../../../../../../lib/validate/index.js'
 import * as kit from '../../../../../../../shared/kit.js'
@@ -43,29 +44,28 @@ const FIELD_ORDER = [
   'phone'
 ]
 
-const MAX_NAME_LENGTH = 255
-const MAX_TOWN_LENGTH = 100
-const MAX_POSTCODE_LENGTH = 12
-const MAX_PHONE_LENGTH = 20
-const MAX_EMAIL_LENGTH = 254
-
-const fields = async () =>
-  compose(
-    requiredMaxText('nameOrOrganisationName', MAX_NAME_LENGTH, {
+const fields = async () => {
+  const maxNameLength = 255
+  const maxTownLength = 100
+  const maxPostcodeLength = 12
+  const maxPhoneLength = 20
+  const maxEmailLength = 254
+  return compose(
+    requiredMaxText('nameOrOrganisationName', maxNameLength, {
       required: copy.errors.nameRequired,
       maxLength: copy.errors.nameMaxLength
     }),
-    requiredMaxText('addressLine1', MAX_NAME_LENGTH, {
+    requiredMaxText('addressLine1', maxNameLength, {
       required: copy.errors.addressLine1Required,
       maxLength: copy.errors.addressLine1MaxLength
     }),
-    maxText('addressLine2', MAX_NAME_LENGTH, copy.errors.addressLine2MaxLength),
-    requiredMaxText('townOrCity', MAX_TOWN_LENGTH, {
+    maxText('addressLine2', maxNameLength, copy.errors.addressLine2MaxLength),
+    requiredMaxText('townOrCity', maxTownLength, {
       required: copy.errors.townOrCityRequired,
       maxLength: copy.errors.townOrCityMaxLength
     }),
-    maxText('county', MAX_TOWN_LENGTH, copy.errors.countyMaxLength),
-    requiredMaxText('postcode', MAX_POSTCODE_LENGTH, {
+    maxText('county', maxTownLength, copy.errors.countyMaxLength),
+    requiredMaxText('postcode', maxPostcodeLength, {
       required: copy.errors.postcodeRequired,
       maxLength: copy.errors.postcodeMaxLength
     }),
@@ -73,15 +73,17 @@ const fields = async () =>
       required: copy.errors.countryRequired,
       only: copy.errors.countryFromList
     }),
-    requiredMaxText('email', MAX_EMAIL_LENGTH, {
+    requiredMaxText('email', maxEmailLength, {
       required: copy.errors.emailRequired,
       maxLength: copy.errors.emailMaxLength
     }),
-    requiredMaxText('phone', MAX_PHONE_LENGTH, {
-      required: copy.errors.telephoneRequired,
-      maxLength: copy.errors.telephoneMaxLength
+    requiredPhone('phone', maxPhoneLength, {
+      required: copy.errors.phoneRequired,
+      maxLength: copy.errors.phoneMaxLength,
+      format: copy.errors.phoneFormat
     })
   )
+}
 
 const countryItems = async (heldCountry) => {
   const offered = await countries.addressCountries()

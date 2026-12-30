@@ -7,9 +7,9 @@ import { statusCodes } from '../constants/status-codes.js'
 import { mockOidcConfig } from '../test-helpers/mock-oidc-config.js'
 import { loggedBackendRefusal, stubH } from '../../app/engine/test-support.js'
 import {
-  ECS_PLATFORM_FIELDS,
   ecsError,
-  recordingLogger
+  ecsLine,
+  cdpCheckedRecordingLogger
 } from '../test-helpers/ecs-log-lines.js'
 
 vi.mock('../../../auth/get-oidc-config.js', () => ({
@@ -93,21 +93,19 @@ describe('#errors', () => {
 })
 
 describe('#catchAll', () => {
-  const REQUEST_FAILED_MESSAGE = 'Request failed'
   const boomRequest = (response, params = {}) => ({
     response,
     params,
-    logger: recordingLogger()
+    logger: cdpCheckedRecordingLogger()
   })
   const mockRequest = (statusCode) =>
     boomRequest(Boom.boomify(new Error('Page failed'), { statusCode }))
-  const requestFailedLine = (statusCode, fields = {}) => ({
-    ...ECS_PLATFORM_FIELDS,
-    'log.level': 'error',
-    message: REQUEST_FAILED_MESSAGE,
-    http: { response: { status_code: statusCode } },
-    ...fields
-  })
+  const requestFailedLine = (statusCode, fields = {}) =>
+    ecsLine({
+      level: 'error',
+      message: 'Request failed',
+      fields: { http: { response: { status_code: statusCode } }, ...fields }
+    })
   const renderedBy = (request) => {
     const h = stubH(request)
     catchAll(request, h)
@@ -150,7 +148,7 @@ describe('#catchAll', () => {
 
     expect(request.logger.entries).toEqual([
       requestFailedLine(statusCodes.internalServerError, {
-        error: ecsError('Page failed')
+        error: ecsError(new Error('Page failed'))
       })
     ])
     expect(rendered).toEqual(
@@ -174,8 +172,8 @@ describe('#catchAll', () => {
 
     expect(request.logger.entries).toEqual([
       requestFailedLine(statusCodes.serviceUnavailable, {
-        message: `${REQUEST_FAILED_MESSAGE} for dataset countries`,
-        error: ecsError('connect ECONNREFUSED')
+        tenant: { message: 'dataset countries' },
+        error: ecsError(cause)
       })
     ])
   })
@@ -198,7 +196,7 @@ describe('#catchAll', () => {
   test('Should leave non-Boom responses untouched', () => {
     const request = {
       response: { statusCode: 302 },
-      logger: recordingLogger()
+      logger: cdpCheckedRecordingLogger()
     }
     const h = { ...stubH(request), continue: Symbol('continue') }
 

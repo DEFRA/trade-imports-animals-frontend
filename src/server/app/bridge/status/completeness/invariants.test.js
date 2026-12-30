@@ -1,18 +1,13 @@
 import { SET_ID } from '../../../sets/live-animals/set.js'
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { INDEX_DELIMITER } from '../../fulfilment-id.js'
 import { configureObligationSet } from '../../../model/obligations/manifest.js'
 import {
   allowListed,
   allowListedPairs,
-  equalsGate,
-  moreThanOne
+  equalsGate
 } from '../../../model/obligations/helpers/index.js'
-import {
-  emptyCollectionSatisfiesFloor,
-  emptyCollectionShortOfFloor
-} from './invariants.js'
+import { emptyCollectionSatisfiesFloor } from './invariants.js'
 
 const line = { id: 'line-group', name: 'commodityLines' }
 
@@ -182,114 +177,5 @@ describe('#emptyCollectionSatisfiesFloor', () => {
         stateWithCommodityAndSpecies('0101', 'Equus asinus')
       )
     ).toBe(true)
-  })
-
-  it('Should report an empty collection short of its floor when the floor asks the parent for a record', () => {
-    expect(
-      emptyCollectionShortOfFloor(
-        collection,
-        unitGroupWith([allowListedLeaf.id]),
-        LINE_1,
-        stateWithCommodity('0102')
-      )
-    ).toBe(true)
-  })
-
-  it('Should not report an empty collection short of its floor when the floor does not ask the parent for a record', () => {
-    expect(
-      emptyCollectionShortOfFloor(
-        collection,
-        unitGroupWith([allowListedLeaf.id]),
-        LINE_1,
-        stateWithCommodity('01063300')
-      )
-    ).toBe(false)
-  })
-
-  it('Should not report a collection short of its floor once it holds a record', () => {
-    expect(
-      emptyCollectionShortOfFloor(
-        collection,
-        unitGroupWith([allowListedLeaf.id]),
-        LINE_1,
-        {
-          ...stateWithCommodity('0102'),
-          obligations: {
-            [UNIT_GROUP_ID]: {
-              fulfilmentIndexes: [`${LINE_1}${INDEX_DELIMITER}0`]
-            }
-          }
-        }
-      )
-    ).toBe(false)
-  })
-
-  describe('the floorAppliesToParent gate', () => {
-    const gatedGroup = (gate) => ({
-      ...unitGroupWith([allowListedLeaf.id]),
-      requires: {
-        anyOfIds: [allowListedLeaf.id],
-        errorCode: 'unit.identifierRequired',
-        floorAppliesToParent: gate
-      }
-    })
-
-    const twoLines = {
-      fulfilments: {
-        [commodityCode.id]: { line1: '0102', line2: '0102' }
-      }
-    }
-
-    it('Should report an empty collection satisfied when moreThanOne sees only one matching line', () => {
-      expect(
-        emptyCollectionSatisfiesFloor(
-          collection,
-          gatedGroup(moreThanOne(allowListed(commodityCode, ['0102'], null))),
-          LINE_1,
-          stateWithCommodity('0102')
-        )
-      ).toBe(true)
-    })
-
-    it('Should report an empty collection satisfied for a parent the in-scope gate does not name', () => {
-      expect(
-        emptyCollectionSatisfiesFloor(
-          collection,
-          gatedGroup(moreThanOne(allowListed(commodityCode, ['0101'], null))),
-          LINE_1,
-          {
-            fulfilments: {
-              [commodityCode.id]: {
-                line1: '0102',
-                line2: '0101',
-                line3: '0101'
-              }
-            }
-          }
-        )
-      ).toBe(true)
-    })
-
-    it('Should report an empty collection unsatisfied for a parent the gate names', () => {
-      expect(
-        emptyCollectionSatisfiesFloor(
-          collection,
-          gatedGroup(moreThanOne(allowListed(commodityCode, ['0102'], null))),
-          LINE_1,
-          twoLines
-        )
-      ).toBe(false)
-    })
-
-    it('Should report an empty collection satisfied when the gate is out of scope altogether', () => {
-      expect(
-        emptyCollectionSatisfiesFloor(
-          collection,
-          gatedGroup(allowListed(commodityCode, ['0101'], null)),
-          LINE_1,
-          stateWithCommodity('0102')
-        )
-      ).toBe(true)
-    })
   })
 })

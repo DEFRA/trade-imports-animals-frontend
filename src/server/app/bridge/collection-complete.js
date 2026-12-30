@@ -3,9 +3,6 @@ import { ancestorChain } from '../model/obligations/manifest-graph.js'
 import { instanceComplete } from '../model/obligations/instance-complete.js'
 import { fulfilmentIndexInstance } from './fulfilment-id.js'
 import { fulfilmentRegistry } from './fulfilment-registry.js'
-import { emptyCollectionShortOfFloor } from './status/completeness/invariants.js'
-import { obligationFor } from './status/obligation-lookup.js'
-import { structuralOf } from './status/structure/index.js'
 
 const collectionNameOf = (collectionPath) =>
   collectionPath.findLast((segment) => typeof segment === 'string')
@@ -42,37 +39,6 @@ export const entryComplete = (evaluation, collectionPath, index) => {
   return instanceComplete(
     group,
     entryFulfilmentIndex(group, collectionPath, index),
-    evaluatorStateOf(evaluation)
-  )
-}
-
-/**
- * Whether the collection entry at `collectionPath[index]` is asked for a record
- * of the nested collection `nestedCollectionName` and holds none.
- *
- * @param {object} evaluation - the request-level evaluator result.
- * @param {Array<string|number>} collectionPath - the parent collection's path.
- * @param {number} index - positional entry index within the parent collection.
- * @param {string} nestedCollectionName - the collection nested under the entry.
- * @returns {boolean} true iff the nested collection's floor asks the entry for
- * a record and none is stored.
- */
-export const entryOwesNestedRecord = (
-  evaluation,
-  collectionPath,
-  index,
-  nestedCollectionName
-) => {
-  const parent = obligationByName(collectionNameOf(collectionPath))
-  const nestedCollection = structuralOf(nestedCollectionName)
-  const nested = obligationFor(nestedCollection?.id)
-  if (!parent || !nested) {
-    return false
-  }
-  return emptyCollectionShortOfFloor(
-    nestedCollection,
-    nested,
-    entryFulfilmentIndex(parent, collectionPath, index),
     evaluatorStateOf(evaluation)
   )
 }

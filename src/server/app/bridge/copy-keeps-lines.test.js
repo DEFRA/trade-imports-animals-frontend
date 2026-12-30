@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { assembleFulfilments } from './assemble-fulfilments.js'
-import { carriedFulfilmentsFrom } from './carried-answers.js'
+import { keptFulfilmentsFrom } from './kept-answers.js'
 import { projectAnswers } from './fulfilments/index.js'
 import { purgeFulfilments } from './purge.js'
 import { createObligationEvaluator } from '../model/obligations/evaluator.js'
@@ -16,10 +16,10 @@ const copiedAnswers = () => {
   const source = purgeFulfilments(
     assembleFulfilments(completeNotification())
   ).fulfilments
-  const carried = carriedFulfilmentsFrom(source)
+  const kept = keptFulfilmentsFrom(source)
   return {
-    answers: projectAnswers(carried),
-    evaluation: evaluator.evaluate(carried)
+    answers: projectAnswers(kept),
+    evaluation: evaluator.evaluate(kept)
   }
 }
 
@@ -30,7 +30,7 @@ describe('a copied notification', () => {
     expect(linesOf(answers, evaluation).length).toBeGreaterThan(0)
   })
 
-  it('Should carry no package count on any line, so the overview shows no packages total', () => {
+  it('Should clear the package count on every line, so the overview shows no packages total', () => {
     const { answers, evaluation } = copiedAnswers()
 
     for (const { entry } of linesOf(answers, evaluation)) {

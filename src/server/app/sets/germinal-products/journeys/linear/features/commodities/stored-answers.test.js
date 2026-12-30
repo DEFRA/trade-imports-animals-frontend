@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { buildDispatch } from '../../../../../../flow/dispatch.js'
 import { taskRowOfId } from '../../../../../../flow/journey-flow.js'
 import {
-  cardStoredErrors,
+  entryStoredErrors,
   invalidRowIds,
   rowStoredErrors
 } from '../../../../../../flow/stored-answers.js'
@@ -50,7 +50,7 @@ describe('germinal products stored answers', () => {
 
   it('Should name the card of the germinal row whose stored quantity no longer passes', () =>
     inGerminalSet(async () => {
-      const errors = await cardStoredErrors(
+      const errors = await entryStoredErrors(
         [commodityDetailsCard],
         answersWithStoredQuantityOfZero,
         {}

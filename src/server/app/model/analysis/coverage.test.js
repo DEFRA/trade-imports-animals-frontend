@@ -139,11 +139,7 @@ describe('coverage — every helper export classifies as STRUCTURED or OPAQUE', 
     ([, helperExport]) => typeof helperExport === 'function'
   )
 
-  const NON_GATE_HELPERS = new Set([
-    'present',
-    'obligationMetadata',
-    'moreThanOne'
-  ])
+  const NON_GATE_HELPERS = new Set(['present', 'obligationMetadata'])
 
   const classificationProblemFor = (name) => {
     const sample = SAMPLE_OBLIGATIONS[name]

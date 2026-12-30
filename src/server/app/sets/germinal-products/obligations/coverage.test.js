@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { carriedOnCopy, givenAgainOnCopy, obligations } from './index.js'
+import { keptOnCopy, clearedOnCopy, obligations } from './index.js'
 
 describe('the obligations the germinal pages collect', () => {
   it('names the origin answers, the internal reference, the commodity line with its answers, the import reason answers, the five parties, the transport and arrival answers, the documents and what the consignment is certified for', () => {
@@ -87,13 +87,13 @@ describe('the obligations the germinal pages collect', () => {
   it('puts every obligation on exactly one of the two copy lists', () => {
     const names = obligations.map(({ name }) => name)
 
-    expect([...carriedOnCopy, ...givenAgainOnCopy].toSorted()).toEqual(
+    expect([...keptOnCopy, ...clearedOnCopy].toSorted()).toEqual(
       names.toSorted()
     )
   })
 
-  it('carries what the consignment is certified for, its temperature and the PO approved reference number onto a copy', () => {
-    expect(carriedOnCopy).toEqual(
+  it('keeps what the consignment is certified for, its temperature and the PO approved reference number on a copy', () => {
+    expect(keptOnCopy).toEqual(
       expect.arrayContaining([
         'animalsCertifiedFor',
         'temperature',
@@ -102,8 +102,8 @@ describe('the obligations the germinal pages collect', () => {
     )
   })
 
-  it('gives the quantity and the documents again on a copy', () => {
-    expect(givenAgainOnCopy).toEqual(
+  it('clears the quantity and the documents on a copy', () => {
+    expect(clearedOnCopy).toEqual(
       expect.arrayContaining(['quantity', 'documents'])
     )
   })

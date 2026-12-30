@@ -82,8 +82,8 @@ Viewing and amending a notification load it from the records port and add it to
 the session's known journey ids, so a notification submitted in an earlier browser
 session can be amended from the dashboard. Copying loads the source
 notification (`records.load`), then replaces the copy's answers with the
-carried subset of the source's before registering the new copy's id, not the
-original's. A failed carried-answers write puts the request's journey memo
+kept subset of the source's before registering the new copy's id, not the
+original's. A failed kept-answers write puts the request's journey memo
 back to the source, soft-deletes the copy and rethrows, leaving no copy
 behind. Cancel-amend and soft-delete act only on known journey ids.
 

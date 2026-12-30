@@ -1,5 +1,4 @@
-import { journeyEventFields } from '../../../../../../../common/helpers/logging/log-fields.js'
-import { messageNaming } from '../../../../../../../common/helpers/logging/message-naming.js'
+import { journeyLogArguments } from '../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import { TEMPLATES } from '../../config.js'
 import {
   HTTP_STATUS_BAD_REQUEST,
@@ -142,11 +141,13 @@ const get = async (request, h) => {
   const lines = linesOf(answers, evaluation)
   if (lines.length === 0) {
     request.logger.info(
-      journeyEventFields({
-        journeyId: request.params.journeyId,
-        reason: 'no-commodities-on-load'
-      }),
-      'Redirected to the commodity question'
+      ...journeyLogArguments(
+        {
+          journeyId: request.params.journeyId,
+          reason: 'no-commodities-on-load'
+        },
+        'Redirected to the commodity question'
+      )
     )
     return h.redirect(commodityQuestionPath(request))
   }
@@ -175,14 +176,14 @@ const renderAfterRemoval = async (
   })
   if (missingAnswerKeys.length > 0) {
     request.logger.warn(
-      journeyEventFields({ journeyId: request.params.journeyId }),
-      messageNaming(
-        'A removal post named no answer the page renders for a surviving line: its stored value is shown',
+      ...journeyLogArguments(
         {
+          journeyId: request.params.journeyId,
           action,
           lineKeys: missingAnswerKeys,
           questions: missingAnswerQuestions
-        }
+        },
+        'A removal post named no answer the page renders for a surviving line: its stored value is shown'
       )
     )
   }

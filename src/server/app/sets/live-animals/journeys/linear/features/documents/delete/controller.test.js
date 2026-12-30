@@ -13,7 +13,7 @@ import { REVIEW_SLUG } from '../../check-answers/page.js'
 import { DOCUMENTS_REFUSAL } from '../contracts/documents-refusal.js'
 import { removeActionFor } from '../contracts/remove-action.js'
 import { documentsPage } from '../page.js'
-import { documentsLineFields, storedDocument } from '../test-support.js'
+import { documentsLogged, storedDocument } from '../test-support.js'
 import { copy } from './copy/copy.en.js'
 import * as deleteDocument from './controller.js'
 
@@ -124,7 +124,7 @@ describe('delete document page', () => {
     })
     expectOneLogged(
       result.logger,
-      documentsLineFields({
+      documentsLogged({
         level: 'info',
         message: 'Delete document page refused: upload not held by the journey',
         journeyId: result.journeyId,

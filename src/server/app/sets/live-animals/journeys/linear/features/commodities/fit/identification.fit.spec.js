@@ -603,6 +603,42 @@ test.describe('animal identification species-driven identifiers', () => {
   })
 })
 
+test.describe('animal identification of a commodity identified once per species', () => {
+  test.beforeEach(async ({ page }) => {
+    await signIn(page)
+  })
+
+  test('asks a chicken line of 500 for one record under the species heading alone, with no in-card button, and leaves only that record once it is saved', async ({
+    page
+  }) => {
+    await openIdentification(page, [[GALLUS_GALLUS_ROW, '500']])
+    const card = speciesCard(page, GALLUS_GALLUS_ROW)
+
+    await expect(card.getByRole('heading')).toHaveText([
+      labelFor(GALLUS_GALLUS_ROW.speciesLatinName)
+    ])
+    await expect(
+      inCardSaveButton(page, copy.identification.saveAndAddAnother)
+    ).toHaveCount(0)
+    await expect(
+      inCardSaveButton(page, copy.identification.saveAndFinish)
+    ).toHaveCount(0)
+
+    await card
+      .getByLabel(
+        copy.identification.identifierLabels.animalIdentifierFlockId,
+        {
+          exact: true
+        }
+      )
+      .fill('FLOCK-2026-001')
+    await saveAndContinue(page).click()
+    await reopenIdentificationFromHub(page)
+
+    await expectCompleteCard(page, GALLUS_GALLUS_ROW, 1)
+  })
+})
+
 test.describe('animal identification classification', () => {
   test.beforeEach(async ({ page }) => {
     await signIn(page)

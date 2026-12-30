@@ -15,6 +15,7 @@ import { copy } from '../copy/copy.en.js'
 import { copy as hubCopy } from '../../hub/copy/copy.en.js'
 import { copy as editCopy } from '../party-edit/copy/copy.en.js'
 import { PARTIES } from '../parties.js'
+import { PHONE_WITH_LETTERS } from '../../transport/fit/test-support.js'
 
 const CONSIGNOR = PARTIES.find(({ id }) => id === 'consignor')
 const EDITED_NAME = 'Edited Consignor Ltd'
@@ -81,6 +82,19 @@ test.describe('edit a copied address', () => {
       page,
       editCopy.errors.postcode.required,
       page.getByLabel(editCopy.fields.postcode)
+    )
+  })
+
+  test('refuses a phone number holding letters with the format message', async ({
+    page
+  }) => {
+    await page.getByLabel(editCopy.fields.phone).fill(PHONE_WITH_LETTERS)
+    await page.getByRole('button', { name: editCopy.save }).click()
+
+    await followErrorLinkToField(
+      page,
+      editCopy.errors.phone.format,
+      page.getByLabel(editCopy.fields.phone)
     )
   })
 

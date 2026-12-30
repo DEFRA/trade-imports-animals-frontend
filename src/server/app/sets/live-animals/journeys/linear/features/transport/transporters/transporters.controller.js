@@ -1,5 +1,4 @@
-import { journeyEventFields } from '../../../../../../../../common/helpers/logging/log-fields.js'
-import { messageNaming } from '../../../../../../../../common/helpers/logging/message-naming.js'
+import { journeyLogArguments } from '../../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import { linkActionButton } from '../../../../../../../../common/components/link-action-button.js'
 import { pagePath } from '../../../../../../../shared/paths.js'
 import { TEMPLATES } from '../../../config.js'
@@ -208,10 +207,13 @@ const restartTransporterTypeIfAbandoned = async (
     return
   }
   request.logger.info(
-    journeyEventFields({ journeyId }),
-    messageNaming(
-      'Transporter type question will restart blank: the trader never saved an add for it',
-      { transporterType }
+    ...journeyLogArguments(
+      {
+        journeyId,
+        organisationId: organisationIdOf(request),
+        transporterType
+      },
+      'Transporter type question will restart blank: the trader never saved an add for it'
     )
   )
   await state.commit(request, h, transporterTypeRestartPatch())
@@ -311,10 +313,13 @@ const removeTransporter = async (request, h) => {
     return failure
   }
   request.logger.info(
-    journeyEventFields({ journeyId: journey.journeyId }),
-    messageNaming('Transporter removed from the notification', {
-      transporterType: answers.transporterType
-    })
+    ...journeyLogArguments(
+      {
+        journeyId: journey.journeyId,
+        transporterType: answers.transporterType
+      },
+      'Transporter removed from the notification'
+    )
   )
   return h.redirect(listPathCarryingTrail(request))
 }

@@ -6,11 +6,23 @@ import { markErrorLogged } from '../../../../../../common/helpers/logging/logged
 import { BackendRequestError } from '../../errors.js'
 import { HTTP_CONFLICT } from '../config.js'
 import {
-  journeyEventFields,
+  eventFields,
+  tenantFields,
+  userFields,
   responseStatusFields
 } from '../../../../../../common/helpers/logging/log-fields.js'
-import { messageNaming } from '../../../../../../common/helpers/logging/message-naming.js'
+import {
+  currentOrganisationId,
+  currentUserId
+} from '../../../../../../common/helpers/request-context.js'
 import { logger } from '../logger.js'
+
+export const BACKEND_REFUSAL_LOG_MESSAGE = 'Backend refused request'
+
+export const refusalIdsFields = (otherIds = {}) => ({
+  ...tenantFields({ organisationId: currentOrganisationId(), ...otherIds }),
+  ...userFields({ userId: currentUserId() })
+})
 
 export const requestBackend = (operation, url, { method, body }) =>
   backendFetch(operation, url, {
@@ -19,17 +31,18 @@ export const requestBackend = (operation, url, { method, body }) =>
     body: body === undefined ? undefined : JSON.stringify(body)
   })
 
-const logUnreadRefusalCode = (err, response, journeyId) =>
+const logUnreadRefusalCode = (err, response, { journeyId, ...otherIds }) =>
   logger.warn(
     {
       err,
       ...responseStatusFields(response.status),
-      ...journeyEventFields({ journeyId })
+      ...eventFields({ journeyId }),
+      ...refusalIdsFields(otherIds)
     },
     'Backend refusal code could not be read'
   )
 
-const withRefusalCode = async (error, response, journeyId) => {
+const withRefusalCode = async (error, response, ids) => {
   if (response.status !== HTTP_CONFLICT) {
     return error
   }
@@ -39,7 +52,7 @@ const withRefusalCode = async (error, response, journeyId) => {
       error.code = code
     }
   } catch (err) {
-    logUnreadRefusalCode(err, response, journeyId)
+    logUnreadRefusalCode(err, response, ids)
   }
   return error
 }
@@ -56,11 +69,16 @@ export const refuseUnlessOk = async (
         response
       ),
       response,
-      journeyId
+      { journeyId, ...otherIds }
     )
     logger.warn(
-      { err: error, ...journeyEventFields({ journeyId }) },
-      messageNaming('Backend refused request', otherIds)
+      {
+        err: error,
+        ...responseStatusFields(response.status),
+        ...eventFields({ journeyId }),
+        ...refusalIdsFields(otherIds)
+      },
+      BACKEND_REFUSAL_LOG_MESSAGE
     )
     throw markErrorLogged(error)
   }

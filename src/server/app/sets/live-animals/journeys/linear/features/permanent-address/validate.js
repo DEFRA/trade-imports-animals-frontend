@@ -1,6 +1,7 @@
 import { compose, validate } from '../../../../../../lib/validate/index.js'
 import {
   optionalTextRule,
+  requiredPhoneRule,
   requiredTextRule
 } from '../addresses/party-edit/address-rules.js'
 import {
@@ -28,11 +29,16 @@ const REQUIRED_ADDRESS_FIELDS = new Set([
 
 const partyFieldFor = (field) => PARTY_SOURCE_FIELD[field] ?? field
 
+const requiredFieldRule = (partyField, options) =>
+  partyField === 'phone'
+    ? requiredPhoneRule(options)
+    : requiredTextRule(partyField, options)
+
 const addressFieldRule = (field, key) => {
   const partyField = partyFieldFor(field)
   const ruleKey = fieldNameFor(field, key)
   return REQUIRED_ADDRESS_FIELDS.has(field)
-    ? requiredTextRule(partyField, {
+    ? requiredFieldRule(partyField, {
         key: ruleKey,
         required: copy.errors[field]
       })
@@ -64,7 +70,8 @@ const placeOfDestinationRefusalsFor = (payload, units, hasPlaceOfDestination) =>
 
 /**
  * The page's refusals for a posted form: a new address chosen with a blank
- * or over-long field, and the place-of-destination option chosen before the
+ * or over-long field or a phone number holding anything but digits, spaces
+ * and `+ ( ) -`, and the place-of-destination option chosen before the
  * notification has one.
  *
  * @param {object} payload - the raw posted form values.

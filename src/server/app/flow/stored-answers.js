@@ -42,24 +42,24 @@ export const invalidRowIds = async (answers, context) => {
 }
 
 /**
- * The cards whose stored answers no longer pass their rows' rules.
+ * The review entries whose stored answers no longer pass their rows' rules.
  *
- * @param {{ id: string, rows: string[] }[]} cards - each card with the ids of
- * the task rows whose answers it shows.
- * @returns {Promise<object>} card id to the first message its rows produced:
- * a card names one broken answer, not every one behind it.
+ * @param {{ id: string, rows: string[] }[]} entries - each entry with the ids
+ * of the task rows whose answers it shows.
+ * @returns {Promise<object>} entry id to the first message its rows produced:
+ * an entry names one broken answer, not every one behind it.
  */
-export const cardStoredErrors = async (cards, answers, context) => {
+export const entryStoredErrors = async (entries, answers, context) => {
   const result = {}
-  for (const card of cards) {
-    for (const rowId of card.rows) {
+  for (const entry of entries) {
+    for (const rowId of entry.rows) {
       const row = taskRowOfId(rowId)
       const errors = row
         ? await rowStoredErrors(row, answers, context)
         : NO_ERRORS
       const [message] = Object.values(errors)
       if (message) {
-        result[card.id] = message
+        result[entry.id] = message
         break
       }
     }

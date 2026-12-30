@@ -12,6 +12,7 @@ import {
   authenticatedCredentials,
   driveHandler,
   entriesWithMessageStarting,
+  journeyLineLogged,
   expectOneLogged,
   resetMocksAndConfigAfterTests,
   refusingSaves,
@@ -696,11 +697,16 @@ describe('germinal GET /transporters — an unfinished add', () => {
     })
 
     expect(restartFlagOf(first)).toBe(true)
-    expectOneLogged(first.logger, {
-      level: 'info',
-      message: `${RESTART_LOG_MESSAGE} for transporterType ${PRIVATE}`,
-      fields: { event: { reference: first.journeyId } }
-    })
+    expectOneLogged(
+      first.logger,
+      journeyLineLogged({
+        level: 'info',
+        message: RESTART_LOG_MESSAGE,
+        journeyId: first.journeyId,
+        organisationId: authenticatedCredentials.organisationId,
+        transporterType: PRIVATE
+      })
+    )
 
     const second = await driveHandler(getHandler, {
       journeyId: first.journeyId,
@@ -739,20 +745,22 @@ describe('germinal /transporters — the address book unavailable while a stored
     expect(
       entriesWithMessageStarting(result.logger, 'Address book unavailable')
     ).toEqual([
-      ecsLine({
-        level: 'warn',
-        message: `Address book unavailable while checking a stored transporter pick is still on the list; falling back to the shipped list for organisationId ${authenticatedCredentials.organisationId}`,
-        fields: {
+      ecsLine(
+        journeyLineLogged({
+          level: 'warn',
+          message:
+            'Address book unavailable while checking a stored transporter pick is still on the list; falling back to the shipped list',
+          journeyId: result.journeyId,
+          statusCode: 503,
+          organisationId: authenticatedCredentials.organisationId,
           error: {
             type: 'BackendRequestError',
             message:
               'address-book refused to list transporters: 503 Service Unavailable',
             stack_trace: expect.stringMatching(/^BackendRequestError: /)
-          },
-          event: { reference: result.journeyId },
-          http: { response: { status_code: 503 } }
-        }
-      })
+          }
+        })
+      )
     ])
   })
 })

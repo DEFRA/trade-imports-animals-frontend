@@ -1,13 +1,11 @@
 import { statusCodes } from '../../../../../../common/constants/status-codes.js'
-import { currentOrganisationId } from '../../../../../../common/helpers/organisation-id.js'
 import { currentSetId } from '../../../../../shared/set-context.js'
 import { notificationsUrl } from '../config.js'
 import {
-  journeyEventFields,
+  eventFields,
   responseStatusFields
 } from '../../../../../../common/helpers/logging/log-fields.js'
-import { messageNaming } from '../../../../../../common/helpers/logging/message-naming.js'
-import { refuseUnlessOk, requestBackend } from './send.js'
+import { refuseUnlessOk, refusalIdsFields, requestBackend } from './send.js'
 import { logger } from '../logger.js'
 
 export const getFulfilment = async (journeyId) => {
@@ -24,11 +22,10 @@ export const getFulfilment = async (journeyId) => {
     logger.warn(
       {
         ...responseStatusFields(response.status),
-        ...journeyEventFields({ journeyId })
+        ...eventFields({ journeyId }),
+        ...refusalIdsFields()
       },
-      messageNaming('Backend refused fulfilment read', {
-        organisationId: currentOrganisationId()
-      })
+      'Backend refused fulfilment read'
     )
     return undefined
   }
@@ -37,15 +34,14 @@ export const getFulfilment = async (journeyId) => {
   ).json()
   if (fulfilment.category !== currentSetId()) {
     logger.warn(
-      journeyEventFields({ journeyId }),
-      messageNaming(
-        'Backend returned a notification of another set, answered as not found',
-        {
-          organisationId: currentOrganisationId(),
+      {
+        ...eventFields({ journeyId }),
+        ...refusalIdsFields({
           category: fulfilment.category,
           setId: currentSetId()
-        }
-      )
+        })
+      },
+      'Backend returned a notification of another set, answered as not found'
     )
     return undefined
   }

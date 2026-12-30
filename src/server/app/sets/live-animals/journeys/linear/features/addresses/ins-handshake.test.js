@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { addressHandshakeTokensCookie } from '../../../../../../engine/persistence/session.js'
 import {
   expectOneLogged,
+  journeyLineLogged,
   recordingH,
   journeyRequest
 } from '../../../../../../engine/test-support.js'
@@ -91,11 +92,16 @@ describe('ins-handshake', () => {
         party: { id: 'unknown-party' }
       })
     ).toBeUndefined()
-    expectOneLogged(request.logger, {
-      level: 'warn',
-      fields: { event: { reference: notificationId } },
-      message:
-        'No address book fulfilment id for party, add-address hand-off not offered for journeyType gbn-ag, partyId unknown-party'
-    })
+    expectOneLogged(
+      request.logger,
+      journeyLineLogged({
+        level: 'warn',
+        message:
+          'No address book fulfilment id for party, add-address hand-off not offered',
+        journeyId: notificationId,
+        journeyType: 'gbn-ag',
+        partyId: 'unknown-party'
+      })
+    )
   })
 })

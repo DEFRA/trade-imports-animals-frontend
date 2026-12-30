@@ -4,13 +4,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { buildDispatch } from '../../../../../../flow/dispatch.js'
 import { taskRowOfId } from '../../../../../../flow/journey-flow.js'
 import {
-  cardStoredErrors,
+  entryStoredErrors,
   invalidRowIds,
   rowStoredErrors
 } from '../../../../../../flow/stored-answers.js'
 import { dispatchPages } from '../index.js'
 import { copy as transportCopy } from '../transport/copy/copy.en.js'
-import { REVIEW_CARDS } from './view-model/incomplete-cards.js'
+import { REVIEW_ENTRIES } from './view-model/incomplete-cards.js'
 
 const PORT_ABSENT_FROM_LIST = 'GB ZZZ'
 const KNOWN_PORT = 'GB ABD'
@@ -62,34 +62,34 @@ describe('live animals stored answers', () => {
     })
   })
 
-  describe('#cardStoredErrors', () => {
-    const cardWhoseSecondRowIsInvalid = {
+  describe('#entryStoredErrors', () => {
+    const entryWhoseSecondRowIsInvalid = {
       id: 'test',
       rows: ['origin', 'arrivalDetails']
     }
 
-    it('Should take the first message a card rows produced', async () => {
-      const errors = await cardStoredErrors(
-        [cardWhoseSecondRowIsInvalid],
+    it("Should take the first message an entry's rows produced", async () => {
+      const errors = await entryStoredErrors(
+        [entryWhoseSecondRowIsInvalid],
         { portOfEntry: PORT_ABSENT_FROM_LIST },
         {}
       )
       expect(errors).toEqual({ test: portMessage })
     })
 
-    it('Should carry no entry for a card whose rows all pass', async () => {
-      const errors = await cardStoredErrors(
-        [cardWhoseSecondRowIsInvalid],
+    it('Should carry nothing for an entry whose rows all pass', async () => {
+      const errors = await entryStoredErrors(
+        [entryWhoseSecondRowIsInvalid],
         { portOfEntry: KNOWN_PORT },
         {}
       )
       expect(errors).toEqual({})
     })
 
-    it('Should carry no stored card error for a line with no animals count', async () => {
+    it('Should carry no stored entry error for a line with no animals count', async () => {
       expect(
-        await cardStoredErrors(
-          REVIEW_CARDS,
+        await entryStoredErrors(
+          REVIEW_ENTRIES,
           {
             commodityLines: [
               { commodityCode: '0102', speciesLatinName: 'Bos taurus' }

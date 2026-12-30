@@ -99,6 +99,13 @@ jobs:
         run: npm ci
         working-directory: frontend
 
+      # The seed script needs Chrome to sign in. npm warns that puppeteer's
+      # postinstall is not covered by allowScripts, so Chrome is installed
+      # here rather than left to that script.
+      - name: Install Chrome for Puppeteer
+        run: npx puppeteer browsers install chrome
+        working-directory: frontend
+
       - name: Run Lighthouse CI
         run: npm run lighthouse
         working-directory: frontend

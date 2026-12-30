@@ -2,7 +2,7 @@ import Joi from 'joi'
 
 import { pageRoutePath } from '../../../../../../shared/paths.js'
 import { TEMPLATES } from '../../config.js'
-import { documentsLogArguments } from './documents-log-arguments.js'
+import { journeyLogArguments } from '../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import * as state from '../../../../../../engine/index.js'
 import {
   HTTP_STATUS_BAD_REQUEST,
@@ -69,7 +69,7 @@ const addFormSessionFields = async (request, journeyId) => {
     return await addFormSession(request, journeyId)
   } catch (err) {
     request.logger.error(
-      ...documentsLogArguments(
+      ...journeyLogArguments(
         { err, journeyId },
         'Could not open an upload session'
       )
@@ -125,7 +125,7 @@ const saveClaimedEntry = (request, h, pageState, entry, correlationId) =>
     },
     async (err) => {
       request.logger.error(
-        ...documentsLogArguments(
+        ...journeyLogArguments(
           {
             err,
             journeyId: pageState.journey.journeyId,
@@ -197,7 +197,7 @@ const getFile = async (request, h) => {
   const { journeyId, uploadId } = request.params
   if (!ownsUpload(answers, evaluation, uploadId)) {
     request.logger.info(
-      ...documentsLogArguments(
+      ...journeyLogArguments(
         { journeyId, uploadId, reason: DOCUMENTS_REFUSAL.uploadNotHeld },
         'Document file refused: upload not held by the journey'
       )
@@ -255,7 +255,7 @@ const tryDeleteUpload = async (request, uploadId) => {
     return true
   } catch (err) {
     request.logger.warn(
-      ...documentsLogArguments(
+      ...journeyLogArguments(
         { err, journeyId: request.params.journeyId, uploadId },
         'Document not removed: upload service failed, document kept'
       )
@@ -283,7 +283,7 @@ const removeDocument = async (request, h, uploadId) => {
   const held = heldUpload(pageState.answers, pageState.evaluation, uploadId)
   if (!held) {
     request.logger.info(
-      ...documentsLogArguments(
+      ...journeyLogArguments(
         {
           journeyId: request.params.journeyId,
           uploadId,
@@ -309,7 +309,7 @@ const retryRemoval = async (request, h, uploadId) => {
     return saveRemoval(request, h, pageState, held.index, uploadId)
   }
   request.logger.info(
-    ...documentsLogArguments(
+    ...journeyLogArguments(
       { journeyId: request.params.journeyId, uploadId },
       'Document already removed: saving the notification without it'
     )
@@ -364,7 +364,7 @@ const refuseUnaddedDocument = async (request, h, payload) => {
   const addForm = await addFormSessionFields(request, journeyId)
   if (atDocumentCapacity(pageState.documents)) {
     request.logger.info(
-      ...documentsLogArguments(
+      ...journeyLogArguments(
         { journeyId, reason: DOCUMENTS_REFUSAL.atDocumentCapacity },
         'Continue refused: the notification is at its document capacity'
       )
@@ -392,7 +392,7 @@ const refuseUnaddedDocument = async (request, h, payload) => {
 const retryTakingOnTheUpload = async (request, h, correlationId) => {
   const pageState = await loadPage(request, h)
   request.logger.info(
-    ...documentsLogArguments(
+    ...journeyLogArguments(
       { journeyId: pageState.journey.journeyId, correlationId },
       'Taking on the returned upload again, to save the document it was taken on for'
     )

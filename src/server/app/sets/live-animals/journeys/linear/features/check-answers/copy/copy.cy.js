@@ -105,12 +105,13 @@ export const copy = {
   },
   errors: {
     prefix: 'Gwall:',
-    cards: {
+    entries: {
       originOfImport: 'Cwblhewch darddiad y mewnforio',
       mainImportReason: 'Cwblhewch y prif reswm mewnforio',
       additionalDetails: 'Cwblhewch y manylion ychwanegol',
       whatAreYouImporting: 'Cwblhewch beth ydych chi’n ei fewnforio',
       commodityDetails: 'Cwblhewch fanylion y nwyddau',
+      animalIdentification: 'Cwblhewch y manylion adnabod',
       arrivalDetails: 'Cwblhewch y manylion cyrraedd',
       transportDetails: 'Cwblhewch y manylion cludo',
       consignmentAddresses: 'Cwblhewch gyfeiriadau’r llwyth',
@@ -118,8 +119,6 @@ export const copy = {
     },
     species: {
       noCount: (species) => `Rhowch nifer yr anifeiliaid ar gyfer ${species}`,
-      noIdentifier: (species) =>
-        `Rhowch o leiaf 1 dynodwr anifail ar gyfer ${species}`,
       notListed: (speciesWithCodes) =>
         `Ni ellir dewis ${speciesWithCodes} mwyach. Dewiswch rywogaeth o'r rhestr.`
     },

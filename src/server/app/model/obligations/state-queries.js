@@ -137,13 +137,9 @@ const checkAnyOfIds = (group, fulfilmentIndexes, state) => {
   return errors
 }
 
-// The parent instances the count rule asks about. A rule may carry
-// `applyToParent` — a gate over the PARENT's own stored value, in the same
-// shape `applyTo` uses — so a parent the group can carry no records for is
-// asked for none. Without it every in-scope parent is asked.
 const countedParents = (group, state) => {
   const parents = state.obligations?.[group.within.id]?.fulfilmentIndexes ?? []
-  const { applyToParent } = group.requires.fulfilmentIndexCountEquals
+  const { applyToParent } = group.requires.fulfilmentIndexCountAtLeast
   if (!applyToParent) {
     return parents
   }
@@ -155,12 +151,12 @@ const countedParents = (group, state) => {
   return parents.filter((parent) => asked.has(parent))
 }
 
-const checkFulfilmentIndexCountEquals = (group, fulfilmentIndexes, state) => {
-  if (!group.requires.fulfilmentIndexCountEquals || !group.within) {
+const checkFulfilmentIndexCountAtLeast = (group, fulfilmentIndexes, state) => {
+  if (!group.requires.fulfilmentIndexCountAtLeast || !group.within) {
     return []
   }
   const { fieldId, errorCode: countErrorCode } =
-    group.requires.fulfilmentIndexCountEquals
+    group.requires.fulfilmentIndexCountAtLeast
   const parentFulfilmentIndexes = countedParents(group, state)
   const errors = []
   for (const parentFulfilmentIndex of parentFulfilmentIndexes) {
@@ -171,7 +167,7 @@ const checkFulfilmentIndexCountEquals = (group, fulfilmentIndexes, state) => {
     const actual = fulfilmentIndexes.filter((fulfilmentIndex) =>
       fulfilmentIndex.startsWith(`${parentFulfilmentIndex}${INDEX_DELIMITER}`)
     ).length
-    if (actual !== expected) {
+    if (actual < expected) {
       errors.push({
         code: countErrorCode,
         groupId: group.id,
@@ -188,7 +184,7 @@ const checkFulfilmentIndexCountEquals = (group, fulfilmentIndexes, state) => {
 /**
  * One entry per unsatisfied invariant on the group. Output is ordered
  * collection-level first, then per-instance. A group may carry any
- * combination of the five `requires` rules:
+ * combination of these `requires` rules:
  *
  * Collection-level (at most one error each):
  *   - `minEntries` — collection floor.
@@ -200,12 +196,13 @@ const checkFulfilmentIndexCountEquals = (group, fulfilmentIndexes, state) => {
  * Per-instance (one error per offending fulfilmentIndex):
  *   - `anyOfIds` — one error per in-scope instance where none of the
  *     required leaves has a non-blank fulfilment.
- *   - `fulfilmentIndexCountEquals: { fieldId, errorCode, applyToParent? }`
+ *   - `fulfilmentIndexCountAtLeast: { fieldId, errorCode, applyToParent? }`
  *     — one error per in-scope parent (`group.within`) instance whose
- *     count of child fulfilmentIndexes differs from the non-blank
- *     expected count at
- *     `state.fulfilments[fieldId][parentFulfilmentIndex]`. The optional
- *     `applyToParent` gate narrows which parents are asked at all.
+ *     count of child fulfilmentIndexes is below the non-blank expected
+ *     count at `state.fulfilments[fieldId][parentFulfilmentIndex]`. A
+ *     parent holding more children than expected is not an error. The
+ *     optional `applyToParent` gate, over the parent's own stored values,
+ *     narrows which parents are asked at all.
  */
 export function groupInvariantErrors(group, state) {
   if (!group?.requires) {
@@ -221,6 +218,6 @@ export function groupInvariantErrors(group, state) {
     ...checkMaxEntries(group, fulfilmentIndexes),
     ...checkAllOrNothingOfIds(group, state),
     ...checkAnyOfIds(group, fulfilmentIndexes, state),
-    ...checkFulfilmentIndexCountEquals(group, fulfilmentIndexes, state)
+    ...checkFulfilmentIndexCountAtLeast(group, fulfilmentIndexes, state)
   ]
 }

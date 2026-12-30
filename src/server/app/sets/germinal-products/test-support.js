@@ -1,4 +1,4 @@
-import { beforeAll, beforeEach } from 'vitest'
+import { afterAll, beforeAll, beforeEach, vi } from 'vitest'
 
 import { configureFulfilmentRegistry } from '../../bridge/fulfilment-registry.js'
 import { configureReadyForCheckYourAnswers } from '../../bridge/readiness-config.js'
@@ -89,6 +89,20 @@ export const germinalBovineLine = {
  */
 export const germinalEarlierAnswers = () =>
   withGerminalOriginSaved({ commodityLines: [germinalBovineLine] })
+
+export const FIXTURE_TODAY = new Date('2026-12-01T09:00:00Z')
+
+/**
+ * Sets the clock's date to `FIXTURE_TODAY` for every test in the calling
+ * scope, and puts the real clock back after them.
+ */
+export const useFixtureToday = () => {
+  beforeAll(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(FIXTURE_TODAY)
+  })
+  afterAll(() => vi.useRealTimers())
+}
 
 const germinalTransportSaved = {
   portOfEntry: 'GB ABD',

@@ -24,6 +24,7 @@ import {
   addressOverLengthValidations,
   cancelToDashboardExpectingNoError,
   contactOverLengthValidations,
+  phoneCharacterValidations,
   testEachFieldRefused,
   transporterRadio
 } from './test-support.js'
@@ -35,7 +36,7 @@ const NORTHERN_IRELAND = 'Northern Ireland'
 const approvalNumberInput = '#approvalNumber'
 const SOME_TYPED_APPROVAL_NUMBER = 'Some typed approval number'
 
-const MAX_APPROVAL_NUMBER_LENGTH = 50
+const MAX_APPROVAL_NUMBER_LENGTH = 255
 
 const REQUIRED_FIELD_ERRORS = [
   ['approvalNumber', 'approvalNumberRequired'],
@@ -44,18 +45,19 @@ const REQUIRED_FIELD_ERRORS = [
   ['townOrCity', 'townOrCityRequired'],
   ['postcode', 'postcodeRequired'],
   ['email', 'emailRequired'],
-  ['phone', 'telephoneRequired']
+  ['phone', 'phoneRequired']
 ]
 
 const OVER_LENGTH_VALIDATIONS = [
   [
-    'authorisation number over 50 characters',
+    'authorisation number over 255 characters',
     'approvalNumber',
     'A'.repeat(MAX_APPROVAL_NUMBER_LENGTH + 1),
     'approvalNumberMaxLength'
   ],
   ...addressOverLengthValidations,
-  ...contactOverLengthValidations
+  ...contactOverLengthValidations,
+  ...phoneCharacterValidations
 ]
 
 const openCommercialForm = (page, reference) =>
@@ -96,7 +98,7 @@ test.describe('germinal commercial transporter details', () => {
     ])
     await expect(
       page.getByLabel(form.fields.phone)
-    ).toHaveAccessibleDescription(form.telephoneHint)
+    ).toHaveAccessibleDescription(form.phoneHint)
   })
 
   test('shows the country as Northern Ireland in a control the trader cannot change', async ({

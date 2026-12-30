@@ -1,9 +1,8 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 
-import {
-  organisationIdOf,
-  withOrganisationId
-} from '../../common/helpers/organisation-id.js'
+import { organisationIdOf } from '../../common/helpers/organisation-id.js'
+import { withRequestIds } from '../../common/helpers/request-context.js'
+import { userIdOf } from '../../common/helpers/user-id.js'
 
 const storage = new AsyncLocalStorage()
 const mounts = new Map()
@@ -78,7 +77,10 @@ export const withSetContext = (setId, fn) => storage.run({ setId }, fn)
 export const enterSetContext = (setId) => storage.enterWith({ setId })
 
 export const runInRequestContext = (request, setId, fn) =>
-  withOrganisationId(organisationIdOf(request), () => withSetContext(setId, fn))
+  withRequestIds(
+    { organisationId: organisationIdOf(request), userId: userIdOf(request) },
+    () => withSetContext(setId, fn)
+  )
 
 /**
  * Server-wide set context, registered once by the composition root.

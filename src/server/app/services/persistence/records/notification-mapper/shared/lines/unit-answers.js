@@ -30,7 +30,6 @@ export const UNIT_ANSWERS = [
   { key: 'markClip' },
   { key: 'uniqueCode' },
   { key: 'classification' },
-  { key: 'birdBreed' },
   { key: 'eggMark' },
   { key: 'identificationMark' },
   { key: 'batchNumber' },

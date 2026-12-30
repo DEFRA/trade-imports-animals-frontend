@@ -7,7 +7,6 @@ import {
   cph,
   containsUnweanedAnimals,
   batchNumber,
-  birdBreed,
   description,
   eggMark,
   identificationDetails,
@@ -31,7 +30,6 @@ import {
 } from './index.js'
 import {
   batchNumberCommodityCodes,
-  birdBreedCommodityCodes,
   codesWithNoDescription,
   codesWithNoIdentificationDetails,
   collectionDateCommodityCodes,
@@ -318,7 +316,6 @@ describe('the at-least-one-identifier floor', () => {
         uniqueCode.id,
         identificationDetails.id,
         description.id,
-        birdBreed.id,
         eggMark.id,
         identificationMark.id,
         batchNumber.id
@@ -546,7 +543,6 @@ const EXPECTED = {
   'egg-mark list': ['04071100', '04071911', '04071919'],
   'identification-mark list': ['04071100', '04071911', '04071919'],
   'batch-number list': ['04071100', '04071911', '04071919'],
-  'bird-breed list': ['01063200'],
   'no-description list': [
     '0101',
     '0102',
@@ -555,8 +551,7 @@ const EXPECTED = {
     '010420',
     '01061410',
     '01061900',
-    '01063100',
-    '01063200'
+    '01063100'
   ],
   'no-identification-details list': [
     '0101',
@@ -606,7 +601,6 @@ const ALLOWLISTS_UNDER_TEST = [
     values: identificationMarkCommodityCodes()
   },
   { name: 'batch-number list', values: batchNumberCommodityCodes() },
-  { name: 'bird-breed list', values: birdBreedCommodityCodes() },
   {
     name: 'no-description list',
     values: codesWithNoDescription()

@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 import createFetchMock from 'vitest-fetch-mock'
 
-import { withOrganisationId } from '../../../common/helpers/organisation-id.js'
+import { withRequestIds } from '../../../common/helpers/request-context.js'
 import {
   backendRefusalLine,
-  recordEcsLogLines
+  ecsLine,
+  recordCdpCheckedLines
 } from '../../../common/test-helpers/ecs-log-lines.js'
 import { documentUploads } from './real.js'
 
@@ -35,6 +36,9 @@ const REGISTER_REQUEST = {
   correlationId: CORRELATION_ID
 }
 const SESSION_ORG = '5900066'
+const SESSION_USER = 'user-66'
+const REGISTER_REFUSAL_MESSAGE =
+  'animals-backend refused to register document upload: 409 Conflict'
 
 const sentAs = ({ method, url, headers }) => ({
   method,
@@ -44,14 +48,15 @@ const sentAs = ({ method, url, headers }) => ({
 
 const jsonOf = (request) => request.clone().json()
 
-const asSession = (run) => withOrganisationId(SESSION_ORG, run)
+const asSession = (run) =>
+  withRequestIds({ organisationId: SESSION_ORG, userId: SESSION_USER }, run)
 
 describe('#documentUploads', () => {
   describe('#register', () => {
     it('Should record the session against the notification by both of its ids', async () => {
       fetchMocker.mockResponse('', { status: 201 })
 
-      await withOrganisationId(SESSION_ORG, () =>
+      await withRequestIds({ organisationId: SESSION_ORG }, () =>
         documentUploads.register(REGISTER_REQUEST)
       )
 
@@ -78,8 +83,7 @@ describe('#documentUploads', () => {
       await expect(
         asSession(() => documentUploads.register(REGISTER_REQUEST))
       ).rejects.toMatchObject({
-        message:
-          'animals-backend refused to register document upload: 409 Conflict',
+        message: REGISTER_REFUSAL_MESSAGE,
         status: 409
       })
     })
@@ -401,9 +405,9 @@ describe('#documentUploads — scan status, removal and reads', () => {
 })
 
 describe('#documentUploads — refusal log line', () => {
-  const ecsLog = recordEcsLogLines()
+  const ecsLog = recordCdpCheckedLines()
 
-  it('Should log the journey as event.reference and name the upload in the message when registering is refused', async () => {
+  it('Should log the journey as event.reference and carry the upload in tenant.message when registering is refused', async () => {
     fetchMocker.mockResponse(() => CONFLICT_WITH_NO_CODE_RESPONSE)
 
     await expect(
@@ -412,17 +416,16 @@ describe('#documentUploads — refusal log line', () => {
 
     expect(ecsLog.linesBesideExternalCalls()).toEqual([
       backendRefusalLine({
-        namedIds: { uploadId: UPLOAD_ID },
+        tenant: { id: SESSION_ORG, message: `uploadId ${UPLOAD_ID}` },
+        user: { id: SESSION_USER },
+        status: 409,
         event: { reference: JOURNEY_ID },
-        error: {
-          message:
-            'animals-backend refused to register document upload: 409 Conflict'
-        }
+        error: { message: REGISTER_REFUSAL_MESSAGE }
       })
     ])
   })
 
-  it('Should name the upload in the message, with no event.reference, when a scan status read is refused', async () => {
+  it('Should carry the upload in tenant.message, with no event.reference, when a scan status read is refused', async () => {
     fetchMocker.mockResponse(() => SERVICE_UNAVAILABLE_RESPONSE)
 
     await expect(
@@ -431,11 +434,47 @@ describe('#documentUploads — refusal log line', () => {
 
     expect(ecsLog.linesBesideExternalCalls()).toEqual([
       backendRefusalLine({
-        namedIds: { uploadId: UPLOAD_ID },
+        tenant: { id: SESSION_ORG, message: `uploadId ${UPLOAD_ID}` },
+        user: { id: SESSION_USER },
+        status: 503,
         error: {
           message:
             'animals-backend refused to get document upload status: 503 Service Unavailable'
         }
+      })
+    ])
+  })
+
+  it('Should log the unread refusal code with the same ids as the refusal, the upload in tenant.message, when a register refusal body is not JSON', async () => {
+    fetchMocker.mockResponse(() => ({ body: 'Conflict', ...CONFLICT_RESPONSE }))
+
+    await expect(
+      asSession(() => documentUploads.register(REGISTER_REQUEST))
+    ).rejects.toThrow()
+
+    const ids = {
+      tenant: { id: SESSION_ORG, message: `uploadId ${UPLOAD_ID}` },
+      user: { id: SESSION_USER },
+      event: { reference: JOURNEY_ID }
+    }
+    expect(ecsLog.linesBesideExternalCalls()).toEqual([
+      ecsLine({
+        level: 'warn',
+        message: 'Backend refusal code could not be read',
+        fields: {
+          ...ids,
+          http: { response: { status_code: 409 } },
+          error: {
+            type: 'SyntaxError',
+            message: `Unexpected token 'C', "Conflict" is not valid JSON`,
+            stack_trace: expect.stringMatching(/^SyntaxError: /)
+          }
+        }
+      }),
+      backendRefusalLine({
+        ...ids,
+        status: 409,
+        error: { message: REGISTER_REFUSAL_MESSAGE }
       })
     ])
   })

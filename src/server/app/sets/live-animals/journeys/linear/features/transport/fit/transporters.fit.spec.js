@@ -70,7 +70,8 @@ import { TRANSPORTERS_A_PAGE } from '../transporters/page-size.js'
 import { config } from '../../../../../../../../../config/config.js'
 import {
   addressOverLengthValidations,
-  contactOverLengthValidations
+  contactOverLengthValidations,
+  phoneCharacterValidations
 } from './test-support.js'
 import { addressSummary } from '../transporters/address-summary.js'
 
@@ -243,7 +244,7 @@ const requiredPrivateValidations = [
   ['address line 1', 'addressLine1', 'addressLine1Required'],
   ['town or city', 'townOrCity', 'townOrCityRequired'],
   ['postcode or Zip code', 'postcode', 'postcodeRequired'],
-  ['phone number', 'phone', 'telephoneRequired'],
+  ['phone number', 'phone', 'phoneRequired'],
   ['email address', 'email', 'emailRequired']
 ]
 
@@ -253,7 +254,7 @@ const BLANK_PRIVATE_FORM_ERRORS = [
   'townOrCityRequired',
   'postcodeRequired',
   'emailRequired',
-  'telephoneRequired'
+  'phoneRequired'
 ]
 
 const offeredPrivateCountries = [
@@ -263,7 +264,8 @@ const offeredPrivateCountries = [
 
 const formatPrivateValidations = [
   ...addressOverLengthValidations,
-  ...contactOverLengthValidations
+  ...contactOverLengthValidations,
+  ...phoneCharacterValidations
 ]
 
 const expectTransporterGuidance = async (page) => {
@@ -1415,7 +1417,7 @@ test.describe('private transporter rendering', () => {
 
     await expect(
       page.getByLabel(copy.privateTransporterDetails.fields.phone)
-    ).toHaveAccessibleDescription(copy.privateTransporterDetails.telephoneHint)
+    ).toHaveAccessibleDescription(copy.privateTransporterDetails.phoneHint)
   })
 
   test('private transporter page heads the contact details after the address, email first', async ({

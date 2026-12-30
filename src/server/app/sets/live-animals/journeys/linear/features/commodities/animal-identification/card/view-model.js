@@ -18,14 +18,20 @@ import {
 } from '../identifier/kinds.js'
 import { dateField } from '../../../../../../../../shared/kit.js'
 import { identifierCellText, identifierColumns } from '../identifier/table.js'
-import { holdsOneAnimal, identifierCapOf, isAtCap } from '../line-cap.js'
+import {
+  acceptsOneRecord,
+  declaredAnimalCountOf,
+  identifierCapOf,
+  isAtCap,
+  isIdentifiedOncePerSpecies
+} from '../line-cap.js'
 import { identificationCardAnchor } from './error-summary.js'
 
 const copy = copyFor({ en, cy }).identification
 
-const overCountTextFor = (cap, label, units) =>
-  cap !== null && units > cap
-    ? copy.overCount(cap, label, units, units - cap)
+const overCountTextFor = (declaredCount, label, units) =>
+  declaredCount !== null && units > declaredCount
+    ? copy.overCount(declaredCount, label, units, units - declaredCount)
     : null
 
 const unitEntries = (key, label, columns, units) =>
@@ -55,7 +61,7 @@ const savedAnimalsTableOf = (columns, unitRows) => ({
 })
 
 const saveButtonTextFor = (cap, records) => {
-  if (holdsOneAnimal(cap)) {
+  if (acceptsOneRecord(cap)) {
     return null
   }
   return cap - records === 1 ? copy.saveAndFinish : copy.saveAndAddAnother
@@ -130,8 +136,15 @@ export const buildCard = (answers, line, form, errors, changeCountHref) => {
     anchor: identificationCardAnchor(index),
     title: label,
     changeCountHref,
-    counter: atCap ? null : copy.counter(label, units.length + 1, cap),
-    overCountText: overCountTextFor(cap, label, units.length),
+    counter:
+      atCap || isIdentifiedOncePerSpecies(commodityCode)
+        ? null
+        : copy.counter(label, units.length + 1, cap),
+    overCountText: overCountTextFor(
+      declaredAnimalCountOf(answers, index),
+      label,
+      units.length
+    ),
     saveButtonText: atCap ? null : saveButtonTextFor(cap, units.length),
     savedAnimalsTable: savedAnimalsTableOf(
       columns.map(([, columnLabel]) => columnLabel),

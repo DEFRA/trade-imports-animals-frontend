@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import {
   BOS_TAURUS_ROW,
   FELIS_CATUS_ROW,
+  GALLUS_GALLUS_ROW,
   lineOf
 } from './journeys/linear/features/commodities/search/test-support.js'
 
@@ -12,6 +13,47 @@ const happyPathValues = JSON.parse(
 ).values
 
 export const completeNotification = () => structuredClone(happyPathValues)
+
+/** A complete notification whose main reason for import is `reasonForImport`:
+ * `transit`, `transhipmentOrOnwardTravel` or `temporaryAdmissionHorses`. It
+ * holds every follow-up answer that reason asks for. */
+export const completeNotificationImportedFor = (reasonForImport) => {
+  const followUpAnswersByReason = {
+    transit: { portOfExit: 'GB DVR', destinationCountry: 'IE' },
+    transhipmentOrOnwardTravel: { destinationCountry: 'IE' },
+    temporaryAdmissionHorses: {
+      exitDate: { day: '20', month: '12', year: '2026' },
+      portOfExit: 'GB DVR'
+    }
+  }
+  const answers = {
+    ...completeNotification(),
+    reasonForImport,
+    ...followUpAnswersByReason[reasonForImport]
+  }
+  delete answers.purposeInInternalMarket
+  return answers
+}
+
+/** The names of the live-animals obligations whose answers a copy keeps. */
+export const obligationNamesKeptOnCopy = [
+  'poApprovedReferenceNumber',
+  'countryOfOrigin',
+  'countryOfOriginSubdivisionCode',
+  'commodityLines',
+  'commodityCode',
+  'speciesLatinName',
+  'speciesCommonName',
+  'reasonForImport',
+  'purposeInInternalMarket',
+  'animalsCertifiedFor',
+  'meansOfTransport',
+  'placeOfOrigin',
+  'consignor',
+  'consignee',
+  'importer',
+  'placeOfDestination'
+]
 
 export const itahcAnswers = () => ({
   documents: [
@@ -53,11 +95,28 @@ export const seedFromFranceWithCommodityLineOfAnimals = (count) =>
     ]
   })
 
-export const cattleLine = ({ animals, earTags }) =>
-  lineOf(BOS_TAURUS_ROW, {
+export const lineWithRecords = (row, { animals, records }) =>
+  lineOf(row, {
     numberOfAnimalsQuantity: String(animals),
-    animalIdentifiers: Array.from({ length: earTags }, (_, index) => ({
-      animalIdentifierEarTag: `UK${index + 1}`
+    animalIdentifiers: records
+  })
+
+const numberedRecords = (count, recordNumbered) =>
+  Array.from({ length: count }, (_, index) => recordNumbered(index + 1))
+
+export const cattleLine = ({ animals, earTags }) =>
+  lineWithRecords(BOS_TAURUS_ROW, {
+    animals,
+    records: numberedRecords(earTags, (number) => ({
+      animalIdentifierEarTag: `UK${number}`
+    }))
+  })
+
+export const chickenFlockLine = ({ animals, flockIds }) =>
+  lineWithRecords(GALLUS_GALLUS_ROW, {
+    animals,
+    records: numberedRecords(flockIds, (number) => ({
+      animalIdentifierFlockId: `FLOCK${number}`
     }))
   })
 

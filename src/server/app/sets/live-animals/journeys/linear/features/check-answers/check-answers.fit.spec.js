@@ -315,7 +315,7 @@ test.describe('check-answers feature species blocks', () => {
     await signIn(page)
   })
 
-  test('groups two cattle species under one commodity card and names each one short of an identifier, linking to its block', async ({
+  test('groups two cattle species under one commodity card and names identification details once, linking to the identification page', async ({
     page
   }) => {
     test.slow()
@@ -333,21 +333,14 @@ test.describe('check-answers feature species blocks', () => {
       page.locator(SPECIES_BLOCK_SELECTOR).getByRole('heading', { level: 4 })
     ).toHaveText([BISON_BISON_HEADING, BOS_TAURUS_HEADING])
 
-    for (const [speciesName, heading] of [
-      ['bos taurus', BOS_TAURUS_HEADING],
-      ['bison bison', BISON_BISON_HEADING]
-    ]) {
-      await page
-        .getByRole('link', {
-          name: copy.errors.species.noIdentifier(speciesName)
-        })
-        .click()
-      await expect(
-        page.locator('[id^="species-block-"]:focus').getByRole('heading', {
-          name: heading
-        })
-      ).toBeVisible()
-    }
+    const identificationLink = page.getByRole('link', {
+      name: copy.errors.entries.animalIdentification
+    })
+    await expect(identificationLink).toHaveCount(1)
+    await identificationLink.click()
+    await expect(page).toHaveURL(
+      /\/commodities\/identification\?from=[^&]*notification-view$/
+    )
   })
 
   test('reads one commodity card per code back, each holding only its own species blocks with the counts entered', async ({
@@ -863,7 +856,7 @@ test.describe('check-answers feature navigation and submission', () => {
     await expect(
       page
         .locator(ARRIVAL_DETAILS_ANCHOR)
-        .getByText(copy.errors.cards.arrivalDetails)
+        .getByText(copy.errors.entries.arrivalDetails)
     ).toHaveCount(0)
 
     await page.getByRole('button', { name: copy.submit.button }).click()
@@ -964,7 +957,7 @@ test.describe('check-answers feature unfinished notification', () => {
       await page.setViewportSize(viewport)
       await expect(
         reviewCardFor(page, copy.cards.arrivalDetails).getByText(
-          copy.errors.cards.arrivalDetails
+          copy.errors.entries.arrivalDetails
         )
       ).toBeVisible()
       await expectOnlyHiddenMissing(
@@ -984,12 +977,12 @@ test.describe('check-answers feature unfinished notification', () => {
       page.getByRole('heading', { name: sharedCopy.errorSummary.title })
     ).toBeVisible()
     const entry = page.getByRole('link', {
-      name: copy.errors.cards.arrivalDetails
+      name: copy.errors.entries.arrivalDetails
     })
     await expect(entry).toHaveAttribute('href', ARRIVAL_DETAILS_ANCHOR)
     await expect(
       reviewCardFor(page, copy.cards.arrivalDetails).getByText(
-        copy.errors.cards.arrivalDetails
+        copy.errors.entries.arrivalDetails
       )
     ).toContainText(copy.errors.prefix)
   })
@@ -1052,17 +1045,17 @@ test.describe('check-answers feature unfinished notification', () => {
 
     await expect(page).toHaveURL(`${reviewUrl}?refused=1`)
     const importingEntry = page.getByRole('link', {
-      name: copy.errors.cards.whatAreYouImporting
+      name: copy.errors.entries.whatAreYouImporting
     })
     await expect(importingEntry).toHaveAttribute(
       'href',
       WHAT_ARE_YOU_IMPORTING_ANCHOR
     )
     await expect(page.locator(WHAT_ARE_YOU_IMPORTING_ANCHOR)).toContainText(
-      copy.errors.cards.whatAreYouImporting
+      copy.errors.entries.whatAreYouImporting
     )
     await expect(
-      page.getByRole('link', { name: copy.errors.cards.commodityDetails })
+      page.getByRole('link', { name: copy.errors.entries.commodityDetails })
     ).toHaveAttribute('href', '#description-of-the-goods')
   })
 
@@ -1219,16 +1212,18 @@ test.describe('check-answers feature draft notification reached from Review and 
       page.getByRole('heading', { name: sharedCopy.errorSummary.title })
     ).toBeVisible()
     await expect(summaryEntries).toHaveText(
-      unfinishedCards.map(([card]) => copy.errors.cards[card])
+      unfinishedCards.map(([card]) => copy.errors.entries[card])
     )
     for (const [card, anchor] of unfinishedCards) {
       await expect(
-        errorSummaryLinks(page, copy.errors.cards[card], { exact: true })
+        errorSummaryLinks(page, copy.errors.entries[card], { exact: true })
       ).toHaveAttribute('href', anchor)
     }
     for (const [card] of cardsShowingTheirMessage) {
       await expect(
-        reviewCardFor(page, copy.cards[card]).getByText(copy.errors.cards[card])
+        reviewCardFor(page, copy.cards[card]).getByText(
+          copy.errors.entries[card]
+        )
       ).toBeVisible()
     }
   })
@@ -1549,7 +1544,7 @@ test.describe('check-answers feature amendment review', () => {
         page.getByRole('heading', { name: sharedCopy.errorSummary.title })
       ).toBeVisible()
       await expect(
-        page.getByRole('link', { name: copy.errors.cards.arrivalDetails })
+        page.getByRole('link', { name: copy.errors.entries.arrivalDetails })
       ).toBeVisible()
     })
   })
@@ -1637,7 +1632,7 @@ test.describe('check-answers feature amendment review after a cancelled amendmen
   })
 })
 
-test.describe('check-answers feature — Copy as new carries the trade answers', () => {
+test.describe('check-answers feature — Copy as new from the review page', () => {
   test.beforeEach(async ({ page }) => {
     await signIn(page)
     await startNotification(page)
@@ -1645,7 +1640,7 @@ test.describe('check-answers feature — Copy as new carries the trade answers',
     await openReviewFromHub(page)
   })
 
-  test("Copy as new's review page shows the source's internal reference number", async ({
+  test("Copy as new's review page reads the source's means of transport in its arrival details card and only the hidden missing marker for internal reference", async ({
     page
   }) => {
     await clickCopyAsNew(page)
@@ -1653,8 +1648,15 @@ test.describe('check-answers feature — Copy as new carries the trade answers',
 
     await openReviewFromHub(page)
 
-    await expect(rowFor(page, copy.rows.internalReference)).toContainText(
-      values.internalReferenceNumber
+    await expect(rowKeysOf(page, copy.cards.arrivalDetails)).toContainText([
+      copy.rows.meansOfTransport
+    ])
+    await expect(answerCellFor(page, copy.rows.meansOfTransport)).toHaveText(
+      transportCopy.portOfEntry.means.options[values.meansOfTransport]
+    )
+    await expectOnlyHiddenMissing(
+      page,
+      answerCellFor(page, copy.rows.internalReference)
     )
   })
 })

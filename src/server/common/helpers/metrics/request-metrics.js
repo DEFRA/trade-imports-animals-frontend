@@ -1,6 +1,7 @@
 import { config } from '../../../../config/config.js'
 import { callCountsOf } from '../call-counts/call-counts.js'
 import { createLogger } from '../logging/logger.js'
+import { tenantFields } from '../logging/log-fields.js'
 import { isPageRequest } from '../call-counts/call-count-totals.js'
 import { recordPageRequestInBackground } from './page-request-metrics.js'
 import {
@@ -127,7 +128,8 @@ export const requestMetrics = {
     register(server) {
       const publishesCallCounts = config.get('callCounts.metrics.enabled')
       logger.info(
-        `Request metrics registered, call-count metrics ${publishesCallCounts ? 'on' : 'off'}`
+        tenantFields({ callCountMetrics: publishesCallCounts ? 'on' : 'off' }),
+        'Request metrics registered'
       )
       server.events.on(
         'response',

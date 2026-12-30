@@ -6,6 +6,7 @@ import { addressHandshakeTokensCookie } from '../../../../../../engine/persisten
 import {
   driveHandler,
   expectOneLogged,
+  journeyLineLogged,
   expectOneRefusalLogged,
   expectRecoverableSaveFallback,
   loggedBackendRefusal,
@@ -305,11 +306,17 @@ describe('GET germinal address return', () => {
       postcode: 'CA1 1AA'
     })
     expect(result.cookies).toEqual(addedAddressBannerState('New Farm'))
-    expectOneLogged(result.logger, {
-      level: 'info',
-      fields: { event: { reference: result.journeyId } },
-      message: `Returned from the address book for partyId consignor, landing select, addressId ${newAddressId}`
-    })
+    expectOneLogged(
+      result.logger,
+      journeyLineLogged({
+        level: 'info',
+        message: 'Returned from the address book',
+        journeyId: result.journeyId,
+        partyId: 'consignor',
+        landing: 'select',
+        addressId: newAddressId
+      })
+    )
   })
 
   it('Should return to the germinal overview of the notification on cancel', async () => {

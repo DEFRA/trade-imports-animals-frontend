@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { useGerminalProductsSet } from '../../../../../test-support.js'
+import {
+  germinalEarlierAnswers,
+  useGerminalProductsSet
+} from '../../../../../test-support.js'
 import { SET_ID } from '../../../../../set.js'
 import {
   driveHandler,
@@ -10,11 +13,26 @@ import {
 import * as countries from '../../../../../../../services/countries/index.js'
 import { PRIVATE } from '../../../../../../../services/transporters/index.js'
 import { dispatchPages } from '../../index.js'
+import { copy } from '../copy/copy.en.js'
+import { itChecksThePhoneNumberCharacters } from '../test-support.js'
 import * as privateTransporterDetails from './private-transporter-details.controller.js'
 
 const get = getHandlerOf(privateTransporterDetails)
+const post = privateTransporterDetails.routes.find(
+  (route) => route.method === 'POST'
+).handler
 
 const NOT_OFFERED_COUNTRY = 'Zedland'
+
+const PRIVATE_PAYLOAD = {
+  nameOrOrganisationName: 'Jean Dupont',
+  addressLine1: '10 Rue de la Ferme',
+  townOrCity: 'Calais',
+  postcode: '62100',
+  country: 'France',
+  phone: '+33 3 21 00 00 00',
+  email: 'jean.dupont@example.fr'
+}
 
 const seedHoldingCountry = (country) => ({
   transporterType: PRIVATE,
@@ -58,4 +76,15 @@ describe('germinal GET transporters/add/private with a saved country no longer o
         'The saved country is no longer available. Select a country from the list.'
     })
   })
+})
+
+itChecksThePhoneNumberCharacters({
+  setId: SET_ID,
+  dispatchPages,
+  postHandler: post,
+  transporterType: PRIVATE,
+  answerKey: 'privateTransporter',
+  seed: { ...germinalEarlierAnswers(), transporterType: PRIVATE },
+  payload: PRIVATE_PAYLOAD,
+  phoneFormatError: copy.privateTransporterDetails.errors.phoneFormat
 })

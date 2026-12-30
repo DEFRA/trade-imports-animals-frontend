@@ -40,4 +40,28 @@ describe('germinal transport #copy', () => {
       'Add a private transporter'
     )
   })
+
+  it.each([['commercialTransporterDetails'], ['privateTransporterDetails']])(
+    'Should word the %s phone errors as the edit address details page does, in both languages',
+    (form) => {
+      expect(copy[form].errors.phoneMaxLength).toBe(
+        'Phone number must be 20 characters or fewer'
+      )
+      expect(copyCy[form].errors.phoneMaxLength).toBe(
+        'Rhaid i’r rhif ffôn fod yn 20 nod neu lai'
+      )
+      expect(copy[form].errors.phoneFormat).toBe(
+        'Enter a phone number, like 01632 960 001, 07700 900 982 or +44 808 157 0192'
+      )
+    }
+  )
+
+  it('Should name the 255-character limit in the commercial authorisation number error, in both languages', () => {
+    expect(
+      copy.commercialTransporterDetails.errors.approvalNumberMaxLength
+    ).toBe('Transporter authorisation number must be 255 characters or less')
+    expect(
+      copyCy.commercialTransporterDetails.errors.approvalNumberMaxLength
+    ).toBe('Rhaid i rif awdurdodiad y cludwr fod yn 255 nod neu lai')
+  })
 })

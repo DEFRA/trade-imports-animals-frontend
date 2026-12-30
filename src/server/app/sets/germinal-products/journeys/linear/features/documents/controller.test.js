@@ -28,7 +28,6 @@ import {
   SURFACES,
   withTrail
 } from '../../../../../../shared/kit.js'
-import { messageNaming } from '../../../../../../../common/helpers/logging/message-naming.js'
 import { store } from '../../../../../../engine/store.js'
 import { registerJourneyCookie } from '../../../../../../engine/journey.js'
 import { configureRecords } from '../../../../../../engine/persistence/records.js'
@@ -49,6 +48,7 @@ import {
   amendmentOpenedFromChangeLink,
   driveHandler,
   expectOneLogged,
+  journeyLineLogged,
   getHandlerOf,
   entriesWithMessageStarting,
   expectBackLinkIsPage,
@@ -57,8 +57,8 @@ import {
   refusingSaves,
   registerTestRequestLogger,
   registerTestSessionAuth,
-  saveFallbackLogLine,
-  refusalLogLine,
+  saveFallbackLogged,
+  refusalLogged,
   loggedBackendRefusal,
   useStubbedJourney
 } from '../../../../../../engine/test-support.js'
@@ -81,10 +81,9 @@ import { transportersPage } from '../transport/page.js'
 import {
   addDocumentSubmission,
   driveReturnFromUpload,
-  messageForAnyCorrelationId,
   documentsLine,
-  documentsLineFields,
-  ANY_CORRELATION_ID,
+  documentsLogged,
+  ANY_VALUE,
   removeDocumentPayload,
   storedDocument
 } from './test-support.js'
@@ -364,7 +363,7 @@ const configureEngine = () => {
 const expectContinueRefusedLogged = (result, rejectedScans) =>
   expect(result.logger.entries).toContainEqual(
     ecsLine(
-      refusalLogLine({
+      refusalLogged({
         journeyId: result.journeyId,
         reason: DOCUMENTS_REFUSAL.scanRejected,
         rejectedScans,
@@ -427,7 +426,7 @@ describe('germinal documents — taking on an upload the browser returns with', 
     expect(Object.keys(result.view.context.errors)).toEqual(fieldOrder)
     expect(result.view.context.errors.file).toBe(oversizeMessage(copy))
     expect(result.logger.entries.map(({ message }) => message)).toEqual([
-      messageForAnyCorrelationId(UPLOAD_SESSION_OPENED_LINE)
+      UPLOAD_SESSION_OPENED_LINE
     ])
   })
 
@@ -820,7 +819,7 @@ describe('germinal documents — refusing an upload the browser returns with', (
     expect(result.after).toEqual(result.before)
     expectOneLogged(
       result.logger,
-      documentsLineFields({
+      documentsLogged({
         level: 'info',
         message: 'Returned upload is not registered against this notification',
         journeyId: result.journeyId,
@@ -1050,7 +1049,7 @@ describe('germinal documents — saving a document the service has taken on', ()
     })
     expect(result.logger.entries).toContainEqual(
       ecsLine(
-        refusalLogLine({
+        refusalLogged({
           journeyId: journey.journeyId,
           reason: DOCUMENTS_REFUSAL.documentTakenOnButNotListed,
           uploadId: session.uploadId,
@@ -1276,7 +1275,7 @@ describe('germinal documents — removing one, and the document cap', () => {
     expect(result.after).toEqual(seed)
     expectOneLogged(
       result.logger,
-      documentsLineFields({
+      documentsLogged({
         level: 'info',
         message: 'Document removal skipped: upload not held by the journey',
         journeyId: result.journeyId,
@@ -1304,13 +1303,15 @@ describe('germinal documents — removing one, and the document cap', () => {
     })
     expect(result.after).toEqual(seed)
     expect(await registeredUploadIds()).toContain(uploadId)
-    expectOneLogged(result.logger, {
-      level: 'info',
-      fields: { event: { reference: result.journeyId } },
-      message: messageNaming(STALE_SAVE_LOG_MESSAGE, {
+    expectOneLogged(
+      result.logger,
+      journeyLineLogged({
+        level: 'info',
+        message: STALE_SAVE_LOG_MESSAGE,
+        journeyId: result.journeyId,
         postedConcurrencyToken: '0'
       })
-    })
+    )
   })
 
   it('Should return to the documents page when the removed key is not an upload id, deleting nothing', async () => {
@@ -1430,7 +1431,7 @@ describe('germinal documents — every save button finishes or refuses a part-fi
     })
     expect(result.after).toEqual(result.before)
     expect(result.logger.entries.map(({ message }) => message)).toEqual([
-      messageForAnyCorrelationId(UPLOAD_SESSION_OPENED_LINE)
+      UPLOAD_SESSION_OPENED_LINE
     ])
   })
 
@@ -1841,7 +1842,7 @@ describe('germinal documents — reading an uploaded file back', () => {
     expect(result.response.statusCode).toBe(404)
     expectOneLogged(
       result.logger,
-      documentsLineFields({
+      documentsLogged({
         level: 'info',
         message: 'Document file refused: upload not held by the journey',
         journeyId: result.journeyId,
@@ -1933,11 +1934,11 @@ describe('germinal documents — the add form when no upload session can be open
         documentsLine({
           level: 'error',
           message: unrecorded,
-          correlationId: ANY_CORRELATION_ID,
+          correlationId: ANY_VALUE,
           err,
           status: SERVICE_UNAVAILABLE,
           journeyId: result.journeyId,
-          uploadId: expect.any(String)
+          uploadId: ANY_VALUE
         })
       ])
     } finally {
@@ -2210,7 +2211,7 @@ describe('germinal documents — the session the add form posts to', () => {
         level: 'info',
         message: UPLOAD_SESSION_OPENED_LINE,
         journeyId: opened.journeyId,
-        uploadId: expect.any(String),
+        uploadId: ANY_VALUE,
         correlationId: refreshed.view.context.uploadSession
       })
     ])
@@ -2244,8 +2245,8 @@ describe('germinal documents — backend and upload service failures', () => {
     action: 'continue',
     retryRemoveUploadId: ALREADY_REMOVED_UPLOAD_ID
   }
-  const alreadyRemovedLine = (journeyId) =>
-    documentsLineFields({
+  const alreadyRemovedLogged = (journeyId) =>
+    documentsLogged({
       level: 'info',
       message: 'Document already removed: saving the notification without it',
       journeyId,
@@ -2274,7 +2275,7 @@ describe('germinal documents — backend and upload service failures', () => {
     expect(result.after).toEqual(seed)
     expectOneLogged(
       result.logger,
-      documentsLineFields({
+      documentsLogged({
         level: 'warn',
         message: 'Document not removed: upload service failed, document kept',
         err: failure,
@@ -2298,7 +2299,7 @@ describe('germinal documents — backend and upload service failures', () => {
     expect(result.after).toEqual(seed)
     expect(result.logger.entries).toContainEqual(
       ecsLine(
-        saveFallbackLogLine({
+        saveFallbackLogged({
           journeyId: result.journeyId,
           action: 'remove-document',
           uploadId
@@ -2310,7 +2311,7 @@ describe('germinal documents — backend and upload service failures', () => {
   it('Should log that a retried removal found the document already gone, then save the notification without it', async () => {
     const result = await driveHandler(post, { payload: retryRemovalPayload })
     expect(result.response.redirect).toContain(documentsPage.slug)
-    expectOneLogged(result.logger, alreadyRemovedLine(result.journeyId))
+    expectOneLogged(result.logger, alreadyRemovedLogged(result.journeyId))
   })
 
   it('Should remove a document still held from the answers without calling the upload service again when its removal is retried', async () => {
@@ -2332,11 +2333,11 @@ describe('germinal documents — backend and upload service failures', () => {
     })
     expect(result.response.statusCode).toBe(500)
     expect(result.logger.entries).toContainEqual(
-      ecsLine(alreadyRemovedLine(result.journeyId))
+      ecsLine(alreadyRemovedLogged(result.journeyId))
     )
     expect(result.logger.entries).toContainEqual(
       ecsLine(
-        saveFallbackLogLine({
+        saveFallbackLogged({
           journeyId: result.journeyId,
           action: 'save-document-removal',
           uploadId: ALREADY_REMOVED_UPLOAD_ID

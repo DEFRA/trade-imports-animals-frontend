@@ -10,6 +10,7 @@ import {
 import {
   driveHandler,
   expectOneLogged,
+  journeyLineLogged,
   journeyRequest,
   stubH,
   useStubbedJourney
@@ -76,11 +77,15 @@ describe('entry guard', () => {
   it('Should log the redirect once with the journey id as event.reference and the set named in the message', async () => {
     const { journeyId, logger } = await guardFor()
 
-    expectOneLogged(logger, {
-      level: 'info',
-      fields: { event: { reference: journeyId } },
-      message: `No answer entered, sent to the first page for setId ${SET_ID}`
-    })
+    expectOneLogged(
+      logger,
+      journeyLineLogged({
+        level: 'info',
+        message: 'No answer entered, sent to the first page',
+        setId: SET_ID,
+        journeyId
+      })
+    )
   })
 
   it('Should let a notification with an entered answer straight through', async () => {
