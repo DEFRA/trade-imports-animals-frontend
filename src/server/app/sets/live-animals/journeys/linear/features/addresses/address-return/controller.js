@@ -1,10 +1,6 @@
 import Boom from '@hapi/boom'
 
-import {
-  hubPath,
-  pagePath,
-  pageRoutePath
-} from '../../../../../../../shared/paths.js'
+import { pagePath, pageRoutePath } from '../../../../../../../shared/paths.js'
 import * as state from '../../../../../../../engine/index.js'
 import * as kit from '../../../../../../../shared/kit.js'
 import { pageRouteOptions } from '../../../../../../../shared/kit.js'
@@ -206,7 +202,7 @@ const get = async (request, h) => {
 
   if (landing === ADDRESS_LANDING.CANCEL) {
     logLanding(request, { journeyId, partyId: party.id, landing })
-    return h.redirect(hubPath(journeyId))
+    return h.redirect(partyPageHref(journeyId, party))
   }
 
   const { chosen, handshakeError } = await readReturnedAddress(request, {
