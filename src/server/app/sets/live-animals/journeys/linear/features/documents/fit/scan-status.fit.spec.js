@@ -10,7 +10,7 @@ import {
   expectStackedOnSameRightEdge,
   openDocuments,
   removeDocument,
-  removeLinkIn,
+  removeButtonIn,
   PHONE_VIEWPORT,
   saveAndContinue,
   saveAndReturnToHub,
@@ -27,7 +27,7 @@ test.describe('document scan-status rendering', () => {
     await openDocuments(page)
   })
 
-  test('a document still being scanned does not hold Save and continue, and settles when the trader comes back', async ({
+  test('a document still being scanned does not hold Save and return to overview, and settles when the trader comes back', async ({
     page
   }) => {
     test.slow()
@@ -71,6 +71,23 @@ test.describe('document scan-status rendering', () => {
     ).toBeVisible()
   })
 
+  test('a document still being scanned does not hold Save and continue', async ({
+    page
+  }) => {
+    test.slow()
+    const scanning = documentNamed('SCAN-STUCK-0001', 'never-scans-invoice.pdf')
+    await addDocument(page, scanning)
+    await expect(
+      documentRowFor(page, scanning.accompanyingDocumentReference)
+    ).toContainText(copy.scanTags.scanning)
+
+    await saveAndContinue(page).click()
+
+    await expect(
+      page.getByRole('heading', { name: 'Consignment addresses' })
+    ).toBeVisible()
+  })
+
   test('names the virus a rejected document was refused for, until it is removed', async ({
     page
   }) => {
@@ -95,7 +112,7 @@ test.describe('document scan-status rendering', () => {
     await expect(
       errorSummaryLinks(page, copy.errors.rejected(uploadedDocument.filename))
     ).toBeVisible()
-    await removeDocument(page, uploadedDocument.accompanyingDocumentReference)
+    await removeDocument(page, 1)
     await expect(row).toHaveCount(0)
     await saveAndReturnToHub(page).click()
     await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible()
@@ -151,7 +168,7 @@ test.describe('document scan-status polling', () => {
     const settledActions = settlingRow.getByRole('cell').last()
     await expectStackedOnSameRightEdge(
       settledActions.getByRole('link', { name: copy.viewFile }),
-      removeLinkIn(settledActions, settling.accompanyingDocumentReference),
+      removeButtonIn(settledActions, 1),
       'View file and Remove on a row the client rebuilt'
     )
   })

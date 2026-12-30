@@ -9,7 +9,6 @@ import { copy as commoditiesCopy } from '../journeys/linear/features/commodities
 import { copy as importReasonCopy } from '../journeys/linear/features/import-reason/copy/copy.en.js'
 import { copy as transportCopy } from '../journeys/linear/features/transport/copy/copy.en.js'
 import { copy as documentsCopy } from '../journeys/linear/features/documents/copy/copy.en.js'
-import { copy as deleteDocumentCopy } from '../journeys/linear/features/documents/delete/copy/copy.en.js'
 import { copy as overviewCopy } from '../journeys/linear/features/hub/copy/copy.en.js'
 import { copy as reviewCopy } from '../journeys/linear/features/check-answers/copy/copy.en.js'
 import { copy as amendCopy } from '../journeys/linear/features/amend/copy/copy.en.js'
@@ -550,6 +549,17 @@ export const submitCompleteNotification = async (page, options) => {
   return journeyIdFromPage(page)
 }
 
+export const changeAnswerInAnotherTab = async (page, reference) => {
+  const other = await page.context().newPage()
+  await other.goto(notificationUrl(reference, 'origin'))
+  await other
+    .getByLabel(originCopy.internalReference.label)
+    .fill('CHANGED-IN-ANOTHER-TAB')
+  await saveAndContinue(other).click()
+  await expect(other).not.toHaveURL(urlUnderBase('/notifications/[^/]+/origin'))
+  await other.close()
+}
+
 export const notificationUrl = (reference, slug) =>
   slug
     ? `${BASE}/notifications/${reference}/${slug}`
@@ -673,34 +683,17 @@ export const answerTransporterType = async (page, transporterType) => {
 export const journeyUrl = (page, slug = '') =>
   notificationUrl(journeyIdFromPage(page), slug)
 
-export const removeLinkIn = (container, reference) =>
-  container.getByRole('link', {
-    name: `${documentsCopy.remove} ${reference}`,
+export const removeButtonIn = (container, documentNumber) =>
+  container.getByRole('button', {
+    name: `${documentsCopy.remove} ${documentsCopy.removeHidden(documentNumber)}`,
     exact: true
   })
 
-export const removeLinkFor = (page, reference) =>
-  removeLinkIn(documentRowFor(page, reference), reference)
-
-export const openDeleteDocument = async (page, reference) => {
-  await removeLinkFor(page, reference).click()
-  await expect(
-    page.getByRole('heading', { name: deleteDocumentCopy.title, level: 1 })
-  ).toBeVisible()
-}
-
-export const confirmDeleteDocument = async (page) => {
-  await page
-    .getByRole('button', { name: deleteDocumentCopy.confirmButton })
-    .click()
+export const removeDocument = async (page, documentNumber) => {
+  await removeButtonIn(page, documentNumber).click()
   await expect(
     page.getByRole('heading', { name: documentsCopy.title, level: 1 })
   ).toBeVisible()
-}
-
-export const removeDocument = async (page, reference) => {
-  await openDeleteDocument(page, reference)
-  await confirmDeleteDocument(page)
 }
 
 export const openDocumentsFromOverview = async (page) => {

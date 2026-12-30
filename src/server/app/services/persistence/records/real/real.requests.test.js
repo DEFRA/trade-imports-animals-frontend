@@ -243,16 +243,12 @@ describe('real records adapter — set category', () => {
     fetchMocker.resetMocks()
   })
 
-  it('Should answer another set notification as not found and log one warn line with the journey as event.reference, the organisation as tenant.id and the stored category and requesting set in tenant.message', async () => {
-    fetchMocker.mockResponse(
-      JSON.stringify(canonical({ category: GERMINAL_PRODUCTS_CATEGORY }))
-    )
+  const loadStoredAsCategory = (category) => {
+    fetchMocker.mockResponse(JSON.stringify(canonical({ category })))
+    return asDefaultOrganisation(() => records.load({ journeyId }))
+  }
 
-    const loaded = await asDefaultOrganisation(() =>
-      records.load({ journeyId })
-    )
-
-    expect(loaded).toBeUndefined()
+  const expectAnotherSetLogged = ({ storedCategory, requestingSet }) =>
     expect(ecsLog.linesBesideExternalCalls()).toEqual([
       ecsLine({
         level: 'warn',
@@ -262,37 +258,32 @@ describe('real records adapter — set category', () => {
           event: { reference: journeyId },
           tenant: {
             id: DEFAULT_TEST_ORG,
-            message: `category ${GERMINAL_PRODUCTS_CATEGORY}, setId ${LIVE_ANIMALS_CATEGORY}`
+            message: `category ${storedCategory}, setId ${requestingSet}`
           }
         }
       })
     ])
+
+  it('Should answer another set notification as not found and log one warn line with the journey as event.reference, the organisation as tenant.id and the stored category and requesting set in tenant.message', async () => {
+    const loaded = await loadStoredAsCategory(GERMINAL_PRODUCTS_CATEGORY)
+
+    expect(loaded).toBeUndefined()
+    expectAnotherSetLogged({
+      storedCategory: GERMINAL_PRODUCTS_CATEGORY,
+      requestingSet: LIVE_ANIMALS_CATEGORY
+    })
   })
 
   it('Should answer a live animals notification as not found inside the germinal products set and log one warn line with the journey as event.reference, the organisation as tenant.id and the stored category and requesting set in tenant.message', async () => {
-    fetchMocker.mockResponse(
-      JSON.stringify(canonical({ category: LIVE_ANIMALS_CATEGORY }))
-    )
-
     const loaded = await withSetContext(GERMINAL_PRODUCTS, () =>
-      asDefaultOrganisation(() => records.load({ journeyId }))
+      loadStoredAsCategory(LIVE_ANIMALS_CATEGORY)
     )
 
     expect(loaded).toBeUndefined()
-    expect(ecsLog.linesBesideExternalCalls()).toEqual([
-      ecsLine({
-        level: 'warn',
-        message:
-          'Backend returned a notification of another set, answered as not found',
-        fields: {
-          event: { reference: journeyId },
-          tenant: {
-            id: DEFAULT_TEST_ORG,
-            message: `category ${LIVE_ANIMALS_CATEGORY}, setId ${GERMINAL_PRODUCTS_CATEGORY}`
-          }
-        }
-      })
-    ])
+    expectAnotherSetLogged({
+      storedCategory: LIVE_ANIMALS_CATEGORY,
+      requestingSet: GERMINAL_PRODUCTS_CATEGORY
+    })
   })
 
   it('Should treat a notification with no category as not found rather than assume a set', async () => {

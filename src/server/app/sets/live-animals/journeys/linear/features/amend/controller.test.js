@@ -1,5 +1,6 @@
 import { REVIEW_SLUG } from '../check-answers/page.js'
 import { SET_ID } from '../../../../set.js'
+import { expectRefusedToNotificationList } from '../../../../test-support.js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { dashboardPath, pagePath } from '../../../../../../shared/paths.js'
@@ -153,17 +154,11 @@ describe('amend routes', () => {
 
     const response = await post(request, stubH())
 
-    expect(response).toEqual({ redirect: dashboardPath() })
-    expectOneLogged(
-      request.logger,
-      journeyLineLogged({
-        level: 'info',
-        message: 'Amend refused',
-        journeyId,
-        reason: AMEND_REFUSAL.notStarted,
-        setId: SET_ID
-      })
-    )
+    expectRefusedToNotificationList(response, request, {
+      message: 'Amend refused',
+      journeyId,
+      reason: AMEND_REFUSAL.notStarted
+    })
   })
 
   const postAmendWithBackendFailure = async (status, statusText) => {

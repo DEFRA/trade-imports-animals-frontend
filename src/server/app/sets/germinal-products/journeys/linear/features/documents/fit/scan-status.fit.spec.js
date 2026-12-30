@@ -76,7 +76,7 @@ test.describe('germinal upload documents refused scans', () => {
       page.getByRole('heading', { level: 1, name: copy.title })
     ).toBeVisible()
 
-    await removeDocument(page, infected.accompanyingDocumentReference)
+    await removeDocument(page, 1)
     await expect(row).toHaveCount(0)
     await saveAndContinue(page).click()
 

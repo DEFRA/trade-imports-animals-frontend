@@ -25,16 +25,16 @@ import {
   itCancelsTheAddForEveryStoredType,
   itCarriesTheTrailOnASaveFromAChangeLink,
   itCarriesTheTrailOnBack,
+  itChecksThePhoneNumberCharacters,
   itKeepsTheAddressBookRecordIdOnTheSavedTransporter,
   itLandsOnTheListWhenTheNotificationRefusesTheAddedTransporterId,
-  itChecksThePhoneNumberCharacters,
   itOpensOnlyForOwnTransporterType,
   itRemembersAndShowsARefusedSavesValues
 } from '../test-support.js'
+import { dispatchPages } from '../../index.js'
 import { requiredEarlierAnswers } from '../../../../../test-support.js'
 import { HTTP_STATUS_BAD_REQUEST } from '../../../../../../../lib/http-status.js'
 import { pagePath } from '../../../../../../../shared/paths.js'
-import { dispatchPages } from '../../index.js'
 import { copy } from '../copy/copy.en.js'
 
 import * as privateTransporterDetails from './private-transporter-details.controller.js'

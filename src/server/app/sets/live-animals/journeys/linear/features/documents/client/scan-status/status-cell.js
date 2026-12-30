@@ -1,8 +1,8 @@
+import { REMOVE_ACTION_PREFIX } from '../../contracts/remove-action.js'
 import { SCAN_STATUS } from '../../scan/scan-poll.js'
 import { createEl } from '../dom.js'
 import { announce } from './announce.js'
 import { pagePath } from './page.js'
-import { REMOVE_LINK_ATTRIBUTE } from '../../contracts/remove-link-attribute.js'
 
 const UNKNOWN_STATUS = 'UNKNOWN'
 
@@ -31,15 +31,17 @@ const viewFileLink = (actionsCell, uploadId) =>
 
 const applyActions = (statusCell, uploadId, scanStatus) => {
   const actionsCell = actionsCellOf(statusCell)
-  const removeLink = actionsCell?.querySelector(`[${REMOVE_LINK_ATTRIBUTE}]`)
-  if (!actionsCell || !removeLink) {
+  const removeButton = actionsCell?.querySelector(
+    `button[name="action"][value^="${REMOVE_ACTION_PREFIX}"]`
+  )
+  if (!actionsCell || !removeButton) {
     return
   }
   actionsCell.replaceChildren()
   if (scanStatus === SCAN_STATUS.COMPLETE) {
     actionsCell.appendChild(viewFileLink(actionsCell, uploadId))
   }
-  actionsCell.appendChild(removeLink)
+  actionsCell.appendChild(removeButton)
 }
 
 const applyStatus = (cell, uploadId, scanStatus, tagKey, scanCopy) => {

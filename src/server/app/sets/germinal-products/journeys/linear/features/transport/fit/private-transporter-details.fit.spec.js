@@ -41,8 +41,6 @@ import {
 const form = copy.privateTransporterDetails
 const PRIVATE_SLUG = 'transporters/add/private'
 const NAME_INPUT = '#nameOrOrganisationName'
-const SOME_TYPED_NAME = 'Some typed transporter name'
-const NOT_OFFERED_COUNTRY = 'Atlantis'
 
 const REQUIRED_FIELD_ERRORS = [
   ['nameOrOrganisationName', 'nameRequired'],
@@ -58,11 +56,6 @@ const OVER_LENGTH_VALIDATIONS = [
   ...contactOverLengthValidations,
   ...phoneCharacterValidations
 ]
-
-const offeredCountries = [
-  UNITED_KINGDOM,
-  ...countriesOriginEntries().map(({ name }) => name)
-].sort(compareLabels)
 
 const openPrivateForm = (page, reference) =>
   page.goto(notificationUrl(reference, PRIVATE_SLUG))
@@ -132,6 +125,10 @@ test.describe('germinal private transporter details', () => {
   test('opens the country select on the United Kingdom, offering every country name in alphabetical order', async ({
     page
   }) => {
+    const offeredCountries = [
+      UNITED_KINGDOM,
+      ...countriesOriginEntries().map(({ name }) => name)
+    ].sort(compareLabels)
     await answerTransporterType(page, PRIVATE)
 
     await expect(page.locator('#country option')).toHaveText(offeredCountries)
@@ -165,6 +162,9 @@ test.describe('germinal private transporter details', () => {
     await saveAndContinue(page).click()
 
     await expect(
+      page.getByRole('heading', { level: 1, name: form.title })
+    ).toBeVisible()
+    await expect(
       page.getByRole('heading', { name: sharedCopy.errorSummary.title })
     ).toBeVisible()
     await expect(errorSummaryLinks(page)).toHaveText([
@@ -175,9 +175,6 @@ test.describe('germinal private transporter details', () => {
       'Enter an email address',
       'Enter a phone number'
     ])
-    await expect(
-      page.getByRole('heading', { level: 1, name: form.title })
-    ).toBeVisible()
   })
 
   test('opening the form before a transporter type is chosen lands on the transporter type question', async ({
@@ -248,8 +245,9 @@ test.describe('germinal private transporter details saved', () => {
       page,
       validPrivateTransporter
     )
+    const typedName = 'Some typed transporter name'
     await openPrivateForm(page, reference)
-    await page.locator(NAME_INPUT).fill(SOME_TYPED_NAME)
+    await page.locator(NAME_INPUT).fill(typedName)
     await cancelToDashboardExpectingNoError(
       page,
       form.cancelAndReturnToDashboard
@@ -257,9 +255,7 @@ test.describe('germinal private transporter details saved', () => {
 
     await page.goto(notificationUrl(reference, 'transporters'))
     await expect(transporterRadio(page, validPrivateTransporter)).toBeChecked()
-    await expect(
-      page.getByRole('radio', { name: SOME_TYPED_NAME })
-    ).toHaveCount(0)
+    await expect(page.getByRole('radio', { name: typedName })).toHaveCount(0)
   })
 
   test('a refused save shows what was entered, not the saved answer, when the trader leaves and opens the form again', async ({
@@ -302,12 +298,13 @@ test.describe('germinal private transporter details refused', () => {
   test('a country not in the list is refused with "Select a country from the list", reopening the select on the United Kingdom and keeping every other field', async ({
     page
   }) => {
+    const notOfferedCountry = 'Atlantis'
     await answerTransporterType(page, PRIVATE)
     await fillPrivateTransporter(page)
     await page.locator('#country').evaluate((select, value) => {
       select.add(new Option(value, value))
       select.value = value
-    }, NOT_OFFERED_COUNTRY)
+    }, notOfferedCountry)
     await saveAndContinue(page).click()
 
     await followErrorLinkToField(

@@ -1,5 +1,4 @@
 import { journeyLogArguments } from '../../../../../../../../common/helpers/logging/journey-log-arguments.js'
-import { linkActionButton } from '../../../../../../../../common/components/link-action-button.js'
 import { pagePath } from '../../../../../../../shared/paths.js'
 import { TEMPLATES } from '../../../config.js'
 import * as state from '../../../../../../../engine/index.js'
@@ -35,7 +34,6 @@ import { listHref, listViewModel, pageToOpen } from './list-view-model.js'
 import { listedTransporters } from './listed-transporters.js'
 import { TRANSPORTERS_A_PAGE } from './page-size.js'
 import { matchingTransporters } from './rows.js'
-import { selectedTransporterSummary } from './selected-transporter.js'
 import { validation } from './validate.js'
 
 export const meta = {
@@ -47,14 +45,10 @@ const view = `${TEMPLATES}/features/transport/transporters/transporters`
 
 const copy = copyFor({ en, cy }).transporters
 
-export const REMOVE_ACTION = 'remove-transporter'
-
 const availableTransporters = async (request) =>
   listedTransporters(organisationIdOf(request))
 
 const isSearchAction = (payload) => payload.action === 'search'
-
-const isRemoveAction = (payload) => payload.action === REMOVE_ACTION
 
 const firstValueOf = (queryValue) =>
   Array.isArray(queryValue) ? queryValue[0] : queryValue
@@ -72,16 +66,16 @@ const selectedIdFor = (answers) => savedTransporterOf(answers)?.id
 const listedContent = async (
   request,
   journey,
-  { query, narrowBy, page: requestedListPage, selectedId }
+  { query, page: requestedListPage, selectedId }
 ) => {
   const available = await availableTransporters(request)
-  const found = matchingTransporters(available, narrowBy)
+  const found = matchingTransporters(available, query)
   const requestedPage =
     requestedListPage ??
     pageToOpen({
       found,
       selectedId,
-      searched: narrowBy.trim() !== ''
+      searched: query.trim() !== ''
     })
   const servedPageNumber = servedPageLoggingClamp(
     requestedPage,
@@ -97,13 +91,12 @@ const listedContent = async (
   const trail = kit.requestTrail(request)
   const hrefForPage = (number) =>
     listHref(journey.journeyId, {
-      query: narrowBy,
+      query,
       page: number,
       selectedId,
       trail
     })
   const list = listViewModel({
-    available,
     found,
     page: servedPageNumber,
     selectedId,
@@ -114,53 +107,27 @@ const listedContent = async (
     query,
     selectedId,
     page: list.page,
-    selectedInList: list.selectedInList,
     announcement: list.announcement,
     pagination: list.pagination,
     transporterRows: list.rows,
     transporterTableRows: list.tableRows,
-    queryMatchesNothing: matchingTransporters(available, query).length === 0
+    queryMatchesNothing: found.length === 0
   }
 }
-
-const summaryContent = (request, journey, answers, savedTransporter) => ({
-  selectedId: savedTransporter.id,
-  selectedTransporter: selectedTransporterSummary(
-    savedTransporter,
-    answers.transporterType
-  ),
-  changeHref: listHref(journey.journeyId, {
-    selectedId: savedTransporter.id,
-    trail: kit.requestTrail(request)
-  }),
-  removeButtonHtml: linkActionButton({
-    action: REMOVE_ACTION,
-    text: copy.selected.remove,
-    hiddenText: copy.selected.hiddenSuffix
-  })
-})
 
 const render = async (
   request,
   h,
   current,
   values,
-  {
-    errors = {},
-    recoverableError = false,
-    successBanner = null,
-    savedTransporter = null
-  } = {}
+  { errors = {}, recoverableError = false, successBanner = null } = {}
 ) => {
-  const { journey, answers } = current
-  const content = savedTransporter
-    ? summaryContent(request, journey, answers, savedTransporter)
-    : await listedContent(request, journey, {
-        query: String(values.query ?? ''),
-        narrowBy: String(values.narrowBy ?? ''),
-        page: values.page,
-        selectedId: values.selectedId
-      })
+  const { journey } = current
+  const content = await listedContent(request, journey, {
+    query: String(values.query ?? ''),
+    page: values.page,
+    selectedId: values.selectedId
+  })
   return h.view(view, {
     ...kit.base(copy.title, {
       backLink: kit.trailBackLink(request),
@@ -219,14 +186,6 @@ const restartTransporterTypeIfAbandoned = async (
   await state.commit(request, h, transporterTypeRestartPatch())
 }
 
-const savedTransporterToSummarise = ({ answers, errors, query }) => {
-  const listQueryParameters = ['selected', 'search', 'page']
-  return hasErrors(errors) ||
-    listQueryParameters.some((parameter) => query[parameter] !== undefined)
-    ? null
-    : (savedTransporterOf(answers) ?? null)
-}
-
 const get = async (request, h) => {
   const current = await state.get(request, h)
   const { answers, storedAnswers, flowOnlyAnswers } = current
@@ -254,19 +213,10 @@ const get = async (request, h) => {
     current,
     {
       query: search,
-      narrowBy: search,
       page: askedPageLoggingInvalid(request, request.query.page),
       selectedId: firstValueOf(request.query.selected) ?? selectedIdFor(answers)
     },
-    {
-      errors,
-      successBanner,
-      savedTransporter: savedTransporterToSummarise({
-        answers,
-        errors,
-        query: request.query
-      })
-    }
+    { errors, successBanner }
   )
 }
 
@@ -275,53 +225,10 @@ const searchList = async (request, h, payload) => {
   const current = await state.get(request, h)
   return render(request, h, current, {
     query,
-    narrowBy: query,
     page: FIRST_PAGE,
     selectedId:
       payload.transporter || payload.selected || selectedIdFor(current.answers)
   })
-}
-
-const listPathCarryingTrail = (request) =>
-  kit.carryTrail(request, pagePath(request.params.journeyId, page.slug))
-
-const clearedTransporterPatch = () =>
-  Object.fromEntries(meta.collects.map((answerName) => [answerName, undefined]))
-
-const removeTransporter = async (request, h) => {
-  const { answers, journey } = await state.get(request, h)
-  const { failure } = await kit.recoverableSave(
-    request,
-    () => state.commit(request, h, clearedTransporterPatch()),
-    async () => {
-      const current = await state.get(request, h)
-      return (
-        await render(
-          request,
-          h,
-          current,
-          {},
-          {
-            recoverableError: true,
-            savedTransporter: savedTransporterOf(current.answers)
-          }
-        )
-      ).code(HTTP_STATUS_INTERNAL_SERVER_ERROR)
-    }
-  )
-  if (failure) {
-    return failure
-  }
-  request.logger.info(
-    ...journeyLogArguments(
-      {
-        journeyId: journey.journeyId,
-        transporterType: answers.transporterType
-      },
-      'Transporter removed from the notification'
-    )
-  )
-  return h.redirect(listPathCarryingTrail(request))
 }
 
 const saveChosenTransporter = async (request, h, payload) => {
@@ -335,13 +242,7 @@ const saveChosenTransporter = async (request, h, payload) => {
   if (hasErrors(errors)) {
     const current = await state.get(request, h)
     return (
-      await render(
-        request,
-        h,
-        current,
-        { query, narrowBy: query, page: postedPage },
-        { errors }
-      )
+      await render(request, h, current, { query, page: postedPage }, { errors })
     ).code(HTTP_STATUS_BAD_REQUEST)
   }
 
@@ -359,7 +260,6 @@ const saveChosenTransporter = async (request, h, payload) => {
           {
             selectedId: chosen?.id,
             query,
-            narrowBy: query,
             page: postedPage
           },
           { recoverableError: true }
@@ -379,9 +279,6 @@ const post = async (request, h) => {
   const payload = request.payload ?? {}
   if (isSearchAction(payload)) {
     return searchList(request, h, payload)
-  }
-  if (isRemoveAction(payload)) {
-    return removeTransporter(request, h)
   }
   return saveChosenTransporter(request, h, payload)
 }

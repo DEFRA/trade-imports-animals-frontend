@@ -27,7 +27,7 @@ describe('#copy', () => {
   it('Should carry the pre-form guidance the trader needs to act on', () => {
     const { guidance } = copy
     expect(guidance.intro).toBe(
-      'You must attach a health certificate if this consignment requires one. If you do not have it now, you can add it later. All documents should be uploaded before the consignment arrives at the UK port. Documents must be in English and you must upload all pages.'
+      'You must attach an ITAHC if this consignment requires one. If you do not have it now, you can add it later. All documents should be uploaded before the consignment arrives at the UK port. Documents must be in English and you must upload all pages.'
     )
     expect(guidance.otherDocumentsLead).toBe(
       'Other documents you may need to attach include:'
@@ -109,6 +109,11 @@ describe('#copy', () => {
   it('Should word the list joiner for the file types in both locales', () => {
     expect(copy.file.or).toBe('or')
     expect(copyCy.file.or).toBe('neu')
+  })
+
+  it('Should name each document to remove by its place in the list, in both locales', () => {
+    expect(copy.removeHidden(1)).toBe('document 1')
+    expect(copyCy.removeHidden(1)).toBe('dogfen 1')
   })
 
   it('Should name the hidden table header Action', () => {

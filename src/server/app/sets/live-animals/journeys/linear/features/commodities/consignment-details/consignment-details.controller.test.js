@@ -66,6 +66,14 @@ const cattleLineHoldingThreeIdentifiers = () => ({
 
 const [animalsQuestion, packagesQuestion] = lineQuestions
 
+const renderedQuantitiesOf = (result) =>
+  result.view.context.groups
+    .flatMap((group) => group.lines)
+    .map((line) => [
+      valueRenderedFor(line, animalsQuestion),
+      valueRenderedFor(line, packagesQuestion)
+    ])
+
 const ANIMALS_REQUIRED_MESSAGE = 'Enter the number of animals'
 const ANIMALS_ABOVE_MAX_MESSAGE =
   'Number of animals must be 9,223,372,036,854,775,807 or fewer'
@@ -392,10 +400,9 @@ describe('#consignmentDetailsController — per-species quantities over every li
 describe('#consignmentDetailsController — a removal keeps the numbers typed into the lines that stay', () => {
   useStubbedJourney(SET_ID, dispatchPages)
 
-  it('Should keep the typed numbers for both surviving lines through a commodity-level removal, and drop every line of the removed commodity', async () => {
-    const seed = seedTwoSpeciesOfOneCommodity()
-    const result = await driveHandler(post, {
-      seed,
+  const removeCattleWithNumbersTyped = () =>
+    driveHandler(post, {
+      seed: seedTwoSpeciesOfOneCommodity(),
       payload: {
         action: REMOVE_CATTLE,
         'numberOfAnimalsQuantity-1': '11',
@@ -404,13 +411,10 @@ describe('#consignmentDetailsController — a removal keeps the numbers typed in
         'numberOfPackages-2': '7'
       }
     })
-    const lines = result.view.context.groups.flatMap((group) => group.lines)
-    expect(
-      lines.map((line) => [
-        valueRenderedFor(line, animalsQuestion),
-        valueRenderedFor(line, packagesQuestion)
-      ])
-    ).toEqual([
+
+  it('Should keep the typed numbers for both surviving lines through a commodity-level removal, and drop every line of the removed commodity', async () => {
+    const result = await removeCattleWithNumbersTyped()
+    expect(renderedQuantitiesOf(result)).toEqual([
       ['11', '6'],
       ['22', '7']
     ])
@@ -431,13 +435,7 @@ describe('#consignmentDetailsController — a removal keeps the numbers typed in
         'numberOfPackages-2': '8'
       }
     })
-    const lines = result.view.context.groups.flatMap((group) => group.lines)
-    expect(
-      lines.map((line) => [
-        valueRenderedFor(line, animalsQuestion),
-        valueRenderedFor(line, packagesQuestion)
-      ])
-    ).toEqual([
+    expect(renderedQuantitiesOf(result)).toEqual([
       ['12', '2'],
       ['33', '8']
     ])
@@ -453,17 +451,7 @@ describe('#consignmentDetailsController — a removal keeps the numbers typed in
   })
 
   it('Should store nothing the trader typed into the surviving lines on a removal', async () => {
-    const seed = seedTwoSpeciesOfOneCommodity()
-    const result = await driveHandler(post, {
-      seed,
-      payload: {
-        action: REMOVE_CATTLE,
-        'numberOfAnimalsQuantity-1': '11',
-        'numberOfPackages-1': '6',
-        'numberOfAnimalsQuantity-2': '22',
-        'numberOfPackages-2': '7'
-      }
-    })
+    const result = await removeCattleWithNumbersTyped()
     expect(
       result.after.commodityLines.map(
         ({ numberOfAnimalsQuantity, numberOfPackages }) => [

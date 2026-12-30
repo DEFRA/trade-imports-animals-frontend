@@ -1,6 +1,8 @@
 import { actionsPrefixed } from '../../action-prefix.js'
 
-const removeAction = actionsPrefixed('remove:')
+export const REMOVE_ACTION_PREFIX = 'remove:'
+
+const removeAction = actionsPrefixed(REMOVE_ACTION_PREFIX)
 
 export const removeActionFor = removeAction.actionFor
 

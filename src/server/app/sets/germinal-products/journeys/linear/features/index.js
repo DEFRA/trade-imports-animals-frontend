@@ -14,7 +14,6 @@ import * as identification from './commodities/identification.controller.js'
 import * as dashboard from './dashboard/controller.js'
 import * as declaration from './declaration/controller.js'
 import * as documents from './documents/controller.js'
-import * as deleteDocument from './documents/delete/controller.js'
 import * as hub from './hub/controller.js'
 import * as importReason from './import-reason/controller.js'
 import * as origin from './origin/controller.js'
@@ -54,7 +53,6 @@ export const allRoutes = [
   ...identification.routes,
   ...importReason.routes,
   ...documents.routes,
-  ...deleteDocument.routes,
   ...addresses.routes,
   ...partyPicker.routes,
   ...addressReturn.routes,

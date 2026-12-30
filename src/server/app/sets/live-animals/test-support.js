@@ -1,10 +1,18 @@
 import { readFileSync } from 'node:fs'
+import { expect } from 'vitest'
+
+import {
+  expectOneLogged,
+  journeyLineLogged
+} from '../../engine/test-support.js'
+import { dashboardPath } from '../../shared/paths.js'
 import {
   BOS_TAURUS_ROW,
   FELIS_CATUS_ROW,
   GALLUS_GALLUS_ROW,
   lineOf
 } from './journeys/linear/features/commodities/search/test-support.js'
+import { SET_ID } from './set.js'
 
 const happyPathValues = JSON.parse(
   readFileSync(
@@ -125,3 +133,11 @@ export const seedFromFranceWithCattle = (counts) =>
 
 export const seedFromFranceWithOneEarTaggedCattle = () =>
   seedFromFranceWithCattle({ animals: 1, earTags: 1 })
+
+export const expectRefusedToNotificationList = (response, request, line) => {
+  expect(response).toEqual({ redirect: dashboardPath() })
+  expectOneLogged(
+    request.logger,
+    journeyLineLogged({ level: 'info', ...line, setId: SET_ID })
+  )
+}

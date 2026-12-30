@@ -48,13 +48,11 @@ import { copy as checkAnswersCopy } from '../journeys/linear/features/check-answ
 import { copy as commoditiesCopy } from '../journeys/linear/features/commodities/copy/copy.en.js'
 import { copy as dashboardCopy } from '../journeys/linear/features/dashboard/copy/copy.en.js'
 import { copy as documentsCopy } from '../journeys/linear/features/documents/copy/copy.en.js'
-import { copy as deleteDocumentCopy } from '../journeys/linear/features/documents/delete/copy/copy.en.js'
 import { copy as hubCopy } from '../journeys/linear/features/hub/copy/copy.en.js'
 import { copy as importReasonCopy } from '../journeys/linear/features/import-reason/copy/copy.en.js'
 import { copy as originCopy } from '../journeys/linear/features/origin/copy/copy.en.js'
 import { copy as pickerCopy } from '../journeys/linear/features/addresses/party-picker/copy/copy.en.js'
 import { copy as transportCopy } from '../journeys/linear/features/transport/copy/copy.en.js'
-import { sentenceCasedTransporterName } from '../journeys/linear/features/transport/transporter-add-session.js'
 import {
   COMMERCIAL,
   PRIVATE,
@@ -935,34 +933,17 @@ export const addDocument = async (page, entry) => {
   await page.getByRole('button', { name: documentsCopy.addAnother }).click()
 }
 
-export const removeLinkIn = (container, reference) =>
-  container.getByRole('link', {
-    name: `${documentsCopy.remove} ${reference}`,
+export const removeButtonIn = (container, documentNumber) =>
+  container.getByRole('button', {
+    name: `${documentsCopy.remove} ${documentsCopy.removeHidden(documentNumber)}`,
     exact: true
   })
 
-export const removeLinkFor = (page, reference) =>
-  removeLinkIn(documentRowFor(page, reference), reference)
-
-export const openDeleteDocument = async (page, reference) => {
-  await removeLinkFor(page, reference).click()
-  await expect(
-    page.getByRole('heading', { name: deleteDocumentCopy.title, level: 1 })
-  ).toBeVisible()
-}
-
-export const confirmDeleteDocument = async (page) => {
-  await page
-    .getByRole('button', { name: deleteDocumentCopy.confirmButton })
-    .click()
+export const removeDocument = async (page, documentNumber) => {
+  await removeButtonIn(page, documentNumber).click()
   await expect(
     page.getByRole('heading', { name: documentsCopy.title, level: 1 })
   ).toBeVisible()
-}
-
-export const removeDocument = async (page, reference) => {
-  await openDeleteDocument(page, reference)
-  await confirmDeleteDocument(page)
 }
 
 export const save = async (page) => {
@@ -1470,8 +1451,7 @@ export const cannedCommercialTransporter = parties().find(
 
 /**
  * Saves the transporter list with a pick, returns to the overview and expects
- * the transporter page to name that transporter in its "Selected transporter"
- * summary.
+ * the transporter list to show that transporter chosen.
  *
  * @param {import('@playwright/test').Page} page
  * @param {{ name: string }} transporter - the listed transporter picked.
@@ -1479,14 +1459,15 @@ export const cannedCommercialTransporter = parties().find(
 export const saveAndExpectTransporterChosen = async (page, transporter) => {
   await saveAndExpectOverview(page)
   await page.goto(journeyUrl(page, 'transporters'))
-  await expectSelectedTransporter(page, transporter.name)
+  await expect(
+    page.getByRole('radio', { name: transporter.name })
+  ).toBeChecked()
 }
 
 /**
  * Picks a transporter from the transporter list of a fresh notification
  * arriving by air, saves it, returns to the overview and expects the
- * transporter page to name that transporter in its "Selected transporter"
- * summary.
+ * transporter list to show that transporter chosen.
  *
  * @param {import('@playwright/test').Page} page
  * @param {{ name: string }} transporter - the listed transporter to pick.
@@ -1753,14 +1734,6 @@ export const expectPageEndsWithPrimaryAlone = async (
 }
 
 /**
- * The "Selected transporter" summary of the transporter page.
- *
- * @param {import('@playwright/test').Page} page
- */
-export const selectedTransporterInset = (page) =>
-  page.locator('[data-selected-transporter] .govuk-inset-text')
-
-/**
  * Fails unless the address answers with the service's page not found at HTTP 404.
  *
  * @param {import('@playwright/test').Page} page
@@ -1776,92 +1749,14 @@ export const expectPageNotFoundAt = async (page, url) => {
   await expect(page.getByText('Page not found')).toBeVisible()
 }
 
-const transporterSearchBox = (page) =>
-  page.getByLabel(transportCopy.transporters.search.label, { exact: true })
-
 /**
- * Fails unless the transporter page shows the "Selected transporter" summary
- * naming the given transporter, and neither the search box nor the list.
+ * Fails unless the transporter list is showing, under the success banner
+ * naming the given transporter.
  *
  * @param {import('@playwright/test').Page} page
- * @param {string} transporterName - the name the summary reads.
+ * @param {string} name - the sentence-cased name the banner reads.
  */
-export const expectSelectedTransporter = async (page, transporterName) => {
-  await expect(
-    page.getByRole('heading', {
-      name: transportCopy.transporters.selected.heading
-    })
-  ).toBeVisible()
-  await expect(selectedTransporterInset(page)).toContainText(transporterName)
-  await expect(transporterSearchBox(page)).toHaveCount(0)
-  await expect(
-    page.getByRole('button', { name: transportCopy.transporters.add })
-  ).toHaveCount(0)
-  await expect(page.getByRole('radio')).toHaveCount(0)
-}
-
-/**
- * Fails unless the transporter page shows the search box, the Add a
- * transporter button and the list, and no "Selected transporter" summary.
- *
- * @param {import('@playwright/test').Page} page
- */
-export const expectTransporterList = async (page) => {
-  await expect(
-    page.getByRole('heading', {
-      name: transportCopy.transporters.selected.heading
-    })
-  ).toHaveCount(0)
-  await expect(transporterSearchBox(page)).toBeVisible()
-  await expect(
-    page.getByRole('heading', {
-      name: transportCopy.transporters.resultsHeading
-    })
-  ).toBeVisible()
-  await expect(
-    page.getByRole('button', { name: transportCopy.transporters.add })
-  ).toBeVisible()
-}
-
-/**
- * Chooses Change on the "Selected transporter" summary and expects the list.
- *
- * @param {import('@playwright/test').Page} page
- */
-export const changeSelectedTransporter = async (page) => {
-  await page
-    .getByRole('link', {
-      name: `${transportCopy.transporters.selected.change} ${transportCopy.transporters.selected.hiddenSuffix}`
-    })
-    .click()
-  await expectTransporterList(page)
-}
-
-/**
- * Chooses Remove on the "Selected transporter" summary and expects the list.
- *
- * @param {import('@playwright/test').Page} page
- */
-export const removeSelectedTransporter = async (page) => {
-  await page
-    .getByRole('button', {
-      name: `${transportCopy.transporters.selected.remove} ${transportCopy.transporters.selected.hiddenSuffix}`
-    })
-    .click()
-  await expectTransporterList(page)
-}
-
-/**
- * Fails unless the transporter page shows the "Selected transporter" summary
- * of the given transporter, under the success banner naming it.
- *
- * @param {import('@playwright/test').Page} page
- * @param {string} transporterName - the name the summary reads.
- */
-export const expectSelectedTransporterUnderAddedBanner = async (
-  page,
-  transporterName
-) => {
+export const expectTransporterListShowsAddedBanner = async (page, name) => {
   await expect(
     page.getByRole('heading', { name: transportCopy.transporters.title })
   ).toBeVisible()
@@ -1869,11 +1764,21 @@ export const expectSelectedTransporterUnderAddedBanner = async (
     page.getByText(transportCopy.transporters.addedBanner.title)
   ).toBeVisible()
   await expect(
-    page.getByText(
-      transportCopy.transporters.addedBanner.text(
-        sentenceCasedTransporterName(transporterName)
-      )
-    )
+    page.getByText(transportCopy.transporters.addedBanner.text(name))
   ).toBeVisible()
-  await expectSelectedTransporter(page, transporterName)
+}
+
+export const expectAddedTransporterFirstAndChosen = async (
+  page,
+  { name, cellText }
+) => {
+  await expectTransporterListShowsAddedBanner(page, name)
+  const firstRow = page
+    .getByRole('row')
+    .filter({ has: page.getByRole('radio') })
+    .first()
+  await expect(
+    firstRow.getByRole('cell', { name: cellText, exact: true })
+  ).toBeVisible()
+  await expect(firstRow.getByRole('radio')).toBeChecked()
 }

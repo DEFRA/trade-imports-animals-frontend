@@ -4,6 +4,7 @@ import {
   addDocument,
   backLink,
   cancelAndReturnToHub,
+  changeAnswerInAnotherTab,
   documentRowFor,
   errorSummary,
   errorSummaryLinks,
@@ -17,7 +18,7 @@ import {
   openDocumentsFromOverview,
   openReview,
   removeDocument,
-  removeLinkIn,
+  removeButtonIn,
   saveAndContinue,
   saveAndReturnToHub,
   setUploadFile,
@@ -37,6 +38,7 @@ import { copy as reviewCopy } from '../../check-answers/copy/copy.en.js'
 import { copy as transportCopy } from '../../transport/copy/copy.en.js'
 import { MAX_DOCUMENTS } from '../contracts/max-documents.js'
 import { copy } from '../copy/copy.en.js'
+import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
 
 const HTTP_OK = 200
 const REAL_SHAPED_REFERENCE =
@@ -45,6 +47,7 @@ const OVERSIZE_FILENAME = 'oversize.pdf'
 const CLIENT_SIZE_SUMMARY = 'li[data-client-error="file-size-summary"]'
 
 const document = documentNamed('ITAHC-001', 'certificate.pdf')
+const secondDocument = documentNamed('ITAHC-002', 'second.pdf')
 
 const fileUploadCard = (page) =>
   page.getByRole('region', { name: copy.fileUploadHeading })
@@ -106,6 +109,16 @@ const refuseEmptyAdd = async (page) => {
   await expect(errorSummary(page)).toBeVisible()
 }
 
+const openDocumentsFromReviewChangeLink = async (page) => {
+  await openReview(page)
+  await page
+    .getByRole('link', {
+      name: new RegExp(`^Change ${reviewCopy.hidden.document(1)}`)
+    })
+    .click()
+  await expectDocumentsOpen(page)
+}
+
 test.describe('germinal upload documents', () => {
   test.beforeEach(async ({ page }) => {
     await signIn(page)
@@ -131,7 +144,7 @@ test.describe('germinal upload documents', () => {
     ]
     const tops = []
     for (const label of fieldLabels) {
-      tops.push((await page.getByLabel(label).first().boundingBox()).y)
+      tops.push((await fileUploadCard(page).getByLabel(label).boundingBox()).y)
     }
     expect(tops).toEqual([...tops].sort((a, b) => a - b))
     await expect(addAnotherButton(page)).toBeVisible()
@@ -162,8 +175,8 @@ test.describe('germinal upload documents', () => {
   test('states the attachment rules in the file hint', async ({ page }) => {
     await openDocuments(page)
 
-    const description = page.getByLabel(copy.file.label).first()
-    await expect(description).toHaveAccessibleDescription(
+    const fileField = page.getByLabel(copy.file.label).first()
+    await expect(fileField).toHaveAccessibleDescription(
       new RegExp(
         `${copy.file.mustBe}.*${copy.file.smallerThan(MAX_FILE_SIZE_LABEL)}.*${copy.file.upToMaximum(15)}.*${copy.file.noZipFiles}`,
         's'
@@ -500,12 +513,33 @@ test.describe('germinal upload documents added-documents table', () => {
     await expect(row).toContainText(copy.types.COMMERCIAL_INVOICE)
     const actionsCell = row.getByRole('cell').last()
     await expect(viewFileLink(actionsCell, 1)).toBeVisible()
-    await expect(
-      removeLinkIn(actionsCell, document.accompanyingDocumentReference)
-    ).toBeVisible()
+    await expect(removeButtonIn(actionsCell, 1)).toBeVisible()
   })
 
-  test('removes the only document, leaving it unlisted and the File upload card with no table', async ({
+  test('a Remove selected on a page left open after the notification changed elsewhere says the notification has been updated and keeps the document and its file', async ({
+    page
+  }) => {
+    test.slow()
+    await addDocument(page, document)
+    const staleTab = page
+    const row = documentRowFor(staleTab, document.accompanyingDocumentReference)
+    await expect(row).toContainText(copy.scanTags.complete)
+    await changeAnswerInAnotherTab(staleTab, journeyIdFromPage(staleTab))
+
+    await removeButtonIn(staleTab, 1).click()
+
+    await expect(
+      staleTab.getByText(sharedCopy.staleActionRejected.title)
+    ).toBeVisible()
+    await expect(row).toBeVisible()
+    const href = await viewFileLink(row, 1).getAttribute('href')
+    const file = await staleTab.request.get(
+      new URL(href, staleTab.url()).toString()
+    )
+    expect(file.status()).toBe(HTTP_OK)
+  })
+
+  test('removes the only document, leaving it unlisted and the File upload card with no table, also after a reload', async ({
     page
   }) => {
     test.slow()
@@ -513,10 +547,31 @@ test.describe('germinal upload documents added-documents table', () => {
     const row = documentRowFor(page, document.accompanyingDocumentReference)
     await expect(row).toBeVisible()
 
-    await removeDocument(page, document.accompanyingDocumentReference)
+    await removeDocument(page, 1)
 
     await expect(row).toHaveCount(0)
     await expectNoDocumentsAdded(page)
+    await page.reload()
+    await expectNoDocumentsAdded(page)
+  })
+})
+
+test.describe('germinal upload documents added-documents table without JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test.beforeEach(async ({ page }) => {
+    await signIn(page)
+    await openDocuments(page)
+  })
+
+  test('takes a document off the list when Remove is selected, leaving no table', async ({
+    page
+  }) => {
+    await addDocument(page, documentNamed('REMOVE-0001', 'itahc-remove.pdf'))
+
+    await removeDocument(page, 1)
+
+    await expect(page.getByRole('table')).toHaveCount(0)
   })
 })
 
@@ -530,7 +585,6 @@ test.describe('germinal upload documents save buttons', () => {
     page
   }) => {
     test.slow()
-    const second = documentNamed('ITAHC-002', 'second.pdf')
     await fillDocument(page, document)
     await saveAndContinue(page).click()
     await expectAddressesOpen(page)
@@ -539,7 +593,7 @@ test.describe('germinal upload documents save buttons', () => {
     await expect(
       documentRowFor(page, document.accompanyingDocumentReference)
     ).toHaveCount(1)
-    await fillDocument(page, second)
+    await fillDocument(page, secondDocument)
     await saveAndReturnToHub(page).click()
     await expect(
       page.getByRole('heading', { level: 1, name: hubCopy.title })
@@ -551,7 +605,7 @@ test.describe('germinal upload documents save buttons', () => {
       documentRowFor(page, document.accompanyingDocumentReference)
     ).toBeVisible()
     await expect(
-      documentRowFor(page, second.accompanyingDocumentReference)
+      documentRowFor(page, secondDocument.accompanyingDocumentReference)
     ).toBeVisible()
   })
 
@@ -623,17 +677,33 @@ test.describe('germinal upload documents back link', () => {
     page
   }) => {
     test.slow()
-    await openReview(page)
-    await page
-      .getByRole('link', {
-        name: new RegExp(`^Change ${reviewCopy.hidden.document(1)}`)
-      })
-      .click()
-    await expectDocumentsOpen(page)
+    await openDocumentsFromReviewChangeLink(page)
     await refuseEmptyAdd(page)
 
     await backLink(page).click()
 
+    await expect(
+      page.getByRole('heading', { level: 1, name: reviewCopy.title })
+    ).toBeVisible()
+  })
+
+  test('still goes back to Review your notification after a document is removed', async ({
+    page
+  }) => {
+    test.slow()
+    await openDocumentsFromReviewChangeLink(page)
+    await addDocument(page, document)
+    await addDocument(page, secondDocument)
+    const rows = addedDocumentsTable(page).getByRole('row')
+    await expect(
+      documentRowFor(page, secondDocument.accompanyingDocumentReference)
+    ).toBeVisible()
+    const countBefore = await rows.count()
+
+    await removeDocument(page, 1)
+
+    await expect(rows).toHaveCount(countBefore - 1)
+    await backLink(page).click()
     await expect(
       page.getByRole('heading', { level: 1, name: reviewCopy.title })
     ).toBeVisible()
@@ -663,7 +733,6 @@ for (const { javaScriptEnabled, describeName } of [
       page
     }) => {
       test.slow()
-      const second = documentNamed('ITAHC-002', 'second.pdf')
       await addDocument(page, document)
       await expect(
         documentRowFor(page, document.accompanyingDocumentReference)
@@ -672,14 +741,14 @@ for (const { javaScriptEnabled, describeName } of [
       await expectAddressesOpen(page)
 
       await page.goBack()
-      await addDocument(page, second)
+      await addDocument(page, secondDocument)
 
       await expectDocumentsOpen(page)
       await expect(
         documentRowFor(page, document.accompanyingDocumentReference)
       ).toBeVisible()
       await expect(
-        documentRowFor(page, second.accompanyingDocumentReference)
+        documentRowFor(page, secondDocument.accompanyingDocumentReference)
       ).toBeVisible()
     })
   })

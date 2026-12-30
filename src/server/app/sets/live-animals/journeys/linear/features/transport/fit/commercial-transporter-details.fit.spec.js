@@ -6,14 +6,11 @@ import {
   errorSummary,
   errorSummaryLinks,
   followErrorLinkToField,
+  expectAddedTransporterFirstAndChosen,
   expectCaptionAboveHeading,
   expectNoHorizontalOverflow,
   expectNoSeriousOrCriticalViolations,
   expectPageEndsWithPrimaryAndCancel,
-  expectSelectedTransporter,
-  expectSelectedTransporterUnderAddedBanner,
-  changeSelectedTransporter,
-  selectedTransporterInset,
   journeyUrl,
   saveAndContinue,
   saveAndReturnToHub,
@@ -27,6 +24,7 @@ import { COMMERCIAL } from '../../../../../../../services/transporters/index.js'
 import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
 import { copy as sectionCaptionsCopy } from '../../../flow/section-captions/copy/copy.en.js'
 import { copy } from '../copy/copy.en.js'
+import { sentenceCasedTransporterName } from '../transporter-add-session.js'
 import {
   addressOverLengthValidations,
   contactOverLengthValidations,
@@ -76,28 +74,6 @@ const formatValidations = [
   ...contactOverLengthValidations,
   ...phoneCharacterValidations
 ]
-
-const expectAddedFirstOnTheListAndChosen = async (page, transporter) => {
-  await expectSelectedTransporterUnderAddedBanner(
-    page,
-    transporter.nameOrOrganisationName
-  )
-  await expect(selectedTransporterInset(page)).toContainText(
-    copy.transporters.selected.approvalNumber(transporter.approvalNumber)
-  )
-  await changeSelectedTransporter(page)
-  const firstRow = page
-    .getByRole('row')
-    .filter({ has: page.getByRole('radio') })
-    .first()
-  await expect(
-    firstRow.getByRole('cell', {
-      name: transporter.approvalNumber,
-      exact: true
-    })
-  ).toBeVisible()
-  await expect(firstRow.getByRole('radio')).toBeChecked()
-}
 
 const saveListAndExpectFormReopenedWith = async (page, transporter) => {
   await saveAndReturnToHub(page).click()
@@ -212,7 +188,7 @@ test.describe('adding a commercial transporter that is not on the list', () => {
     )
   })
 
-  test('saves a hand-entered commercial transporter, lands on its summary under the named banner, shows it first and checked after Change, and persists every value', async ({
+  test('saves a hand-entered commercial transporter, lands on the transporter list first and checked under the named banner, and persists every value', async ({
     page
   }) => {
     await signInWithOwnTransporterStore(page)
@@ -220,7 +196,12 @@ test.describe('adding a commercial transporter that is not on the list', () => {
     await fillCommercialTransporter(page)
     await saveAndContinue(page).click()
 
-    await expectAddedFirstOnTheListAndChosen(page, validCommercialTransporter)
+    await expectAddedTransporterFirstAndChosen(page, {
+      name: sentenceCasedTransporterName(
+        validCommercialTransporter.nameOrOrganisationName
+      ),
+      cellText: validCommercialTransporter.approvalNumber
+    })
     await saveListAndExpectFormReopenedWith(page, validCommercialTransporter)
   })
 
@@ -236,10 +217,12 @@ test.describe('adding a commercial transporter that is not on the list', () => {
     await fillCommercialTransporter(page, longestApprovalNumberTransporter)
     await saveAndContinue(page).click()
 
-    await expectAddedFirstOnTheListAndChosen(
-      page,
-      longestApprovalNumberTransporter
-    )
+    await expectAddedTransporterFirstAndChosen(page, {
+      name: sentenceCasedTransporterName(
+        longestApprovalNumberTransporter.nameOrOrganisationName
+      ),
+      cellText: longestApprovalNumberTransporter.approvalNumber
+    })
     await expectNoHorizontalOverflow(page.locator('html'), 'Transporter list')
     await saveListAndExpectFormReopenedWith(
       page,
@@ -247,7 +230,7 @@ test.describe('adding a commercial transporter that is not on the list', () => {
     )
   })
 
-  test('cancelling leaves the commercial transporter already chosen still checked after Change, adds no row and returns to the dashboard with no error', async ({
+  test('cancelling leaves the commercial transporter already chosen still checked, adds no row and returns to the dashboard with no error', async ({
     page
   }) => {
     await signInWithOwnTransporterStore(page)
@@ -269,11 +252,6 @@ test.describe('adding a commercial transporter that is not on the list', () => {
     await expect(errorSummary(page)).toHaveCount(0)
 
     await page.goto(transporterListUrl)
-    await expectSelectedTransporter(
-      page,
-      validCommercialTransporter.nameOrOrganisationName
-    )
-    await changeSelectedTransporter(page)
     await expect(
       page.getByRole('radio', {
         name: validCommercialTransporter.nameOrOrganisationName
@@ -287,7 +265,7 @@ test.describe('adding a commercial transporter that is not on the list', () => {
     ).toHaveCount(0)
   })
 
-  test('a transporter the trader added is shown in the summary, and saving the page again leaves it alone', async ({
+  test('a transporter the trader added is on the list, checked, and saving the list again leaves it alone', async ({
     page
   }) => {
     await signInWithOwnTransporterStore(page)
@@ -299,10 +277,11 @@ test.describe('adding a commercial transporter that is not on the list', () => {
     await fillCommercialTransporter(page, addedTransporter)
     await saveAndContinue(page).click()
 
-    await expectSelectedTransporter(
-      page,
-      addedTransporter.nameOrOrganisationName
-    )
+    await expect(
+      page.getByRole('radio', {
+        name: addedTransporter.nameOrOrganisationName
+      })
+    ).toBeChecked()
     await saveAndReturnToHub(page).click()
     await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible()
 

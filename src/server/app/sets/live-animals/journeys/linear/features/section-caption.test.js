@@ -134,6 +134,13 @@ const BARE_PAGES = [
   ['declaration', declarationRoutes, {}]
 ]
 
+const expectCaptionedInTemplate = async (_name, expected, routes, answers) => {
+  const view = await renderOf(routes, answers)
+
+  expect(view.context.caption).toBe(expected)
+  expect(templateSourceOfView(view)).toContain('sectionCaption(caption')
+}
+
 describe('section caption — the view model names the section', () => {
   beforeAll(() => {
     configureRecords(SET_ID, recordsStub)
@@ -145,12 +152,7 @@ describe('section caption — the view model names the section', () => {
 
   it.each(CAPTIONED_PAGES)(
     'Should caption the %s page "%s" and render it in its template',
-    async (_name, expected, routes, answers) => {
-      const view = await renderOf(routes, answers)
-
-      expect(view.context.caption).toBe(expected)
-      expect(templateSourceOfView(view)).toContain('sectionCaption(caption')
-    }
+    expectCaptionedInTemplate
   )
 
   it.each([
@@ -172,12 +174,7 @@ describe('section caption — the view model names the section', () => {
     ['dashboard', 'Dashboard', dashboardRoutes, undefined]
   ])(
     'Should caption the %s page "%s" and render it in its shared template',
-    async (_name, expected, routes, answers) => {
-      const view = await renderOf(routes, answers)
-
-      expect(view.context.caption).toBe(expected)
-      expect(templateSourceOfView(view)).toContain('sectionCaption(caption')
-    }
+    expectCaptionedInTemplate
   )
 
   it.each(BARE_PAGES)(

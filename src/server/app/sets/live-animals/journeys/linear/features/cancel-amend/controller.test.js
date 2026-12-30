@@ -1,5 +1,6 @@
 import { REVIEW_SLUG } from '../check-answers/page.js'
 import { SET_ID } from '../../../../set.js'
+import { expectRefusedToNotificationList } from '../../../../test-support.js'
 import {
   afterEach,
   beforeAll,
@@ -115,7 +116,7 @@ describe('cancel amendment routes', () => {
     )
   })
 
-  it('Should send every non-amend state to the notification list without attempting the transition', async () => {
+  it('Should send a draft GET and a submitted POST to the notification list and leave each status unchanged', async () => {
     const draft = await store.create()
     const submitted = await store.create()
     await records.submit(
@@ -172,17 +173,11 @@ describe('cancel amendment routes', () => {
 
     const response = await post(request, stubH())
 
-    expect(response).toEqual({ redirect: dashboardPath() })
-    expectOneLogged(
-      request.logger,
-      journeyLineLogged({
-        level: 'info',
-        message: 'Cancel amend refused',
-        journeyId,
-        reason: CANCEL_AMEND_REFUSAL.journeyNotFound,
-        setId: SET_ID
-      })
-    )
+    expectRefusedToNotificationList(response, request, {
+      message: 'Cancel amend refused',
+      journeyId,
+      reason: CANCEL_AMEND_REFUSAL.journeyNotFound
+    })
   })
 
   it('Should reject an unknown journey at the known-journey gate', async () => {

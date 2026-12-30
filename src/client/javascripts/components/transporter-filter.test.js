@@ -27,8 +27,6 @@ import TransporterFilter from './transporter-filter.js'
 const fetchMocker = createFetchMock(vi)
 fetchMocker.enableMocks()
 
-const BOLD_CLASS = 'govuk-\\!-font-weight-bold'
-
 const record = (id, name, status = APPROVED) => ({
   id,
   type: PRIVATE,
@@ -50,7 +48,6 @@ const TRANSPORTERS_TEMPLATE =
   'live-animals/journeys/linear/features/transport/transporters/transporters.njk'
 const JOURNEY_ID = 'abc'
 const RETURN_PATH = `/live-animals/notifications/${JOURNEY_ID}/transporters`
-const STATUS_COLUMN = 5
 
 const environment = nunjucksConfig.options.compileOptions.environment
 
@@ -59,7 +56,6 @@ const listPageHtml = (url) => {
   const selectedId = url.searchParams.get('selected') ?? undefined
   const found = matchingTransporters(records, term)
   const list = listViewModel({
-    available: records,
     found,
     page: servedPageOf(
       pageAskedFor(url.searchParams.get('page')) ?? FIRST_PAGE,
@@ -81,7 +77,6 @@ const listPageHtml = (url) => {
     query: term,
     selectedId,
     page: list.page,
-    selectedInList: list.selectedInList,
     announcement: list.announcement,
     pagination: list.pagination,
     transporterRows: list.rows,
@@ -141,8 +136,12 @@ const type = (searchBox, term) => {
   searchBox.dispatchEvent(new Event('input', { bubbles: true }))
 }
 
-const boldTextIn = (cell) =>
-  [...cell.querySelectorAll(`.${BOLD_CLASS}`)].map((bold) => bold.textContent)
+const boldTextIn = (element) => {
+  const boldClass = 'govuk-\\!-font-weight-bold'
+  return [...element.querySelectorAll(`.${boldClass}`)].map(
+    (bold) => bold.textContent
+  )
+}
 
 const firstRowOnceBolded = async (searchBox, term, boldWord) => {
   type(searchBox, term)
@@ -151,8 +150,6 @@ const firstRowOnceBolded = async (searchBox, term, boldWord) => {
   })
   return firstRow()
 }
-
-const JSDOM_MOUNT_TIMEOUT = 15000
 
 describe('TransporterFilter', () => {
   beforeEach(() => {
@@ -164,6 +161,9 @@ describe('TransporterFilter', () => {
 
   it(
     'Should show the first eight transporters matching across every page, with the paging links, when a term is typed',
+    {
+      timeout: 15000
+    },
     async () => {
       const { searchBox } = mountFilter()
 
@@ -178,8 +178,7 @@ describe('TransporterFilter', () => {
       expect(paginationLink('Next').getAttribute('href')).toContain(
         'search=alpha'
       )
-    },
-    JSDOM_MOUNT_TIMEOUT
+    }
   )
 
   it('Should ask the server once for the term typed after a pause, not once per key', async () => {
@@ -207,9 +206,10 @@ describe('TransporterFilter', () => {
     type(searchBox, 'new')
 
     await vi.waitFor(() => expect(shownNames()).toEqual([gammaFreight.name]))
-    const statusCell = firstRow().cells[STATUS_COLUMN]
+    const statusColumn = 5
+    const statusCell = firstRow().cells[statusColumn]
     expect(statusCell.querySelector('.govuk-tag')).not.toBeNull()
-    expect(boldTextIn(statusCell)).toEqual(['New'])
+    expect(boldTextIn(statusCell.querySelector('.govuk-tag'))).toEqual(['New'])
   })
 
   it('Should announce how many transporters were found across every page', async () => {

@@ -25,7 +25,7 @@ test.describe('document upload guidance', () => {
 
   test('tells the trader what to attach, above the form', async ({ page }) => {
     const intro =
-      'You must attach a health certificate if this consignment requires one. If you do not have it now, you can add it later. All documents should be uploaded before the consignment arrives at the UK port. Documents must be in English and you must upload all pages.'
+      'You must attach an ITAHC if this consignment requires one. If you do not have it now, you can add it later. All documents should be uploaded before the consignment arrives at the UK port. Documents must be in English and you must upload all pages.'
     await expect(page.getByText(intro)).toBeVisible()
     await expect(page.getByText(guidance.otherDocumentsLead)).toBeVisible()
     for (const document of guidance.otherDocuments) {

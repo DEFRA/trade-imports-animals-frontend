@@ -1,7 +1,11 @@
-import { afterAll, beforeAll, beforeEach, vi } from 'vitest'
+import { afterAll, beforeAll, beforeEach, expect, vi } from 'vitest'
 
 import { configureFulfilmentRegistry } from '../../bridge/fulfilment-registry.js'
 import { configureReadyForCheckYourAnswers } from '../../bridge/readiness-config.js'
+import {
+  expectOneLogged,
+  journeyLineLogged
+} from '../../engine/test-support.js'
 import { entryGuardTarget, insTypeQuestionUrl } from '../../flow/entry-guard.js'
 import { configureJourneyFlow } from '../../flow/journey-flow.js'
 import {
@@ -10,6 +14,7 @@ import {
 } from '../../flow/section-status.js'
 import { configureObligationSet } from '../../model/obligations/manifest.js'
 import { configureCommodityReference } from '../../services/persistence/records/notification-mapper/commodity-reference.js'
+import { dashboardPath } from '../../shared/paths.js'
 import { enterSetContext, registerSetMount } from '../../shared/set-context.js'
 import { commercialAddress } from '../../services/transporters/test-support.js'
 import { featureEvaluationBindings } from './journeys/linear/features/evaluation.js'
@@ -25,11 +30,6 @@ import * as germinalProductsObligationSet from './obligations/index.js'
 import * as commodities from './services/commodities/index.js'
 import { SET_BASE, SET_ID } from './set.js'
 
-/**
- * Mounts the germinal products set next to the set the unit suite always
- * mounts, configures the seams a germinal test reads, and enters the set's
- * context before each test.
- */
 export const useGerminalProductsSet = () => {
   beforeAll(() => {
     registerSetMount(SET_ID, SET_BASE)
@@ -135,4 +135,12 @@ export const identifiedGerminalBovineLine = {
   numberOfPackages: '3',
   donorNameOrId: 'Donor 7',
   collectionDate: { day: '27', month: '3', year: '2026' }
+}
+
+export const expectRefusedToNotificationList = (response, request, line) => {
+  expect(response).toEqual({ redirect: dashboardPath() })
+  expectOneLogged(
+    request.logger,
+    journeyLineLogged({ level: 'info', ...line, setId: SET_ID })
+  )
 }

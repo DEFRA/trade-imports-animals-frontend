@@ -73,8 +73,7 @@ import { UPLOAD_SCANNING } from '../../../../../../services/cdp-uploader/upload-
 import { dispatchPages } from '../index.js'
 
 import * as documents from './controller.js'
-import * as deleteDocument from './delete/controller.js'
-import { deleteDocumentHref } from './contracts/delete-document-path.js'
+import { removeActionFor } from './contracts/remove-action.js'
 import { ADD_DOCUMENT_ANCHOR } from './contracts/add-document-anchor.js'
 import { itSendsBackToWhereTheTraderCameFrom } from '../../../../../../engine/back-link-test-support.js'
 import { transportersPage } from '../transport/page.js'
@@ -108,17 +107,11 @@ const knownCookie = (journeyIds) =>
 
 const serverWithDocumentRoutes = async ({
   cookies = false,
-  crumb = false,
-  withDeletePage = false
+  crumb = false
 } = {}) => {
   const server = Hapi.server()
   registerTestRequestLogger(server)
   registerTestSessionAuth(server)
-  if (withDeletePage) {
-    server.decorate('toolkit', 'view', function (view) {
-      return this.response(view)
-    })
-  }
   if (cookies) {
     registerJourneyCookie(server)
   }
@@ -128,12 +121,7 @@ const serverWithDocumentRoutes = async ({
   await server.register(
     {
       name: 'documents-under-test',
-      register: (inner) =>
-        inner.route(
-          withDeletePage
-            ? [...documents.routes, ...deleteDocument.routes]
-            : documents.routes
-        )
+      register: (inner) => inner.route(documents.routes)
     },
     { routes: { prefix: SET_BASE } }
   )
@@ -1118,7 +1106,7 @@ describe('germinal documents — saving a document the service has taken on', ()
 describe('germinal documents — listing, scanning and removing', () => {
   useStubbedJourney(SET_ID, dispatchPages)
 
-  it('Should list added documents with a scan-status tag and a per-row Remove link to the delete page, named by the reference', async () => {
+  it('Should list added documents with a scan-status tag and a per-row Remove button keyed by the upload, named by the place in the list', async () => {
     const stored = storedDocument()
     const result = await driveHandler(get, {
       seed: { documents: [stored] }
@@ -1130,15 +1118,12 @@ describe('germinal documents — listing, scanning and removing', () => {
     )
     expect(row[2].text).toBe(DATE_OF_ISSUE_TEXT)
     expect(row[3].html).toContain(TAG_COMPLETE)
-    const deletePage = pagePath(
-      result.journeyId,
-      `${documentsPage.slug}/${stored.uploadId}/delete`
-    )
-    expect(row[4].html).toContain(`href="${deletePage}"`)
     expect(row[4].html).toContain(
-      `${copy.remove}<span class="govuk-visually-hidden"> GBHC1234567890</span></a>`
+      `name="action" value="${removeActionFor(stored.uploadId)}"`
     )
-    expect(row[4].html).not.toContain('<button')
+    expect(row[4].html).toContain(
+      `${copy.remove}<span class="govuk-visually-hidden"> document 1</span></button>`
+    )
   })
 
   it('Should precede the status tag with a hidden label naming the document', async () => {
@@ -1285,7 +1270,7 @@ describe('germinal documents — removing one, and the document cap', () => {
     )
   })
 
-  it('Should return to the documents page with the stale-action message, keeping the document and its upload and logging once, when the notification changed after the delete page was shown', async () => {
+  it('Should return to the documents page with the stale-action message, keeping the document and its upload and logging once, when the notification changed after the page was shown', async () => {
     const uploadId = await registeredUpload('itahc.pdf')
     const seed = {
       documents: [storedDocument({ uploadId, filename: 'itahc.pdf' })]
@@ -1326,11 +1311,10 @@ describe('germinal documents — removing one, and the document cap', () => {
     expect(result.after).toEqual(seed)
   })
 
-  it('Should refuse a remove POST with no CSRF crumb, and keep the document when its delete page is opened', async () => {
+  it('Should refuse a remove POST with no CSRF crumb, keeping the document', async () => {
     const server = await serverWithDocumentRoutes({
       cookies: true,
-      crumb: true,
-      withDeletePage: true
+      crumb: true
     })
     const { journeyId } = await store.create()
     const stored = storedDocument()
@@ -1344,14 +1328,6 @@ describe('germinal documents — removing one, and the document cap', () => {
       payload: removeDocumentPayload(stored.uploadId)
     })
     expect(forged.statusCode).toBe(403)
-    expect((await store.get(journeyId)).answers.documents).toEqual([stored])
-
-    const opened = await server.inject({
-      method: 'GET',
-      url: deleteDocumentHref({ query: {} }, journeyId, stored.uploadId),
-      headers
-    })
-    expect(opened.statusCode).toBe(200)
     expect((await store.get(journeyId)).answers.documents).toEqual([stored])
   })
 
@@ -1389,7 +1365,7 @@ describe('germinal documents — removing one, and the document cap', () => {
     )
   })
 
-  it('Should derive the controller cap from the manifest, not a copied number', () => {
+  it("Should cap the documents at the manifest's maximum number of entries", () => {
     expect(MAX_DOCUMENTS).toBe(manifestDocuments.requires.maxEntries)
   })
 

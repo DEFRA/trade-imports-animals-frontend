@@ -204,8 +204,8 @@ controller builds its own rows over those facts.
 
 [`journeys/linear/features/documents/controller.js`](../journeys/linear/features/documents/controller.js) is
 the page the flow knows about. It declares the group it collects and renders
-both the entry form and the read-back table on one page, with a per-row Remove link to
-the document's confirmation page:
+both the entry form and the read-back table on one page, with a per-row Remove
+button:
 
 ```js
 export const meta = { ...page, collects: ['documents'] }
@@ -338,28 +338,24 @@ buttons post to the page. A payload there holding a started entry
 is refused the same way by `refuseUnaddedDocument`, with "Upload a document" on
 the file field where a session is open.
 
-Remove is a link to a confirmation page, [`documents/delete`](../journeys/linear/features/documents/delete/),
-that names the document being deleted. "Yes, delete" posts the remove action,
-keyed by the document's upload id, to the documents page, so the page form's
-crumb travels with it and no GET removes an entry. The branch first checks the
-posted concurrency token against the notification it loaded, so a delete page
-shown before another tab changed the notification deletes nothing: the
-refusal goes back to Upload documents with `?staleAction=1`, through
-`kit.pageRoutes()`. It then deletes the uploaded file through the upload
-service (`tryDeleteUpload`). If the upload
-service refuses the delete, the document is kept, a warning is logged and the
-trader is returned to Upload documents. Only then does it splice the
-instance out and reconcile, so anything left dangling out of scope is pruned
-too:
+Remove is a submit button named `action` in the page's own form, keyed by the
+document's upload id, so the form's crumb and concurrency token travel with it
+and no GET removes an entry. The branch first looks the document up by its
+upload id: an id the notification does not hold, whether another tab deleted
+the document or the key was forged, redirects back to Upload documents with one
+logged line, so a stale action is never acted on against a different document.
+For a held document it then checks the posted concurrency token against the
+notification it loaded, so a page shown before another tab changed the
+notification deletes nothing: the refusal goes back to Upload documents with
+`?staleAction=1`, through `kit.pageRoutes()`. It then deletes the uploaded file
+through the upload service (`tryDeleteUpload`). If the upload service refuses
+the delete, the document is kept, a warning is logged and the trader is
+returned to Upload documents. Only then does it splice the instance out and
+reconcile, so anything left dangling out of scope is pruned too:
 
 ```js
 await state.removeEntry(request, h, 'documents', index)
 ```
-
-The branch looks the document up by its upload id before writing. An id the
-notification does not hold, whether another tab deleted the document or the
-key was forged, redirects back to the documents page with one logged line, so a
-stale action is never acted on against a different document.
 
 [`animal-identification/remove/post-remove.js`](../journeys/linear/features/commodities/animal-identification/remove/post-remove.js)
 looks the unit up before the write and refuses a missing one with one logged

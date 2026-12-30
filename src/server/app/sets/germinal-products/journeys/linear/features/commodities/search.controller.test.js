@@ -100,24 +100,22 @@ describe('POST commodities — the germinal search asks reference data', () => {
 })
 
 describe('POST commodities — saving', () => {
-  it('Should refuse a save with nothing chosen and say Select a commodity', async () => {
-    const result = await driveHandler(post, { payload: {} })
+  const expectRefusedSavingNothing = async (payload) => {
+    const result = await driveHandler(post, { payload })
 
     expect(result.response.statusCode).toBe(400)
     expect(result.view.context.errors.commoditySearch).toBe(
       'Select a commodity'
     )
     expect(result.after).toEqual(result.before)
+  }
+
+  it('Should refuse a save with nothing chosen and say Select a commodity', async () => {
+    await expectRefusedSavingNothing({})
   })
 
   it('Should refuse Save and return to overview with nothing chosen, say Select a commodity and save nothing', async () => {
-    const result = await driveHandler(post, { payload: { exit: 'hub' } })
-
-    expect(result.response.statusCode).toBe(400)
-    expect(result.view.context.errors.commoditySearch).toBe(
-      'Select a commodity'
-    )
-    expect(result.after).toEqual(result.before)
+    await expectRefusedSavingNothing({ exit: 'hub' })
   })
 
   it('Should save a chosen germinal row as a line of its code, Latin name and common name alone', async () => {

@@ -50,7 +50,9 @@ test.describe('germinal Commodity details', () => {
     await expect(quantity(page)).toBeVisible()
     await expect(packages(page)).toBeVisible()
     await expect(weight(page)).toBeVisible()
-    await expect(page.getByText(copy.totalGrossWeight.suffix)).toBeVisible()
+    await expect(
+      page.getByText(copy.totalGrossWeight.suffix, { exact: true })
+    ).toBeVisible()
     await expect(
       page.getByRole('group', { name: copy.temperature.legend })
     ).toBeVisible()
