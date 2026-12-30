@@ -1,6 +1,7 @@
 import { SET_ID } from '../../../../../set.js'
 import { describe, expect, it } from 'vitest'
 import { CYA_SLUG } from '../../../../../../../shared/kit.js'
+import { renderedPageOf } from '../../../../../../../../common/test-helpers/rendered-page-of.js'
 
 import {
   driveHandler,
@@ -22,7 +23,7 @@ import {
 } from '../../../../../../../lib/http-status.js'
 import { pagePath } from '../../../../../../../shared/paths.js'
 import { dispatchPages } from '../../index.js'
-import { PARTIES } from '../parties.js'
+import { PARTIES, partyOf } from '../parties.js'
 import { addressesPage } from '../page.js'
 import * as partyEdit from './party-edit.controller.js'
 import {
@@ -53,7 +54,7 @@ const FORM = {
   townOrCity: 'Bern',
   county: 'Bern',
   postcode: '30056',
-  countryCode: 'CH',
+  countryCode: 'GB',
   phone: '01632 960001',
   email: 'office@astra.example.com'
 }
@@ -62,6 +63,9 @@ const handlerFor = (method, party) =>
   partyEdit.routes.find(
     (route) => route.method === method && route.path.endsWith(party.editSlug)
   ).handler
+
+const countrySelectOf = (view) =>
+  renderedPageOf(view).querySelector('#countryCode')
 
 describe.each(PARTIES)('Edit $id address details', (party) => {
   useStubbedJourney(SET_ID, dispatchPages)
@@ -128,7 +132,7 @@ describe.each(PARTIES)('Edit $id address details', (party) => {
         townOrCity: 'Bern',
         county: 'Bern',
         postcode: '30056',
-        countryCode: 'CH'
+        countryCode: 'GB'
       }
     })
   })
@@ -212,6 +216,104 @@ describe.each(PARTIES)('Edit $id address details', (party) => {
   })
 })
 
+describe.each(['consignee', 'importer', 'placeOfDestination'])(
+  'Edit %s address details — United Kingdom alone',
+  (partyId) => {
+    useStubbedJourney(SET_ID, dispatchPages)
+    resetMocksAndConfigAfterTests()
+
+    const party = partyOf(partyId)
+    const UNITED_KINGDOM_ONLY_ITEMS = [
+      { value: '', text: 'Select a country' },
+      { value: 'GB', text: 'United Kingdom' }
+    ]
+    const get = handlerFor('GET', party)
+    const post = handlerFor('POST', party)
+
+    it('Should open a copy held outside the United Kingdom with no country selected, offering Select a country then United Kingdom alone', async () => {
+      const result = await driveHandler(get, { seed: { [party.id]: STORED } })
+      const countrySelect = countrySelectOf(result.view)
+
+      expect(result.view.context.countryItems).toEqual(
+        UNITED_KINGDOM_ONLY_ITEMS
+      )
+      expect(countrySelect.querySelector('option[selected]')).toBeNull()
+      expect(countrySelect.value).toBe('')
+    })
+
+    it('Should open a copy held in the United Kingdom with United Kingdom selected', async () => {
+      const result = await driveHandler(get, {
+        seed: {
+          [party.id]: {
+            ...STORED,
+            address: { ...STORED.address, countryCode: 'GB' }
+          }
+        }
+      })
+
+      expect(countrySelectOf(result.view).value).toBe('GB')
+    })
+
+    it('Should refuse a country other than the United Kingdom with Enter a country at 400, offer United Kingdom alone again and save nothing', async () => {
+      const result = await driveHandler(post, {
+        seed: { [party.id]: STORED },
+        payload: { ...FORM, countryCode: 'CH' }
+      })
+
+      expect(result.response.statusCode).toBe(HTTP_STATUS_BAD_REQUEST)
+      expect(result.view.context.errors).toEqual({
+        countryCode: 'Enter a country'
+      })
+      expect(result.view.context.errorSummary.errorList).toEqual([
+        { text: 'Enter a country', href: '#countryCode' }
+      ])
+      expect(result.view.context.countryItems).toEqual(
+        UNITED_KINGDOM_ONLY_ITEMS
+      )
+      expect(result.after[party.id]).toEqual(STORED)
+    })
+  }
+)
+
+describe.each(['placeOfOrigin', 'consignor'])(
+  'Edit %s address details — every address book country',
+  (partyId) => {
+    useStubbedJourney(SET_ID, dispatchPages)
+    resetMocksAndConfigAfterTests()
+
+    const party = partyOf(partyId)
+
+    it('Should accept a country the address book allows outside the SPS origin block', async () => {
+      addressBookRefusingAddresses()
+
+      const result = await driveHandler(handlerFor('POST', party), {
+        seed: { [party.id]: STORED },
+        payload: { ...FORM, countryCode: 'US' }
+      })
+
+      expect(result.response).toEqual({
+        redirect: pagePath(result.journeyId, 'addresses')
+      })
+      expect(result.after[party.id].address.countryCode).toBe('US')
+    })
+
+    it('Should offer Select a country then every address book country', async () => {
+      addressBookRefusingAddresses()
+
+      const result = await driveHandler(handlerFor('GET', party), {
+        seed: { [party.id]: STORED }
+      })
+
+      expect(result.view.context.countryItems).toEqual([
+        { value: '', text: 'Select a country' },
+        { value: 'GB', text: 'United Kingdom' },
+        { value: 'CH', text: 'Switzerland' },
+        { value: 'US', text: 'United States' }
+      ])
+    })
+  }
+)
+
 describe('Edit address details — where the trader returns to', () => {
   useStubbedJourney(SET_ID, dispatchPages)
   resetMocksAndConfigAfterTests()
@@ -253,31 +355,6 @@ describe('Edit address details — where the trader returns to', () => {
 
     expect(result.response).toEqual({
       redirect: pagePath(result.journeyId, 'addresses')
-    })
-  })
-
-  it('Should accept a country the address book allows outside the SPS origin block', async () => {
-    addressBookRefusingAddresses()
-
-    const result = await driveHandler(post, {
-      seed: { consignor: STORED },
-      payload: { ...FORM, countryCode: 'US' }
-    })
-
-    expect(result.response).toEqual({
-      redirect: pagePath(result.journeyId, 'addresses')
-    })
-    expect(result.after.consignor.address.countryCode).toBe('US')
-  })
-
-  it('Should offer the address-book country list on the form', async () => {
-    addressBookRefusingAddresses()
-
-    const result = await driveHandler(get, { seed: { consignor: STORED } })
-
-    expect(result.view.context.countryItems).toContainEqual({
-      value: 'US',
-      text: 'United States'
     })
   })
 

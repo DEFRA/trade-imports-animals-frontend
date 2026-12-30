@@ -1,7 +1,7 @@
 import { SET_ID } from '../../../set.js'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
-import { nunjucksConfig } from '../../../../../../../config/nunjucks/nunjucks.js'
+import { renderedHtmlOf } from '../../../../../../common/test-helpers/rendered-page-of.js'
 import { buildDispatch } from '../../../../../flow/dispatch.js'
 import { store } from '../../../../../engine/store.js'
 import { configureRecords } from '../../../../../engine/persistence/records.js'
@@ -22,14 +22,6 @@ import { originPage } from './origin/page.js'
 import { cphNumberPage } from './cph-number/page.js'
 import { additionalDetailsPage } from './additional-details/page.js'
 
-const environment = nunjucksConfig.options.compileOptions.environment
-
-const requestWideContext = {
-  assetPath: '/public/assets',
-  getAssetPath: (asset) => `/public/${asset}`,
-  userSession: { isAuthenticated: true, displayName: 'Andrew Farmer' }
-}
-
 const comprehensive = characterisationCorpus.find(
   ({ name }) => name === 'comprehensive'
 ).answers
@@ -49,13 +41,7 @@ const renderPage = async (page, startingFrom) => {
     startingFrom,
     pathOf: (id) => pagePath(id, page.slug)
   })
-  return {
-    journeyId,
-    html: environment.render(`${view.view}.njk`, {
-      ...requestWideContext,
-      ...view.context
-    })
-  }
+  return { journeyId, html: renderedHtmlOf(view) }
 }
 
 const JOURNEY_PLACEHOLDER = 'JOURNEY'

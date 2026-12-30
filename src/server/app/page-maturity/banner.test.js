@@ -7,13 +7,11 @@ import {
   documentOf,
   trimmedTextOf
 } from '../../common/test-helpers/document-of.js'
-import { nunjucksConfig } from '../../../config/nunjucks/nunjucks.js'
+import { renderedHtmlOf } from '../../common/test-helpers/rendered-page-of.js'
 import { copy as sharedCopy } from '../shared/copy.en.js'
 import { SET_BASE } from '../sets/live-animals/set.js'
 import { copy } from './copy/copy.en.js'
 import { BANNER_CLASSES, LEVELS, TAG_CLASSES } from './levels.js'
-
-const environment = nunjucksConfig.options.compileOptions.environment
 
 const SERVICE_SENTENCE =
   'This is a new service. Help us improve it and give your feedback by email.'
@@ -28,15 +26,16 @@ const pageMaturityFor = (level) => ({
 const pageMaturity = pageMaturityFor(LEVELS.exploring)
 
 const renderLayout = (context = {}) =>
-  environment.render('shared/layout.njk', {
-    pageTitle: 'Create an import notification',
-    sharedCopy,
-    userSession: { isAuthenticated: true },
-    addressBookUrl: 'http://ins.test/address-book',
-    templatesUrl: '/live-animals/templates',
-    homeUrl: SET_BASE,
-    getAssetPath: (asset) => `/assets/${asset}`,
-    ...context
+  renderedHtmlOf({
+    view: 'shared/layout',
+    context: {
+      pageTitle: 'Create an import notification',
+      sharedCopy,
+      addressBookUrl: 'http://ins.test/address-book',
+      templatesUrl: '/live-animals/templates',
+      homeUrl: SET_BASE,
+      ...context
+    }
   })
 
 const TAG_SELECTOR = '.govuk-tag'
@@ -56,7 +55,9 @@ describe('page maturity banner', () => {
     expect(banners).toHaveLength(1)
     expect(tagsIn(banners)).toHaveLength(1)
     expect(normalised(textOf(banners))).toBe(`Alpha ${SERVICE_SENTENCE}`)
-    expect(environment.render('page-maturity/banner.njk', {})).toBe('')
+    expect(renderedHtmlOf({ view: 'page-maturity/banner', context: {} })).toBe(
+      ''
+    )
   })
 
   it('Should add a second phase banner for the level, after the Alpha one', () => {

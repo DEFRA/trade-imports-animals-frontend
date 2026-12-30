@@ -1,35 +1,27 @@
 import { describe, expect, it } from 'vitest'
 
-import { nunjucksConfig } from '../../../../../../../../../config/nunjucks/nunjucks.js'
-import {
-  documentOf,
-  trimmedTextOf
-} from '../../../../../../../../common/test-helpers/document-of.js'
+import { trimmedTextOf } from '../../../../../../../../common/test-helpers/document-of.js'
+import { renderedPageOf } from '../../../../../../../../common/test-helpers/rendered-page-of.js'
 import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
 import { copy as addressesCopy } from '../copy/copy.en.js'
 
-const environment = nunjucksConfig.options.compileOptions.environment
 const pickerCopy = addressesCopy.picker
 
 const render = ({ addAddressHref } = {}) =>
-  documentOf(
-    environment.render(
-      'live-animals/journeys/linear/features/addresses/party-picker/party-picker.njk',
-      {
-        pageTitle: 'Consignor',
-        heading: 'Consignor',
-        description: 'Choose the consignor.',
-        pickerCopy,
-        sharedCopy,
-        addAddressHref,
-        picker: { rows: [], query: '' },
-        userSession: { isAuthenticated: true, displayName: 'Sam Example' },
-        getAssetPath: (asset) => `/assets/${asset}`,
-        hubHref: '/notifications/journey-1/addresses',
-        crumb: 'test-crumb'
-      }
-    )
-  )
+  renderedPageOf({
+    view: 'live-animals/journeys/linear/features/addresses/party-picker/party-picker',
+    context: {
+      pageTitle: 'Consignor',
+      heading: 'Consignor',
+      description: 'Choose the consignor.',
+      pickerCopy,
+      sharedCopy,
+      addAddressHref,
+      picker: { rows: [], query: '' },
+      hubHref: '/notifications/journey-1/addresses',
+      crumb: 'test-crumb'
+    }
+  })
 
 const addControlsIn = (scope) =>
   [...scope.querySelectorAll('a, button')].filter(
@@ -60,7 +52,7 @@ describe('party picker page add-address control', () => {
     expect(headingRow.nextElementSibling.matches('p.govuk-body')).toBe(true)
   })
 
-  it('Should offer no add-address control in stub mode', () => {
+  it('Should offer no add-address control when given no add-address link', () => {
     expect(addControlsIn(render().body)).toHaveLength(0)
   })
 })

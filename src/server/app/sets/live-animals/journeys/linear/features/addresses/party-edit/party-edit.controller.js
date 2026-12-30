@@ -35,6 +35,9 @@ const returnHref = (request) => {
   )
 }
 
+const countriesOfferedTo = (party) =>
+  addressBookCountries({ unitedKingdomOnly: party.isReceivingParty })
+
 const countryItemsOf = (countries) => [
   { value: '', text: copy.countrySelectText },
   ...countries.map(({ code, name }) => ({ value: code, text: name }))
@@ -58,7 +61,7 @@ const render = async (
     values,
     errors,
     errorSummary: kit.errorSummary(errors),
-    countryItems: countryItemsOf(await addressBookCountries())
+    countryItems: countryItemsOf(await countriesOfferedTo(party))
   })
 
 const valuesFrom = (payload = {}) =>
@@ -90,7 +93,7 @@ const post = (party) => async (request, h) => {
   }
 
   const values = valuesFrom(payload)
-  const countries = await addressBookCountries()
+  const countries = await countriesOfferedTo(party)
   const { errors, value } = validate(
     addressRules(countries.map(({ code }) => code)),
     values

@@ -114,6 +114,24 @@ describe('countries service — real mode', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
+  it('Should offer the United Kingdom alone as the address countries, fetching nothing, when asked for the United Kingdom only while reference data is down', async () => {
+    switchToRealMode()
+    const fetchMock = vi.fn(async () => ({
+      ok: false,
+      status: 503,
+      statusText: 'Down'
+    }))
+    vi.stubGlobal('fetch', fetchMock)
+    const countries = await import('./countries/index.js')
+
+    expect(
+      await countries.addressBookCountries({ unitedKingdomOnly: true })
+    ).toEqual([
+      { code: countries.UNITED_KINGDOM_CODE, name: countries.UNITED_KINGDOM }
+    ])
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
   it('Should offer countries and subdivisions as whatever reference data serves, each subdivision named with its country, in one list sorted by label', async () => {
     switchToRealMode()
     stubFetch(

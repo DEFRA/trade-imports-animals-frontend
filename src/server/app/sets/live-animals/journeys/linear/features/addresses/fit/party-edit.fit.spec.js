@@ -18,20 +18,21 @@ import { PARTIES } from '../parties.js'
 import { PHONE_WITH_LETTERS } from '../../transport/fit/test-support.js'
 
 const CONSIGNOR = PARTIES.find(({ id }) => id === 'consignor')
+const CONSIGNEE = PARTIES.find(({ id }) => id === 'consignee')
 const EDITED_NAME = 'Edited Consignor Ltd'
 
-const openConsignorEdit = async (page) => {
+const openPartyEdit = async (page, party) => {
   await startNotification(page)
   await unlockSections(page)
   await page.getByRole('link', { name: hubCopy.rows.addresses.title }).click()
-  await addressesSection(page, CONSIGNOR.title)
-    .getByRole('link', { name: CONSIGNOR.add })
+  await addressesSection(page, party.title)
+    .getByRole('link', { name: party.add })
     .click()
   await page
-    .getByRole('radio', { name: partyPickerName(values.consignor) })
+    .getByRole('radio', { name: partyPickerName(values[party.id]) })
     .check()
   await saveAndContinue(page).click()
-  await addressesSection(page, CONSIGNOR.title)
+  await addressesSection(page, party.title)
     .getByRole('link', { name: copy.hub.editDetails })
     .click()
   await expect(
@@ -42,7 +43,7 @@ const openConsignorEdit = async (page) => {
 test.describe('edit a copied address', () => {
   test.beforeEach(async ({ page }) => {
     await signIn(page)
-    await openConsignorEdit(page)
+    await openPartyEdit(page, CONSIGNOR)
   })
 
   test('opens pre-filled from the copy, captioned with the role', async ({
@@ -114,5 +115,24 @@ test.describe('edit a copied address', () => {
     page
   }) => {
     await expectNoSeriousOrCriticalViolations(page, 'Edit address details')
+  })
+})
+
+test.describe('edit a copied consignee address', () => {
+  test.beforeEach(async ({ page }) => {
+    await signIn(page)
+    await openPartyEdit(page, CONSIGNEE)
+  })
+
+  test('offers Select a country then United Kingdom alone, with United Kingdom selected', async ({
+    page
+  }) => {
+    const country = page.getByLabel(editCopy.fields.countryCode)
+
+    await expect(country.locator('option')).toHaveText([
+      editCopy.countrySelectText,
+      'United Kingdom'
+    ])
+    await expect(country).toHaveValue('GB')
   })
 })

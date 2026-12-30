@@ -54,8 +54,7 @@ import { buildSections } from './view-model/index.js'
 import { REVIEW_ENTRIES } from './view-model/incomplete-cards.js'
 import { notApplicableCell } from './view-model/rows/value-text.js'
 import { copy as copyEn } from './copy/copy.en.js'
-import { nunjucksConfig } from '../../../../../../../../config/nunjucks/nunjucks.js'
-import { documentOf } from '../../../../../../../common/test-helpers/document-of.js'
+import { renderedPageOf } from '../../../../../../../common/test-helpers/rendered-page-of.js'
 import { copy as transportCopy } from '../transport/copy/copy.en.js'
 import { copy as documentsEn } from '../documents/copy/copy.en.js'
 import {
@@ -94,26 +93,12 @@ import {
   SWINE_CODE
 } from '../../../../services/commodities/rules.js'
 
-const environment = nunjucksConfig.options.compileOptions.environment
-
 const SECONDARY_BUTTON_CLASS = 'govuk-button--secondary'
 const SUBMITTED_BUTTON_TEXTS = [
   'Amend this notification',
   'Copy as new',
   'Delete'
 ]
-
-const renderedReviewOf = (view) =>
-  documentOf(
-    environment.render(
-      'live-animals/journeys/linear/features/check-answers/template.njk',
-      {
-        ...view.context,
-        userSession: { isAuthenticated: true, displayName: 'Sam Example' },
-        getAssetPath: (asset) => `/assets/${asset}`
-      }
-    )
-  )
 
 const getHandler = routes.find((route) => route.method === 'GET').handler
 
@@ -2625,7 +2610,7 @@ describe(`${SUITE} — identification details and species still owing a count`, 
     const { view } = await driveHandler(getHandler, {
       seed: twoCattleSpecies({}, { numberOfAnimalsQuantity: '1' })
     })
-    const document = renderedReviewOf(view)
+    const document = renderedPageOf(view)
     const block = document.getElementById(
       speciesBlockOf(view.context.sections, CATTLE_CODE, BOS_TAURUS_HEADING)
         .anchor
@@ -2866,7 +2851,7 @@ describe(`${SUITE} — amendment review end controls and title`, () => {
   describe('end controls', () => {
     const endControlsOf = async (status, seed = fullSeed) => {
       const view = await viewForStatus(status, seed)
-      return { view, document: renderedReviewOf(view) }
+      return { view, document: renderedPageOf(view) }
     }
 
     const controlsIn = (group) =>
@@ -2957,7 +2942,7 @@ describe(`${SUITE} — submitted notification without an ITAHC`, () => {
   it('Should be read-only with the Submitted tag, offer exactly Amend, Copy as new and Delete, and show the document card', async () => {
     const view = await viewForStatus(SUBMITTED)
     const buttonTexts = [
-      ...renderedReviewOf(view).querySelectorAll(
+      ...renderedPageOf(view).querySelectorAll(
         'main button, main .govuk-button'
       )
     ].map((button) => button.textContent.trim())

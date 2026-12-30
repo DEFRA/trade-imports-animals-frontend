@@ -1,29 +1,29 @@
 import { describe, expect, it } from 'vitest'
 
-import { nunjucksConfig } from '../../../config/nunjucks/nunjucks.js'
 import {
   documentOf,
   trimmedTextOf
 } from '../../common/test-helpers/document-of.js'
+import { renderedHtmlOf } from '../../common/test-helpers/rendered-page-of.js'
 import { base, SURFACES, surfaceClass } from './kit.js'
 import { copy as sharedCopy } from './copy.en.js'
 import { SET_BASE } from '../sets/live-animals/set.js'
-
-const environment = nunjucksConfig.options.compileOptions.environment
 
 const PHASE_BANNER = 'govuk-phase-banner'
 const BREADCRUMBS = 'govuk-breadcrumbs'
 const ADDRESS_BOOK_URL = 'http://ins.test/address-book'
 
 const renderLayout = (userSession, context = {}) =>
-  environment.render('shared/layout.njk', {
-    pageTitle: 'Create an import notification',
-    sharedCopy,
-    userSession,
-    addressBookUrl: ADDRESS_BOOK_URL,
-    homeUrl: SET_BASE,
-    getAssetPath: (asset) => `/assets/${asset}`,
-    ...context
+  renderedHtmlOf({
+    view: 'shared/layout',
+    context: {
+      pageTitle: 'Create an import notification',
+      sharedCopy,
+      userSession,
+      addressBookUrl: ADDRESS_BOOK_URL,
+      homeUrl: SET_BASE,
+      ...context
+    }
   })
 
 const NAVIGATION_LIST = 'govuk-service-navigation__list'
