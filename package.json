@@ -55,7 +55,7 @@
     "start": "NODE_ENV=production node --use-strict .",
     "setup:husky": "node -e \"try { (await import('husky')).default() } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e }\" --input-type module",
     "lint:deps": "knip --include dependencies,unlisted,binaries,unresolved",
-    "test:redis-cluster": "PERSISTENCE_IT_MODE=testcontainer TZ=UTC vitest run src/server/common/helpers/redis-client.cluster-tls.integration.test.js --no-coverage"
+    "test:containers": "PERSISTENCE_IT_MODE=testcontainer TZ=UTC vitest run --no-coverage .integration.test"
   },
   "author": "Defra DDTS",
   "license": "OGL-UK-3.0",

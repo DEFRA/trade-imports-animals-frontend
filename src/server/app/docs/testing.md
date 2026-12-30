@@ -30,14 +30,18 @@ PERSISTENCE_IT_MODE=real npm run test:live-animals -- real.integration
 The backend base URL comes from `TRADE_IMPORTS_ANIMALS_BACKEND_URL` and defaults to
 `http://localhost:8085`.
 
-`npm run test:redis-cluster` takes the session path only CDP takes: a Redis
-Cluster client with TLS. It starts a three-node Redis cluster that accepts only
-TLS in Testcontainers, trusted only through a self-signed certificate passed in
-a `TRUSTSTORE_` variable to `@defra/hapi-secure-context`, then writes a session
-too large for the cookie and reads it back through the server `createServer`
-builds. It needs Docker and `openssl`, and host ports 6379 to 6381 free (the
-workspace stack publishes its Redis on 6379, so stop the stack first),
-because each node announces its own port to the client. CI runs it in Run Pull
+`npm run test:containers` runs every `*.integration.test.js` that starts its
+own containers in Testcontainers, from the images in
+[`containers/`](../../common/test-helpers/containers/) that Dependabot moves:
+the Redis session store, the staleness scenarios against Mongo, and the session
+path only CDP takes, a Redis Cluster client with TLS. That last one starts a
+three-node Redis cluster that accepts only TLS, trusted only through a
+self-signed certificate passed in a `TRUSTSTORE_` variable to
+`@defra/hapi-secure-context`, then writes a session too large for the cookie and
+reads it back through the server `createServer` builds. The run needs Docker and
+`openssl`, and host ports 6379 to 6381 free (the workspace stack publishes its
+Redis on 6379, so stop the stack first): the client seeds the cluster on 6379,
+and each node announces its own port to the client. CI runs it in Run Pull
 Request Checks; the default `npm test` skips it.
 
 Vitest gives each test file its own module registry, so a test file that
