@@ -188,9 +188,9 @@ const commercialTransporterParty = (values) => ({
   }
 })
 
-const commercialTransporterRecord = (values, addressBookId) => ({
+const commercialTransporterRecord = (values, addressBookTransporterId) => ({
   commercialTransporter: {
-    ...idEntryOf(addressBookId),
+    ...idEntryOf(addressBookTransporterId),
     ...commercialTransporterParty(values)
   }
 })

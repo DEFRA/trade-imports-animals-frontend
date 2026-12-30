@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import {
   addTransporterOfTypeFromList,
-  answerTransporterType,
+  openTransporterFormOfTypeOnNewNotification,
   backLink,
   errorSummary,
   errorSummaryLinks,
@@ -61,7 +61,7 @@ const openPrivateForm = (page, reference) =>
   page.goto(notificationUrl(reference, PRIVATE_SLUG))
 
 const savePrivateTransporter = async (page, transporter) => {
-  await answerTransporterType(page, PRIVATE)
+  await openTransporterFormOfTypeOnNewNotification(page, PRIVATE)
   await fillPrivateTransporter(page, transporter)
   await saveAndContinue(page).click()
   await expectTransportersOpen(page)
@@ -81,7 +81,7 @@ test.describe('germinal private transporter details', () => {
   test('opens on the name or organisation name field directly under its heading, labels its fields in the page order with two optional, and hints the phone number', async ({
     page
   }) => {
-    await answerTransporterType(page, PRIVATE)
+    await openTransporterFormOfTypeOnNewNotification(page, PRIVATE)
 
     await expect(
       page.getByRole('heading', { level: 1, name: form.title })
@@ -110,7 +110,7 @@ test.describe('germinal private transporter details', () => {
   test('heads the contact details "Enter contact details" between the country and the email address', async ({
     page
   }) => {
-    await answerTransporterType(page, PRIVATE)
+    await openTransporterFormOfTypeOnNewNotification(page, PRIVATE)
 
     await expect(
       page.getByRole('heading', { level: 2, name: 'Enter contact details' })
@@ -129,7 +129,7 @@ test.describe('germinal private transporter details', () => {
       UNITED_KINGDOM,
       ...countriesOriginEntries().map(({ name }) => name)
     ].sort(compareLabels)
-    await answerTransporterType(page, PRIVATE)
+    await openTransporterFormOfTypeOnNewNotification(page, PRIVATE)
 
     await expect(page.locator('#country option')).toHaveText(offeredCountries)
     await expect(page.locator('#country')).toHaveValue(UNITED_KINGDOM)
@@ -138,7 +138,7 @@ test.describe('germinal private transporter details', () => {
   test('ends with exactly Save and continue and Cancel and return to dashboard, offering no overview return', async ({
     page
   }) => {
-    await answerTransporterType(page, PRIVATE)
+    await openTransporterFormOfTypeOnNewNotification(page, PRIVATE)
 
     await expectPageEndsWithPrimaryAndCancel(
       page,
@@ -149,7 +149,7 @@ test.describe('germinal private transporter details', () => {
   test('the back link opens the transporter type question', async ({
     page
   }) => {
-    await answerTransporterType(page, PRIVATE)
+    await openTransporterFormOfTypeOnNewNotification(page, PRIVATE)
     await backLink(page).click()
 
     await expectTransporterTypeQuestionOpen(page)
@@ -158,7 +158,7 @@ test.describe('germinal private transporter details', () => {
   test('refuses a wholly blank form, keeping the trader on it and naming every required field in order', async ({
     page
   }) => {
-    await answerTransporterType(page, PRIVATE)
+    await openTransporterFormOfTypeOnNewNotification(page, PRIVATE)
     await saveAndContinue(page).click()
 
     await expect(
@@ -189,7 +189,7 @@ test.describe('germinal private transporter details', () => {
   test('opening the form with the commercial type chosen lands on the transporter type question', async ({
     page
   }) => {
-    await answerTransporterType(page, COMMERCIAL)
+    await openTransporterFormOfTypeOnNewNotification(page, COMMERCIAL)
     await openPrivateForm(page, journeyIdFromPage(page))
 
     await expectTransporterTypeQuestionOpen(page)
@@ -299,7 +299,7 @@ test.describe('germinal private transporter details refused', () => {
     page
   }) => {
     const notOfferedCountry = 'Atlantis'
-    await answerTransporterType(page, PRIVATE)
+    await openTransporterFormOfTypeOnNewNotification(page, PRIVATE)
     await fillPrivateTransporter(page)
     await page.locator('#country').evaluate((select, value) => {
       select.add(new Option(value, value))

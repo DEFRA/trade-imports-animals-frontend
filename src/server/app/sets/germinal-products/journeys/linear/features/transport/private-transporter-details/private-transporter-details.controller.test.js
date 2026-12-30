@@ -14,7 +14,11 @@ import * as countries from '../../../../../../../services/countries/index.js'
 import { PRIVATE } from '../../../../../../../services/transporters/index.js'
 import { dispatchPages } from '../../index.js'
 import { copy } from '../copy/copy.en.js'
-import { itChecksThePhoneNumberCharacters } from '../test-support.js'
+import {
+  itChecksThePhoneNumberCharacters,
+  itKeepsTheAddressBookRecordIdOnTheSavedTransporter,
+  itLandsOnTheListWhenTheNotificationRefusesTheAddedTransporterId
+} from '../test-support.js'
 import * as privateTransporterDetails from './private-transporter-details.controller.js'
 
 const get = getHandlerOf(privateTransporterDetails)
@@ -87,4 +91,24 @@ itChecksThePhoneNumberCharacters({
   seed: { ...germinalEarlierAnswers(), transporterType: PRIVATE },
   payload: PRIVATE_PAYLOAD,
   phoneFormatError: copy.privateTransporterDetails.errors.phoneFormat
+})
+
+itKeepsTheAddressBookRecordIdOnTheSavedTransporter({
+  setId: SET_ID,
+  dispatchPages,
+  postHandler: post,
+  transporterType: PRIVATE,
+  answerKey: 'privateTransporter',
+  seed: { transporterType: PRIVATE },
+  payload: PRIVATE_PAYLOAD
+})
+
+itLandsOnTheListWhenTheNotificationRefusesTheAddedTransporterId({
+  setId: SET_ID,
+  dispatchPages,
+  postHandler: post,
+  transporterType: PRIVATE,
+  answerKey: 'privateTransporter',
+  payload: PRIVATE_PAYLOAD,
+  enteredName: PRIVATE_PAYLOAD.nameOrOrganisationName
 })

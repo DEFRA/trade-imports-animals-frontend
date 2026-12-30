@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import {
   addTransporterOfTypeFromList,
-  answerTransporterType,
+  openTransporterFormOfTypeOnNewNotification,
   backLink,
   errorSummary,
   errorSummaryLinks,
@@ -64,7 +64,7 @@ const openCommercialForm = (page, reference) =>
   page.goto(notificationUrl(reference, COMMERCIAL_SLUG))
 
 const saveCommercialTransporter = async (page, transporter) => {
-  await answerTransporterType(page, COMMERCIAL)
+  await openTransporterFormOfTypeOnNewNotification(page, COMMERCIAL)
   await fillCommercialTransporter(page, transporter)
   await saveAndContinue(page).click()
   await expectTransportersOpen(page)
@@ -79,7 +79,7 @@ test.describe('germinal commercial transporter details', () => {
   test('is headed "Add a commercial transporter" and labels its fields in the page order, with the phone hint', async ({
     page
   }) => {
-    await answerTransporterType(page, COMMERCIAL)
+    await openTransporterFormOfTypeOnNewNotification(page, COMMERCIAL)
 
     await expect(
       page.getByRole('heading', { level: 1, name: form.title })
@@ -104,7 +104,7 @@ test.describe('germinal commercial transporter details', () => {
   test('shows the country as Northern Ireland in a control the trader cannot change', async ({
     page
   }) => {
-    await answerTransporterType(page, COMMERCIAL)
+    await openTransporterFormOfTypeOnNewNotification(page, COMMERCIAL)
 
     const country = page.locator('#country')
     await expect(country).toBeDisabled()
@@ -115,7 +115,7 @@ test.describe('germinal commercial transporter details', () => {
   test('carries the authorisation guidance in a banner titled "Important" that opens with its own heading', async ({
     page
   }) => {
-    await answerTransporterType(page, COMMERCIAL)
+    await openTransporterFormOfTypeOnNewNotification(page, COMMERCIAL)
 
     const banner = page.getByRole('region', { name: form.guidanceBannerTitle })
     await expect(banner.getByRole('heading')).toHaveText([
@@ -136,7 +136,7 @@ test.describe('germinal commercial transporter details', () => {
   test('ends with exactly Save and continue and Cancel and return to dashboard, offering no overview return', async ({
     page
   }) => {
-    await answerTransporterType(page, COMMERCIAL)
+    await openTransporterFormOfTypeOnNewNotification(page, COMMERCIAL)
 
     await expectPageEndsWithPrimaryAndCancel(
       page,
@@ -147,7 +147,7 @@ test.describe('germinal commercial transporter details', () => {
   test('the back link opens the transporter type question', async ({
     page
   }) => {
-    await answerTransporterType(page, COMMERCIAL)
+    await openTransporterFormOfTypeOnNewNotification(page, COMMERCIAL)
     await backLink(page).click()
 
     await expect(
@@ -158,7 +158,7 @@ test.describe('germinal commercial transporter details', () => {
   test('refuses a wholly blank form, keeping the trader on it and naming every required field in order', async ({
     page
   }) => {
-    await answerTransporterType(page, COMMERCIAL)
+    await openTransporterFormOfTypeOnNewNotification(page, COMMERCIAL)
     await saveAndContinue(page).click()
 
     await expect(

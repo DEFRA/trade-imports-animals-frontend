@@ -140,8 +140,11 @@ export const copy = {
       button: 'Search'
     },
     noMatches: 'No transporters match your search.',
-    shownCount: (count) =>
-      `${count} ${count === 1 ? 'transporter' : 'transporters'} shown`,
+    resultsCount: (shown, total) => `Showing ${shown} out of ${total} results`,
+    pagination: {
+      previous: 'Previous',
+      next: 'Next'
+    },
     add: 'Add a transporter',
     addedBanner: {
       title: 'Success',

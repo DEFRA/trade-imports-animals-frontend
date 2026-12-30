@@ -14,7 +14,10 @@ import {
   expectOneLogged,
   reviewChangeLinkQuery,
   useStubbedJourney,
-  withFlowOnlyAnswers
+  withFlowOnlyAnswers,
+  saveFallbackLogged,
+  loggedBackendRefusal,
+  refusingSavesAfterTheFirst
 } from '../../../../../../engine/test-support.js'
 import { flowOnlyAnswersCookie } from '../../../../../../engine/persistence/session.js'
 import {
@@ -33,7 +36,10 @@ import {
   CANCEL_ACTION,
   CANCEL_LOG_MESSAGE
 } from './transporter-details-save.js'
-import { TRANSPORTER_ADD_IN_PROGRESS } from './transporter-add-session.js'
+import {
+  JUST_ADDED_TRANSPORTER_NAME,
+  TRANSPORTER_ADD_IN_PROGRESS
+} from './transporter-add-session.js'
 import {
   PHONE_WITH_EVERY_ALLOWED_SYMBOL,
   PHONE_WITH_LETTERS
@@ -314,3 +320,96 @@ export const itCarriesTheTrailOnBack = (getHandler, { seed = {}, backSlug }) =>
       withTrail(pagePath(result.journeyId, backSlug), [REVIEW_SLUG])
     )
   })
+export const itLandsOnTheListWhenTheNotificationRefusesTheAddedTransporterId =
+  ({
+    setId,
+    dispatchPages,
+    postHandler,
+    transporterType,
+    answerKey,
+    payload,
+    enteredName
+  }) => {
+    describe(`saving the ${transporterType} form when the notification refuses the address book record id`, () => {
+      useStubbedJourney(setId, dispatchPages)
+      forgetAddedTransportersAroundEachTest()
+
+      const saveRefusingTheAddedTransporterId = (startingFrom = []) =>
+        driveHandler(postHandler, {
+          seed: { transporterType },
+          payload,
+          startingFrom: [
+            ...startingFrom,
+            refusingSavesAfterTheFirst(
+              loggedBackendRefusal('save the transporter')
+            )
+          ]
+        })
+
+      it('Should carry the Change link trail to the list with the new record chosen', async () => {
+        const result = await saveRefusingTheAddedTransporterId([
+          { query: reviewChangeLinkQuery() }
+        ])
+
+        const [kept] = await addedTransportersOf(
+          authenticatedCredentials.organisationId
+        )
+        expect(result.response).toEqual({
+          redirect: withTrail(
+            `${pagePath(result.journeyId, 'transporters')}?selected=${kept.id}`,
+            [REVIEW_SLUG]
+          )
+        })
+      })
+
+      it('Should land on the list with the new record chosen, the banner cleared and one line logged', async () => {
+        const result = await saveRefusingTheAddedTransporterId()
+
+        const [kept] = await addedTransportersOf(
+          authenticatedCredentials.organisationId
+        )
+        expect(kept.name).toBe(enteredName)
+        expect(result.after[answerKey].name).toBe(enteredName)
+        expect(result.after[answerKey].id).toBeUndefined()
+        expect(result.response).toEqual({
+          redirect: `${pagePath(result.journeyId, 'transporters')}?selected=${kept.id}`
+        })
+        expect(
+          result.cookies[flowOnlyAnswersCookie()][result.journeyId][
+            JUST_ADDED_TRANSPORTER_NAME
+          ]
+        ).toBeNull()
+        expectOneLogged(
+          result.logger,
+          saveFallbackLogged({
+            journeyId: result.journeyId,
+            transporterId: kept.id
+          })
+        )
+      })
+    })
+  }
+
+export const itKeepsTheAddressBookRecordIdOnTheSavedTransporter = ({
+  setId,
+  dispatchPages,
+  postHandler,
+  transporterType,
+  answerKey,
+  seed,
+  payload
+}) => {
+  describe(`/transporters/add/${transporterType} holds the address book record id on the saved transporter`, () => {
+    useStubbedJourney(setId, dispatchPages)
+    forgetAddedTransportersAroundEachTest()
+
+    it('Should leave the saved answer holding the id the address book returned', async () => {
+      const result = await driveHandler(postHandler, { seed, payload })
+
+      const [kept] = await addedTransportersOf(
+        authenticatedCredentials.organisationId
+      )
+      expect(result.after[answerKey].id).toBe(kept.id)
+    })
+  })
+}

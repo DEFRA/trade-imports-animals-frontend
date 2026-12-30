@@ -200,9 +200,9 @@ const privateTransporter = async (values) => ({
   }
 })
 
-const privateTransporterRecord = async (values, addressBookId) => ({
+const privateTransporterRecord = async (values, addressBookTransporterId) => ({
   privateTransporter: {
-    ...idEntryOf(addressBookId),
+    ...idEntryOf(addressBookTransporterId),
     ...(await privateTransporter(values))
   }
 })

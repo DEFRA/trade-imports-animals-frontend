@@ -31,15 +31,45 @@ describe('germinal transport #copy', () => {
 
   it('Should word the transporter pages in English and Welsh', () => {
     expect(copy.transporters.title).toBe('Transporter details')
-    expect(copyCy.transporters.title).not.toBe(copy.transporters.title)
+    expect(copyCy.transporters.title).toBe('Manylion y cludwr')
     expect(copy.transporterAdd.title).toBe('Choose a transporter type')
+    expect(copyCy.transporterAdd.title).toBe('Dewiswch fath o gludwr')
     expect(copy.commercialTransporterDetails.title).toBe(
       'Add a commercial transporter'
+    )
+    expect(copyCy.commercialTransporterDetails.title).toBe(
+      'Ychwanegu cludwr masnachol'
     )
     expect(copy.privateTransporterDetails.title).toBe(
       'Add a private transporter'
     )
+    expect(copyCy.privateTransporterDetails.title).toBe(
+      'Ychwanegu cludwr preifat'
+    )
   })
+
+  it.each([
+    {
+      language: 'English',
+      bundle: copy,
+      counted: 'Showing 8 out of 23 results',
+      previous: 'Previous',
+      next: 'Next'
+    },
+    {
+      language: 'Welsh',
+      bundle: copyCy,
+      counted: 'Yn dangos 8 allan o 23 canlyniad',
+      previous: 'Blaenorol',
+      next: 'Nesaf'
+    }
+  ])(
+    'Should word the transporter results count and the paging links in $language',
+    ({ bundle, counted, previous, next }) => {
+      expect(bundle.transporters.resultsCount(8, 23)).toBe(counted)
+      expect(bundle.transporters.pagination).toEqual({ previous, next })
+    }
+  )
 
   it.each([['commercialTransporterDetails'], ['privateTransporterDetails']])(
     'Should word the %s phone errors as the edit address details page does, in both languages',

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
+import { cdpCheckedRecordingLogger } from '../../../../../../../../common/test-helpers/ecs-log-lines.js'
+
 import {
   COMMERCIAL,
   PRIVATE
@@ -13,7 +15,8 @@ const CAMPBELL_NAME = 'J & G Campbell LTD'
 const record = (id, name) => ({ id, name })
 
 const requestWith = (organisationId) => ({
-  auth: { credentials: { organisationId } }
+  auth: { credentials: { organisationId } },
+  logger: cdpCheckedRecordingLogger()
 })
 
 const requestWithoutOrg = requestWith(undefined)

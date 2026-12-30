@@ -22,6 +22,8 @@ import {
   itCancelsTheAddForEveryStoredType,
   itCarriesTheTrailOnASaveFromAChangeLink,
   itCarriesTheTrailOnBack,
+  itKeepsTheAddressBookRecordIdOnTheSavedTransporter,
+  itLandsOnTheListWhenTheNotificationRefusesTheAddedTransporterId,
   itChecksThePhoneNumberCharacters,
   itOpensOnlyForOwnTransporterType,
   itRemembersAndShowsARefusedSavesValues
@@ -54,6 +56,21 @@ const RECORD = {
   postcode: 'BT1 3LG',
   email: 'movements@lough-neagh.example.com',
   phone: '+44 28 9000 0111'
+}
+
+const SAVED_ANSWER = {
+  name: RECORD.nameOrOrganisationName,
+  address: {
+    addressLine1: RECORD.addressLine1,
+    addressLine2: RECORD.addressLine2,
+    townOrCity: RECORD.townOrCity,
+    county: RECORD.county,
+    postcode: RECORD.postcode,
+    country: NORTHERN_IRELAND,
+    phone: RECORD.phone,
+    email: RECORD.email
+  },
+  approvalNumber: RECORD.approvalNumber
 }
 
 useGerminalProductsSet()
@@ -118,20 +135,7 @@ describe('germinal /transporters/add/commercial', () => {
     const result = await driveHandler(getHandler, {
       seed: {
         transporterType: COMMERCIAL,
-        commercialTransporter: {
-          name: RECORD.nameOrOrganisationName,
-          address: {
-            addressLine1: RECORD.addressLine1,
-            addressLine2: RECORD.addressLine2,
-            townOrCity: RECORD.townOrCity,
-            county: RECORD.county,
-            postcode: RECORD.postcode,
-            country: NORTHERN_IRELAND,
-            phone: RECORD.phone,
-            email: RECORD.email
-          },
-          approvalNumber: RECORD.approvalNumber
-        }
+        commercialTransporter: SAVED_ANSWER
       }
     })
 
@@ -198,18 +202,8 @@ describe('germinal /transporters/add/commercial', () => {
     })
 
     expect(result.after.commercialTransporter).toEqual({
-      name: RECORD.nameOrOrganisationName,
-      address: {
-        addressLine1: RECORD.addressLine1,
-        addressLine2: RECORD.addressLine2,
-        townOrCity: RECORD.townOrCity,
-        county: RECORD.county,
-        postcode: RECORD.postcode,
-        country: NORTHERN_IRELAND,
-        phone: RECORD.phone,
-        email: RECORD.email
-      },
-      approvalNumber: RECORD.approvalNumber
+      id: expect.any(String),
+      ...SAVED_ANSWER
     })
     expect(result.response).toEqual({
       redirect: pagePath(result.journeyId, 'transporters')
@@ -435,4 +429,24 @@ itRemembersAndShowsARefusedSavesValues({
       address: { addressLine1: RECORD.addressLine1 }
     }
   }
+})
+
+itKeepsTheAddressBookRecordIdOnTheSavedTransporter({
+  setId: SET_ID,
+  dispatchPages,
+  postHandler,
+  transporterType: COMMERCIAL,
+  answerKey: 'commercialTransporter',
+  seed: commercialSeed(),
+  payload: { ...RECORD, country: NORTHERN_IRELAND }
+})
+
+itLandsOnTheListWhenTheNotificationRefusesTheAddedTransporterId({
+  setId: SET_ID,
+  dispatchPages,
+  postHandler,
+  transporterType: COMMERCIAL,
+  answerKey: 'commercialTransporter',
+  payload: { ...RECORD, country: NORTHERN_IRELAND },
+  enteredName: RECORD.nameOrOrganisationName
 })

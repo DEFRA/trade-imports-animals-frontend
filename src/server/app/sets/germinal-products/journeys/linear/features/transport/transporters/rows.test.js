@@ -12,7 +12,6 @@ import {
 } from '../../../../../../../services/transporters/test-support.js'
 import {
   matchingTransporters,
-  shownCountMessages,
   transporterRows,
   transporterTableRows
 } from './rows.js'
@@ -159,24 +158,6 @@ describe('#matchingTransporters', () => {
 })
 
 describe('#transporterRows', () => {
-  it('Should carry the text each row is searched on: name, address, approval number, type word and status word', () => {
-    const [row] = transporterRows([commercial], { selectedId: null })
-
-    expect(row.searchText).toBe(
-      'García Livestock Transport SL 43 East Hague Extension, Switzerland ES-T2-45001294 Commercial Approved'
-    )
-  })
-
-  it('Should carry the Not applicable label in the search text of a record without an approval number', () => {
-    const [row] = transporterRows([newPrivateRecord], {
-      selectedId: null
-    })
-
-    expect(row.searchText).toBe(
-      'Dunmore Haulage 3 Mill Lane, Dunmore, Ireland Not applicable Private New'
-    )
-  })
-
   it('Should show the record’s own approval number in its column, and the Not applicable label for a record with none', () => {
     const [withNumber] = transporterRows([commercial], { selectedId: null })
     const [withoutNumber] = transporterRows([newPrivateRecord], {
@@ -185,20 +166,6 @@ describe('#transporterRows', () => {
 
     expect(withNumber.approvalNumberText).toBe(COMMERCIAL_APPROVAL_NUMBER)
     expect(withoutNumber.approvalNumberText).toBe(NOT_APPLICABLE)
-  })
-})
-
-describe('#shownCountMessages', () => {
-  it('Should give one message per possible count of rows shown, in the singular then the plural', () => {
-    expect(shownCountMessages(3)).toEqual([
-      '1 transporter shown',
-      '2 transporters shown',
-      '3 transporters shown'
-    ])
-  })
-
-  it('Should give no messages for an empty list', () => {
-    expect(shownCountMessages(0)).toEqual([])
   })
 })
 
@@ -211,10 +178,6 @@ describe('#transporterTableRows', () => {
     const [selectCell, name, address, approvalNumberCell, type, statusCell] =
       cells
 
-    expect(selectCell.attributes).toEqual({
-      'data-search-text':
-        'García Livestock Transport SL 43 East Hague Extension, Switzerland ES-T2-45001294 Commercial Approved'
-    })
     expect(selectCell.html).toContain('type="radio"')
     expect(selectCell.html).toContain('value="garcia-livestock-transport"')
     expect(selectCell.html).toContain('checked')

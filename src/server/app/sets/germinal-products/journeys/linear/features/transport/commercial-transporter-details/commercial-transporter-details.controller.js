@@ -25,6 +25,7 @@ import { WIRE_COMMERCIAL } from '../../../../../../../services/transporters/wire
 import { saveTransporterDetails } from '../transporter-details-save.js'
 import { redirectUnlessOwnTransporterType } from '../own-transporter-type.js'
 import { storedEnteredTransporter } from '../transporter-add-session.js'
+import { idEntryOf } from '../transporters/transporter-record.js'
 import { copy as en } from '../copy/copy.en.js'
 import { copy as cy } from '../copy/copy.cy.js'
 
@@ -187,8 +188,11 @@ const commercialTransporterParty = (values) => ({
   }
 })
 
-const commercialTransporterRecord = (values) => ({
-  commercialTransporter: commercialTransporterParty(values)
+const commercialTransporterRecord = (values, addressBookTransporterId) => ({
+  commercialTransporter: {
+    ...idEntryOf(addressBookTransporterId),
+    ...commercialTransporterParty(values)
+  }
 })
 
 const saveTransporterToAddressBook = (request, values) =>

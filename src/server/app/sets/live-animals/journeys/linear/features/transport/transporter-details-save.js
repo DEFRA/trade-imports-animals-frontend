@@ -79,7 +79,7 @@ const saveEnteredTransporter = (request, h, entered) => {
   )
 }
 
-const redirectToListWithAddedTransporterChosen = async (
+const clearAddedBannerAndRedirectToChosenTransporter = async (
   request,
   h,
   addressBookTransporterId
@@ -107,7 +107,7 @@ const commitAddressBookTransporterId = (
         ...(await record(values, addressBookTransporterId))
       }),
     () =>
-      redirectToListWithAddedTransporterChosen(
+      clearAddedBannerAndRedirectToChosenTransporter(
         request,
         h,
         addressBookTransporterId

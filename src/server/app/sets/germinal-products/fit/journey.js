@@ -32,7 +32,8 @@ import { PORTS } from '../../../services/ports/stub.js'
 import { STUB_BOOK } from '../../../services/address-book/stub/index.js'
 import {
   chooseTypeAheadOption,
-  saveAndContinue
+  saveAndContinue,
+  saveAndReturnToHub
 } from '../../../../../../fit/page-steps.js'
 import {
   journeyIdFromPageUnder,
@@ -668,20 +669,59 @@ export const addTransporterOfTypeFromList = async (page, transporterType) => {
   await continueTransporterType(page).click()
 }
 
-/**
- * Chooses a transporter type on the type question of a fresh notification
- * and continues to that type's own add form.
- *
- * @param {import('@playwright/test').Page} page
- * @param {string} transporterType - `Commercial` or `Private`.
- */
-export const answerTransporterType = async (page, transporterType) => {
+export const openTransporterFormOfTypeOnNewNotification = async (
+  page,
+  transporterType
+) => {
   await openTransporters(page)
   await addTransporterOfTypeFromList(page, transporterType)
 }
 
 export const journeyUrl = (page, slug = '') =>
   notificationUrl(journeyIdFromPage(page), slug)
+
+/**
+ * Saves the transporter list with its pick, returns to the overview and
+ * expects the list to open again with that transporter chosen.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {{ name: string }} transporter - the picked transporter.
+ */
+export const saveAndExpectTransporterChosen = async (page, transporter) => {
+  await saveAndReturnToHub(page).click()
+  await expectHeading(page, overviewCopy.title)
+  await page.goto(journeyUrl(page, 'transporters'))
+  await expect(
+    page.getByRole('radio', { name: transporter.name })
+  ).toBeChecked()
+}
+
+export const expectTransporterListShowsAddedBanner = async (page, name) => {
+  await expectTransportersOpen(page)
+  await expect(
+    page.getByText(transportCopy.transporters.addedBanner.title)
+  ).toBeVisible()
+  await expect(
+    page.getByText(transportCopy.transporters.addedBanner.text(name), {
+      exact: true
+    })
+  ).toBeVisible()
+}
+
+export const expectAddedTransporterFirstAndChosen = async (
+  page,
+  { name, cellText }
+) => {
+  await expectTransporterListShowsAddedBanner(page, name)
+  const firstRow = page
+    .getByRole('row')
+    .filter({ has: page.getByRole('radio') })
+    .first()
+  await expect(
+    firstRow.getByRole('cell', { name: cellText, exact: true })
+  ).toBeVisible()
+  await expect(firstRow.getByRole('radio')).toBeChecked()
+}
 
 export const removeButtonIn = (container, documentNumber) =>
   container.getByRole('button', {

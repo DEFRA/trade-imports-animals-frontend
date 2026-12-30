@@ -112,6 +112,7 @@ const germinalTransportSaved = {
   transportDocumentReference: 'CMR-2026-884721',
   transporterType: 'Commercial',
   commercialTransporter: {
+    id: 'garcia-livestock-transport',
     name: 'García Livestock Transport SL',
     address: commercialAddress,
     approvalNumber: 'ES-T2-45001294'

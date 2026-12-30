@@ -31,18 +31,19 @@ describe('#listedTransporters', () => {
     expect(rest).toEqual(parties())
   })
 
-  it('Should list one row, the newest, when the organisation has added one name twice', async () => {
-    await createTransporter(ORGANISATION, haulierWire())
+  it('Should list both records when the organisation has added one name twice, newest first', async () => {
+    const older = await createTransporter(ORGANISATION, haulierWire())
     const newest = await createTransporter(
       ORGANISATION,
       haulierWire({ addressLine1: '22 Avenue des Fermes' })
     )
 
-    const matches = (await listedTransporters(ORGANISATION)).filter(
-      (record) => record.name === haulierWire().name
-    )
+    const listed = await listedTransporters(ORGANISATION)
 
-    expect(matches.map((record) => record.id)).toEqual([newest.id])
+    expect(listed.slice(0, 2).map((record) => record.id)).toEqual([
+      newest.id,
+      older.id
+    ])
   })
 
   it('Should replace a shipped transporter with an added one of the same name, however it is typed', async () => {
@@ -59,5 +60,11 @@ describe('#listedTransporters', () => {
     expect(listed[0].id).toBe(added.id)
     expect(listed.some((record) => record.id === shipped.id)).toBe(false)
     expect(listed).toHaveLength(parties().length)
+  })
+
+  it('Should leave out what another organisation added', async () => {
+    await createTransporter('5900002', haulierWire())
+
+    expect(await listedTransporters(ORGANISATION)).toEqual(parties())
   })
 })

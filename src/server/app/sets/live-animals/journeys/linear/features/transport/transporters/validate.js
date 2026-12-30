@@ -47,10 +47,23 @@ const checks = async (_values, { stored, storedAnswers, request } = {}) => {
   if (!savedTransporter) {
     return {}
   }
-  const records = await availableRecordsFor(request, organisationIdOf(request))
-  return records.some((record) => record.id === savedTransporter.id)
-    ? {}
-    : { transporter: copy.errors.transporterNoLongerAvailable }
+  const organisationId = organisationIdOf(request)
+  const records = await availableRecordsFor(request, organisationId)
+  if (records.some((record) => record.id === savedTransporter.id)) {
+    return {}
+  }
+  request.logger.info(
+    ...journeyLogArguments(
+      {
+        journeyId: request.params?.journeyId,
+        reason: 'saved-transporter-not-listed',
+        organisationId,
+        savedTransporterId: savedTransporter.id
+      },
+      'Saved transporter no longer available'
+    )
+  )
+  return { transporter: copy.errors.transporterNoLongerAvailable }
 }
 
 export const validation = pageValidation({

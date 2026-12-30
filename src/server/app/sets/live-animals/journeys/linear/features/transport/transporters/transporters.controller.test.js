@@ -72,6 +72,11 @@ const handlerFor = (method) =>
 const getHandler = handlerFor('GET')
 const postHandler = handlerFor('POST')
 
+const detailsReturnOf = (row) => {
+  const [, href] = row.at(-1).html.match(/href="([^"]+)"/)
+  return new URL(href.replaceAll('&amp;', '&')).searchParams.get('return')
+}
+
 const rowFor = (context, id) =>
   context.transporterRows.find((row) => row.id === id)
 
@@ -105,13 +110,12 @@ describe('/transporters', () => {
   it("Should hand each row's details link this list's own path as its return, for the INS address book to resolve", async () => {
     const result = await driveHandler(getHandler)
 
-    const detailsCellHtml =
-      result.view.context.transporterTableRows[0].at(-1).html
-    const [, href] = detailsCellHtml.match(/href="([^"]+)"/)
-
-    expect(
-      new URL(href.replaceAll('&amp;', '&')).searchParams.get('return')
-    ).toBe(`${hubPath(result.journeyId)}/transporters`)
+    const { transporterTableRows } = result.view.context
+    expect(transporterTableRows.map(detailsReturnOf)).toEqual(
+      transporterTableRows.map(
+        () => `${hubPath(result.journeyId)}/transporters`
+      )
+    )
   })
 
   it("Should show a row's address, and Not applicable where a transporter has no approval number", async () => {
@@ -466,12 +470,14 @@ describe('/transporters with a transporter the organisation added', () => {
   })
 
   it('Should leave the shipped list behind it', async () => {
-    await seedOrganisationTransporter(ORG, haulierWire())
+    const kept = await seedOrganisationTransporter(ORG, haulierWire())
 
     const result = await driveHandler(getHandler)
 
-    expect(rowFor(result.view.context, GARCIA_ID).name).toBe(GARCIA_NAME)
-    expect(rowFor(result.view.context, ABERDEEN_ID).name).toBe(ABERDEEN_NAME)
+    expect(idsOf(result.view.context)).toEqual([
+      kept.id,
+      ...parties().map((party) => party.id)
+    ])
   })
 
   it('Should accept a pick of it and save it the way it saves any private transporter', async () => {
@@ -596,7 +602,7 @@ describe('/transporters — paging the list', () => {
     const pageCount = Math.ceil(total / TRANSPORTERS_A_PAGE)
 
     const pages = await idsOfPages(pageCount)
-    const pastTheLast = await driveHandler(getHandler, {
+    const lastPage = await driveHandler(getHandler, {
       query: { page: String(pageCount) }
     })
 
@@ -608,7 +614,7 @@ describe('/transporters — paging the list', () => {
     )
     expect(pages.flat()).toHaveLength(total)
     expect(new Set(pages.flat()).size).toBe(total)
-    expect(pastTheLast.view.context.pagination.next).toBeUndefined()
+    expect(lastPage.view.context.pagination.next).toBeUndefined()
   })
 
   it('Should show every transporter matching a search and no paging when eight or fewer match', async () => {
@@ -1135,6 +1141,37 @@ describe('GET /transporters — a saved transporter that holds no id', () => {
   })
 })
 
+describe('GET /transporters — a saved transporter that is no longer on the list', () => {
+  useStubbedJourney(SET_ID, dispatchPages)
+
+  it('Should log one line with the journey, the organisation and the saved transporter id', async () => {
+    const result = await driveHandler(getHandler, {
+      seed: {
+        transporterType: COMMERCIAL,
+        commercialTransporter: { id: NOT_ON_THE_LIST, name: GARCIA_NAME }
+      }
+    })
+
+    expect(
+      entriesWithMessageStarting(
+        result.logger,
+        'Saved transporter no longer available'
+      )
+    ).toEqual([
+      ecsLine(
+        journeyLineLogged({
+          level: 'info',
+          message: 'Saved transporter no longer available',
+          journeyId: result.journeyId,
+          reason: 'saved-transporter-not-listed',
+          organisationId: authenticatedCredentials.organisationId,
+          savedTransporterId: NOT_ON_THE_LIST
+        })
+      )
+    ])
+  })
+})
+
 describe('GET /transporters — an added transporter the notification could not record the id of', () => {
   useStubbedJourney(SET_ID, dispatchPages)
   forgetAddedTransportersAroundEachTest()
@@ -1253,12 +1290,7 @@ describe('GET /transporters — the View details return', () => {
       startingFrom: [{ query: reviewChangeLinkQuery() }]
     })
 
-    const detailsCellHtml =
-      result.view.context.transporterTableRows[0].at(-1).html
-    const [, href] = detailsCellHtml.match(/href="([^"]+)"/)
-    expect(
-      new URL(href.replaceAll('&amp;', '&')).searchParams.get('return')
-    ).toBe(
+    expect(detailsReturnOf(result.view.context.transporterTableRows[0])).toBe(
       withTrail(
         `${pagePath(result.journeyId, 'transporters')}?page=2&selected=${chosen.id}`,
         [REVIEW_SLUG]

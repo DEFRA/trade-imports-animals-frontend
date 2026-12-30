@@ -9,7 +9,6 @@ import {
 import { hasErrors } from '../../../../../../../lib/validate/index.js'
 import * as kit from '../../../../../../../shared/kit.js'
 import { copyFor } from '../../../../../../../shared/copy.js'
-import * as transporters from '../../../../../../../services/transporters/index.js'
 import { organisationIdOf } from '../../../../../../../../common/helpers/organisation-id.js'
 import { transporterAddPage, transportersPage as page } from '../page.js'
 import { copy as en } from '../copy/copy.en.js'
@@ -21,14 +20,20 @@ import {
   TRANSPORTER_TYPE_RESTART,
   transporterTypeRestartPatch
 } from '../transporter-add-session.js'
-import { transporterAnswer } from './transporter-record.js'
 import {
-  matchingTransporters,
-  shownCountMessages,
-  transporterRows,
-  transporterTableRows
-} from './rows.js'
+  chosenTransporterOfType,
+  savedTransporterOf,
+  transporterAnswer
+} from './transporter-record.js'
+import {
+  FIRST_PAGE,
+  pageAskedForLoggingInvalid,
+  servedPageLoggingClamp
+} from '../../../../../../../shared/paging.js'
+import { listHref, listViewModel, pageToOpen } from './list-view-model.js'
 import { listedTransporters } from './listed-transporters.js'
+import { TRANSPORTERS_A_PAGE } from './page-size.js'
+import { matchingTransporters } from './rows.js'
 import { validation } from './validate.js'
 
 export const meta = {
@@ -45,6 +50,71 @@ const availableTransporters = async (request) =>
 
 const isSearchAction = (payload) => payload.action === 'search'
 
+const firstValueOf = (queryValue) =>
+  Array.isArray(queryValue) ? queryValue[0] : queryValue
+
+const askedPageLoggingInvalid = (request, requestedPage) =>
+  pageAskedForLoggingInvalid(requestedPage, {
+    logger: request.logger,
+    journeyId: request.params.journeyId,
+    message:
+      'Transporter list page is not a page number, serving the first page'
+  })
+
+const selectedIdFor = (answers) => savedTransporterOf(answers)?.id
+
+const listedContent = async (
+  request,
+  journey,
+  { query, page: requestedListPage, selectedId }
+) => {
+  const available = await availableTransporters(request)
+  const found = matchingTransporters(available, query)
+  const requestedPage =
+    requestedListPage ??
+    pageToOpen({
+      found,
+      selectedId,
+      searched: query.trim() !== ''
+    })
+  const servedPageNumber = servedPageLoggingClamp(
+    requestedPage,
+    found.length,
+    TRANSPORTERS_A_PAGE,
+    {
+      logger: request.logger,
+      journeyId: journey.journeyId,
+      message:
+        'Transporter list page is past the last page, serving the last page'
+    }
+  )
+  const trail = kit.requestTrail(request)
+  const hrefForPage = (number) =>
+    listHref(journey.journeyId, {
+      query,
+      page: number,
+      selectedId,
+      trail
+    })
+  const list = listViewModel({
+    found,
+    page: servedPageNumber,
+    selectedId,
+    returnPath: hrefForPage(servedPageNumber),
+    hrefForPage
+  })
+  return {
+    query,
+    selectedId,
+    page: list.page,
+    announcement: list.announcement,
+    pagination: list.pagination,
+    transporterRows: list.rows,
+    transporterTableRows: list.tableRows,
+    queryMatchesNothing: found.length === 0
+  }
+}
+
 const render = async (
   request,
   h,
@@ -53,14 +123,11 @@ const render = async (
   { errors = {}, recoverableError = false, successBanner = null } = {}
 ) => {
   const { journey } = current
-  const query = String(values.query ?? '')
-  const available = await availableTransporters(request)
-  const rows = transporterRows(
-    matchingTransporters(available, String(values.narrowBy ?? '')),
-    { selectedId: values.selectedId }
-  )
-  const queryMatchesNothing =
-    matchingTransporters(available, query).length === 0
+  const content = await listedContent(request, journey, {
+    query: String(values.query ?? ''),
+    page: values.page,
+    selectedId: values.selectedId
+  })
   return h.view(view, {
     ...kit.base(copy.title, {
       backLink: kit.trailBackLink(request),
@@ -72,42 +139,15 @@ const render = async (
     copy,
     errors,
     errorSummary: kit.errorSummary(errors, {
-      href: (field) => (queryMatchesNothing ? '#search' : `#${field}`)
+      href: (field) => (content.queryMatchesNothing ? '#search' : `#${field}`)
     }),
     addHref: kit.carryTrail(
       request,
       pagePath(journey.journeyId, transporterAddPage.slug)
     ),
-    query,
-    selectedId: values.selectedId,
-    shownMessages: shownCountMessages(rows.length),
-    transporterRows: rows,
-    transporterTableRows: transporterTableRows(rows, {
-      returnPath: kit.carryTrail(
-        request,
-        pagePath(journey.journeyId, page.slug)
-      )
-    })
+    ...content
   })
 }
-
-const selectedIdFor = async (request, answers) => {
-  const chosenName =
-    answers.commercialTransporter?.name ?? answers.privateTransporter?.name
-  if (!chosenName) {
-    return undefined
-  }
-  const chosenKey = transporters.nameKey(chosenName)
-  const available = await availableTransporters(request)
-  return available.find(
-    (option) => transporters.nameKey(option.name) === chosenKey
-  )?.id
-}
-
-const chosenTransporterOfType = (answers, transporterType) =>
-  transporterType === transporters.COMMERCIAL
-    ? answers.commercialTransporter
-    : answers.privateTransporter
 
 const transporterTypeHasLinkedAnswer = (
   answers,
@@ -166,37 +206,43 @@ const get = async (request, h) => {
     flowOnlyAnswers,
     copy.addedBanner
   )
+  const search = String(request.query.search ?? '')
   return render(
     request,
     h,
     current,
-    { selectedId: await selectedIdFor(request, answers) },
+    {
+      query: search,
+      page: askedPageLoggingInvalid(request, request.query.page),
+      selectedId: firstValueOf(request.query.selected) ?? selectedIdFor(answers)
+    },
     { errors, successBanner }
   )
 }
 
-const post = async (request, h) => {
-  const payload = request.payload ?? {}
+const searchList = async (request, h, payload) => {
   const query = String(payload.search ?? '')
+  const current = await state.get(request, h)
+  return render(request, h, current, {
+    query,
+    page: FIRST_PAGE,
+    selectedId:
+      payload.transporter || payload.selected || selectedIdFor(current.answers)
+  })
+}
 
-  if (isSearchAction(payload)) {
-    const current = await state.get(request, h)
-    return render(request, h, current, {
-      query,
-      narrowBy: query,
-      selectedId:
-        payload.transporter ||
-        payload.selected ||
-        (await selectedIdFor(request, current.answers))
-    })
-  }
-
+const saveChosenTransporter = async (request, h, payload) => {
+  const query = String(payload.search ?? '')
+  const postedPage = askedPageLoggingInvalid(request, payload.page)
   const records = await availableTransporters(request)
-  const { values, errors } = await validation.onSubmit(payload, { records })
+  const { values, errors } = await validation.onSubmit(
+    { ...payload, transporter: payload.transporter || payload.selected },
+    { records }
+  )
   if (hasErrors(errors)) {
     const current = await state.get(request, h)
     return (
-      await render(request, h, current, { query, narrowBy: query }, { errors })
+      await render(request, h, current, { query, page: postedPage }, { errors })
     ).code(HTTP_STATUS_BAD_REQUEST)
   }
 
@@ -211,7 +257,11 @@ const post = async (request, h) => {
           request,
           h,
           current,
-          { selectedId: chosen?.id, query, narrowBy: query },
+          {
+            selectedId: chosen?.id,
+            query,
+            page: postedPage
+          },
           { recoverableError: true }
         )
       ).code(HTTP_STATUS_INTERNAL_SERVER_ERROR)
@@ -223,6 +273,14 @@ const post = async (request, h) => {
 
   const { scope } = committed
   return h.redirect(kit.nextTarget(request, page, scope))
+}
+
+const post = async (request, h) => {
+  const payload = request.payload ?? {}
+  if (isSearchAction(payload)) {
+    return searchList(request, h, payload)
+  }
+  return saveChosenTransporter(request, h, payload)
 }
 
 export const routes = kit.pageRoutes(page, { get, post })

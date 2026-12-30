@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import {
-  answerTransporterType,
+  openTransporterFormOfTypeOnNewNotification,
   cancelAndReturnToDashboard,
   errorSummary,
   errorSummaryLinks,
@@ -97,7 +97,7 @@ export const expectFormShows = async (page, transporter) => {
 }
 
 const submitTransporterOfType = async (page, { type, fill, transporter }) => {
-  await answerTransporterType(page, type)
+  await openTransporterFormOfTypeOnNewNotification(page, type)
   await fill(page, transporter)
   await saveAndContinue(page).click()
 }
