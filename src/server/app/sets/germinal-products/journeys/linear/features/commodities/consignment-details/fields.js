@@ -11,8 +11,6 @@ import { copy as cy } from '../copy/copy.cy.js'
 
 const copy = copyFor({ en, cy }).consignmentDetails
 
-export const LARGEST_NUMBER_OF_PACKAGES = 2147483647
-
 export const lineFieldOf = (question, index) => `${question.name}-${index}`
 
 const quantityQuestion = {
@@ -35,15 +33,17 @@ const packagesQuestion = {
   name: 'numberOfPackages',
   appliesTo: (entry) =>
     appliesForGateValue('numberOfPackages', entry.commodityCode),
-  check: (field) =>
-    integerInRange(field, {
+  check: (field) => {
+    const largestNumberOfPackages = 2147483647
+    return integerInRange(field, {
       min: 1,
-      max: LARGEST_NUMBER_OF_PACKAGES,
+      max: largestNumberOfPackages,
       messages: {
         invalid: copy.errors.packagesWholeNumber,
         max: copy.errors.packagesAboveMax
       }
-    }),
+    })
+  },
   view: { label: copy.packages.label, inputmode: 'numeric' }
 }
 

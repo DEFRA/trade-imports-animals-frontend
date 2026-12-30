@@ -12,8 +12,10 @@ fulfilment-registry, copy-convention and controller contract checks.
 The arrival date at the port of entry must fall in a window around today, so a
 fixed arrival date passes only for a few months. A test that validates the
 arrival date in `completeDraft()` or `completeDraftWithLines()` calls
-`useFixtureToday()` from `journeys/linear/test-support.js`, which sets the
-clock to the day those answers are dated for. A test that needs another date
+`useFixtureToday(FIXTURE_TODAY)`: the helper from `engine/test-support.js` sets
+the clock to the date passed, and `FIXTURE_TODAY` from
+`journeys/linear/test-support.js` is the day those answers are dated for. A test
+that needs another date
 computes it from the clock, as `arrivalWindow()` does. The browser tests and
 the Lighthouse seed (`scripts/lighthouse/seed-notification.js`) run against
 the real clock, so they send an arrival date a month from today

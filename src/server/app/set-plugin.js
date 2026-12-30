@@ -1,23 +1,14 @@
 import { buildDispatch } from './flow/dispatch.js'
-import {
-  configureJourneyFlow,
-  journeyEntryGuardTarget
-} from './flow/journey-flow.js'
-import { entryGuardTarget, insTypeQuestionUrl } from './flow/entry-guard.js'
+import { journeyEntryGuardTarget } from './flow/journey-flow.js'
+import { configureSetBindings } from './configure-set-bindings.js'
 import { assertObligationPurity } from './obligation-purity.js'
 import { assertSetConfigured } from './set-completeness.js'
-import {
-  assertFulfilmentBindingCoverage,
-  configureFulfilmentRegistry
-} from './bridge/fulfilment-registry.js'
-import { configureObligationSet } from './model/obligations/manifest.js'
+import { assertFulfilmentBindingCoverage } from './bridge/fulfilment-registry.js'
 import { configureRecords } from './engine/persistence/records.js'
 import { records } from './services/persistence/records/index.js'
 import { configureSession } from './engine/persistence/session.js'
 import { session } from './services/persistence/session/index.js'
 import { registerJourneyCookie } from './engine/journey.js'
-import { configureReadyForCheckYourAnswers } from './bridge/readiness-config.js'
-import { readyForCheckYourAnswers, rowStatus } from './flow/section-status.js'
 import {
   enterSetContext,
   registerSetMount,
@@ -26,18 +17,9 @@ import {
   withSetContext
 } from './shared/set-context.js'
 
-export function buildSetPlugin({
-  setId,
-  setBase,
-  obligationSet,
-  featureEvaluationBindings,
-  dispatchPages,
-  allRoutes,
-  flowConfig,
-  sessionCookieNames,
-  stripLabel,
-  configureSet = () => {}
-}) {
+export const buildSetPlugin = (bindings) => {
+  const { setId, setBase, dispatchPages, allRoutes, sessionCookieNames } =
+    bindings
   return {
     plugin: {
       name: setId,
@@ -52,19 +34,9 @@ export function buildSetPlugin({
             },
             { sandbox: 'plugin' }
           )
-          configureObligationSet(setId, obligationSet)
-          configureFulfilmentRegistry(setId, featureEvaluationBindings)
-          configureReadyForCheckYourAnswers(setId, readyForCheckYourAnswers)
-          configureJourneyFlow(setId, {
-            ...flowConfig,
-            rowStatus,
-            insTypeQuestionUrl,
-            entryGuardTarget,
-            stripLabel
-          })
+          configureSetBindings(setId, bindings)
           assertObligationPurity()
           assertFulfilmentBindingCoverage()
-          configureSet(setId)
           buildDispatch(setId, dispatchPages)
           configureRecords(setId, records)
           configureSession(setId, session, sessionCookieNames)

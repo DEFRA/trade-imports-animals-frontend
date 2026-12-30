@@ -20,6 +20,7 @@ import { copy as sharedCy } from './copy.cy.js'
 import { isRecoverableBackendError } from '../services/persistence/records/errors.js'
 import { journeyLogArguments } from '../../common/helpers/logging/journey-log-arguments.js'
 import { carryTrail, pushTrail, readReturnMarker } from './trail.js'
+import { isBlank } from '../lib/answered.js'
 
 export {
   carryTrail,
@@ -36,8 +37,7 @@ export {
 export const routeOptions = { auth: 'session' }
 
 /**
- * The options for a route that renders a page. The page rides on the route as
- * `app.page`, where the phase banner reads its maturity level.
+ * The options for a route that renders a page.
  *
  * @param {{ maturity?: string }} page - the page descriptor from its feature's `page.js`.
  * @returns {{ auth: string, app: { page: object } }} the route options.
@@ -454,6 +454,9 @@ export const dateTextOf = (value) =>
         .map((part) => String(part ?? '').trim())
         .filter(Boolean)
         .join('/')
+
+export const dayMonthYearText = (value) =>
+  isBlank(value) ? null : dateTextOf(value)
 
 /**
  * The view model for a date-picker text field. The form group always carries

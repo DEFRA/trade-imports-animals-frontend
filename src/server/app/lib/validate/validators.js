@@ -15,7 +15,6 @@ const NUMBER_ERROR_CODE = 'number.base'
 const NUMBER_MIN_ERROR_CODE = 'number.min'
 const NUMBER_MAX_ERROR_CODE = 'number.max'
 const DECIMAL_PLACES_ERROR_CODE = 'number.precision'
-const DECIMAL_TEXT = /^\d+(\.\d+)?$/
 
 const single = (name, rule) => Joi.object({ [name]: rule }).unknown(true)
 
@@ -245,7 +244,8 @@ export const integerInRange = (name, { min, max, messages } = {}) =>
 const decimalWithinLimits =
   ({ max, maxDecimalPlaces }) =>
   (raw, helpers) => {
-    if (!DECIMAL_TEXT.test(raw) || Number(raw) <= 0) {
+    const decimalText = /^\d+(\.\d+)?$/
+    if (!decimalText.test(raw) || Number(raw) <= 0) {
       return helpers.error(NUMBER_ERROR_CODE)
     }
     if (Number(raw) > max) {

@@ -12,6 +12,18 @@ export const isStaleConcurrencyRefusal = (error) =>
   error?.code === STALE_CONCURRENCY_TOKEN
 
 /**
+ * The concurrency token a post carries.
+ *
+ * @param {{ payload?: { concurrencyToken?: string } }} request - the post.
+ * @returns {number|undefined} the posted token, or nothing when the post
+ * carries none or a blank one.
+ */
+export const postedConcurrencyToken = (request) => {
+  const token = request.payload?.concurrencyToken
+  return token == null || token === '' ? undefined : Number(token)
+}
+
+/**
  * Refuses a post whose form was rendered from an older version of the
  * notification than the one just loaded.
  *
@@ -22,11 +34,11 @@ export const isStaleConcurrencyRefusal = (error) =>
  * not the notification's current one. A post with no token passes.
  */
 export const assertPostedConcurrencyTokenIsCurrent = (request, journey) => {
-  const postedToken = request.payload?.concurrencyToken
-  if (postedToken == null || postedToken === '') {
+  const postedToken = postedConcurrencyToken(request)
+  if (postedToken === undefined) {
     return
   }
-  if (Number(postedToken) !== journey.concurrencyToken) {
+  if (postedToken !== journey.concurrencyToken) {
     throw Object.assign(
       new Error(
         `Posted concurrency token ${postedToken} is not the current token of notification ${journey.journeyId}`

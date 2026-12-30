@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { exactTotalOf } from './count-total.js'
+import { exactTotalOf } from './exact-total.js'
 
 describe('exactTotalOf', () => {
   it('Should sum counts whose total passes the largest safe integer to the exact digits', () => {

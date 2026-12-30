@@ -213,23 +213,27 @@ Two sets sharing a cookie name would share the draft list behind it.
 
 ## 4. Write the gateway
 
-Create `routes-<set-id>.js` following
-[`../routes-live-animals.js`](../routes-live-animals.js): pass the set's parts to
-[`buildSetPlugin()`](../set-plugin.js), which registers the mount, opens the set
+Create `sets/<set-id>/set-bindings.js` following
+[`../sets/live-animals/set-bindings.js`](../sets/live-animals/set-bindings.js),
+holding the set's parts apart from its pages and routes, and `routes-<set-id>.js` following
+[`../routes-live-animals.js`](../routes-live-animals.js), which adds the set's `dispatchPages` and `allRoutes` and passes them all to
+[`buildSetPlugin()`](../set-plugin.js). It registers the mount, opens the set
 context, installs the sandboxed `onPreAuth`, configures every seam with `SET_ID`
 first, registers the journey cookies, installs the sandboxed entry guard and
 wraps every route. A seam only this set uses goes in `configureSet`.
 
-Pass `configureJourneyFlow()`:
+Give the bindings' `flowConfig`:
 
 - the set's entry page, as `entryPage`
 - the set's notification action slugs (amend, cancel amend, copy, delete), as
   `actionSlugs`, from the set's own `notification-actions/notification-action-slugs.js`
 - the slug of the set's review page, as `reviewSlug`, from the set's own
   `check-answers/page.js`
-- the platform's row status rule from `flow/section-status.js`
-- the entry guard target and Import Notification Service address from
-  `flow/entry-guard.js`
+
+`configureSetBindings()` in [`../configure-set-bindings.js`](../configure-set-bindings.js) adds the
+platform's row status rule, entry guard target and Import Notification Service
+address. The bindings also give:
+
 - a strip label, only when the status strip should name the set's category
   beside the reference
 
@@ -289,7 +293,10 @@ production:
 
 The second set in those suites is `test/fixtures/second-set.js`, a fixture
 rather than a real journey. If you are adding a real set, the fixture stays:
-the suites are about the platform, not about any one set.
+the suites are about the platform, not about any one set. The fixture is a gateway
+too: the co-residency suite registers it beside the shipped sets, so the source
+checks read it as one, and a rule it stopped following would leave the second-set
+evidence proving nothing.
 
 Do **not** register your set in `test/setup-obligation-set.js`, the vitest
 global setup file. That file mounts exactly one set, and the whole unit suite

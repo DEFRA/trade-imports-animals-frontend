@@ -80,16 +80,23 @@ export default [
   },
   {
     files: PLATFORM_LAYER,
-    ignores: [
-      '**/*.test.js',
-      '**/test-support.js',
-      '**/fixtures/**',
-      'src/server/app/services/certification-purposes/**'
-    ],
+    ignores: ['**/*.test.js', '**/test-support.js', '**/fixtures/**'],
     rules: {
       'code-quality/no-set-vocabulary': [
         'error',
         { terms: [...SET_NAMES, ...SET_CODES] }
+      ]
+    }
+  },
+  {
+    files: ['src/server/app/services/certification-purposes/**/*.js'],
+    rules: {
+      'code-quality/no-set-vocabulary': [
+        'error',
+        {
+          terms: [...SET_NAMES, ...SET_CODES],
+          allow: ['germinal-products', 'Germinal products']
+        }
       ]
     }
   },

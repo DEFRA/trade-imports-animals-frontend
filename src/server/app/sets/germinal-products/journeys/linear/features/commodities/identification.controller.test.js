@@ -29,7 +29,9 @@ import { dispatchPages } from '../index.js'
 import * as identification from './identification.controller.js'
 import { copy } from './copy/copy.en.js'
 import { BOS_TAURUS_ROW } from './test-support.js'
+import { seedTwoSpeciesOfOneCommodity } from './seed-test-support.js'
 
+const quantities = ['3', '4']
 const DONOR = 'Donor-7731'
 const DONOR_FIELD = 'donorNameOrId-0'
 const COLLECTION_FIELD = 'collectionDate-0'
@@ -40,20 +42,6 @@ const NO_LINE_LOG_MESSAGE =
 
 const get = getHandlerOf(identification)
 const post = postHandlerOf(identification)
-
-const BUBALUS_ROW = {
-  commodityCode: BOS_TAURUS_ROW.commodityCode,
-  speciesLatinName: 'Bubalus bubalis',
-  speciesCommonName: 'Water Buffalo'
-}
-
-const seedTwoSpeciesOfOneCommodity = (lines = {}) =>
-  withGerminalOriginSaved({
-    commodityLines: [
-      { ...BOS_TAURUS_ROW, quantity: '3', ...lines.first },
-      { ...BUBALUS_ROW, quantity: '4', ...lines.second }
-    ]
-  })
 
 const typedAnswers = {
   [DONOR_FIELD]: DONOR,
@@ -83,7 +71,7 @@ useStubbedJourney(SET_ID, dispatchPages)
 describe('GET Identification details', () => {
   it('Should give each species one panel with its species heading, its change link and its form heading', async () => {
     const result = await driveHandler(get, {
-      seed: seedTwoSpeciesOfOneCommodity()
+      seed: seedTwoSpeciesOfOneCommodity({}, { quantities })
     })
 
     expect(
@@ -105,7 +93,7 @@ describe('GET Identification details', () => {
 
   it('Should open commodity search from Add another commodity with Identification details as its return', async () => {
     const result = await driveHandler(get, {
-      seed: seedTwoSpeciesOfOneCommodity()
+      seed: seedTwoSpeciesOfOneCommodity({}, { quantities })
     })
 
     expect(result.view.context.addHref).toBe(
@@ -115,7 +103,7 @@ describe('GET Identification details', () => {
 
   it('Should ask the donor, the collection date, the production date and the identification mark in that order, and nothing else', async () => {
     const result = await driveHandler(get, {
-      seed: seedTwoSpeciesOfOneCommodity()
+      seed: seedTwoSpeciesOfOneCommodity({}, { quantities })
     })
 
     expect(panelsOf(result).map(fieldIdsOf)).toEqual([
@@ -141,7 +129,7 @@ describe('GET Identification details', () => {
 
   it('Should hint the collection date and the production date with For example, 27/03/2026', async () => {
     const result = await driveHandler(get, {
-      seed: seedTwoSpeciesOfOneCommodity()
+      seed: seedTwoSpeciesOfOneCommodity({}, { quantities })
     })
 
     const datePickers = panelsOf(result)[0]
@@ -159,14 +147,17 @@ describe('GET Identification details', () => {
 
   it('Should show the saved answers again in each form', async () => {
     const result = await driveHandler(get, {
-      seed: seedTwoSpeciesOfOneCommodity({
-        first: {
-          donorNameOrId: DONOR,
-          collectionDate: { day: '27', month: '3', year: '2026' },
-          productionDate: '2/4/2026',
-          identificationMark: 'MARK-5521'
-        }
-      })
+      seed: seedTwoSpeciesOfOneCommodity(
+        {
+          first: {
+            donorNameOrId: DONOR,
+            collectionDate: { day: '27', month: '3', year: '2026' },
+            productionDate: '2/4/2026',
+            identificationMark: 'MARK-5521'
+          }
+        },
+        { quantities }
+      )
     })
 
     const [donor, collection, production, mark] = panelsOf(result)[0].fields
@@ -178,7 +169,7 @@ describe('GET Identification details', () => {
 
   it('Should head the selected commodities count column Quantity (unit/pieces) and show the commodity row the total of its species quantities', async () => {
     const result = await driveHandler(get, {
-      seed: seedTwoSpeciesOfOneCommodity()
+      seed: seedTwoSpeciesOfOneCommodity({}, { quantities })
     })
 
     const { head, rows } = result.view.context.selectedTable
@@ -193,10 +184,13 @@ describe('GET Identification details', () => {
 
   it('Should show a blank count for a commodity whose species have no quantity answered', async () => {
     const result = await driveHandler(get, {
-      seed: seedTwoSpeciesOfOneCommodity({
-        first: { quantity: '' },
-        second: { quantity: '' }
-      })
+      seed: seedTwoSpeciesOfOneCommodity(
+        {
+          first: { quantity: '' },
+          second: { quantity: '' }
+        },
+        { quantities }
+      )
     })
 
     expect(result.view.context.selectedTable.rows[0][2]).toEqual({ text: '' })
@@ -228,7 +222,7 @@ describe('GET Identification details', () => {
 
   it('Should send Back to Commodity details when Save and continue was pressed there', async () => {
     const result = await driveHandler(get, {
-      seed: seedTwoSpeciesOfOneCommodity(),
+      seed: seedTwoSpeciesOfOneCommodity({}, { quantities }),
       startingFrom: [
         { query: trailQuery(TRAIL_START.overview, 'consignment-details') }
       ]
@@ -244,7 +238,7 @@ describe('GET Identification details', () => {
 
   it('Should send Back to the overview when opened from the overview', async () => {
     const result = await driveHandler(get, {
-      seed: seedTwoSpeciesOfOneCommodity(),
+      seed: seedTwoSpeciesOfOneCommodity({}, { quantities }),
       startingFrom: [{ query: trailQuery(TRAIL_START.overview) }]
     })
 
@@ -255,7 +249,7 @@ describe('GET Identification details', () => {
 describe('POST Identification details', () => {
   it('Should save each species answers, keeping the dates as day, month and year, and open the arrival details page', async () => {
     const result = await driveHandler(post, {
-      seed: seedTwoSpeciesOfOneCommodity(),
+      seed: seedTwoSpeciesOfOneCommodity({}, { quantities }),
       payload: typedAnswers
     })
 
@@ -278,7 +272,7 @@ describe('POST Identification details', () => {
 
   it('Should save the same answers and return to the overview when Save and return to overview is pressed', async () => {
     const result = await driveHandler(post, {
-      seed: seedTwoSpeciesOfOneCommodity(),
+      seed: seedTwoSpeciesOfOneCommodity({}, { quantities }),
       payload: { ...typedAnswers, [HUB_EXIT_FIELD]: HUB_EXIT_VALUE }
     })
 
@@ -293,7 +287,7 @@ describe('POST Identification details', () => {
 
   it('Should render again at 500 with the typed answers and log the save fallback once when the save fails', async () => {
     const result = await driveHandler(post, {
-      seed: seedTwoSpeciesOfOneCommodity(),
+      seed: seedTwoSpeciesOfOneCommodity({}, { quantities }),
       payload: typedAnswers,
       startingFrom: [refusingSaves(loggedBackendRefusal('save answers'))]
     })
@@ -327,7 +321,7 @@ const summaryOf = ({ view }) =>
 
 const postIdentificationAnswers = (answers, extra = {}) =>
   driveHandler(post, {
-    seed: seedTwoSpeciesOfOneCommodity(),
+    seed: seedTwoSpeciesOfOneCommodity({}, { quantities }),
     payload: { ...BLANK_ANSWERS, ...answers, ...extra }
   })
 
@@ -525,7 +519,7 @@ describe('GET Identification details after a save', () => {
     'Should show the four answers saved with %s again when the page is reopened',
     async (_button, pressed) => {
       const saved = await driveHandler(post, {
-        seed: seedTwoSpeciesOfOneCommodity(),
+        seed: seedTwoSpeciesOfOneCommodity({}, { quantities }),
         payload: { ...typedAnswers, ...pressed }
       })
 

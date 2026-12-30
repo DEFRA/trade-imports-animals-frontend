@@ -1,6 +1,5 @@
 import { REVIEW_SLUG } from '../check-answers/page.js'
 import { SET_ID } from '../../../../set.js'
-import { expectRefusedToNotificationList } from '../../../../test-support.js'
 import {
   afterEach,
   beforeAll,
@@ -29,6 +28,7 @@ import {
   actWithSessionOrganisation,
   expectOneLogged,
   journeyLineLogged,
+  expectRefusedToNotificationList,
   journeyRequest,
   stubH
 } from '../../../../../../engine/test-support.js'
@@ -173,11 +173,16 @@ describe('cancel amendment routes', () => {
 
     const response = await post(request, stubH())
 
-    expectRefusedToNotificationList(response, request, {
-      message: 'Cancel amend refused',
-      journeyId,
-      reason: CANCEL_AMEND_REFUSAL.journeyNotFound
-    })
+    expectRefusedToNotificationList(
+      response,
+      request,
+      {
+        message: 'Cancel amend refused',
+        journeyId,
+        reason: CANCEL_AMEND_REFUSAL.journeyNotFound
+      },
+      { setId: SET_ID }
+    )
   })
 
   it('Should reject an unknown journey at the known-journey gate', async () => {

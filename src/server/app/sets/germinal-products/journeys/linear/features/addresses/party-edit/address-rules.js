@@ -139,8 +139,6 @@ export const formValuesOf = (party = {}) =>
     })
   )
 
-/** Leaves out `pickedFromId`: an edited copy no longer matches the record it
- * was picked from, so the picker should not pre-select it. */
 export const partyFrom = (values) => ({
   name: values.name,
   phone: values.phone,

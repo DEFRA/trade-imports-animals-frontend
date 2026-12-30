@@ -11,10 +11,11 @@ import { configureReadyForCheckYourAnswers } from '../../../../../../engine/read
 import {
   expectOneRefusalLogged,
   journeyRequest,
-  stubH
+  stubH,
+  useFixtureToday
 } from '../../../../../../engine/test-support.js'
 import { dispatchPages } from '../index.js'
-import { completeDraftWithLines, useFixtureToday } from '../../test-support.js'
+import { completeDraftWithLines, FIXTURE_TODAY } from '../../test-support.js'
 import { readyForCheckYourAnswers } from '../../../../../../flow/section-status.js'
 import { cattleLine, chickenFlockLine } from '../../../../test-support.js'
 import { AMEND, DRAFT } from '../../../../../../engine/index.js'
@@ -26,7 +27,7 @@ import {
   unlistedSpeciesErrors
 } from './refusal.js'
 
-useFixtureToday()
+useFixtureToday(FIXTURE_TODAY)
 
 const LISTED_SPECIES_LINE = {
   commodityCode: '0102',

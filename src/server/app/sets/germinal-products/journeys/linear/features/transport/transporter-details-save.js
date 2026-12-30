@@ -46,7 +46,7 @@ const rememberWhatWasEntered = async (request, h, transporterType, values) => {
   )
 }
 
-const rerenderFormAfterFailedSave = async (
+const keepEnteredTransporterAndRerender = async (
   request,
   h,
   { transporterType, values, render }
@@ -74,7 +74,7 @@ const saveEnteredTransporter = (request, h, entered) => {
       })
       return saveTransporterToAddressBook(request, values)
     },
-    () => rerenderFormAfterFailedSave(request, h, entered),
+    () => keepEnteredTransporterAndRerender(request, h, entered),
     { transporterType }
   )
 }

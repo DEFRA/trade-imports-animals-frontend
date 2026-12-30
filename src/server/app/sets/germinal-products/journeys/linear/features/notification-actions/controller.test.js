@@ -60,7 +60,7 @@ const defaultCopyBackendBody = (request) =>
 const backendAnsweringCopyWith = (copyResponse) =>
   fetchMock.mockResponse(async (request) => {
     if (request.url.includes('/copy')) {
-      return copyResponse()
+      return copyResponse(request)
     }
     return { body: defaultCopyBackendBody(request) }
   })
@@ -264,6 +264,26 @@ describe('copy notification action', () => {
 
       expect(response.redirect).toBe(`${dashboardPath()}?staleAction=1`)
       expectCopyRefusedAsStaleLogged(request, 'dashboard')
+    })
+
+    it('Should not send a blank posted concurrency token on copy as 0', async () => {
+      const tokensSent = []
+      backendAnsweringCopyWith((copyRequest) => {
+        tokensSent.push(
+          new URL(copyRequest.url).searchParams.get('concurrencyToken')
+        )
+        return {
+          body: JSON.stringify({ code: 'STALE_CONCURRENCY_TOKEN' }),
+          status: 409
+        }
+      })
+
+      const request = journeyRequest(backendJourneyId, {
+        payload: { ...copyPayload, concurrencyToken: '' }
+      })
+      await copyWithOrganisation(request, stubH())
+
+      expect(tokensSent).toEqual(['undefined'])
     })
 
     it('Should propagate a network failure that is not a backend response', async () => {

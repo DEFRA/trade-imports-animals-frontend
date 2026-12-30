@@ -18,9 +18,8 @@ matching are the shared
 module. This set binds them to the live reference-data path and the live stub
 groups, and the germinal-products set binds them to its own.
 
-At boot, this set's gateway
-[`src/server/app/routes-live-animals.js`](../../../routes-live-animals.js) (the
-[`routes.js`](../../../routes.js) barrel only re-exports it) passes the service to
+At boot, this set's bindings,
+[`set-bindings.js`](../set-bindings.js), pass the service to
 [`configureCommodityReference()`](../../../services/persistence/records/notification-mapper/commodity-reference.js)
 so generic notification-mapper code does not import the set.
 

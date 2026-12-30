@@ -2,7 +2,7 @@ import {
   completeGerminalNotification,
   germinalBovineLine,
   identifiedGerminalBovineLine,
-  useFixtureToday,
+  FIXTURE_TODAY,
   useGerminalProductsSet
 } from '../../../../test-support.js'
 import { SET_ID } from '../../../../set.js'
@@ -12,6 +12,7 @@ import {
   driveHandler,
   journeyRequest,
   stubH,
+  useFixtureToday,
   useStubbedJourney
 } from '../../../../../../engine/test-support.js'
 import { store } from '../../../../../../engine/store.js'
@@ -68,7 +69,7 @@ const errorTextsOf = ({ view }) =>
   view.context.errorSummary?.errorList.map(({ text }) => text) ?? []
 
 useGerminalProductsSet()
-useFixtureToday()
+useFixtureToday(FIXTURE_TODAY)
 useStubbedJourney(SET_ID, dispatchPages)
 
 describe('germinal review Commodity details card', () => {

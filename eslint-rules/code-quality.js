@@ -260,7 +260,8 @@ const noSetVocabulary = {
       {
         type: 'object',
         properties: {
-          terms: { type: 'array', items: { type: 'string' } }
+          terms: { type: 'array', items: { type: 'string' } },
+          allow: { type: 'array', items: { type: 'string' } }
         },
         additionalProperties: false
       }
@@ -272,6 +273,7 @@ const noSetVocabulary = {
   },
   create(context) {
     const patterns = (context.options[0]?.terms ?? []).map(termPattern)
+    const wireValues = new Set(context.options[0]?.allow ?? [])
     const reportIfSetName = (node, text) => {
       for (const pattern of patterns) {
         const found = pattern.exec(text)
@@ -292,7 +294,7 @@ const noSetVocabulary = {
         }
       },
       Literal(node) {
-        if (typeof node.value === 'string') {
+        if (typeof node.value === 'string' && !wireValues.has(node.value)) {
           reportIfSetName(node, node.value)
         }
       },

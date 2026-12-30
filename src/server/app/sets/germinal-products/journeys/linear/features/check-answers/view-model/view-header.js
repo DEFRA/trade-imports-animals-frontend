@@ -10,7 +10,7 @@ import { copy as cy } from '../copy/copy.cy.js'
 
 const copy = copyFor({ en, cy })
 
-export const CHED_TYPE_CODE = 'C640'
+export const CUSTOMS_DOCUMENT_CODE = 'C640'
 
 /**
  * The Delete notification button of a journey's review.
@@ -44,7 +44,7 @@ const importReferences = ({ journeyId }) => ({
     },
     {
       key: { text: copy.importReferences.customsDocumentCode },
-      value: { text: CHED_TYPE_CODE }
+      value: { text: CUSTOMS_DOCUMENT_CODE }
     }
   ]
 })

@@ -53,9 +53,6 @@ test.describe('service navigation', () => {
   test('reaches the dashboard from inside a notification', async ({ page }) => {
     await startNotification(page)
 
-    // The href itself, before the click: a bare `/` would still land on BASE
-    // through the root redirect, so following the link proves nothing on its
-    // own about the link carrying this set's prefix.
     await expect(
       navigation(page).getByRole('link', { name: serviceNavigation.dashboard })
     ).toHaveAttribute('href', BASE)
@@ -67,8 +64,6 @@ test.describe('service navigation', () => {
     await expect(page).toHaveURL(BASE)
   })
 
-  // Clicking through would leave the service for the OIDC provider's sign-out
-  // endpoint, so this pins the destination rather than following it.
   test('offers sign-out from the navigation', async ({ page }) => {
     await page.goto(BASE)
 

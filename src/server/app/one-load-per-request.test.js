@@ -19,14 +19,6 @@ import { obligationSet } from './model/obligations/manifest.js'
 
 const { countryOfOrigin } = obligationSet()
 
-// Network-boundary perf contract for the REAL records adapter (S5 hardening —
-// "one load per request"). Every currentJourney call — whether from a read
-// (state.get) or from a write helper re-deriving the journey — used to hit the
-// backend with a fresh GET /notifications/{ref}/fulfilments, and each save re-fetched the same
-// record to guard the write. This pins the collapsed behaviour: within one HTTP
-// request the real adapter issues at most one canonical GET, followed by a
-// single PUT to /notifications/{ref}.
-
 const fetchMocker = createFetchMock(vi)
 fetchMocker.enableMocks()
 
@@ -82,8 +74,6 @@ describe('one load per request — real records adapter GET count', () => {
           .clone()
           .text()
           .then((body) =>
-            // The backend answers with the saved Notification, not an echo of the
-            // request, so unwrap the SaveNotificationDto envelope.
             JSON.stringify({
               ...JSON.parse(body).notification,
               status: 'DRAFT',
@@ -122,7 +112,6 @@ describe('one load per request — real records adapter GET count', () => {
     expect(before.fulfilment).toEqual({})
     expect(getsFor(fulfilmentUrl)).toHaveLength(1)
     expect(requestsTo('PUT', notificationRefUrl)).toHaveLength(1)
-    // No POST /notifications is expected — the PUT above carries everything.
     expect(requestsTo('POST', notificationsUrl)).toHaveLength(0)
   })
 

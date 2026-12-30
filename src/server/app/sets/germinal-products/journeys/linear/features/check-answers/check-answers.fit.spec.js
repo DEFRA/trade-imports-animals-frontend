@@ -13,7 +13,7 @@ import {
   withoutJavaScript,
   formSubmittedBy
 } from '../../../../fit/journey.js'
-import { CHED_TYPE_CODE } from './view-model/view-header.js'
+import { CUSTOMS_DOCUMENT_CODE } from './view-model/view-header.js'
 import { copy as commoditiesCopy } from '../commodities/copy/copy.en.js'
 import { copy as declarationCopy } from '../declaration/copy/copy.en.js'
 import { copy } from './copy/copy.en.js'
@@ -106,7 +106,7 @@ test.describe('germinal view of a submitted notification', () => {
     })
 
     await expect(references).toContainText(reference)
-    await expect(references).toContainText(CHED_TYPE_CODE)
+    await expect(references).toContainText(CUSTOMS_DOCUMENT_CODE)
   })
 
   test('holds the Amend link, the Copy as new button and the Delete link when JavaScript is off', async ({

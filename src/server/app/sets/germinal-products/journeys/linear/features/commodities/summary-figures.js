@@ -1,5 +1,5 @@
 import { journeyCopy } from '../journey-copy/journey-copy.js'
-import { exactTotalOf } from './count-total.js'
+import { exactTotalOf } from '../../../../../../lib/exact-total.js'
 import { isBlank } from '../../../../../../lib/answered.js'
 import * as countries from '../../../../../../services/countries/index.js'
 import { linesOf } from './lines.js'

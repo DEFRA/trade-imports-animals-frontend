@@ -10,7 +10,7 @@ import { copy as en } from '../../../copy/copy.en.js'
 import { copy as cy } from '../../../copy/copy.cy.js'
 import { changeAction, editableActions } from '../../rows/change-link.js'
 import { row } from '../../rows/summary-row.js'
-import { dayMonthYearText } from '../../../../date-text.js'
+import { dayMonthYearText } from '../../../../../../../../../shared/kit.js'
 import { toArray } from '../../../../../../../../../lib/to-array.js'
 
 const copy = copyFor({ en, cy })

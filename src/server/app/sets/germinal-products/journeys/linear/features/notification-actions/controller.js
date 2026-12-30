@@ -4,7 +4,10 @@ import {
   hubPath,
   pageRoutePath
 } from '../../../../../../shared/paths.js'
-import { isStaleConcurrencyRefusal } from '../../../../../../engine/index.js'
+import {
+  isStaleConcurrencyRefusal,
+  postedConcurrencyToken
+} from '../../../../../../engine/index.js'
 import { copyJourney } from '../../../../../../engine/journey.js'
 import { HTTP_STATUS_INTERNAL_SERVER_ERROR } from '../../../../../../lib/http-status.js'
 import * as kit from '../../../../../../shared/kit.js'
@@ -29,10 +32,7 @@ const staleCopyRedirectTarget = (request) =>
     : `${dashboardPath()}?staleAction=1`
 
 const copyPost = async (request, h) => {
-  const concurrencyToken =
-    request.payload?.concurrencyToken != null
-      ? Number(request.payload.concurrencyToken)
-      : undefined
+  const concurrencyToken = postedConcurrencyToken(request)
   try {
     const { failure, value: copied } = await kit.recoverableSave(
       request,

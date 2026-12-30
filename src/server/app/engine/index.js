@@ -18,5 +18,6 @@ export {
   AMEND,
   DELETED,
   assertPostedConcurrencyTokenIsCurrent,
+  postedConcurrencyToken,
   isStaleConcurrencyRefusal
 } from './persistence/records.js'

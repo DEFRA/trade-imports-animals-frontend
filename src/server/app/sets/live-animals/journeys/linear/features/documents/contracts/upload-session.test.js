@@ -63,10 +63,6 @@ describe('#returnedCorrelationId', () => {
     ).toBe(HANDLE)
   })
 
-  /**
-   * The handle arrives from the browser, so anything that is not the shape this module mints is
-   * no handle at all — a separator or a dot segment would otherwise reach a backend URL path.
-   */
   it.each([
     ['a path traversal', '../../actuator/health'],
     ['an encoded traversal', '..%2F..%2Fnotifications%2Fx'],
@@ -100,7 +96,6 @@ describe('#carriedCorrelationId', () => {
     )
   })
 
-  /** The handle arrives from the browser, as the returning one does, and is judged the same way. */
   it.each([
     ['a path traversal', '../../actuator/health'],
     ['an encoded traversal', '..%2F..%2Fnotifications%2Fx'],

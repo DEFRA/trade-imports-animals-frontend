@@ -1,4 +1,3 @@
-import { afterAll, beforeAll, vi } from 'vitest'
 import { STUB_BOOK } from '../../../../services/address-book/stub/index.js'
 import { answerForInlineParty } from './features/addresses/party-inline.js'
 import {
@@ -7,11 +6,6 @@ import {
 } from './features/commodities/search/test-support.js'
 
 /**
- * A consignment of commodity lines that already hold animal identifier
- * records, for a page or a test that needs an animal whose commodity and
- * species pair needs a permanent address. Carries the country of origin
- * every page's Save and continue needs before it will open a later page.
- *
  * @param {...{row: object, units: object[], numberOfAnimalsQuantity?: number}} lines
  * one entry per commodity line: `row` is a species row from
  * `search/test-support.js`, `units` its animal identifier records, in
@@ -38,18 +32,6 @@ const addressBookCopyOf = (id) =>
 
 /** The day the complete-draft answers are dated for: their arrival date is inside its arrival window. */
 export const FIXTURE_TODAY = new Date('2026-12-01T09:00:00Z')
-
-/**
- * Sets the clock's date to `FIXTURE_TODAY` for every test in the calling
- * scope, and puts the real clock back after them.
- */
-export const useFixtureToday = () => {
-  beforeAll(() => {
-    vi.useFakeTimers({ toFake: ['Date'] })
-    vi.setSystemTime(FIXTURE_TODAY)
-  })
-  afterAll(() => vi.useRealTimers())
-}
 
 /**
  * A draft whose every task row is complete and whose every stored answer

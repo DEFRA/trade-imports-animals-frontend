@@ -5,10 +5,6 @@ const regionCodeRequiredReason = {
   explanation: 'regionCode is mandatory when regionCodeRequirement is yes'
 }
 
-// -----------------------------------------------------------------------------
-// Country of origin + regionCode conditional gate
-// -----------------------------------------------------------------------------
-
 export const countryOfOrigin = {
   id: 'a01b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d',
   name: 'countryOfOrigin',

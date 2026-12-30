@@ -38,8 +38,6 @@ describe('#parties', () => {
     )
   })
 
-  // The list shows the status as a tag, so a record without one would render a
-  // blank tag rather than say nothing.
   test('Should say of every transporter whether it is approved yet', () => {
     for (const record of transporters.parties()) {
       expect([transporters.APPROVED, transporters.NEW], record.id).toContain(
@@ -100,7 +98,6 @@ describe('#parties', () => {
 
 describe('separation from the address book', () => {
   test('Should not be reachable through the address book', async () => {
-    // The suite already runs in stub mode, which is where both books are canned.
     const book = await addressBook.addresses('5900001')
 
     const transporterIds = transporters.parties().map((record) => record.id)

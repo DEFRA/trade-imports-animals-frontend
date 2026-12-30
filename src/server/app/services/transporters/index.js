@@ -33,8 +33,7 @@ export const addedTransporters = async (orgId) => {
 }
 
 /** Saves a transporter a journey form collected to the organisation's
- * address book, so the next notification can pick it instead of asking for
- * it again.
+ * address book.
  *
  * @param {string} orgId the organisation the signed-in user is acting for
  * @param {object} party the transporter, in the journey's own record shape

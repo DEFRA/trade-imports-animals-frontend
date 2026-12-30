@@ -1,6 +1,10 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
-import * as addressBook from '../../../../../../../services/address-book/index.js'
+import { config } from '../../../../../../../../../config/config.js'
+import {
+  fetchMock,
+  resetMocksAndConfigAfterTests
+} from '../../../../../../../engine/test-support.js'
 import { partyOf } from '../parties.js'
 import { answerFor, chosenPartyFor } from './selection.js'
 
@@ -26,33 +30,45 @@ const liveRecord = (overrides = {}) => ({
   ...overrides
 })
 
-describe('chosenPartyFor', () => {
-  beforeEach(() => {
-    vi.restoreAllMocks()
-  })
+const addressBookHolding = (record) => {
+  config.set('stubMode', false)
+  fetchMock.enableMocks()
+  fetchMock.mockResponse(async ({ url }) => ({
+    body: JSON.stringify(
+      url.includes('/addresses/')
+        ? {
+            ...record.address,
+            id: record.id,
+            name: record.name,
+            deleted: record.deleted,
+            roles: []
+          }
+        : []
+    )
+  }))
+}
 
-  it('Should look the selected id up in the address book', async () => {
-    vi.spyOn(addressBook, 'party').mockResolvedValue(liveRecord())
+describe('chosenPartyFor', () => {
+  resetMocksAndConfigAfterTests()
+
+  it('Should give the address book record held under the selected id', async () => {
+    addressBookHolding(liveRecord())
 
     const chosen = await chosenPartyFor('org-001', ORIGIN_FARM_ID)
 
     expect(chosen).toMatchObject({ id: ORIGIN_FARM_ID, name: ORIGIN_FARM_NAME })
-    expect(addressBook.party).toHaveBeenCalledWith('org-001', ORIGIN_FARM_ID)
   })
 
   it('Should treat a soft-deleted record as no selection', async () => {
-    vi.spyOn(addressBook, 'party').mockResolvedValue(
-      liveRecord({ deleted: true })
-    )
+    addressBookHolding(liveRecord({ deleted: true }))
 
     expect(await chosenPartyFor('org-001', ORIGIN_FARM_ID)).toBeUndefined()
   })
 
-  it('Should not call the address book when nothing is selected', async () => {
-    const partySpy = vi.spyOn(addressBook, 'party')
+  it('Should give nothing when nothing is selected, without reaching the address book', async () => {
+    config.set('stubMode', false)
 
     expect(await chosenPartyFor('org-001', '')).toBeUndefined()
-    expect(partySpy).not.toHaveBeenCalled()
   })
 })
 

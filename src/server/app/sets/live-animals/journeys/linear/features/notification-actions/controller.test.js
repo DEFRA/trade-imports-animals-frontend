@@ -64,7 +64,7 @@ const defaultCopyBackendBody = (request) =>
 const backendAnsweringCopyWith = (copyResponse) =>
   fetchMock.mockResponse(async (request) => {
     if (request.url.includes('/copy')) {
-      return copyResponse()
+      return copyResponse(request)
     }
     return { body: defaultCopyBackendBody(request) }
   })
@@ -342,5 +342,29 @@ describe('copy notification action', () => {
         'network down'
       )
     })
+  })
+})
+
+describe('copy notification action with a blank posted concurrency token', () => {
+  useBackendRecords(SET_ID)
+
+  it('Should not send a blank posted concurrency token on copy as 0', async () => {
+    const tokensSent = []
+    backendAnsweringCopyWith((copyRequest) => {
+      tokensSent.push(
+        new URL(copyRequest.url).searchParams.get('concurrencyToken')
+      )
+      return {
+        body: JSON.stringify({ code: 'STALE_CONCURRENCY_TOKEN' }),
+        status: 409
+      }
+    })
+
+    const request = journeyRequest(backendJourneyId, {
+      payload: { ...copyPayload, concurrencyToken: '' }
+    })
+    await copyWithOrganisation(request, stubH())
+
+    expect(tokensSent).toEqual(['undefined'])
   })
 })

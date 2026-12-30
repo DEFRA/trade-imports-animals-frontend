@@ -125,7 +125,7 @@ transport leaves transit countries out of scope.
 
 [`flow/entry-guard.js`](../../../flow/entry-guard.js) owns the redirect
 policy before handlers run for every set, reading the set's entry page from its journey flow, and the Import Notification Service's type question
-(`insTypeQuestionUrl`), which the gateway passes to `configureJourneyFlow()`.
+(`insTypeQuestionUrl`), which `configureSetBindings()` passes to `configureJourneyFlow()`.
 
 Back on every journey page goes to the place the trader came from. The place travels
 on the page's links and form posts as the trail (see
@@ -245,21 +245,20 @@ button that posts to the create path, which starts a new notification.
 
 ## Registration wiring
 
-This set's gateway,
-[`src/server/app/routes-live-animals.js`](../../../routes-live-animals.js) (the
-[`routes.js`](../../../routes.js) barrel only re-exports it), imports `sections`,
-`taskRows`, `FLOW_ONLY_KEYS` and the entry page, with the platform's `rowStatus`,
-`insTypeQuestionUrl` and
-`entryGuardTarget`, then passes them to
-[`configureJourneyFlow()`](../../../flow/journey-flow.js). It also passes the
-journey's `LAYOUT` from
+This set's bindings,
+[`set-bindings.js`](../set-bindings.js), import `sections`, `taskRows`,
+`FLOW_ONLY_KEYS` and the entry page. `configureSetBindings()` in
+[`configure-set-bindings.js`](../../../configure-set-bindings.js) adds the platform's `rowStatus`,
+`insTypeQuestionUrl` and `entryGuardTarget`, then passes them all to
+[`configureJourneyFlow()`](../../../flow/journey-flow.js). The bindings also give
+the journey's `LAYOUT` from
 [`config.js`](../journeys/linear/config.js) and its `sectionCaptionOf` from
 [`flow/section-captions/index.js`](../journeys/linear/flow/section-captions/index.js),
 and its notification action slugs as `actionSlugs` from
 [`features/notification-actions/notification-action-slugs.js`](../journeys/linear/features/notification-actions/notification-action-slugs.js).
 
 Adding an entry to the existing `sections` or `taskRows` arrays needs no extra L1
-registration: `routes-live-animals.js` already injects the whole arrays. A new feature still
+registration: `set-bindings.js` already injects the whole arrays. A new feature still
 needs controller and binding registration in the journey barrels.
 
 ## Section captions

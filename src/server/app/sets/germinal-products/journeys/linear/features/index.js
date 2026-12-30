@@ -24,7 +24,6 @@ import * as transporterAdd from './transport/transporter-add/transporter-add.con
 import * as commercialTransporterDetails from './transport/commercial-transporter-details/commercial-transporter-details.controller.js'
 import * as privateTransporterDetails from './transport/private-transporter-details/private-transporter-details.controller.js'
 
-/** The pages whose page-side `collects` build the obligation->page index. */
 export const dispatchPages = [
   origin.meta,
   commodities.meta,

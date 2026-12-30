@@ -1,6 +1,5 @@
 import { REVIEW_SLUG } from '../check-answers/page.js'
 import { SET_ID } from '../../../../set.js'
-import { expectRefusedToNotificationList } from '../../../../test-support.js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { dashboardPath, pagePath } from '../../../../../../shared/paths.js'
@@ -17,6 +16,7 @@ import {
   authenticatedCredentials,
   journeyLineLogged,
   expectOneLogged,
+  expectRefusedToNotificationList,
   journeyRequest,
   stubH,
   useStubbedJourney
@@ -154,11 +154,16 @@ describe('amend routes', () => {
 
     const response = await post(request, stubH())
 
-    expectRefusedToNotificationList(response, request, {
-      message: 'Amend refused',
-      journeyId,
-      reason: AMEND_REFUSAL.notStarted
-    })
+    expectRefusedToNotificationList(
+      response,
+      request,
+      {
+        message: 'Amend refused',
+        journeyId,
+        reason: AMEND_REFUSAL.notStarted
+      },
+      { setId: SET_ID }
+    )
   })
 
   const postAmendWithBackendFailure = async (status, statusText) => {

@@ -1,8 +1,4 @@
-const wholeCountOf = (count) => {
-  const wholeNumberText = /^\d+$/
-  const text = String(count ?? '').trim()
-  return wholeNumberText.test(text) ? BigInt(text) : undefined
-}
+import { exactTotalOf } from '../../../../../../lib/exact-total.js'
 
 /**
  * The exact sum of one whole-number field across the lines given, however
@@ -15,12 +11,5 @@ const wholeCountOf = (count) => {
  * @returns {string | undefined} the sum as decimal digits, or nothing when no
  * line holds a whole number in that field.
  */
-export const totalOf = (lines, field) => {
-  const wholeCounts = lines
-    .map((line) => wholeCountOf(line[field]))
-    .filter((count) => count !== undefined)
-  if (wholeCounts.length === 0) {
-    return undefined
-  }
-  return wholeCounts.reduce((sum, count) => sum + count, 0n).toString()
-}
+export const totalOf = (lines, field) =>
+  exactTotalOf(lines.map((line) => line[field]))

@@ -1,5 +1,4 @@
 import { SET_ID } from '../../../../set.js'
-import { expectRefusedToNotificationList } from '../../../../test-support.js'
 import {
   afterEach,
   beforeAll,
@@ -25,6 +24,7 @@ import {
   actWithSessionOrganisation,
   expectOneLogged,
   journeyLineLogged,
+  expectRefusedToNotificationList,
   journeyRequest,
   stubH
 } from '../../../../../../engine/test-support.js'
@@ -147,11 +147,16 @@ describe('delete notification routes', () => {
 
     const response = await post(request, stubH())
 
-    expectRefusedToNotificationList(response, request, {
-      message: DELETE_REFUSED_MESSAGE,
-      journeyId: journey.journeyId,
-      reason: DELETE_REFUSAL.journeyNotFound
-    })
+    expectRefusedToNotificationList(
+      response,
+      request,
+      {
+        message: DELETE_REFUSED_MESSAGE,
+        journeyId: journey.journeyId,
+        reason: DELETE_REFUSAL.journeyNotFound
+      },
+      { setId: SET_ID }
+    )
   })
 
   it('Should ask the question for a notification the trader reached from the dashboard without opening it in this session', async () => {

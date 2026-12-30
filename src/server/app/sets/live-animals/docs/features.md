@@ -113,6 +113,14 @@ Collections use hand-written controllers over generic engine operations.
 The engine supplies collection facts and mutation primitives. The feature owns rows,
 links, copy and validation. See [Add a repeatable collection](add-a-collection.md).
 
+## What the upload handlers refuse
+
+A correlation handle that arrives from the browser is used only when it has the
+shape the journey mints, because a separator or a dot segment would otherwise
+reach a backend URL path. A download echoes a content type only when the journey
+accepts it on the way in, and serves anything else as bytes, so the browser never
+renders it.
+
 ## Tests
 
 Controller and copy tests sit beside the feature. Browser specs use

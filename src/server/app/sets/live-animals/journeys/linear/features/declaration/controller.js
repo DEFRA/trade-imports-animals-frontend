@@ -38,11 +38,6 @@ const view = `${TEMPLATES}/features/declaration/template`
 
 const copy = copyFor({ en, cy })
 
-const postedConcurrencyToken = (payload) =>
-  payload.concurrencyToken == null || payload.concurrencyToken === ''
-    ? undefined
-    : Number(payload.concurrencyToken)
-
 const logRefusalAndRedirect = (request, h, { journey, reason, target }) => {
   request.logger.info(
     ...journeyLogArguments(
@@ -51,7 +46,7 @@ const logRefusalAndRedirect = (request, h, { journey, reason, target }) => {
         reason,
         status: journey.status,
         concurrencyToken: journey.concurrencyToken,
-        postedConcurrencyToken: postedConcurrencyToken(request.payload ?? {})
+        postedConcurrencyToken: state.postedConcurrencyToken(request)
       },
       'Declaration refused'
     )
@@ -186,7 +181,7 @@ const post = async (request, h) => {
     })
   }
 
-  const reviewedConcurrencyToken = postedConcurrencyToken(payload)
+  const reviewedConcurrencyToken = state.postedConcurrencyToken(request)
   if (reviewedConcurrencyToken !== journey.concurrencyToken) {
     return logRefusalAndRedirect(request, h, {
       journey,

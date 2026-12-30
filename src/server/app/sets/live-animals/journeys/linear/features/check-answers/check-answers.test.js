@@ -23,7 +23,8 @@ import {
   driveHandler,
   journeyRequest,
   postHandlerOf,
-  stubH
+  stubH,
+  useFixtureToday
 } from '../../../../../../engine/test-support.js'
 import { itahcAnswers } from '../../../../test-support.js'
 import * as declaration from '../declaration/controller.js'
@@ -75,7 +76,7 @@ import {
   completeDraft,
   completeDraftWithLines,
   petConsignmentSeed,
-  useFixtureToday
+  FIXTURE_TODAY
 } from '../../test-support.js'
 import {
   cattleLine,
@@ -357,7 +358,7 @@ const DOMESTIC_CAT_1_LABEL = 'Domestic Cat 1'
 const CAT_1_MICROCHIP = 'MICROCHIP-1'
 const CAT_2_MICROCHIP = 'MICROCHIP-2'
 
-useFixtureToday()
+useFixtureToday(FIXTURE_TODAY)
 
 const fullSeed = completeDraft()
 

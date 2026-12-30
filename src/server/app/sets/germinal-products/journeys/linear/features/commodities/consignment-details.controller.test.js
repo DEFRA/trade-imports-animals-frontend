@@ -30,29 +30,16 @@ import { dispatchPages } from '../index.js'
 import * as consignmentDetails from './consignment-details.controller.js'
 import { copy } from './copy/copy.en.js'
 import { BOS_TAURUS_ROW } from './test-support.js'
+import { seedTwoSpeciesOfOneCommodity } from './seed-test-support.js'
 
 const get = getHandlerOf(consignmentDetails)
 const post = postHandlerOf(consignmentDetails)
-
-const BUBALUS_ROW = {
-  commodityCode: BOS_TAURUS_ROW.commodityCode,
-  speciesLatinName: 'Bubalus bubalis',
-  speciesCommonName: 'Water Buffalo'
-}
 
 const EMBRYO_ROW = {
   commodityCode: '05119985',
   speciesLatinName: 'Equus caballus',
   speciesCommonName: 'Horse'
 }
-
-const seedTwoSpeciesOfOneCommodity = (lines = {}) =>
-  withGerminalOriginSaved({
-    commodityLines: [
-      { ...BOS_TAURUS_ROW, ...lines.first },
-      { ...BUBALUS_ROW, ...lines.second }
-    ]
-  })
 
 const validPayload = {
   'quantity-0': '40',

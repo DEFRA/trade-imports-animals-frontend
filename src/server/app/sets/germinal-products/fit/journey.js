@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { expect } from '@playwright/test'
 
 import { SET_BASE } from '../set.js'
@@ -39,12 +40,9 @@ import {
   journeyIdFromPageUnder,
   urlUnderBaseOf
 } from '../../../../../../fit/set-journey-urls.js'
-import {
-  signIn,
-  signInWithOwnTransporterStore
-} from '../../../../../../fit/sign-in.js'
+import { signIn } from '../../../../../../fit/sign-in.js'
 
-export { signIn, signInWithOwnTransporterStore }
+export { signIn }
 export * from '../../../../../../fit/accessibility.js'
 export * from '../../../../../../fit/page-steps.js'
 
@@ -64,6 +62,9 @@ export const values = {
 export const france = countriesOrigin.find(({ code }) => code === 'FR')
 
 export const BASE = SET_BASE
+
+export const signInWithOwnTransporterStore = (page) =>
+  signIn(page, { organisationId: `fit-${randomUUID()}` })
 
 const stubNameById = new Map(STUB_BOOK.map(({ id, name }) => [id, name]))
 

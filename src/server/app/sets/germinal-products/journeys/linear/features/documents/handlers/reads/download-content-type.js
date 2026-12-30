@@ -3,8 +3,6 @@ import { ALLOWED_MIME_TYPES } from '../../upload-config.js'
 export const DEFAULT_CONTENT_TYPE = 'application/octet-stream'
 const DEFAULT_CONTENT_DISPOSITION = 'attachment'
 
-// Only a type the journey accepts on the way in is echoed on the way out;
-// anything else is served as bytes so the browser never renders it.
 const ALLOWED_DOWNLOAD_CONTENT_TYPES = new Set([
   ...ALLOWED_MIME_TYPES,
   DEFAULT_CONTENT_TYPE

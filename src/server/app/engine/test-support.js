@@ -1,6 +1,6 @@
 import Crumb from '@hapi/crumb'
 import Hapi from '@hapi/hapi'
-import { afterEach, beforeAll, beforeEach, expect, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, expect, vi } from 'vitest'
 import createFetchMock from 'vitest-fetch-mock'
 import { config } from '../../../config/config.js'
 import { restoreConfigAfterEach } from '../../common/test-helpers/restore-config-after-each.js'
@@ -8,7 +8,7 @@ import { SET_ID } from '../../../../test/fixtures/index.js'
 import { catchAll } from '../../common/helpers/errors.js'
 import { buildDispatch } from '../flow/dispatch.js'
 import { currentSetId } from '../shared/set-context.js'
-import { pagePath } from '../shared/paths.js'
+import { dashboardPath, pagePath } from '../shared/paths.js'
 import { HTTP_STATUS_INTERNAL_SERVER_ERROR } from '../lib/http-status.js'
 import { records as recordsReal } from '../services/persistence/records/real/index.js'
 import { records as recordsStub } from '../services/persistence/records/stub/index.js'
@@ -610,4 +610,31 @@ export const errorViewContextFor = (response) => {
     }
   )
   return view.mock.calls[0]?.[1]
+}
+
+export const expectRefusedToNotificationList = (
+  response,
+  request,
+  line,
+  { setId }
+) => {
+  expect(response).toEqual({ redirect: dashboardPath() })
+  expectOneLogged(
+    request.logger,
+    journeyLineLogged({ level: 'info', ...line, setId })
+  )
+}
+
+/**
+ * Sets the clock's date to `today` for every test in the calling scope, and
+ * puts the real clock back after them.
+ *
+ * @param {Date} today - the date the tests run on.
+ */
+export const useFixtureToday = (today) => {
+  beforeAll(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(today)
+  })
+  afterAll(() => vi.useRealTimers())
 }

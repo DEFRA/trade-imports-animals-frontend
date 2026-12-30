@@ -45,10 +45,10 @@ the source of truth until that page is amended.
 
 ## Registration
 
-This set's gateway,
-[`src/server/app/routes-live-animals.js`](../../../routes-live-animals.js) (the
-[`routes.js`](../../../routes.js) barrel only re-exports it), imports the
-manifest namespace and passes it to `configureObligationSet()` under this set's
+This set's bindings,
+[`set-bindings.js`](../set-bindings.js), import the manifest namespace, and
+`configureSetBindings()` in [`configure-set-bindings.js`](../../../configure-set-bindings.js) passes it to
+`configureObligationSet()` under this set's
 id. Generic model and bridge code then reads the set through
 [`src/server/app/model/obligations/manifest.js`](../../../model/obligations/manifest.js).
 

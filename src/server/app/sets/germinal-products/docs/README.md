@@ -25,9 +25,11 @@ lists a commodity's species individually.
 Its review page has the set's own cards and species blocks.
 
 The rules that are not page code (the entry guard, the task row status, the
-stored-answer row demotion in `flow/stored-answers.js`, the action slugs and
-the section caption lookup) are the platform's, in `flow/` and `shared/`, and
-both sets use them. The shared application platform is documented in the
+stored-answer row demotion in `flow/stored-answers.js` and the section caption
+lookup) are the platform's, in `flow/` and `shared/`, and both sets use them.
+The set owns its action slugs, in
+`features/notification-actions/notification-action-slugs.js`, and passes them to
+the flow as `actionSlugs`. The shared application platform is documented in the
 [platform index](../../../docs/README.md).
 
 ## Run and test
@@ -94,6 +96,14 @@ the page by its own address rather than reloading, because the page is also
 shown in answer to a POST, when Continue was refused. When the polling gives
 up, it shows the hint the server already rendered hidden
 ([`scan-status/poll.js`](../journeys/linear/features/documents/client/scan-status/poll.js)).
+
+## What the upload handlers refuse
+
+A correlation handle that arrives from the browser is used only when it has the
+shape the journey mints, because a separator or a dot segment would otherwise
+reach a backend URL path. A download echoes a content type only when the journey
+accepts it on the way in, and serves anything else as bytes, so the browser never
+renders it.
 
 ## Platform guides used by this set
 
