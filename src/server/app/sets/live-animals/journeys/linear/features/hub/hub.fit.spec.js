@@ -20,7 +20,7 @@ import {
   backLink,
   expectDraftReview,
   taskRow
-} from '../../../../../../../../../fit/live-animals-journey.js'
+} from '../../../../fit/journey.js'
 import { copy as commoditiesCopy } from '../commodities/copy/copy.en.js'
 import { copy as transportCopy } from '../transport/copy/copy.en.js'
 import { copy } from './copy/copy.en.js'

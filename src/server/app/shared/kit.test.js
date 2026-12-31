@@ -25,6 +25,8 @@ import {
 import { SET_ID } from '../sets/live-animals/set.js'
 import { dispatchPages } from '../sets/live-animals/journeys/linear/features/index.js'
 import { buildDispatch } from '../flow/dispatch.js'
+import { configureJourneyFlow } from '../flow/journey-flow.js'
+import { registerSetMount, withSetContext } from './set-context.js'
 import { pagePath } from './paths.js'
 import {
   authenticatedCredentials,
@@ -40,6 +42,7 @@ import {
 import {
   base,
   dateField,
+  dayMonthYearText,
   hubExitTarget,
   logRefusal,
   nextTarget,
@@ -49,6 +52,7 @@ import {
   STALE_SAVE_LOG_MESSAGE,
   requestSaveChoice,
   returnedSaveChoice,
+  journeyStrip,
   setlessBase,
   withTrail
 } from './kit.js'
@@ -97,6 +101,18 @@ describe('#hubExitTarget given a save choice', () => {
 
   it('Should read the request when no save choice is given', () => {
     expect(hubExitTarget(request)).toMatch(/journey-1$/)
+  })
+})
+
+describe('#dayMonthYearText', () => {
+  it('Should read a blank date as null rather than "Not applicable"', () => {
+    expect(dayMonthYearText(undefined)).toBeNull()
+  })
+
+  it('Should join a date as day/month/year', () => {
+    expect(dayMonthYearText({ day: '27', month: '3', year: '2026' })).toBe(
+      '27/3/2026'
+    )
   })
 })
 
@@ -531,5 +547,36 @@ describe('#nextTarget — Save and continue when a required earlier answer is mi
     )
 
     expect(request.logger.entries).toEqual([])
+  })
+})
+
+describe('#journeyStrip — the reference a set labels', () => {
+  const LABELLED_SET = 'labelled-set'
+  const STRIP_LABEL = 'Germinal products'
+  const REFERENCE = 'GBN-AG-26-ABC123'
+
+  beforeAll(() => {
+    registerSetMount(LABELLED_SET, `/${LABELLED_SET}`)
+    configureJourneyFlow(LABELLED_SET, {
+      sections: [],
+      taskRows: [],
+      stripLabel: () => STRIP_LABEL
+    })
+  })
+
+  it('Should read "<label> - <reference>" for a set that supplies a label', () => {
+    const strip = withSetContext(LABELLED_SET, () =>
+      journeyStrip({ journeyId: REFERENCE, status: DRAFT })
+    )
+
+    expect(strip.reference).toBe(`${STRIP_LABEL} - ${REFERENCE}`)
+  })
+
+  it('Should read the bare reference for a set that supplies none', () => {
+    const strip = withSetContext(SET_ID, () =>
+      journeyStrip({ journeyId: REFERENCE, status: DRAFT })
+    )
+
+    expect(strip.reference).toBe(REFERENCE)
   })
 })

@@ -7,9 +7,7 @@ export default defineConfig({
     clearMocks: true,
     setupFiles: ['./test/setup-obligation-set.js'],
     env: {
-      // The service default is real mode; the unit suite opts into stub, the same
-      // way the Playwright suite does. Tests that exercise real mode set the flag
-      // themselves and restore it.
+      // The unit suite runs in stub mode
       STUB_MODE: 'true',
       LOG_FORMAT: 'ecs',
       AWS_EMF_ENVIRONMENT: 'Local'
@@ -18,7 +16,9 @@ export default defineConfig({
     exclude: [
       ...configDefaults.exclude,
       'fit/**',
-      'src/server/app/sets/live-animals/journeys/linear/features/**/*.fit.spec.js'
+      'src/server/app/sets/*/fit/**',
+      'src/server/app/sets/live-animals/journeys/linear/features/**/*.fit.spec.js',
+      'src/server/app/sets/germinal-products/journeys/linear/features/**/*.fit.spec.js'
     ],
     coverage: {
       provider: 'v8',
@@ -29,6 +29,7 @@ export default defineConfig({
         ...configDefaults.exclude,
         '.public',
         'coverage',
+        'src/server/app/sets/*/fit/**',
         'postcss.config.js',
         'stylelint.config.js',
         'vitest.config.js',

@@ -41,7 +41,7 @@
         {% else %}
           <p class="govuk-body">
             {% if section.sameAs %}
-              <button type="submit" class="govuk-link app-link-button govuk-!-margin-right-3" name="action" value="{{ section.sameAs.value }}">{{ section.sameAs.label }}<span class="govuk-visually-hidden"> {{ section.hiddenSuffix }}</span></button>
+              {{ section.sameAs.buttonHtml | safe }}
             {% endif %}
             <a class="govuk-link" href="{{ section.addLink.href }}">{{ section.addLink.text }}</a>
           </p>

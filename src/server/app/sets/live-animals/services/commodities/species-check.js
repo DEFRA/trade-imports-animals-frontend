@@ -1,4 +1,4 @@
-import { fromStubOrReferenceData } from './stub-or-reference-data.js'
+import { fromStubOrReferenceData } from '../../../../services/commodity-search/stub-or-reference-data.js'
 import { checkSpecies } from './client.js'
 import { unlistedLinesInStub } from './stub.js'
 

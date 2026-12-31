@@ -48,6 +48,7 @@ Trace its registration through:
 - [`src/server/app/flow/journey-flow.js`](../../../flow/journey-flow.js)
 - [`src/server/app/routes-live-animals.js`](../../../routes-live-animals.js) —
   this set's gateway; [`routes.js`](../../../routes.js) only re-exports it
+- [`set-bindings.js`](../set-bindings.js) — the parts the gateway builds from
 
 The transport flow section has five pages. The hub does not render that
 section directly. It renders three task rows: arrival details, transit
@@ -256,14 +257,13 @@ Prove both the incomplete and complete states in
 prefix, shared layout name and three session cookie names. A new feature group,
 flow section or task row does not add a config entry.
 
-This set's gateway,
-[`src/server/app/routes-live-animals.js`](../../../routes-live-animals.js) (the
-[`routes.js`](../../../routes.js) barrel only re-exports it), already imports the
-journey's `sections`, `taskRows`, `rowStatus`, `insTypeQuestionUrl`,
-`FLOW_ONLY_KEYS`, `entryGuardTarget` and `LAYOUT`. It passes them to
-[`configureJourneyFlow()`](../../../flow/journey-flow.js). Because it injects the
-whole exported arrays, adding a section or task row to the existing modules needs no
-new L1 import or configure call.
+This set's bindings,
+[`set-bindings.js`](../set-bindings.js), already import the journey's `sections`,
+`taskRows`, its entry page, `FLOW_ONLY_KEYS` and `LAYOUT`.
+`configureSetBindings()` in [`configure-set-bindings.js`](../../../configure-set-bindings.js) passes them
+to [`configureJourneyFlow()`](../../../flow/journey-flow.js). Because the
+bindings inject the whole exported arrays, adding a section or task row to the
+existing modules needs no new L1 import or configure call.
 
 Registration work for the feature group is therefore limited to:
 
@@ -355,7 +355,7 @@ set-up in the test file.
 The controller-test helpers are listed in [Test support](add-a-page.md#test-support), with `useStubbedJourney` as the set-up.
 
 - browser tests:
-  [`fit/live-animals-journey.js`](../../../../../../fit/live-animals-journey.js)
+  [`fit/journey.js`](../fit/journey.js)
   — journey steps such as `startNotification`, `answerOriginEntry`,
   `selectSpecies`, `chooseTypeAheadOption` and `choosePortOfEntry`. A new
   section adds its own `answer<Section>` step here and to
@@ -409,7 +409,7 @@ Add axe coverage for every new page in both states:
 - validation error state after the error summary appears
 
 Call `expectNoSeriousOrCriticalViolations(page, subject)` from
-[`fit/live-animals-journey.js`](../../../../../../fit/live-animals-journey.js).
+[`fit/journey.js`](../fit/journey.js).
 Do not build `AxeBuilder` in a spec.
 
 Add or extend the hub axe test when the new row or a new group heading changes

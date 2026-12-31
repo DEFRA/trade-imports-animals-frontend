@@ -1,4 +1,5 @@
-import { SCAN_STATUS } from '../../scan-poll.js'
+import { REMOVE_ACTION_PREFIX } from '../../contracts/remove-action.js'
+import { SCAN_STATUS } from '../../scan/scan-poll.js'
 import { createEl } from '../dom.js'
 import { announce } from './announce.js'
 import { pagePath } from './page.js'
@@ -31,7 +32,7 @@ const viewFileLink = (actionsCell, uploadId) =>
 const applyActions = (statusCell, uploadId, scanStatus) => {
   const actionsCell = actionsCellOf(statusCell)
   const removeButton = actionsCell?.querySelector(
-    'button[name="action"][value^="remove:"]'
+    `button[name="action"][value^="${REMOVE_ACTION_PREFIX}"]`
   )
   if (!actionsCell || !removeButton) {
     return

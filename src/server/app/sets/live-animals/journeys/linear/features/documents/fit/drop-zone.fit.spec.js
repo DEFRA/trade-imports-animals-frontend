@@ -3,7 +3,7 @@ import {
   expectNoSeriousOrCriticalViolations,
   openDocuments,
   signIn
-} from '../../../../../../../../../../fit/live-animals-journey.js'
+} from '../../../../../fit/journey.js'
 import { copy } from '../copy/copy.en.js'
 
 const DROPPED_FILENAME = 'dropped-itahc.pdf'
@@ -17,8 +17,6 @@ const dropZoneButton = (page) =>
 const chosenFileStatus = (page) =>
   page.locator('.govuk-file-upload-button__status')
 
-// The status line only exists once the page's bundle has enhanced the input,
-// so waiting for it is what tells the test the drop zone is listening.
 const expectDropZoneListening = (page) =>
   expect(chosenFileStatus(page)).toHaveText(copy.file.noFileChosen)
 
@@ -31,8 +29,6 @@ const chooseFile = (page, filename) =>
     buffer: Buffer.from('%PDF-1.4 drop zone test')
   })
 
-// The only way to prove a drop target: hand the button a real DataTransfer
-// carrying a file, the way a browser does when a trader lets go of one.
 const dropFile = async (page, filename) => {
   const dataTransfer = await page.evaluateHandle((name) => {
     const transfer = new DataTransfer()
@@ -77,8 +73,6 @@ test.describe('document upload drop zone', () => {
     await dropFile(page, DROPPED_FILENAME)
 
     await expect(chosenFileStatus(page)).toHaveText(DROPPED_FILENAME)
-    // The file has to reach the input, not just the status line — that is what
-    // the form posts.
     await expect
       .poll(() =>
         fileInput(page).evaluate((input) => input.files[0]?.name ?? null)
@@ -86,9 +80,6 @@ test.describe('document upload drop zone', () => {
       .toBe(DROPPED_FILENAME)
   })
 
-  // The enhancement must not duplicate the input or change the field the form
-  // posts. This runs with JavaScript on, so it does not exercise the no-JS
-  // fallback itself.
   test('enhancement leaves a single file input named file behind the zone', async ({
     page
   }) => {
@@ -102,8 +93,6 @@ test.describe('document upload drop zone', () => {
     await expect(page.locator('#file-error')).toContainText(
       copy.errors.fileRequired
     )
-    // The red border is the form group's error state reaching the drop zone,
-    // so the failure is drawn on the control the trader has to go back to.
     await expect(
       page.locator('.govuk-form-group--error .govuk-file-upload-wrapper')
     ).toHaveCount(1)

@@ -7,6 +7,14 @@ import {
 import { addressBookCountryName } from '../../../../../../services/countries/index.js'
 import { partiesFromStoredAnswers, toDisplayParty } from './frozen-parties.js'
 
+const PARTIES = [
+  'placeOfOrigin',
+  'consignor',
+  'consignee',
+  'importer',
+  'placeOfDestination'
+].map((id) => ({ id }))
+
 const stored = {
   placeOfOrigin: {
     addressId: 'origin-1',
@@ -26,7 +34,7 @@ const stored = {
 
 describe('partiesFromStoredAnswers', () => {
   it('Should map stored inline answers onto journey party ids', async () => {
-    const parties = await partiesFromStoredAnswers(stored)
+    const parties = await partiesFromStoredAnswers(PARTIES, stored)
 
     expect(parties.placeOfDestination).toMatchObject({
       name: 'Frozen Destination'
@@ -36,7 +44,7 @@ describe('partiesFromStoredAnswers', () => {
   })
 
   it('Should map the stored address names onto the journey address shape', async () => {
-    const { placeOfOrigin } = await partiesFromStoredAnswers(stored)
+    const { placeOfOrigin } = await partiesFromStoredAnswers(PARTIES, stored)
 
     expect(placeOfOrigin.address).toMatchObject({
       addressLine1: '1 Farm Lane',
@@ -51,7 +59,7 @@ describe('partiesFromStoredAnswers', () => {
   })
 
   it('Should treat a nameless stored role as unanswered', async () => {
-    const parties = await partiesFromStoredAnswers({
+    const parties = await partiesFromStoredAnswers(PARTIES, {
       consignor: { addressId: 'gone' }
     })
     expect(parties.consignor).toBeUndefined()

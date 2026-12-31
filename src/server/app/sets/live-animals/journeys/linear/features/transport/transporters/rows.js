@@ -1,8 +1,9 @@
+import { journeyCopy } from '../../journey-copy/journey-copy.js'
 import {
   APPROVED,
   NEW
 } from '../../../../../../../services/transporters/index.js'
-import { addressSummary } from '../../addresses/address-summary.js'
+import { addressSummary } from './address-summary.js'
 import { copyFor } from '../../../../../../../shared/copy.js'
 import { containsTerm } from '../../../../../../../../../client/common/helpers/search-fold.js'
 import { renderMacro } from '../../../../../../../shared/render-macro.js'
@@ -10,11 +11,8 @@ import { wrappingCell } from '../../../../../../../../common/constants/table-cel
 import { insViewTransporterUrl } from '../../../../../../../../common/helpers/ins-address-book-urls.js'
 import { copy as en } from '../copy/copy.en.js'
 import { copy as cy } from '../copy/copy.cy.js'
-import { copy as sharedEn } from '../../../../../../../shared/copy.en.js'
-import { copy as sharedCy } from '../../../../../../../shared/copy.cy.js'
 
 const copy = copyFor({ en, cy }).transporters
-const sharedCopy = copyFor({ en: sharedEn, cy: sharedCy })
 
 const STATUS_CLASSES = {
   [APPROVED]: 'govuk-tag--green',
@@ -22,7 +20,7 @@ const STATUS_CLASSES = {
 }
 
 const approvalNumberTextOf = (record) =>
-  record.approvalNumber ?? sharedCopy.notApplicable
+  record.approvalNumber ?? journeyCopy.notApplicable
 
 const searchTextOf = (record) =>
   [

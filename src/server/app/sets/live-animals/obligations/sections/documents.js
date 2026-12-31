@@ -1,26 +1,6 @@
-// -----------------------------------------------------------------------------
-// Accompanying Documents — user-driven indexed group (0..15 documents
-// per notification).
-//
-// Spec source: traders can attach between 0 and 15 accompanying
-// documents to a notification; each document carries its own type /
-// attachment / reference / date-of-issue. Confluence page 6497338582
-// still reads as if there is at most one document — the model is the
-// source of truth until the page is amended.
-//
-// Per-document mandatoriness is expressed at the field level
-// (`status: 'mandatory'` within the group). `requires.maxEntries: 15`
-// caps the collection; the documents feature also caps the Add
-// affordance but the invariant is authoritative for after-the-fact
-// defence (e.g. a redeploy lowering the cap after the user saved
-// records over the new limit).
-// -----------------------------------------------------------------------------
-
 export const documents = {
   id: '52210b3b-4c53-4b81-8ef0-fa0b1223e40c',
   name: 'documents',
-  // No applyTo — top-level user-driven indexed group, always in scope.
-  // Instance ids are session-scoped counter values (`doc1`, `doc2`, …).
   requires: {
     maxEntries: 15,
     maxEntriesErrorCode: 'obligation.accompanyingDocument.tooMany'

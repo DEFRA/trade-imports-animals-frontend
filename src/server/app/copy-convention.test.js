@@ -1,25 +1,17 @@
 import { readdirSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { leaves, isCopyLeaf } from './shared/copy-leaves.js'
 import { copy as sharedCopy, validatorDefaults } from './shared/copy.en.js'
+import { featureFolderOf, setFeatureIds } from './set-features-test-support.js'
 
-const FEATURES_DIR = fileURLToPath(
-  new URL('./sets/live-animals/journeys/linear/features', import.meta.url)
-)
+const filesOf = (setFeature, ...segments) =>
+  readdirSync(path.join(featureFolderOf(setFeature), ...segments))
 
-const featureDirs = readdirSync(FEATURES_DIR, { withFileTypes: true })
-  .filter((entry) => entry.isDirectory())
-  .map((entry) => entry.name)
-
-const filesOf = (feature, ...segments) =>
-  readdirSync(path.join(FEATURES_DIR, feature, ...segments))
-
-const featuresWithTemplates = featureDirs.filter((feature) =>
-  readdirSync(path.join(FEATURES_DIR, feature), { recursive: true }).some(
-    (file) => String(file).endsWith('.njk')
+const featuresWithTemplates = setFeatureIds.filter((setFeature) =>
+  readdirSync(featureFolderOf(setFeature), { recursive: true }).some((file) =>
+    String(file).endsWith('.njk')
   )
 )
 
@@ -40,7 +32,7 @@ describe('copy convention — every feature owns its copy', () => {
     }
   )
 
-  it.each(featureDirs)(
+  it.each(setFeatureIds)(
     'Should keep %s free of copy files at the feature root',
     (feature) => {
       expect(
@@ -56,7 +48,7 @@ describe('copy convention — every feature owns its copy', () => {
     'Should keep every %s copy leaf a non-empty string or copy function',
     async (feature) => {
       const { copy } = await import(
-        `./sets/live-animals/journeys/linear/features/${feature}/copy/copy.en.js`
+        path.join(featureFolderOf(feature), 'copy', 'copy.en.js')
       )
       for (const { path: leafPath, value } of leaves(copy)) {
         expect(isCopyLeaf(value), `${feature}: ${leafPath} must be copy`).toBe(

@@ -11,10 +11,11 @@ import { configureReadyForCheckYourAnswers } from '../../../../../../engine/read
 import {
   expectOneRefusalLogged,
   journeyRequest,
-  stubH
+  stubH,
+  useFixtureToday
 } from '../../../../../../engine/test-support.js'
 import { dispatchPages } from '../index.js'
-import { completeDraftWithLines, useFixtureToday } from '../../test-support.js'
+import { completeDraftWithLines, FIXTURE_TODAY } from '../../test-support.js'
 import { readyForCheckYourAnswers } from '../../../../../../flow/section-status.js'
 import { cattleLine, chickenFlockLine } from '../../../../test-support.js'
 import { AMEND, DRAFT } from '../../../../../../engine/index.js'
@@ -26,7 +27,7 @@ import {
   unlistedSpeciesErrors
 } from './refusal.js'
 
-useFixtureToday()
+useFixtureToday(FIXTURE_TODAY)
 
 const LISTED_SPECIES_LINE = {
   commodityCode: '0102',
@@ -91,6 +92,12 @@ const askRefusedAndReadLog = async (journeyId) => {
 }
 
 describe('#isReviewRefused', () => {
+  const lineWith = (answers) => ({
+    commodityCode: '0102',
+    speciesLatinName: 'Bos taurus',
+    ...answers
+  })
+
   beforeAll(() => {
     configureRecords(SET_ID, recordsStub)
     configureSession(SET_ID, sessionStub)
@@ -217,6 +224,18 @@ describe('#isReviewRefused', () => {
 
     expect(refused).toBe(false)
     expect(logger.entries).toEqual([])
+  })
+
+  it('Should refuse a notification whose stored number of packages fails its rule', async () => {
+    const journey = await seedAnd(
+      portAndConsignorAnswers({
+        commodityLines: [
+          lineWith({ numberOfAnimalsQuantity: '3', numberOfPackages: '0' })
+        ]
+      })
+    )
+
+    expect(await askRefused(journey.journeyId)).toBe(true)
   })
 })
 

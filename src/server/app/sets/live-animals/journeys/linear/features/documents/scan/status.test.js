@@ -8,7 +8,7 @@ import {
   journeyLineLogged,
   journeyRequest
 } from '../../../../../../../engine/test-support.js'
-import { SCAN_STATUS } from '../scan-poll.js'
+import { SCAN_STATUS } from './scan-poll.js'
 
 const fetchMocker = createFetchMock(vi)
 fetchMocker.enableMocks()

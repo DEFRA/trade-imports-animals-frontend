@@ -7,13 +7,20 @@ import {
   SUBMITTED
 } from '../engine/index.js'
 import { nextStepLanding } from '../flow/navigation.js'
-import { journeyLayout, journeySectionCaption } from '../flow/journey-flow.js'
+import {
+  journeyLayout,
+  journeySectionCaption,
+  journeyStripLabel,
+  journeyActionSlugs,
+  journeyReviewSlug
+} from '../flow/journey-flow.js'
 import { copyFor } from './copy.js'
 import { copy as sharedEn } from './copy.en.js'
 import { copy as sharedCy } from './copy.cy.js'
 import { isRecoverableBackendError } from '../services/persistence/records/errors.js'
 import { journeyLogArguments } from '../../common/helpers/logging/journey-log-arguments.js'
 import { carryTrail, pushTrail, readReturnMarker } from './trail.js'
+import { isBlank } from '../lib/answered.js'
 
 export {
   carryTrail,
@@ -30,8 +37,7 @@ export {
 export const routeOptions = { auth: 'session' }
 
 /**
- * The options for a route that renders a page. The page rides on the route as
- * `app.page`, where the phase banner reads its maturity level.
+ * The options for a route that renders a page.
  *
  * @param {{ maturity?: string }} page - the page descriptor from its feature's `page.js`.
  * @returns {{ auth: string, app: { page: object } }} the route options.
@@ -73,20 +79,18 @@ const STRIP_STATUS = {
   }
 }
 
-export const CYA_SLUG = 'notification-view'
-
-export const CANCEL_AMEND_SLUG = 'cancel-amend'
-
 export const cancelAmendControl = (journey) =>
   journey.status === AMEND
     ? {
-        href: pagePath(journey.journeyId, CANCEL_AMEND_SLUG),
+        href: pagePath(journey.journeyId, journeyActionSlugs().cancelAmend),
         text: sharedCopy.journeyStrip.cancelAmend
       }
     : undefined
 
 /**
- * The status strip shown above a journey page's caption and heading.
+ * The status strip shown above a journey page's caption and heading. Its
+ * reference reads "<label> - <journey id>" when the set supplies a strip label,
+ * and the bare journey id otherwise.
  *
  * @param {object} [journey] - the journey, or none.
  * @param {object} [options]
@@ -94,14 +98,17 @@ export const cancelAmendControl = (journey) =>
  * journey is being amended. Defaults to true.
  * @returns {object|null} the strip view model, or null without a journey.
  */
-export const journeyStrip = (journey, { offerCancelAmend = true } = {}) =>
-  journey
-    ? {
-        reference: journey.journeyId,
-        status: STRIP_STATUS[journey.status],
-        cancelAmend: offerCancelAmend ? cancelAmendControl(journey) : undefined
-      }
-    : null
+export const journeyStrip = (journey, { offerCancelAmend = true } = {}) => {
+  if (!journey) {
+    return null
+  }
+  const label = journeyStripLabel()
+  return {
+    reference: label ? `${label} - ${journey.journeyId}` : journey.journeyId,
+    status: STRIP_STATUS[journey.status],
+    cancelAmend: offerCancelAmend ? cancelAmendControl(journey) : undefined
+  }
+}
 
 const anchorHref = (field) => `#${field}`
 
@@ -175,8 +182,8 @@ export const logRefusal = (
     )
   )
 
-const HUB_EXIT_FIELD = 'exit'
-const HUB_EXIT_VALUE = 'hub'
+export const HUB_EXIT_FIELD = 'exit'
+export const HUB_EXIT_VALUE = 'hub'
 
 /**
  * The save choice a request carries: whether Save and return to overview was
@@ -224,7 +231,7 @@ const nextPagePath = (request, page, scope) => {
   const { journeyId } = request.params
   const landing = nextStepLanding(page.id, scope, journeyId)
   if (!landing) {
-    return pagePath(journeyId, CYA_SLUG)
+    return pagePath(journeyId, journeyReviewSlug())
   }
   if (landing.unopened) {
     request.logger.info(
@@ -447,6 +454,9 @@ export const dateTextOf = (value) =>
         .map((part) => String(part ?? '').trim())
         .filter(Boolean)
         .join('/')
+
+export const dayMonthYearText = (value) =>
+  isBlank(value) ? null : dateTextOf(value)
 
 /**
  * The view model for a date-picker text field. The form group always carries

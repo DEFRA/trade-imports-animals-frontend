@@ -3,3 +3,5 @@ export const notificationViewPage = {
   slug: 'notification-view',
   maturity: 'detailing'
 }
+
+export const REVIEW_SLUG = notificationViewPage.slug

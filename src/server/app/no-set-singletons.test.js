@@ -1,29 +1,13 @@
-/**
- * Convention tripwire for co-residency.
- *
- * The co-residency suite proves two sets behave once they are wired correctly.
- * This one reads the source and proves the next set cannot be wired wrongly in
- * the first place — the failures it guards against are silent with one set
- * mounted and only surface when a second arrives.
- *
- * Source-level rather than behavioural on purpose: a set-owned `server.ext`
- * registered without `{ sandbox: 'plugin' }` is server-wide, and whether that
- * is visible at runtime depends on plugin registration order. Reading the
- * gateway is the only way to catch it every time.
- */
 import { readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
-import { routes as secondSetRoutes } from '../../../test/fixtures/second-set.js'
-import { allRoutes as liveAnimalsRoutes } from './sets/live-animals/journeys/linear/features/index.js'
+import { setIds } from './set-features-test-support.js'
 import { routeWithSetContext } from './shared/set-context.js'
 
 const APP_DIR = path.dirname(fileURLToPath(import.meta.url))
 
-/** Comments are stripped before matching: a gateway that explains the sandbox
- * option in prose would otherwise be counted as using it. */
 const withoutComments = (source) =>
   source
     .split('\n')
@@ -31,30 +15,44 @@ const withoutComments = (source) =>
     .join('\n')
     .replace(/\/\*[\s\S]*?\*\//g, '')
 
-/** The second-set fixture is a gateway too: the co-residency suite registers it
- * beside the shipped one, so a rule it quietly stops following would take the
- * whole second-set evidence base with it. */
 const FIXTURE_GATEWAY = path.resolve(
   APP_DIR,
   '../../../test/fixtures/second-set.js'
 )
 
-const gatewayFiles = () =>
-  [
-    ...readdirSync(APP_DIR)
-      .filter((name) => /^routes-[a-z0-9-]+\.js$/.test(name))
-      .map((name) => path.join(APP_DIR, name)),
-    FIXTURE_GATEWAY
-  ].map((file) => ({
-    name: path.basename(file),
-    source: withoutComments(readFileSync(file, 'utf8'))
-  }))
+const sourceOf = (file) => ({
+  name: path.basename(file),
+  source: withoutComments(readFileSync(file, 'utf8'))
+})
 
-/**
- * The text of every argument list passed to `name(`, read by matching
- * parentheses rather than by a regex, so a multi-line call with nested calls
- * inside it is counted once and read whole.
- */
+const withSetNamesNormalised = ({ name, source }) => ({
+  name,
+  source: source
+    .replace(/\bsetId\b/g, 'SET_ID')
+    .replace(/\bsetBase\b/g, 'SET_BASE')
+})
+
+const routeGatewayFiles = () =>
+  readdirSync(APP_DIR)
+    .filter((name) => /^routes-[a-z0-9-]+\.js$/.test(name))
+    .map((name) => sourceOf(path.join(APP_DIR, name)))
+
+const setBindingsFiles = () =>
+  setIds.map((setDirectory) =>
+    sourceOf(path.join(APP_DIR, 'sets', setDirectory, 'set-bindings.js'))
+  )
+
+const registrationFiles = () =>
+  [path.join(APP_DIR, 'set-plugin.js'), FIXTURE_GATEWAY]
+    .map(sourceOf)
+    .map(withSetNamesNormalised)
+
+const gatewayFiles = () => [
+  ...routeGatewayFiles(),
+  ...setBindingsFiles(),
+  ...registrationFiles()
+]
+
 const callsOf = (source, name) => {
   const opener = new RegExp(`\\b${name}\\(`, 'g')
   const calls = []
@@ -77,8 +75,6 @@ const callsOf = (source, name) => {
   return calls
 }
 
-/** Every seam a set configures. A new one added without a set id would let the
- * second set overwrite the first, which is the whole defect class. */
 const SEAMS = [
   'configureObligationSet',
   'configureFulfilmentRegistry',
@@ -95,6 +91,21 @@ describe('no set singletons — every gateway is keyed by its set', () => {
     expect(gatewayFiles().length).toBeGreaterThan(0)
   })
 
+  it('Should build every shipped gateway through buildSetPlugin with its own set id', () => {
+    for (const { name, source } of routeGatewayFiles()) {
+      expect(source, `${name} does not call buildSetPlugin`).toContain(
+        'buildSetPlugin('
+      )
+      const setDirectory = name.replace(/^routes-|\.js$/g, '')
+      expect(source, `${name} does not take its own set bindings`).toContain(
+        `./sets/${setDirectory}/set-bindings.js`
+      )
+    }
+    for (const { source } of setBindingsFiles()) {
+      expect(source).toMatch(/setId:\s*SET_ID/)
+    }
+  })
+
   it.each(SEAMS)('Should pass the set id first to %s', (seam) => {
     for (const { name, source } of gatewayFiles()) {
       const calls = [
@@ -104,21 +115,19 @@ describe('no set singletons — every gateway is keyed by its set', () => {
         expect(
           firstArgument.trim(),
           `${name} calls ${seam} without a set id first`
-        ).toBe('SET_ID')
+        ).toMatch(/^(setId|SET_ID)$/)
       }
     }
   })
 
   it('Should sandbox every lifecycle extension a gateway registers', () => {
-    for (const { name, source } of gatewayFiles()) {
+    for (const { name, source } of registrationFiles()) {
       const extensions = [...source.matchAll(/server\.ext\(/g)]
       expect(
         extensions.length,
         `${name} registers no extension — has the gateway moved?`
       ).toBeGreaterThan(0)
 
-      // Hapi stores an extension in the plugin realm ONLY when told to; without
-      // this option it is server-wide and runs on every other set's routes.
       const sandboxed = [...source.matchAll(/\{ sandbox: 'plugin' \}/g)]
       expect(
         sandboxed.length,
@@ -128,7 +137,7 @@ describe('no set singletons — every gateway is keyed by its set', () => {
   })
 
   it('Should register a mount prefix for its set', () => {
-    for (const { name, source } of gatewayFiles()) {
+    for (const { name, source } of registrationFiles()) {
       expect(source, `${name} never calls registerSetMount`).toContain(
         'registerSetMount(SET_ID, SET_BASE)'
       )
@@ -136,7 +145,7 @@ describe('no set singletons — every gateway is keyed by its set', () => {
   })
 
   it('Should run its registration inside its own set context', () => {
-    for (const { name, source } of gatewayFiles()) {
+    for (const { name, source } of registrationFiles()) {
       expect(
         source,
         `${name} configures seams outside withSetContext`
@@ -144,11 +153,8 @@ describe('no set singletons — every gateway is keyed by its set', () => {
     }
   })
 
-  // Counted, not looked for: one wrapped registration alongside an unwrapped
-  // one satisfies "contains the string" and leaves the unwrapped one silent
-  // until a second set mounts.
   it('Should re-enter its own set around every entry guard it registers', () => {
-    for (const { name, source } of gatewayFiles()) {
+    for (const { name, source } of registrationFiles()) {
       const entryGuards = callsOf(source, 'server\\.ext').filter((argument) =>
         argument.includes("'onPreHandler'")
       )
@@ -168,7 +174,7 @@ describe('no set singletons — every gateway is keyed by its set', () => {
   })
 
   it('Should wrap its routes so handlers resolve their own set', () => {
-    for (const { name, source } of gatewayFiles()) {
+    for (const { name, source } of registrationFiles()) {
       const registrations = callsOf(source, 'server\\.route')
       expect(
         registrations.length,
@@ -186,20 +192,15 @@ describe('no set singletons — every gateway is keyed by its set', () => {
   })
 
   it('Should register its journey cookies through the set-scoped seam', () => {
-    for (const { name, source } of gatewayFiles()) {
-      // The path comes from the registered mount, not from an argument, so a
-      // gateway cannot scope its cookies to anything but its own base.
+    for (const { name, source } of registrationFiles()) {
       expect(source, `${name} never registers its journey cookies`).toContain(
         'registerJourneyCookie(server)'
       )
     }
   })
 
-  // registerJourneyCookie reads the cookie NAMES off the configured session
-  // seam, so registering before configureSession silently registers the shared
-  // defaults and the set then reads cookies nobody set.
   it('Should register journey cookies only after the session seam is configured', () => {
-    for (const { name, source } of gatewayFiles()) {
+    for (const { name, source } of registrationFiles()) {
       expect(callsOf(source, 'configureSession'), name).toHaveLength(1)
       expect(callsOf(source, 'registerJourneyCookie'), name).toHaveLength(1)
       expect(
@@ -210,13 +211,6 @@ describe('no set singletons — every gateway is keyed by its set', () => {
   })
 })
 
-/**
- * `routeWithSetContext` can only wrap the route keys it knows about. A route
- * that declares its handler as `options.handler`, or does work in `options.pre`,
- * is the same defect class as an unwrapped handler: it resolves whichever set
- * is ambient. This walks the shapes the sets actually declare and insists every
- * function among them comes back wrapped.
- */
 describe('no set singletons — every declared route shape is wrapped', () => {
   const declaredMethods = (route) => [
     ['handler', route.handler],
@@ -244,9 +238,14 @@ describe('no set singletons — every declared route shape is wrapped', () => {
   }
 
   it.each([
-    ['live-animals', liveAnimalsRoutes],
-    ['the second-set fixture', secondSetRoutes]
-  ])('Should wrap every method %s declares', (_label, routes) => {
+    ...setIds.map((setDirectory) => [
+      setDirectory,
+      `./sets/${setDirectory}/journeys/linear/features/index.js`,
+      'allRoutes'
+    ]),
+    ['the second-set fixture', '../../../test/fixtures/second-set.js', 'routes']
+  ])('Should wrap every method %s declares', async (_label, module, name) => {
+    const routes = (await import(module))[name]
     expect(routes.length).toBeGreaterThan(0)
 
     for (const route of routes) {
@@ -264,14 +263,18 @@ describe('no set singletons — every declared route shape is wrapped', () => {
 })
 
 describe('no set singletons — the set base is derived, never spelled out', () => {
-  it('Should take its mount prefix from the set id', async () => {
-    const { SET_BASE, SET_ID } = await import('./sets/live-animals/set.js')
+  it.each(setIds)(
+    'Should take the %s mount prefix from its set id',
+    async (setDirectory) => {
+      const { SET_BASE, SET_ID } = await import(`./sets/${setDirectory}/set.js`)
 
-    expect(SET_BASE).toBe(`/${SET_ID}`)
-  })
+      expect(SET_ID).toBe(setDirectory)
+      expect(SET_BASE).toBe(`/${SET_ID}`)
+    }
+  )
 
-  it('Should never mount a set at the root', async () => {
-    const { SET_BASE } = await import('./sets/live-animals/set.js')
+  it.each(setIds)('Should never mount %s at the root', async (setDirectory) => {
+    const { SET_BASE } = await import(`./sets/${setDirectory}/set.js`)
 
     expect(SET_BASE).not.toBe('')
     expect(SET_BASE).not.toBe('/')

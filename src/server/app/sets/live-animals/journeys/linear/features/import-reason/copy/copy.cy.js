@@ -1,4 +1,4 @@
-import { copy as sharedCopy } from '../../../../../../../shared/copy.cy.js'
+import { copy as journeyCopy } from '../../journey-copy/copy/copy.cy.js'
 
 // MACHINE-DRAFT Welsh — not reviewed by a translator. Do not ship user-facing without Welsh Language Standards sign-off.
 const SELECT_ONE = 'Dewiswch un'
@@ -57,7 +57,7 @@ export const copy = {
   },
   date: {
     label: 'Dyddiad ymadael',
-    hint: sharedCopy.dateExample
+    hint: journeyCopy.dateExample
   },
   errors: {
     purposeRequired: 'Dewiswch ddiben yn y farchnad fewnol',

@@ -1,11 +1,12 @@
+import { linkActionButton } from '../../../../../../../../common/components/link-action-button.js'
 import { BREAK_ANYWHERE_CELL } from '../../../../../../../../common/constants/table-cells.js'
 import { pagePath } from '../../../../../../../shared/paths.js'
 import { copyFor } from '../../../../../../../shared/copy.js'
 import { copy as en } from '../copy/copy.en.js'
 import { copy as cy } from '../copy/copy.cy.js'
-import { removeButton } from '../contracts/remove-action.js'
+import { removeActionFor } from '../contracts/remove-action.js'
 import { documentsPage as page } from '../page.js'
-import { SCAN_STATUS } from '../scan-poll.js'
+import { SCAN_STATUS } from '../scan/scan-poll.js'
 import { statusTagHtml, tagKeyFor } from './fragments/status.js'
 import { cellText, dateText } from './fragments/text.js'
 
@@ -18,32 +19,37 @@ export const viewFileLink = (entry, index, journeyId) =>
   `<a class="govuk-link" href="${filePath(journeyId, entry.uploadId)}">` +
   `${copy.viewFile}<span class="govuk-visually-hidden"> ${copy.viewFileHidden(index + 1)}</span></a>`
 
-export const isViewable = (entry, scanStatus) =>
-  Boolean(entry.uploadId) && scanStatus === SCAN_STATUS.COMPLETE
+const removeButton = (uploadId, index) =>
+  linkActionButton({
+    action: removeActionFor(uploadId),
+    text: copy.remove,
+    hiddenText: copy.removeHidden(index + 1),
+    classes: 'govuk-!-margin-left-3'
+  })
 
-export const actionsCell = ({ entry, index, scanStatus, journeyId }) => ({
-  html: isViewable(entry, scanStatus)
-    ? `${viewFileLink(entry, index, journeyId)}${removeButton(index)}`
-    : removeButton(index),
-  classes: 'govuk-!-text-align-right',
-  attributes: {
-    'data-view-file-text': copy.viewFile,
-    'data-view-file-hidden': copy.viewFileHidden(index + 1)
+const isViewable = (scanStatus) => scanStatus === SCAN_STATUS.COMPLETE
+
+export const actionsCell = ({ entry, index, scanStatus, journeyId }) => {
+  const removeButtonHtml = removeButton(entry.uploadId, index)
+  return {
+    html: isViewable(scanStatus)
+      ? `${viewFileLink(entry, index, journeyId)}${removeButtonHtml}`
+      : removeButtonHtml,
+    classes: 'govuk-!-text-align-right',
+    attributes: {
+      'data-view-file-text': copy.viewFile,
+      'data-view-file-hidden': copy.viewFileHidden(index + 1)
+    }
   }
-})
+}
 
-// The scan-status cell carries the polling contract: the client rewrites the
-// tag it holds in place, keyed by upload id. The status drives what the row
-// offers; the tag key drives the words, so a refusal can name its reason.
 export const statusCell = (entry, scanStatus, tagKey) => ({
   html: statusTagHtml(tagKey, cellText(entry.accompanyingDocumentReference)),
-  attributes: entry.uploadId
-    ? {
-        'data-upload-id': entry.uploadId,
-        'data-scan-status': scanStatus,
-        'data-tag-key': tagKey
-      }
-    : undefined
+  attributes: {
+    'data-upload-id': entry.uploadId,
+    'data-scan-status': scanStatus,
+    'data-tag-key': tagKey
+  }
 })
 
 export const documentRows = (documents, journeyId) =>

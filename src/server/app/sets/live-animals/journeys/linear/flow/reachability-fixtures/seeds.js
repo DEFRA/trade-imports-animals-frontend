@@ -9,6 +9,7 @@ import {
   STRUTHIO_ROW,
   lineOf
 } from '../../features/commodities/search/test-support.js'
+import { commercialAddress } from '../../../../../../services/transporters/test-support.js'
 
 const UNITED_KINGDOM = 'United Kingdom'
 
@@ -61,10 +62,7 @@ export const submitReadySeed = {
   transporterType: 'Commercial',
   commercialTransporter: {
     name: 'García Livestock Transport SL',
-    address: {
-      addressLine1: '43 East Hague Extension',
-      country: 'Switzerland'
-    },
+    address: commercialAddress,
     approvalNumber: 'ES-T2-45001294'
   },
   declaration: 'confirmed'

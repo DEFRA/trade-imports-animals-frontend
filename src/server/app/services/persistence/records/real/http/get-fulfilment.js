@@ -1,4 +1,5 @@
 import { statusCodes } from '../../../../../../common/constants/status-codes.js'
+import { currentSetId } from '../../../../../shared/set-context.js'
 import { notificationsUrl } from '../config.js'
 import {
   eventFields,
@@ -28,5 +29,21 @@ export const getFulfilment = async (journeyId) => {
     )
     return undefined
   }
-  return (await refuseUnlessOk(operation, response, { journeyId })).json()
+  const fulfilment = await (
+    await refuseUnlessOk(operation, response, { journeyId })
+  ).json()
+  if (fulfilment.category !== currentSetId()) {
+    logger.warn(
+      {
+        ...eventFields({ journeyId }),
+        ...refusalIdsFields({
+          category: fulfilment.category,
+          setId: currentSetId()
+        })
+      },
+      'Backend returned a notification of another set, answered as not found'
+    )
+    return undefined
+  }
+  return fulfilment
 }

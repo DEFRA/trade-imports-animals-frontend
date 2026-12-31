@@ -5,9 +5,11 @@ import {
   dateParts,
   dateText,
   dateTextInRange,
+  decimalInRange,
   integerInRange,
   maxText,
   oneOf,
+  oneOfOrBlank,
   postcode,
   requiredDateText,
   requiredDateTextInRange,
@@ -266,6 +268,59 @@ describe('#integerInRange — bounds', () => {
 
     expect(validate(bounded, { year: massiveDigitString }).errors).toEqual({
       year: ABOVE_MAX_MESSAGE
+    })
+  })
+})
+
+describe('#decimalInRange — optional decimal number greater than 0', () => {
+  const INVALID_MESSAGE = 'Enter a number greater than 0'
+  const MAX_MESSAGE = 'Weight must be 1,000kg or less'
+  const PLACES_MESSAGE = 'Weight must have 2 decimal places or fewer'
+  const schema = decimalInRange('weight', {
+    max: 1000,
+    maxDecimalPlaces: 2,
+    messages: {
+      invalid: INVALID_MESSAGE,
+      max: MAX_MESSAGE,
+      decimalPlaces: PLACES_MESSAGE
+    }
+  })
+
+  it.each(['', '   ', '12.5', '24.50', '1000', '0.01'])(
+    'Should accept %j',
+    (weight) => {
+      expect(validate(schema, { weight }).errors).toBeNull()
+    }
+  )
+
+  it('Should return the value without the spaces around it', () => {
+    expect(validate(schema, { weight: ' 24.50 ' }).value.weight).toBe('24.50')
+  })
+
+  it.each(['0', '0.00', 'abc', '-1', '1,000', '12kg', '1e3', '.5', '5.'])(
+    'Should refuse %j as not a number greater than 0',
+    (weight) => {
+      expect(validate(schema, { weight }).errors).toEqual({
+        weight: INVALID_MESSAGE
+      })
+    }
+  )
+
+  it('Should refuse a figure above the upper bound', () => {
+    expect(validate(schema, { weight: '1000.01' }).errors).toEqual({
+      weight: MAX_MESSAGE
+    })
+  })
+
+  it('Should refuse a figure with too many decimal places', () => {
+    expect(validate(schema, { weight: '1.555' }).errors).toEqual({
+      weight: PLACES_MESSAGE
+    })
+  })
+
+  it('Should give the upper bound message before the decimal places message', () => {
+    expect(validate(schema, { weight: '1000.555' }).errors).toEqual({
+      weight: MAX_MESSAGE
     })
   })
 })
@@ -641,6 +696,29 @@ describe('#dateTextInRange — inclusive bounds on a dd/mm/yyyy input', () => {
     }
   )
 
+  it('Should word a value not in the day, month and four-digit year shape with the format message and an unreal date with the invalid message', () => {
+    const FORMAT_MESSAGE = 'Enter an arrival date in the format DD/MM/YYYY'
+    const withFormatMessage = dateTextInRange('arrivalDateAtPort', {
+      invalidMessage: INVALID_MESSAGE,
+      formatMessage: FORMAT_MESSAGE
+    })
+
+    for (const value of ['2026-09-01', '1/9/26']) {
+      expect(
+        validate(withFormatMessage, { arrivalDateAtPort: value }).errors
+      ).toEqual({
+        arrivalDateAtPort: FORMAT_MESSAGE
+      })
+    }
+    for (const value of ['31/02/2026', '99/99/2026']) {
+      expect(
+        validate(withFormatMessage, { arrivalDateAtPort: value }).errors
+      ).toEqual({
+        arrivalDateAtPort: INVALID_MESSAGE
+      })
+    }
+  })
+
   it('Should fall back to the invalid message when no range message is given', () => {
     const withoutRangeMessage = dateTextInRange('arrivalDateAtPort', {
       min: new Date(Date.UTC(2026, 2, 1)),
@@ -807,5 +885,26 @@ describe('#compose + the Joi → GDS mapping', () => {
     expect(
       validate(schema, { fullName: 'Alex', postcode: '' }).errors
     ).toBeNull()
+  })
+})
+
+describe('oneOfOrBlank', () => {
+  const schema = oneOfOrBlank('size', ['small', 'large'])
+
+  it.each([
+    ['small', 'small'],
+    ['large', 'large'],
+    ['', ''],
+    ['huge', ''],
+    [['small', 'large'], '']
+  ])('Should clean %j to %j without an error', (posted, cleaned) => {
+    const { value, errors } = validate(schema, { size: posted })
+
+    expect(errors).toBeNull()
+    expect(value.size).toBe(cleaned)
+  })
+
+  it('Should clean an absent value to blank', () => {
+    expect(validate(schema, {}).value.size).toBe('')
   })
 })

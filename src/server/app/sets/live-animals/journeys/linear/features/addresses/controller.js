@@ -1,9 +1,22 @@
 import { pagePath } from '../../../../../../shared/paths.js'
-import { TEMPLATES } from '../../config.js'
 import * as state from '../../../../../../engine/index.js'
 import { HTTP_STATUS_INTERNAL_SERVER_ERROR } from '../../../../../../lib/http-status.js'
 import * as kit from '../../../../../../shared/kit.js'
 import { copyFor } from '../../../../../../shared/copy.js'
+import { partiesFromStoredAnswers } from './frozen-parties.js'
+import { isPartyHeld } from './party-held.js'
+import { copyOfStoredParty } from './party-inline.js'
+import { insetAddressLines } from './party-picker/view-model/address-lines.js'
+import { takeAddedAddressBanner } from './ins-handshake.js'
+import { TEMPLATES } from '../../config.js'
+import { addressesSection, partySectionBuilder } from './page-sections.js'
+import {
+  isRemoveAction,
+  isSameAsAction,
+  removeTargetIdOf,
+  sameAsTargetIdOf,
+  sourcePartyIdFor
+} from './page-actions.js'
 import { addressesPage as page } from './page.js'
 import { cphNumberPage } from '../cph-number/page.js'
 import { displayedCphNumber } from '../cph-number/shape.js'
@@ -15,82 +28,27 @@ import {
 } from '../permanent-address/cards.js'
 import { permanentAddressesFromStoredAnswers } from '../permanent-address/saved-addresses.js'
 import { PARTIES } from './parties.js'
-import { partiesFromStoredAnswers } from './frozen-parties.js'
-import { isPartyHeld } from './party-held.js'
-import { copyOfStoredParty } from './party-inline.js'
-import { partyEditHref } from './party-edit/edit-href.js'
-import { insetAddressLines } from './party-picker/view-model/address-lines.js'
-import {
-  isSameAsAction,
-  sameAsActionFor,
-  sameAsTargetIdOf,
-  sourcePartyIdFor
-} from './same-as-action.js'
 import { copy as en } from './copy/copy.en.js'
 import { copy as cy } from './copy/copy.cy.js'
-import { takeAddedAddressBanner } from './ins-handshake.js'
 
-export const meta = {
-  ...page,
-  collects: [
-    'consignor',
-    'placeOfDestination',
-    'placeOfOrigin',
-    'consignee',
-    'importer'
-  ]
-}
-const view = `${TEMPLATES}/features/addresses/template`
-
-const copy = copyFor({ en, cy }).hub
-
-const hubSection = ({ id, title, hint, bullets, add, chosen, sameAs }) => ({
-  id,
-  title,
-  hint,
-  bullets,
-  hiddenSuffix: title.toLowerCase(),
-  ...(chosen ? { chosen } : { addLink: add, ...(sameAs && { sameAs }) })
+export const SAME_AS_REFUSAL = Object.freeze({
+  pairNotOffered: 'same-as-pair-not-offered',
+  sourceEmpty: 'same-as-source-empty',
+  targetAlreadyHeld: 'same-as-target-already-held'
 })
 
-const sameAsControl = (party, parties) => {
-  const sourcePartyId = sourcePartyIdFor(party.id)
-  const sourceParty = sourcePartyId && parties[sourcePartyId]
-  return (
-    sourceParty && {
-      label: copy.sameAs[sourcePartyId],
-      value: sameAsActionFor(party.id)
-    }
-  )
-}
+export const REMOVE_REFUSAL = Object.freeze({
+  removeNotOffered: 'remove-not-offered'
+})
 
-const partySectionBuilder = (request, journeyId, parties) => (party) => {
-  const held = parties[party.id]
-  const href = kit.carryTrail(request, pagePath(journeyId, party.slug))
-  return hubSection({
-    id: party.id,
-    title: party.title,
-    hint: party.hint,
-    add: { href, text: party.add },
-    chosen: held && {
-      name: held.name,
-      lines: insetAddressLines(held),
-      changeHref: href,
-      editDetailsHref: partyEditHref(
-        journeyId,
-        party,
-        'addresses',
-        kit.requestTrail(request)
-      )
-    },
-    sameAs: sameAsControl(party, parties)
-  })
-}
+const view = `${TEMPLATES}/features/addresses/template`
+
+const copy = copyFor({ en, cy }).page
 
 const cphSection = (request, journeyId, answers) => {
   const href = kit.carryTrail(request, pagePath(journeyId, cphNumberPage.slug))
   const cphNumber = answers.countyParishHoldingCph
-  return hubSection({
+  return addressesSection({
     id: 'cph',
     title: copy.cph.title,
     hint: copy.cph.hint,
@@ -140,7 +98,7 @@ const permanentAddressSection = (
   const everyAnimalAnswered =
     permanentAddresses.length > 0 &&
     everyAddressableAnimalHasPermanentAddress(answers, evaluation)
-  return hubSection({
+  return addressesSection({
     id: 'permanentAddress',
     title: copy.permanentAddress.title,
     hint: copy.permanentAddress.leadIn,
@@ -154,29 +112,32 @@ const permanentAddressSection = (
   })
 }
 
-const sections = (
+const cphAndPermanentAddressSections = async ({
   request,
   journeyId,
   answers,
   scope,
-  parties,
-  evaluation,
-  permanentAddresses
-) => [
-  ...PARTIES.map(partySectionBuilder(request, journeyId, parties)),
-  ...(scope.has('countyParishHoldingCph')
-    ? [cphSection(request, journeyId, answers)]
-    : []),
-  ...[
-    permanentAddressSection(
-      request,
-      journeyId,
-      answers,
-      evaluation,
-      permanentAddresses
-    )
-  ].filter(Boolean)
-]
+  evaluation
+}) => {
+  const permanentAddresses = await permanentAddressesFromStoredAnswers(
+    answers,
+    evaluation
+  )
+  return [
+    ...(scope.has('countyParishHoldingCph')
+      ? [cphSection(request, journeyId, answers)]
+      : []),
+    ...[
+      permanentAddressSection(
+        request,
+        journeyId,
+        answers,
+        evaluation,
+        permanentAddresses
+      )
+    ].filter(Boolean)
+  ]
+}
 
 const renderAddresses = async (
   request,
@@ -184,10 +145,24 @@ const renderAddresses = async (
   { recoverableError = false, successBanner = null } = {}
 ) => {
   const { journey, answers, scope, evaluation } = await state.get(request, h)
-  const [parties, permanentAddresses] = await Promise.all([
-    partiesFromStoredAnswers(answers),
-    permanentAddressesFromStoredAnswers(answers, evaluation)
-  ])
+  const journeyId = journey.journeyId
+  const heldParties = await partiesFromStoredAnswers(PARTIES, answers)
+  const partySections = PARTIES.map(
+    partySectionBuilder({
+      request,
+      journeyId,
+      heldParties,
+      copy,
+      pageSlug: page.slug
+    })
+  )
+  const followingSections = await cphAndPermanentAddressSections({
+    request,
+    journeyId,
+    answers,
+    scope,
+    evaluation
+  })
   return h.view(view, {
     ...kit.base(copy.title, {
       backLink: kit.trailBackLink(request),
@@ -197,41 +172,35 @@ const renderAddresses = async (
       successBanner
     }),
     copy,
-    sections: sections(
-      request,
-      journey.journeyId,
-      answers,
-      scope,
-      parties,
-      evaluation,
-      permanentAddresses
-    )
+    sections: [...partySections, ...followingSections]
   })
 }
-
-const get = (request, h) =>
-  renderAddresses(request, h, {
-    successBanner: takeAddedAddressBanner(request, h)
-  })
 
 const addressesHref = (request) =>
   kit.carryTrail(request, pagePath(request.params.journeyId, page.slug))
 
-export const SAME_AS_REFUSAL = Object.freeze({
-  pairNotOffered: 'same-as-pair-not-offered',
-  sourceEmpty: 'same-as-source-empty',
-  targetAlreadyHeld: 'same-as-target-already-held'
-})
-
-const refuseSameAs = (request, h, { targetPartyId, sourcePartyId, reason }) => {
-  kit.logRefusal(request, { reason, targetPartyId, sourcePartyId })
+const refuse = (request, h, details) => {
+  kit.logRefusal(request, details)
   return h.redirect(addressesHref(request))
+}
+
+const commitPartyAnswer = async (request, h, partyAnswer, ids) => {
+  const { failure } = await kit.recoverableSave(
+    request,
+    () => state.commit(request, h, partyAnswer),
+    async () =>
+      (await renderAddresses(request, h, { recoverableError: true })).code(
+        HTTP_STATUS_INTERNAL_SERVER_ERROR
+      ),
+    ids
+  )
+  return failure ?? h.redirect(addressesHref(request))
 }
 
 const postSameAs = async (request, h, targetPartyId) => {
   const sourcePartyId = sourcePartyIdFor(targetPartyId)
   if (!sourcePartyId) {
-    return refuseSameAs(request, h, {
+    return refuse(request, h, {
       targetPartyId,
       reason: SAME_AS_REFUSAL.pairNotOffered
     })
@@ -240,46 +209,48 @@ const postSameAs = async (request, h, targetPartyId) => {
   const { answers } = await state.get(request, h)
   const sourceAnswer = answers[sourcePartyId]
   if (!isPartyHeld(sourceAnswer)) {
-    return refuseSameAs(request, h, {
+    return refuse(request, h, {
       targetPartyId,
       sourcePartyId,
       reason: SAME_AS_REFUSAL.sourceEmpty
     })
   }
   if (isPartyHeld(answers[targetPartyId])) {
-    return refuseSameAs(request, h, {
+    return refuse(request, h, {
       targetPartyId,
       sourcePartyId,
       reason: SAME_AS_REFUSAL.targetAlreadyHeld
     })
   }
 
-  const { failure } = await kit.recoverableSave(
+  return commitPartyAnswer(
     request,
-    () =>
-      state.commit(request, h, {
-        [targetPartyId]: copyOfStoredParty(sourceAnswer)
-      }),
-    async () =>
-      (await renderAddresses(request, h, { recoverableError: true })).code(
-        HTTP_STATUS_INTERNAL_SERVER_ERROR
-      ),
+    h,
+    { [targetPartyId]: copyOfStoredParty(sourceAnswer) },
     { targetPartyId, sourcePartyId }
   )
-  if (failure) {
-    return failure
-  }
-
-  return h.redirect(addressesHref(request))
 }
+
+const get = (request, h) =>
+  renderAddresses(request, h, {
+    successBanner: takeAddedAddressBanner(request, h)
+  })
 
 const post = async (request, h) => {
   const action = String(request.payload?.action ?? '')
   if (isSameAsAction(action)) {
     return postSameAs(request, h, sameAsTargetIdOf(action))
   }
+  if (isRemoveAction(action)) {
+    return refuse(request, h, {
+      targetPartyId: removeTargetIdOf(action),
+      reason: REMOVE_REFUSAL.removeNotOffered
+    })
+  }
   const { scope } = await state.get(request, h)
   return h.redirect(kit.nextTarget(request, page, scope))
 }
+
+export const meta = { ...page, collects: PARTIES.map(({ id }) => id) }
 
 export const routes = kit.pageRoutes(page, { get, post })

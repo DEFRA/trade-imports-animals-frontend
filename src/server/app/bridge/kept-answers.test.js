@@ -3,7 +3,7 @@ import {
   completeNotification,
   completeNotificationImportedFor,
   obligationNamesKeptOnCopy
-} from '../engine/test-support.js'
+} from '../sets/live-animals/test-support.js'
 import { assembleFulfilments } from './assemble-fulfilments.js'
 import { purgeFulfilments } from './purge.js'
 import { obligationByName } from '../model/obligations/manifest.js'

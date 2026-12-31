@@ -1,4 +1,5 @@
-import { compact } from '../../shared/compact.js'
+import { obligationSet } from '../../../../../../model/obligations/manifest.js'
+import { compact, unlessBlank } from '../../shared/compact.js'
 import { commoditiesFromLines } from '../commodity.js'
 import { additionalDetailsFromFulfilment } from './additional-details.js'
 import { directFieldsFromFulfilment } from './direct-fields.js'
@@ -11,5 +12,7 @@ export const notificationFromFulfilment = (reader, referenceNumber, lines) =>
     origin: originFromFulfilment(reader),
     additionalDetails: additionalDetailsFromFulfilment(reader),
     transport: transportFromFulfilment(reader),
-    commodities: commoditiesFromLines(lines)
+    commodities: commoditiesFromLines(lines, {
+      temperature: unlessBlank(reader.scalar(obligationSet().temperature))
+    })
   })

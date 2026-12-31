@@ -1,6 +1,6 @@
+import { REVIEW_SLUG } from '../../check-answers/page.js'
 import { SET_ID } from '../../../../../set.js'
 import { describe, expect, it } from 'vitest'
-import { CYA_SLUG } from '../../../../../../../shared/kit.js'
 
 import { store } from '../../../../../../../engine/store.js'
 import {
@@ -29,7 +29,7 @@ import { pagePath } from '../../../../../../../shared/paths.js'
 import * as partyPicker from './party-picker.controller.js'
 import * as addresses from '../controller.js'
 import { PARTIES } from '../parties.js'
-import { sameAsActionFor } from '../same-as-action.js'
+import { sameAsActionFor } from '../page-actions.js'
 import { expectAddedAddressBannerShownOnce } from '../test-support.js'
 import { recordsHoldingRole } from '../../../../../../../services/address-book/stub/test-support.js'
 
@@ -711,7 +711,7 @@ describe('View link to the INS address book', () => {
     })
 
     expect(pickerFrom(result).pagination.previous.href).toBe(
-      `${pagePath(result.journeyId, CONSIGNOR_SELECT_SLUG)}?from=${CYA_SLUG}`
+      `${pagePath(result.journeyId, CONSIGNOR_SELECT_SLUG)}?from=${REVIEW_SLUG}`
     )
   })
 
@@ -729,7 +729,7 @@ describe('View link to the INS address book', () => {
     expect(pickerFrom(result).rows[0].viewHref).toBe(
       insViewAddressUrl(
         DANISH_MEAT_ID,
-        `${pagePath(result.journeyId, CONSIGNOR_SELECT_SLUG)}?selected=${ALPINE_DAIRY_ID}&from=${CYA_SLUG}`
+        `${pagePath(result.journeyId, CONSIGNOR_SELECT_SLUG)}?selected=${ALPINE_DAIRY_ID}&from=${REVIEW_SLUG}`
       )
     )
   })
@@ -793,7 +793,7 @@ describe('/consignors/select — the trail', () => {
     })
 
     expect(result.response).toEqual({
-      redirect: `${pagePath(result.journeyId, 'addresses')}?from=${CYA_SLUG}`
+      redirect: `${pagePath(result.journeyId, 'addresses')}?from=${REVIEW_SLUG}`
     })
     expect(result.after.consignor).toMatchObject({
       name: ALPINE_DAIRY_NAME
@@ -806,7 +806,7 @@ describe('/consignors/select — the trail', () => {
     })
 
     expect(result.view.context.backLink).toBe(
-      `${pagePath(result.journeyId, 'addresses')}?from=${CYA_SLUG}`
+      `${pagePath(result.journeyId, 'addresses')}?from=${REVIEW_SLUG}`
     )
   })
 })
@@ -842,7 +842,7 @@ describe('/consignors/select — Save and continue while amending', () => {
     })
 
     expect(result.response).toEqual({
-      redirect: `${pagePath(result.journeyId, 'addresses')}?from=${CYA_SLUG}`
+      redirect: `${pagePath(result.journeyId, 'addresses')}?from=${REVIEW_SLUG}`
     })
   })
 })

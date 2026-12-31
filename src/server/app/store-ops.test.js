@@ -406,7 +406,7 @@ const cardinalityCapTests = () => {
     ).toHaveLength(2)
   })
 
-  it('Should append below the cap, minting the next index as before', async () => {
+  it('Should append below the cap, minting the next index', async () => {
     await store.seedAnswers(journeyId, {
       commodityLines: [
         {
@@ -428,7 +428,7 @@ const cardinalityCapTests = () => {
     ).toHaveLength(2)
   })
 
-  it('Should apply NO cap while the sibling count is unanswered (the floor still bites at submit)', async () => {
+  it('Should apply no cap while the sibling count is unanswered', async () => {
     await store.seedAnswers(journeyId, {
       commodityLines: [
         {

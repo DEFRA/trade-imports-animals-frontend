@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { collectionView } from './collection-view.js'
 import { evaluateAnswers } from '../../bridge/evaluation.js'
-import { completeCommodityLine } from '../test-support.js'
+import { completeCommodityLine } from '../../sets/live-animals/test-support.js'
 
 const completeLine = completeCommodityLine()
 

@@ -17,6 +17,7 @@ import {
   saveTransporter
 } from '../../../../../../../services/transporters/index.js'
 import { organisationIdOf } from '../../../../../../../../common/helpers/organisation-id.js'
+import { journeyLogArguments } from '../../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import { WIRE_PRIVATE } from '../../../../../../../services/transporters/wire-types.js'
 import {
   privateTransporterDetailsPage as page,
@@ -159,6 +160,18 @@ const get = async (request, h) => {
     storedEnteredTransporter(flowOnlyAnswers, PRIVATE) ??
     valuesOfSavedPrivateTransporter(answers.privateTransporter)
   const staleCountry = await isCountryStale(shownValues.country)
+  if (staleCountry) {
+    request.logger.info(
+      ...journeyLogArguments(
+        {
+          journeyId: journey.journeyId,
+          reason: 'saved-country-not-offered',
+          organisationId: organisationIdOf(request)
+        },
+        'Saved transporter country no longer available'
+      )
+    )
+  }
   const values = {
     ...shownValues,
     country: staleCountry ? '' : shownValues.country

@@ -1,3 +1,4 @@
+import { copy as journeyEn } from '../journey-copy/copy/copy.en.js'
 import { expect, test } from '@playwright/test'
 import {
   ANOTHER_TAB_INTERNAL_REFERENCE,
@@ -17,7 +18,7 @@ import {
   taskRow,
   urlUnderBase,
   values
-} from '../../../../../../../../../fit/live-animals-journey.js'
+} from '../../../../fit/journey.js'
 import { copy as sharedCopy } from '../../../../../../shared/copy.en.js'
 import { copy as additionalDetailsCopy } from '../additional-details/copy/copy.en.js'
 import { copy as addressesCopy } from '../addresses/copy/copy.en.js'
@@ -51,7 +52,7 @@ test.describe('notification-actions feature', () => {
     await changeAnswerInAnotherTab(page, reference)
     await page
       .getByRole('button', {
-        name: sharedCopy.notificationActions.copy.text,
+        name: journeyEn.notificationActions.copy.text,
         exact: true
       })
       .click()
@@ -268,7 +269,7 @@ test.describe('notification-actions feature — what a copy of an answered notif
       page.getByText(values.consignor.name, { exact: true })
     ).toBeVisible()
     await expect(
-      page.getByRole('link', { name: addressesCopy.hub.cph.add, exact: true })
+      page.getByRole('link', { name: addressesCopy.page.cph.add, exact: true })
     ).toBeVisible()
   })
 

@@ -1,9 +1,9 @@
 import { copyFor } from '../../../../../../../../shared/copy.js'
 import { copy as en } from '../../copy/copy.en.js'
 import { copy as cy } from '../../copy/copy.cy.js'
+import { mainImportReasonCard } from '../cards/consignment/main-import-reason.js'
 import { originOfImportCard } from '../cards/consignment/origin-of-import.js'
 import { whatAreYouImportingCard } from '../cards/consignment/what-are-you-importing.js'
-import { mainImportReasonCard } from '../cards/consignment/main-import-reason.js'
 
 const copy = copyFor({ en, cy })
 

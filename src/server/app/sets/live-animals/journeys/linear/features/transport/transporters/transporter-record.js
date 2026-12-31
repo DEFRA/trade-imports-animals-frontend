@@ -1,13 +1,9 @@
 import {
   COMMERCIAL,
+  nameKey,
   PRIVATE
 } from '../../../../../../../services/transporters/index.js'
 
-/** What picking a transporter commits.
- *
- * The record's own type settles `transporterType`, and the answer it fills is
- * the one that type puts in scope — the other is purged by the obligation
- * model, not by this. */
 export const transporterAnswer = (chosen) =>
   chosen.type === PRIVATE
     ? {
@@ -25,3 +21,20 @@ export const transporterAnswer = (chosen) =>
           approvalNumber: chosen.approvalNumber
         }
       }
+
+export const chosenTransporterOfType = (answers, transporterType) =>
+  transporterType === COMMERCIAL
+    ? answers.commercialTransporter
+    : answers.privateTransporter
+
+export const savedTransporterOf = (answers) =>
+  chosenTransporterOfType(answers, answers.transporterType)
+
+export const listedRecordOfSavedTransporter = (records, answers) => {
+  const savedName = savedTransporterOf(answers)?.name
+  if (!savedName) {
+    return undefined
+  }
+  const savedKey = nameKey(savedName)
+  return records.find((record) => nameKey(record.name) === savedKey)
+}

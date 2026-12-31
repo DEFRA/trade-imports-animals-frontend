@@ -1,15 +1,6 @@
-import { SET_ID } from '../../../../../set.js'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
-import {
-  driveHandler,
-  useStubbedJourney
-} from '../../../../../../../engine/test-support.js'
 import { itHoldsCopyAtEveryLeaf } from '../../../../../../../engine/copy-test-support.js'
-import { configureReadyForCheckYourAnswers } from '../../../../../../../engine/read.js'
-import { dispatchPages } from '../../index.js'
-
-import { declarationRoutesFromReview } from '../test-support.js'
 import { copy } from './copy.en.js'
 import { copy as copyCy } from './copy.cy.js'
 
@@ -64,21 +55,5 @@ describe('declaration copy module', () => {
       'unrhyw gostau sydd eu hangen ar gyfer cwarantin neu ynysu llwythi',
       'unrhyw gostau sydd eu hangen ar gyfer dinistrio a gwaredu llwythi, pan gyfarwyddir gan yr awdurdodau'
     ])
-  })
-})
-
-describe('declaration reached from the review', () => {
-  useStubbedJourney(SET_ID, dispatchPages)
-  beforeEach(() => {
-    configureReadyForCheckYourAnswers(SET_ID, () => true)
-  })
-
-  it('Should supply the feature copy module and the shared chrome copy', async () => {
-    const result = await driveHandler(declarationRoutesFromReview[0].handler)
-    expect(result.view.context.copy).toBe(copy)
-    expect(result.view.context.pageTitle).toBe(copy.title)
-    expect(result.view.context.sharedCopy.errorSummary.title).toBe(
-      'There is a problem'
-    )
   })
 })

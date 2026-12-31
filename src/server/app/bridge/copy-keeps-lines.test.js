@@ -6,7 +6,7 @@ import { projectAnswers } from './fulfilments/index.js'
 import { purgeFulfilments } from './purge.js'
 import { createObligationEvaluator } from '../model/obligations/evaluator.js'
 import { obligationSet } from '../model/obligations/manifest.js'
-import { completeNotification } from '../engine/test-support.js'
+import { completeNotification } from '../sets/live-animals/test-support.js'
 import { linesOf } from '../sets/live-animals/journeys/linear/features/commodities/lines.js'
 
 const { obligations } = obligationSet()

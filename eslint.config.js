@@ -89,13 +89,25 @@ export default [
     }
   },
   {
+    files: ['src/server/app/services/certification-purposes/**/*.js'],
+    rules: {
+      'code-quality/no-set-vocabulary': [
+        'error',
+        {
+          terms: [...SET_NAMES, ...SET_CODES],
+          allow: ['germinal-products', 'Germinal products']
+        }
+      ]
+    }
+  },
+  {
     files: ['src/server/**/*.js'],
     ignores: ['**/*.test.js', '**/*.spec.js', '**/*.cy.js'],
     rules: {
       'no-magic-numbers': [
         'error',
         {
-          ignore: [-1, 0, 1],
+          ignore: [-1, 0, 1, '0n'],
           ignoreDefaultValues: true,
           ignoreArrayIndexes: true
         }

@@ -1,40 +1,20 @@
 import { describe, expect, it } from 'vitest'
 
-import { nunjucksConfig } from '../../../../../../../../config/nunjucks/nunjucks.js'
+import { trimmedTextOf } from '../../../../../../../common/test-helpers/document-of.js'
 import {
-  documentOf,
-  trimmedTextOf
-} from '../../../../../../../common/test-helpers/document-of.js'
-import { copy as sharedCopy } from '../../../../../../shared/copy.en.js'
+  elementsUnderHeading,
+  headingsOf,
+  outstandingItemsOf,
+  renderConfirmation
+} from './test-support.js'
 import { copy } from './copy/copy.en.js'
-
-const environment = nunjucksConfig.options.compileOptions.environment
 
 const CUSTOMS_ENQUIRIES_HREF =
   'https://www.gov.uk/government/organisations/hm-revenue-customs/contact/customs-international-trade-and-excise-enquiries'
 const CALL_CHARGES_HREF = 'https://www.gov.uk/call-charges'
 
 const render = (outstandingItems) =>
-  documentOf(
-    environment.render(
-      'live-animals/journeys/linear/features/confirmation/template.njk',
-      {
-        pageTitle: copy.title,
-        sharedCopy,
-        copy,
-        userSession: { isAuthenticated: true, displayName: 'Sam Example' },
-        getAssetPath: (asset) => `/assets/${asset}`,
-        referenceNumber: 'ABC-123',
-        outstandingItems,
-        dashboardHref: '/',
-        createAction: '/notifications',
-        crumb: 'test-crumb'
-      }
-    )
-  )
-
-const headingsOf = (document) =>
-  [...document.querySelectorAll('main h2')].map(trimmedTextOf)
+  renderConfirmation({ copy, outstandingItems })
 
 const firstContaining = (document, selector, text) =>
   [...document.querySelectorAll(selector)].find(({ textContent }) =>
@@ -47,26 +27,53 @@ const ownTextOf = (element) =>
     .map(({ textContent }) => textContent)
     .join('')
 
+const PANEL = '.govuk-panel'
+
 const SECTIONS_WITH_NOTHING_OUTSTANDING = [
   copy.transporting.heading,
   copy.viewOrAmend.heading,
   copy.help.heading
 ]
 
-describe('confirmation template panel', () => {
-  it('Should follow the panel with what the trader still has to do', () => {
+describe('live animals confirmation template', () => {
+  it('Should follow the panel with its own outstanding heading when something is outstanding', () => {
     const afterPanel = render([copy.outstanding.documents]).querySelector(
-      '.govuk-panel'
+      PANEL
     ).nextElementSibling
 
     expect(afterPanel.matches('h2')).toBe(true)
     expect(trimmedTextOf(afterPanel)).toBe(copy.outstanding.heading)
   })
 
+  it('Should list the outstanding documents item under its own intro', () => {
+    const document = render([copy.outstanding.documents])
+
+    expect(headingsOf(document)).toEqual([
+      copy.outstanding.heading,
+      copy.transporting.heading,
+      copy.viewOrAmend.heading,
+      copy.help.heading
+    ])
+    expect(elementsUnderHeading(document, copy.outstanding.heading)).toEqual([
+      ['P', copy.outstanding.intro],
+      ['UL', [copy.outstanding.documents]]
+    ])
+    expect(outstandingItemsOf(document)).toEqual([copy.outstanding.documents])
+  })
+
+  it('Should show its own three transport paragraphs then its two bullets', () => {
+    expect(elementsUnderHeading(render([]), copy.transporting.heading)).toEqual(
+      [
+        ...copy.transporting.paragraphs.map((text) => ['P', text]),
+        ['UL', copy.transporting.bullets]
+      ]
+    )
+  })
+})
+
+describe('live animals confirmation template panel', () => {
   it('Should follow the panel with the transport guidance when nothing is outstanding', () => {
-    const afterPanel = render([]).querySelector(
-      '.govuk-panel'
-    ).nextElementSibling
+    const afterPanel = render([]).querySelector(PANEL).nextElementSibling
 
     expect(afterPanel.matches('h2')).toBe(true)
     expect(trimmedTextOf(afterPanel)).toBe(copy.transporting.heading)
@@ -79,9 +86,9 @@ describe('confirmation template panel', () => {
   })
 })
 
-describe('confirmation template outstanding-work section', () => {
+describe('live animals confirmation template outstanding-work section', () => {
   it('Should list what the trader still owes when something is outstanding', () => {
-    const document = render([copy.outstanding.documents])
+    const document = render(['first thing', 'second thing'])
     const intro = document.querySelector('main h2').nextElementSibling
     const list = intro.nextElementSibling
 
@@ -92,7 +99,8 @@ describe('confirmation template outstanding-work section', () => {
     expect(trimmedTextOf(intro)).toBe(copy.outstanding.intro)
     expect(list.matches('ul')).toBe(true)
     expect([...list.querySelectorAll('li')].map(trimmedTextOf)).toEqual([
-      copy.outstanding.documents
+      'first thing',
+      'second thing'
     ])
   })
 
@@ -101,7 +109,7 @@ describe('confirmation template outstanding-work section', () => {
   })
 })
 
-describe('confirmation template view-or-amend section', () => {
+describe('live animals confirmation template view-or-amend section', () => {
   it('Should link back to the dashboard', () => {
     const link = firstContaining(
       render([]),
@@ -139,7 +147,7 @@ describe('confirmation template view-or-amend section', () => {
   })
 })
 
-describe('confirmation template help section', () => {
+describe('live animals confirmation template help section', () => {
   it.each([
     ['contact HMRC', copy.help.customsLink, CUSTOMS_ENQUIRIES_HREF],
     ['call charges', copy.help.callCharges, CALL_CHARGES_HREF]

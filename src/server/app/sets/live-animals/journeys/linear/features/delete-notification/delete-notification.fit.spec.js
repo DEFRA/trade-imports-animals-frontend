@@ -1,9 +1,9 @@
+import { copy as journeyEn } from '../journey-copy/copy/copy.en.js'
 import { expect, test } from '@playwright/test'
-
 import {
   amendFromList,
-  BASE,
   deleteFromReview,
+  BASE,
   expectNoSeriousOrCriticalViolations,
   journeyIdFromPage,
   journeyUrl,
@@ -12,13 +12,13 @@ import {
   startNotification,
   startNotificationAtOrigin,
   submitCompleteNotification
-} from '../../../../../../../../../fit/live-animals-journey.js'
+} from '../../../../fit/journey.js'
 import { copy as dashboardCopy } from '../dashboard/copy/copy.en.js'
 import { copy as originCopy } from '../origin/copy/copy.en.js'
 import { copy as sharedCopy } from '../../../../../../shared/copy.en.js'
 import { copy } from './copy/copy.en.js'
 
-const NOT_APPLICABLE = sharedCopy.notApplicable
+const NOT_APPLICABLE = journeyEn.notApplicable
 const VIEW_SLUG = 'notification-view'
 
 test.describe('delete-notification feature', () => {
@@ -108,10 +108,10 @@ test.describe('delete-notification feature', () => {
 
     await expect(page).toHaveURL(`${BASE}?deleted=1`)
     await expect(
-      page.getByText(sharedCopy.notificationActions.delete.successTitle)
+      page.getByText(journeyEn.notificationActions.delete.successTitle)
     ).toBeVisible()
     await expect(
-      page.getByText(sharedCopy.notificationActions.delete.successBody)
+      page.getByText(journeyEn.notificationActions.delete.successBody)
     ).toBeVisible()
     await expect(
       page.getByRole('heading', { name: reference, exact: true })
@@ -207,7 +207,7 @@ test.describe('delete-notification feature (submitted)', () => {
 
     await expect(page).toHaveURL(`${BASE}?deleted=1`)
     await expect(
-      page.getByText(sharedCopy.notificationActions.delete.successTitle)
+      page.getByText(journeyEn.notificationActions.delete.successTitle)
     ).toBeVisible()
   })
 })

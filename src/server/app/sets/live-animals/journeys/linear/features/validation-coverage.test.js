@@ -2,17 +2,10 @@ import { describe, expect, it } from 'vitest'
 
 import { dispatchPages } from './index.js'
 
-// Pages without a `validation` on their `meta` — one line per opt-out saying
-// why the page does not carry a `pageValidation`. A new dispatch page added
-// without either wiring one or landing here will fail this test.
 const VALIDATION_OPT_OUTS = new Map([
   [
     'commodities',
-    'Own model. Commodity picking, consignment details and animal identification are validated by their commodity-lines domain rather than one pageValidation per page.'
-  ],
-  [
-    'consignmentDetails',
-    'Collects nothing directly. It aggregates commodityLines added elsewhere.'
+    'Own model. Commodity picking and animal identification are validated by their commodity-lines domain rather than one pageValidation per page.'
   ],
   [
     'animalIdentification',

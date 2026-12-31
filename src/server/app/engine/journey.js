@@ -5,7 +5,11 @@ import {
   sessionConfiguredFor
 } from './persistence/session.js'
 import { currentSetBase, currentSetId } from '../shared/set-context.js'
-import { records, SUBMITTED } from './persistence/records.js'
+import {
+  postedConcurrencyToken,
+  records,
+  SUBMITTED
+} from './persistence/records.js'
 import { buildActor } from '../../common/helpers/actor-helpers.js'
 import { keptFulfilmentsFrom } from '../bridge/kept-answers.js'
 import { journeyLogArguments } from '../../common/helpers/logging/journey-log-arguments.js'
@@ -109,11 +113,11 @@ export const replaceJourneyFulfilment = async (
 ) => {
   const cached = memoRead(request)
   const memoKnown = cached?.journeyId === journeyId ? cached : undefined
-  const payloadToken = request?.payload?.concurrencyToken
+  const postedToken = postedConcurrencyToken(request)
   const known =
     memoKnown ??
-    (payloadToken != null
-      ? { journeyId, concurrencyToken: Number(payloadToken) }
+    (postedToken !== undefined
+      ? { journeyId, concurrencyToken: postedToken }
       : undefined)
   const actor = buildActor(request.auth?.credentials)
   const saved = await records.replaceFulfilment(journeyId, fulfilment, {

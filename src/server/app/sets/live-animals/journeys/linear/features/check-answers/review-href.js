@@ -1,13 +1,12 @@
+import { REVIEW_SLUG } from './page.js'
 import { pagePath } from '../../../../../../shared/paths.js'
-import { CYA_SLUG } from '../../../../../../shared/kit.js'
 
-// `changed` raises the shared "notification has been updated" banner (`staleAction`).
 export const reviewHref = (
   journeyId,
-  { changed = false, refused = false } = {}
+  { staleAction = false, refused = false } = {}
 ) => {
   const query = new URLSearchParams()
-  if (changed) {
+  if (staleAction) {
     query.set('staleAction', '1')
   }
   if (refused) {
@@ -15,6 +14,6 @@ export const reviewHref = (
   }
   const search = query.toString()
   return search
-    ? `${pagePath(journeyId, CYA_SLUG)}?${search}`
-    : pagePath(journeyId, CYA_SLUG)
+    ? `${pagePath(journeyId, REVIEW_SLUG)}?${search}`
+    : pagePath(journeyId, REVIEW_SLUG)
 }

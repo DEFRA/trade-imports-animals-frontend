@@ -1,3 +1,4 @@
+import { REVIEW_SLUG } from '../../check-answers/page.js'
 import { ecsLine } from '../../../../../../../../common/test-helpers/ecs-log-lines.js'
 import { SET_BASE, SET_ID } from '../../../../../set.js'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -25,16 +26,12 @@ import {
 import { HTTP_STATUS_BAD_REQUEST } from '../../../../../../../lib/http-status.js'
 import { dispatchPages } from '../../index.js'
 import { copy } from '../copy/copy.en.js'
-import { itSendsBackToWhereTheTraderCameFrom } from '../../../test-support.js'
+import { itSendsBackToWhereTheTraderCameFrom } from '../../../../../../../engine/back-link-test-support.js'
 import {
   seedFromFranceWithOneEarTaggedCattle,
   withOriginSaved
 } from '../../../../../test-support.js'
-import {
-  CYA_SLUG,
-  TRAIL_START,
-  withTrail
-} from '../../../../../../../shared/kit.js'
+import { TRAIL_START, withTrail } from '../../../../../../../shared/kit.js'
 import { animalIdentificationPage, consignmentDetailsPage } from '../page.js'
 import { lineKey } from '../search/selection/line-key.js'
 
@@ -225,7 +222,7 @@ describe(`${SUITE} — the cards view`, () => {
       {
         code: '01061900',
         labels: [labelFor(FELIS_CATUS)],
-        animals: ''
+        count: ''
       }
     ])
   })
@@ -477,12 +474,12 @@ describe(`${SUITE} — the Selected commodities summary`, () => {
       {
         code: '0102',
         labels: [labelFor(BOS_TAURUS), labelFor(BISON_BISON)],
-        animals: '7'
+        count: '7'
       },
       {
         code: '0101',
         labels: [labelFor(EQUUS_CABALUS)],
-        animals: '3'
+        count: '3'
       }
     ])
   })
@@ -531,7 +528,7 @@ describe(`${SUITE} — the Selected commodities summary`, () => {
     })
     const h = stubH()
     await getHandler(
-      journeyRequest(journey.journeyId, { query: { from: CYA_SLUG } }),
+      journeyRequest(journey.journeyId, { query: { from: REVIEW_SLUG } }),
       h
     )
     const cards = h.captured.view.context.sections.flatMap(
@@ -540,7 +537,7 @@ describe(`${SUITE} — the Selected commodities summary`, () => {
 
     const expected = withTrail(
       pagePath(journey.journeyId, consignmentDetailsPage.slug),
-      [CYA_SLUG, animalIdentificationPage.slug]
+      [REVIEW_SLUG, animalIdentificationPage.slug]
     )
     expect(cards.map((card) => card.changeCountHref)).toEqual([
       expected,
@@ -838,7 +835,7 @@ describe(`${SUITE} — Save and continue`, () => {
   it('Should append the held record of a one-animal line then go on to Additional details', async () => {
     const result = await driveHandler(post, {
       seed: withOriginSaved({
-        commodityLines: [bosTaurusLine({ numberOfAnimalsQuantity: '1' })]
+        commodityLines: [bosTaurusLine({ numberOfAnimalsQuantity: 1 })]
       }),
       payload: { 'animalIdentifierEarTag-0': 'UK1' }
     })
@@ -853,7 +850,7 @@ describe(`${SUITE} — Save and continue`, () => {
   it('Should exit without appending when no form holds data — the zero-record pass', async () => {
     const result = await driveHandler(post, {
       seed: withOriginSaved({
-        commodityLines: [bosTaurusLine({ numberOfAnimalsQuantity: '1' })]
+        commodityLines: [bosTaurusLine({ numberOfAnimalsQuantity: 1 })]
       }),
       payload: {}
     })
@@ -905,7 +902,7 @@ describe(`${SUITE} — Save and return to overview`, () => {
   it('Should exit to the overview without appending when every identifier is blank', async () => {
     const result = await driveHandler(post, {
       seed: withOriginSaved({
-        commodityLines: [bosTaurusLine({ numberOfAnimalsQuantity: '1' })]
+        commodityLines: [bosTaurusLine({ numberOfAnimalsQuantity: 1 })]
       }),
       payload: { exit: 'hub' }
     })
@@ -985,7 +982,7 @@ describe(`${SUITE} — Enter in a field`, () => {
   it('Should save the value typed into a one-animal line and go on to Additional details', async () => {
     const result = await driveHandler(post, {
       seed: withOriginSaved({
-        commodityLines: [bosTaurusLine({ numberOfAnimalsQuantity: '1' })]
+        commodityLines: [bosTaurusLine({ numberOfAnimalsQuantity: 1 })]
       }),
       payload: { action: IMPLICIT_SUBMIT, [EAR_TAG_FIELD_0]: 'UK1' }
     })
@@ -1489,12 +1486,12 @@ describe(`${SUITE} — a commodity asked for both free-text answers`, () => {
       {
         code: '0102',
         labels: [labelFor(BOS_TAURUS)],
-        animals: '2'
+        count: '2'
       },
       {
         code: '01063300',
         labels: [labelFor(STRUTHIO)],
-        animals: '3'
+        count: '3'
       }
     ])
   })

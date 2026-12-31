@@ -1,7 +1,6 @@
-import { readFileSync } from 'node:fs'
 import Crumb from '@hapi/crumb'
 import Hapi from '@hapi/hapi'
-import { afterEach, beforeAll, beforeEach, expect, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, expect, vi } from 'vitest'
 import createFetchMock from 'vitest-fetch-mock'
 import { config } from '../../../config/config.js'
 import { restoreConfigAfterEach } from '../../common/test-helpers/restore-config-after-each.js'
@@ -9,7 +8,7 @@ import { SET_ID } from '../../../../test/fixtures/index.js'
 import { catchAll } from '../../common/helpers/errors.js'
 import { buildDispatch } from '../flow/dispatch.js'
 import { currentSetId } from '../shared/set-context.js'
-import { pagePath } from '../shared/paths.js'
+import { dashboardPath, pagePath } from '../shared/paths.js'
 import { HTTP_STATUS_INTERNAL_SERVER_ERROR } from '../lib/http-status.js'
 import { records as recordsReal } from '../services/persistence/records/real/index.js'
 import { records as recordsStub } from '../services/persistence/records/stub/index.js'
@@ -23,8 +22,10 @@ import {
   cdpCheckedRecordingLogger
 } from '../../common/test-helpers/ecs-log-lines.js'
 import { BACKEND_DEPENDENCY } from '../../common/helpers/backend-client/backend-dependency.js'
+import { journeyReviewSlug } from '../flow/journey-flow.js'
 import {
-  CYA_SLUG,
+  TRAIL_START,
+  withTrail,
   REFUSAL_LOG_MESSAGE,
   SAVE_FALLBACK_LOG_MESSAGE,
   UNOPENED_PAGE_LOG_MESSAGE
@@ -187,14 +188,16 @@ export const recordingH = () => cookieRecorder()
 export const backendJourneyId = 'GBN-AG-26-ABC123'
 
 export const backendNotification = ({
+  category,
   journeyId = backendJourneyId,
   status = 'DRAFT',
   fulfilments = [],
   concurrencyToken = 0,
   submittedAt = null
-} = {}) =>
+}) =>
   JSON.stringify({
     referenceNumber: journeyId,
+    category,
     fulfilments,
     status,
     created: '2026-07-23T09:00:00Z',
@@ -253,7 +256,10 @@ export const withFlowOnlyAnswers = (answers) => ({
 
 export const trailQuery = (...entries) => ({ from: entries.join(',') })
 
-export const reviewChangeLinkQuery = () => trailQuery(CYA_SLUG)
+export const reviewChangeLinkQuery = () => trailQuery(journeyReviewSlug())
+
+export const pagePathFrom = (startPlace, journeyId, slug) =>
+  withTrail(pagePath(journeyId, slug), [TRAIL_START[startPlace]])
 
 export const trailRequestOf = (entries) =>
   journeyRequest('j-1', { query: trailQuery(...entries) })
@@ -366,83 +372,6 @@ export const driveHandler = async (handler, options = {}) => {
     logger: request.logger
   }
 }
-
-const happyPathValues = JSON.parse(
-  readFileSync(
-    new URL(
-      '../sets/live-animals/journeys/linear/flow/fixtures/happy-path.json',
-      import.meta.url
-    )
-  )
-).values
-
-/** A complete notification, a fresh copy of the happy-path fixture. */
-export const completeNotification = () => structuredClone(happyPathValues)
-
-/** A complete notification whose main reason for import is `reasonForImport`:
- * `transit`, `transhipmentOrOnwardTravel` or `temporaryAdmissionHorses`. It
- * holds every follow-up answer that reason asks for. */
-export const completeNotificationImportedFor = (reasonForImport) => {
-  const followUpAnswersByReason = {
-    transit: { portOfExit: 'GB DVR', destinationCountry: 'IE' },
-    transhipmentOrOnwardTravel: { destinationCountry: 'IE' },
-    temporaryAdmissionHorses: {
-      exitDate: { day: '20', month: '12', year: '2026' },
-      portOfExit: 'GB DVR'
-    }
-  }
-  const answers = {
-    ...completeNotification(),
-    reasonForImport,
-    ...followUpAnswersByReason[reasonForImport]
-  }
-  delete answers.purposeInInternalMarket
-  return answers
-}
-
-/** The names of the live-animals obligations whose answers a copy keeps. */
-export const obligationNamesKeptOnCopy = [
-  'poApprovedReferenceNumber',
-  'countryOfOrigin',
-  'countryOfOriginSubdivisionCode',
-  'commodityLines',
-  'commodityCode',
-  'speciesLatinName',
-  'speciesCommonName',
-  'reasonForImport',
-  'purposeInInternalMarket',
-  'animalsCertifiedFor',
-  'meansOfTransport',
-  'placeOfOrigin',
-  'consignor',
-  'consignee',
-  'importer',
-  'placeOfDestination'
-]
-
-export const itahcAnswers = () => ({
-  documents: [
-    {
-      accompanyingDocumentType: 'ITAHC',
-      accompanyingDocumentAttachmentType: 'PDF',
-      accompanyingDocumentReference: 'GBHC1234567890',
-      accompanyingDocumentDateOfIssue: { day: '12', month: '12', year: '2025' }
-    }
-  ]
-})
-
-/** A commodity line with commodityCode and speciesLatinName, plus any further fields. */
-export const commodityLine = ({
-  commodityCode = '0102',
-  speciesLatinName = 'Bos taurus',
-  ...fields
-} = {}) => ({ commodityCode, speciesLatinName, ...fields })
-
-/** A commodity line with every required field answered. */
-export const completeCommodityLine = (overrides = {}) => ({
-  ...completeNotification().commodityLines[0],
-  ...overrides
-})
 
 /** Configures the records and session stubs, creates a journey and returns what
  * the purge tests drive it with: `seed` stores answers, `durable` reads them
@@ -663,4 +592,31 @@ export const errorViewContextFor = (response) => {
     }
   )
   return view.mock.calls[0]?.[1]
+}
+
+export const expectRefusedToNotificationList = (
+  response,
+  request,
+  line,
+  { setId }
+) => {
+  expect(response).toEqual({ redirect: dashboardPath() })
+  expectOneLogged(
+    request.logger,
+    journeyLineLogged({ level: 'info', ...line, setId })
+  )
+}
+
+/**
+ * Sets the clock's date to `today` for every test in the calling scope, and
+ * puts the real clock back after them.
+ *
+ * @param {Date} today - the date the tests run on.
+ */
+export const useFixtureToday = (today) => {
+  beforeAll(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(today)
+  })
+  afterAll(() => vi.useRealTimers())
 }

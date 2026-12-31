@@ -1,5 +1,5 @@
 import * as kit from '../../../../../../../shared/kit.js'
-import { MAX_POLL_ATTEMPTS, SCAN_STATUS } from '../scan-poll.js'
+import { MAX_POLL_ATTEMPTS, SCAN_STATUS } from '../scan/scan-poll.js'
 import {
   ACCEPT_ATTRIBUTE,
   MAX_FILE_SIZE_BYTES,

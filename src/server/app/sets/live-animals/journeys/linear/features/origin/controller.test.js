@@ -1,3 +1,4 @@
+import { REVIEW_SLUG } from '../check-answers/page.js'
 import { SET_ID } from '../../../../set.js'
 import { beforeEach, describe, expect, it } from 'vitest'
 
@@ -19,11 +20,7 @@ import {
   hubPath,
   pagePath
 } from '../../../../../../shared/paths.js'
-import {
-  CYA_SLUG,
-  TRAIL_START,
-  withTrail
-} from '../../../../../../shared/kit.js'
+import { TRAIL_START, withTrail } from '../../../../../../shared/kit.js'
 import * as countries from '../../../../../../services/countries/index.js'
 
 import * as origin from './controller.js'
@@ -175,7 +172,7 @@ describe('POST /origin — where Save and continue goes', () => {
     })
 
     expect(response.redirect).toBe(
-      withTrail(pagePath(journeyId, 'commodities'), [CYA_SLUG, 'origin'])
+      withTrail(pagePath(journeyId, 'commodities'), [REVIEW_SLUG, 'origin'])
     )
   })
 })
@@ -494,7 +491,7 @@ describe('GET /origin — where Back goes', () => {
       startingFrom: [{ query: reviewChangeLinkQuery() }]
     })
 
-    expectBackLinkIsPath(result, pagePath(result.journeyId, CYA_SLUG))
+    expectBackLinkIsPath(result, pagePath(result.journeyId, REVIEW_SLUG))
   })
 
   it('Should send Back to the overview for a notification with a committed answer and no trail', async () => {

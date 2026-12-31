@@ -1,0 +1,44 @@
+[
+  {
+    "code": "05111000",
+    "species": [
+      {
+        "latinName": "Bubalus bubalis",
+        "commonName": "Water Buffalo"
+      },
+      {
+        "latinName": "Bos taurus",
+        "commonName": "Domestic Cattle"
+      },
+      {
+        "latinName": "Bison bison",
+        "commonName": "American Bison"
+      }
+    ]
+  },
+  {
+    "code": "05119985",
+    "species": [
+      {
+        "latinName": "Bos taurus",
+        "commonName": "Domestic Cattle"
+      },
+      {
+        "latinName": "Equus caballus",
+        "commonName": "Horse"
+      },
+      {
+        "latinName": "Felis catus",
+        "commonName": "Domestic Cat"
+      },
+      {
+        "latinName": "Equus asinus",
+        "commonName": "Donkey"
+      },
+      {
+        "latinName": "Canis familiaris",
+        "commonName": "Domestic Dog"
+      }
+    ]
+  }
+]

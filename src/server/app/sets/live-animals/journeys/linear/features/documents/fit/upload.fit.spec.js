@@ -1,3 +1,5 @@
+import { REVIEW_SLUG } from '../../check-answers/page.js'
+import { documentsPage } from '../page.js'
 import { expect, test } from '@playwright/test'
 import {
   describeCalendarPosition,
@@ -11,7 +13,11 @@ import {
   journeyUrl,
   LANDINGS,
   openDatePicker,
+  changeAnswerInAnotherTab,
+  journeyIdFromPage,
   openDocuments,
+  removeDocument,
+  removeButtonIn,
   PHONE_VIEWPORT,
   saveAndReturnToHub,
   setUploadFile,
@@ -21,9 +27,9 @@ import {
   withinTwoThirdsColumn,
   backLink,
   expectDraftReview
-} from '../../../../../../../../../../fit/live-animals-journey.js'
+} from '../../../../../fit/journey.js'
 import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
-import { CYA_SLUG, withTrail } from '../../../../../../../shared/kit.js'
+import { withTrail } from '../../../../../../../shared/kit.js'
 import { copy } from '../copy/copy.en.js'
 import { MAX_DOCUMENTS } from '../contracts/max-documents.js'
 import { REFERENCE_MAX_LENGTH } from '../../../../../../../services/document-uploads/claim-contract.js'
@@ -72,6 +78,15 @@ const expectSaveAndContinueOutsideCard = async (page) => {
   ).toBeVisible()
 }
 
+const requestViewFile = async (page, row) => {
+  const href = await row
+    .getByRole('link', {
+      name: `${copy.viewFile} ${copy.viewFileHidden(1)}`
+    })
+    .getAttribute('href')
+  return page.request.get(new URL(href, page.url()).toString())
+}
+
 const actionsCellOf = (row) => row.getByRole('cell').last()
 
 const expectViewFileAndRemoveInCell = async (actionsCell) => {
@@ -80,12 +95,7 @@ const expectViewFileAndRemoveInCell = async (actionsCell) => {
       name: `${copy.viewFile} ${copy.viewFileHidden(1)}`
     })
   ).toBeVisible()
-  await expect(
-    actionsCell.getByRole('button', {
-      name: `${copy.remove} ${copy.removeHidden(1)}`,
-      exact: true
-    })
-  ).toBeVisible()
+  await expect(removeButtonIn(actionsCell, 1)).toBeVisible()
 }
 
 const LONG_REFERENCE = 'R'.repeat(REFERENCE_MAX_LENGTH)
@@ -309,7 +319,7 @@ test.describe('document upload page', () => {
     page
   }) => {
     await page.goto(
-      withTrail(journeyUrl(page, 'accompanying-documents'), [CYA_SLUG])
+      withTrail(journeyUrl(page, documentsPage.slug), [REVIEW_SLUG])
     )
     await backLink(page).click()
 
@@ -790,7 +800,7 @@ test.describe('document upload saved rows', () => {
     await page.setViewportSize(PHONE_VIEWPORT)
     await expectStackedOnSameRightEdge(
       actionsCell.getByRole('link', { name: copy.viewFile }),
-      actionsCell.getByRole('button', { name: copy.remove }),
+      removeButtonIn(actionsCell, 1),
       'View file and Remove'
     )
   })
@@ -818,17 +828,36 @@ test.describe('document upload saved rows', () => {
       validDocument.accompanyingDocumentReference
     )
     await expect(row).toContainText(copy.scanTags.complete)
-    const viewFile = row.getByRole('link', {
-      name: `${copy.viewFile} ${copy.viewFileHidden(1)}`
-    })
-    const href = await viewFile.getAttribute('href')
-    const response = await page.request.get(
-      new URL(href, page.url()).toString()
-    )
+    const response = await requestViewFile(page, row)
     expect(response.status()).toBe(HTTP_OK)
     expect(response.headers()['content-type']).toContain('application/pdf')
     expect(response.headers()['x-content-type-options']).toBe('nosniff')
     expect((await response.text()).startsWith('%PDF-')).toBe(true)
+  })
+
+  test('a Remove selected on a page left open after the notification changed elsewhere says the notification has been updated and keeps the document and its file', async ({
+    page
+  }) => {
+    test.slow()
+    await uploadDocument(page)
+    const staleTab = page
+    await expect(
+      documentRowFor(staleTab, validDocument.accompanyingDocumentReference)
+    ).toContainText(copy.scanTags.complete)
+    await changeAnswerInAnotherTab(staleTab, journeyIdFromPage(staleTab))
+
+    await removeButtonIn(staleTab, 1).click()
+
+    await expect(
+      staleTab.getByText(sharedCopy.staleActionRejected.title)
+    ).toBeVisible()
+    const row = documentRowFor(
+      staleTab,
+      validDocument.accompanyingDocumentReference
+    )
+    await expect(row).toBeVisible()
+    const file = await requestViewFile(staleTab, row)
+    expect(file.status()).toBe(HTTP_OK)
   })
 
   test('removes a saved document and leaves the page showing no added-documents table', async ({
@@ -840,13 +869,10 @@ test.describe('document upload saved rows', () => {
       page,
       validDocument.accompanyingDocumentReference
     )
-    await row
-      .getByRole('button', {
-        name: `${copy.remove} ${copy.removeHidden(1)}`,
-        exact: true
-      })
-      .click()
+    await removeDocument(page, 1)
     await expect(row).toHaveCount(0)
+    await expectNoDocumentsAdded(page)
+    await page.reload()
     await expectNoDocumentsAdded(page)
   })
 })
@@ -969,7 +995,7 @@ test.describe('document upload page without JavaScript', () => {
     await expectNoDocumentsAdded(page)
   })
 
-  test('keeps a long reference inside the card with View file and Remove on the row', async ({
+  test('keeps a long reference inside the card with View file and Remove on the row, and Remove takes the document off', async ({
     page
   }) => {
     await expectLongReferenceFitsCard(page, {
@@ -979,6 +1005,9 @@ test.describe('document upload page without JavaScript', () => {
     await expectViewFileAndRemoveInCell(
       actionsCellOf(documentRowFor(page, LONG_REFERENCE))
     )
+
+    await removeDocument(page, 1)
+    await expectNoDocumentsAdded(page)
   })
 
   test('Save and return to overview with every detail filled in shows Overview, and reopening lists the document with its chosen type', async ({
@@ -1032,7 +1061,6 @@ test.describe('document upload page across the browser history', () => {
   }) => {
     const addButton = page.getByRole('button', { name: copy.addAnother })
     const uploadPathBeforeRestore = await addButton.getAttribute('formaction')
-    // The page's script listens for pageshow, and it has run by load.
     await page.waitForLoadState('load')
 
     await page.evaluate(() => {

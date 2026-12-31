@@ -20,7 +20,7 @@ const copy = copyFor({ en, cy })
 export const REGION_CODE_SUFFIX_MAX_LENGTH = 5
 const INTERNAL_REFERENCE_MAX_LENGTH = 58
 
-export const REGION_CODE_SUFFIX_FIELD = 'regionOfOriginCodeSuffix'
+const REGION_CODE_SUFFIX_FIELD = 'regionOfOriginCodeSuffix'
 const REGION_CODE_SEPARATOR = '-'
 const REGION_CODE_REQUIRED_ANSWER = 'yes'
 const REGION_CODE_NOT_REQUIRED_ANSWER = 'no'
@@ -36,16 +36,16 @@ const FORM_FIELD_ORDER = [
   'internalReferenceNumber'
 ]
 
-const TRIMMED_FORM_FIELDS = [
+const TRIMMED_FORM_FIELDS = new Set([
   REGION_CODE_SUFFIX_FIELD,
   'internalReferenceNumber'
-]
+])
 
 const formValuesFrom = (source) =>
   Object.fromEntries(
     FORM_FIELD_ORDER.map((field) => [
       field,
-      TRIMMED_FORM_FIELDS.includes(field)
+      TRIMMED_FORM_FIELDS.has(field)
         ? (source[field] ?? '').trim()
         : (source[field] ?? '')
     ])

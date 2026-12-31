@@ -7,6 +7,8 @@ import {
 } from './species-label.js'
 
 const BOS_TAURUS = 'Bos taurus'
+const NO_LATIN_NAME_TITLE =
+  'Should return an empty string for a line with no Latin name'
 
 describe('#speciesLabel', () => {
   it('Should label a species as its Latin name with its common name in brackets', () => {
@@ -22,13 +24,13 @@ describe('#speciesLabel', () => {
     expect(speciesLabel({ speciesLatinName: BOS_TAURUS })).toBe(BOS_TAURUS)
   })
 
-  it('Should label a line with no Latin name yet as blank', () => {
+  it(NO_LATIN_NAME_TITLE, () => {
     expect(speciesLabel({ speciesCommonName: 'Cattle' })).toBe('')
   })
 })
 
 describe('#speciesDisplayName', () => {
-  it('Should keep a Latin name stored in sentence case as it is', () => {
+  it('Should return the Latin name unchanged when it is already in sentence case', () => {
     expect(speciesDisplayName({ speciesLatinName: BOS_TAURUS })).toBe(
       BOS_TAURUS
     )
@@ -52,7 +54,7 @@ describe('#speciesDisplayName', () => {
     )
   })
 
-  it('Should return blank for a line with no Latin name yet', () => {
+  it(NO_LATIN_NAME_TITLE, () => {
     expect(speciesDisplayName({ speciesCommonName: 'Cattle' })).toBe('')
   })
 })
@@ -64,7 +66,7 @@ describe('#speciesSentenceName', () => {
     )
   })
 
-  it('Should return blank for a line with no Latin name yet', () => {
+  it(NO_LATIN_NAME_TITLE, () => {
     expect(speciesSentenceName({ speciesCommonName: 'Cats' })).toBe('')
   })
 })

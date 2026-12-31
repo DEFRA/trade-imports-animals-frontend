@@ -12,12 +12,16 @@ seam. `configureJourneyFlow()` receives:
 
 - `sections`
 - `taskRows`
-- `rowStatus`
-- `insTypeQuestionUrl`
+- `rowStatus`, which every set passes as the one function in `flow/section-status.js`
+- `insTypeQuestionUrl`, the function in `flow/entry-guard.js`
 - `flowOnlyKeys`
-- `entryGuardTarget`
+- `entryGuardTarget`, the function in `flow/entry-guard.js`
+- `entryPage`, the page the guard sends a notification with no answer to, and where a started notification opens
+- `actionSlugs`, the set's notification action slugs (amend, cancel amend, copy, delete): the entry guard lets them through, and the status strip links Cancel amend to `cancelAmend`
+- `reviewSlug`, the slug of the set's review page: Save and continue goes there when no later step is left
 - `layout`
-- `sectionCaption`
+- `sectionCaption`, built by `buildSectionCaptionLookup()` in `flow/section-captions.js`
+- `stripLabel`, an optional function giving the category the status strip names beside the reference
 
 The exported accessors fail when callable policy has not been configured. L1 calls
 this seam once during route registration.

@@ -41,10 +41,6 @@ const buildErrorSummary = (title, message, targetId) => {
   })
 }
 
-// createAll(ErrorSummary) in application.js ran at page load, so a summary
-// inserted after that is never initialised. Instantiate it directly so the
-// summary link focuses the file input. Auto-focus stays off — focusing the
-// title covers both the inserted and the appended-to path.
 const initialiseErrorSummary = (summary) => {
   try {
     return new ErrorSummary(summary, { disableAutoFocus: true })
@@ -53,8 +49,6 @@ const initialiseErrorSummary = (summary) => {
   }
 }
 
-// GDS allows one error summary per page. A server-rendered summary may
-// already be on the page, so append to its list instead of adding a second.
 export const getOrCreateSummary = (container, message, targetId) => {
   const existingList = document.querySelector(
     '.govuk-error-summary .govuk-error-summary__list'

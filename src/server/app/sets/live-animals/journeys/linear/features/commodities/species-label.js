@@ -7,10 +7,10 @@ export const speciesLabel = (line) => {
     : line.speciesLatinName
 }
 
-export const speciesDisplayName = (line) => {
-  const name = (line.speciesLatinName ?? '').toLowerCase()
-  return `${name.charAt(0).toUpperCase()}${name.slice(1)}`
-}
-
 export const speciesSentenceName = (line) =>
   (line.speciesLatinName ?? '').toLowerCase()
+
+export const speciesDisplayName = (line) => {
+  const name = speciesSentenceName(line)
+  return `${name.charAt(0).toUpperCase()}${name.slice(1)}`
+}

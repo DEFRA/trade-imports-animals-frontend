@@ -14,11 +14,12 @@ export const copy = {
   },
   transporting: {
     heading: 'Cludo’r llwyth',
-    direct:
+    paragraphs: [
       'Dywedwch wrth y cludwr fod yn rhaid i’r llwyth hwn fynd yn uniongyrchol i’r man cyrchfan wrth ddod i mewn i Brydain Fawr.',
-    inspection: 'Efallai y bydd angen archwilio’r anifeiliaid neu’r llwyth.',
-    stay: 'Os felly, rhaid i’r anifeiliaid aros yn y man cyrchfan am naill ai:',
-    stayItems: [
+      'Efallai y bydd angen archwilio’r anifeiliaid neu’r llwyth.',
+      'Os felly, rhaid i’r anifeiliaid aros yn y man cyrchfan am naill ai:'
+    ],
+    bullets: [
       'yr amser a nodir ar y dystysgrif iechyd',
       '48 awr os nad oes amser wedi’i nodi'
     ]

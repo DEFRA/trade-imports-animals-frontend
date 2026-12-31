@@ -192,9 +192,18 @@ ruleTester.run('no-set-vocabulary', codeQuality.rules['no-set-vocabulary'], {
     },
     {
       code: "const setId = 'blue-set'"
+    },
+    {
+      code: "const purposes = { 'blue-set': 'Further keeping' }",
+      options: [{ terms: SET_TERMS, allow: ['blue-set'] }]
     }
   ],
   invalid: [
+    {
+      code: "const purposes = { 'blue-set': 'Kept in the blue set' }",
+      options: [{ terms: SET_TERMS, allow: ['blue-set'] }],
+      errors: [{ messageId: 'setName' }]
+    },
     {
       code: "const setId = 'blue-set'",
       options: [{ terms: SET_TERMS }],

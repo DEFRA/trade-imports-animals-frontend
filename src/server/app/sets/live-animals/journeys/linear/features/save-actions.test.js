@@ -1,32 +1,27 @@
+import { REVIEW_SLUG } from './check-answers/page.js'
 import { SET_ID } from '../../../set.js'
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
 import { hubPath, pagePath } from '../../../../../shared/paths.js'
-import { buildDispatch } from '../../../../../flow/dispatch.js'
 import {
   amendmentOpened,
   driveHandler,
   reviewChangeLinkQuery,
-  postHandlerOf
+  postHandlerOf,
+  useStubbedJourney
 } from '../../../../../engine/test-support.js'
-import { store } from '../../../../../engine/store.js'
-import { configureRecords } from '../../../../../engine/persistence/records.js'
-import { configureSession } from '../../../../../engine/persistence/session.js'
-import { records as recordsStub } from '../../../../../services/persistence/records/stub/index.js'
-import { session as sessionStub } from '../../../../../services/persistence/session/stub.js'
 import { seedFromFranceWithCommodityLineOfAnimals } from '../../../test-support.js'
 import { dispatchPages } from './index.js'
-import {
-  base,
-  CYA_SLUG,
-  hubExitTarget,
-  withTrail
-} from '../../../../../shared/kit.js'
+import { base, hubExitTarget, withTrail } from '../../../../../shared/kit.js'
 
 import * as importReason from './import-reason/controller.js'
 import * as consignmentDetails from './commodities/consignment-details/consignment-details.controller.js'
 import * as animalIdentification from './commodities/animal-identification/animal-identification.controller.js'
 import * as documents from './documents/controller.js'
+import {
+  removeDocumentPayload,
+  storedDocument
+} from './documents/test-support.js'
 import * as cphNumber from './cph-number/controller.js'
 import {
   BOS_TAURUS_ROW,
@@ -49,12 +44,7 @@ const internalMarketPayload = {
   purposeInInternalMarket: 'breeding'
 }
 
-beforeAll(() => {
-  configureRecords(SET_ID, recordsStub)
-  configureSession(SET_ID, sessionStub)
-  buildDispatch(SET_ID, dispatchPages)
-})
-beforeEach(() => store.clear())
+useStubbedJourney(SET_ID, dispatchPages)
 
 describe('save actions — hub exit semantics', () => {
   it('Should expose the hub href for the cancel link from kit.base', () => {
@@ -154,7 +144,7 @@ describe('save actions — hub exit semantics', () => {
       }
     )
     expect(response).toEqual({
-      redirect: detailsAfterImportReason(journeyId, CYA_SLUG)
+      redirect: detailsAfterImportReason(journeyId, REVIEW_SLUG)
     })
   })
 
@@ -171,7 +161,7 @@ describe('save actions — hub exit semantics', () => {
     expect(after.purposeInInternalMarket).toBe('breeding')
   })
 
-  it('Should commit the consolidated details page and redirect to the hub on the exit submit', async () => {
+  it('Should commit Commodity details and redirect to the hub on the exit submit', async () => {
     const seed = { commodityLines: [FELIS_CATUS_ROW] }
     const { journeyId, response, after } = await driveHandler(
       postHandlerOf(consignmentDetails),
@@ -205,14 +195,15 @@ describe('save actions — hub exit semantics', () => {
     })
     expect(exit.response).toEqual({ redirect: hubPath(exit.journeyId) })
 
+    const kept = storedDocument({
+      accompanyingDocumentReference: 'GBHC1111111111'
+    })
+    const removed = storedDocument({
+      accompanyingDocumentReference: 'GBHC2222222222'
+    })
     const removal = await driveHandler(postHandlerOf(documents), {
-      payload: { action: 'remove:1' },
-      seed: {
-        documents: [
-          { accompanyingDocumentReference: 'GBHC1111111111' },
-          { accompanyingDocumentReference: 'GBHC2222222222' }
-        ]
-      }
+      payload: removeDocumentPayload(removed.uploadId),
+      seed: { documents: [kept, removed] }
     })
     expect(removal.response).toEqual({
       redirect: pagePath(removal.journeyId, 'accompanying-documents')
@@ -224,7 +215,7 @@ describe('save actions — hub exit semantics', () => {
     ).toEqual(['GBHC1111111111'])
   })
 
-  it('Should return to the consignment addresses page from both posts, because the page offers no overview-return control', async () => {
+  it('Should return to the consignment addresses page from a post with and without the hub exit field', async () => {
     const cphInScope = {
       countryOfOrigin: 'FR',
       commodityLines: [BOS_TAURUS_ROW]
@@ -264,7 +255,7 @@ describe('save actions — while amending', () => {
     const fromOverview = await postAmending([])
 
     expect(fromChangeLink.response).toEqual({
-      redirect: detailsAfterImportReason(fromChangeLink.journeyId, CYA_SLUG)
+      redirect: detailsAfterImportReason(fromChangeLink.journeyId, REVIEW_SLUG)
     })
     expect(fromOverview.response).toEqual({
       redirect: detailsAfterImportReason(fromOverview.journeyId)

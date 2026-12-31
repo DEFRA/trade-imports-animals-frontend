@@ -1,25 +1,10 @@
 import { appliesForGateValue } from '../../../../../../../bridge/applicability.js'
-import { toArray } from './rows/value-text.js'
+import { toArray } from '../../../../../../../lib/to-array.js'
 
 export const anyLineApplies = (answers, name) =>
   toArray(answers.commodityLines).some((line) =>
     appliesForGateValue(name, line?.commodityCode)
   )
-
-export const purposeApplies = (_answers, scope) =>
-  scope.has('purposeInInternalMarket')
-
-export const destinationCountryApplies = (_answers, scope) =>
-  scope.has('destinationCountry')
-
-export const exitsAsTransit = (answers) => answers.reasonForImport === 'transit'
-
-export const exitDateApplies = (_answers, scope) => scope.has('exitDate')
-
-export const portOfExitApplies = (_answers, scope) => scope.has('portOfExit')
-
-export const transitedCountriesApplies = (_answers, scope) =>
-  scope.has('transitedCountries')
 
 export const unweanedApplies = (answers) =>
   anyLineApplies(answers, 'containsUnweanedAnimals')

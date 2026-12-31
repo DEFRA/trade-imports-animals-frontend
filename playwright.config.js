@@ -1,18 +1,13 @@
 import { defineConfig, devices } from '@playwright/test'
 
 /**
- * Playwright config for the live-animals feature coverage and journey smoke.
+ * Playwright config for the feature coverage of every set and the journey smoke.
  * Fully self-contained - STUB_MODE=true is set for the webServer below, which
- * serves stub data and skips the Defra ID OIDC exchange, so no other service
- * needs to be running.
+ * serves stub data and skips the Defra ID OIDC exchange.
  */
 const port = Number(process.env.PORT ?? 3000)
 
 export default defineConfig({
-  testDir: './fit',
-  testMatch: '**/*.spec.js',
-  // Journeys are independent (each owns its own quote id) and the JSON store is
-  // synchronous, so they can run in parallel even though each is slow.
   fullyParallel: true,
   timeout: 240_000,
   expect: { timeout: 15_000 },
@@ -25,6 +20,7 @@ export default defineConfig({
   projects: [
     {
       name: 'journeys',
+      testDir: './src/server/app/sets/live-animals/fit',
       testMatch: '**/journey-smoke.fit.spec.js',
       use: {
         ...devices['Desktop Chrome'],
@@ -52,6 +48,18 @@ export default defineConfig({
         video: 'off',
         trace: 'retain-on-failure'
       }
+    },
+    {
+      name: 'germinal-products-features',
+      testDir:
+        './src/server/app/sets/germinal-products/journeys/linear/features',
+      testMatch: '**/*.fit.spec.js',
+      use: {
+        ...devices['Desktop Chrome'],
+        baseURL: `http://localhost:${port}`,
+        video: 'off',
+        trace: 'retain-on-failure'
+      }
     }
   ],
   webServer: [
@@ -60,7 +68,7 @@ export default defineConfig({
       url: `http://localhost:${port}/health`,
       // The service default is real; this suite runs against stub data and a
       // locally signed session, so it opts in explicitly here. Auth stays
-      // enforced either way (see server/auth/stub-sign-in.js). The server is
+      // enforced either way. The server is
       // started fresh for each run and no template changes during one, so it
       // caches compiled templates rather than recompiling them on every render.
       env: {

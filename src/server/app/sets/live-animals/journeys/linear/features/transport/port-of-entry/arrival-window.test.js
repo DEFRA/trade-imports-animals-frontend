@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { arrivalWindow } from './arrival-window.js'
 
-describe('#arrivalWindow — the live-animals arrival-date policy', () => {
+describe('#arrivalWindow — the dates an arrival at the port of entry may fall between', () => {
   it('Should span one week back to six months forward, at UTC midnight', () => {
     const { min, max } = arrivalWindow(new Date(Date.UTC(2026, 7, 12, 13, 45)))
 

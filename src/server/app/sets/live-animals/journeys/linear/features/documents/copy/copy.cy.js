@@ -1,4 +1,4 @@
-import { copy as sharedCopy } from '../../../../../../../shared/copy.cy.js'
+import { copy as journeyCopy } from '../../journey-copy/copy/copy.cy.js'
 
 // MACHINE-DRAFT Welsh — not reviewed by a translator. Do not ship user-facing without Welsh Language Standards sign-off.
 const addAnother = 'Cadw ac ychwanegu un arall'
@@ -51,7 +51,7 @@ export const copy = {
   },
   dateOfIssue: {
     label: 'Dyddiad cyhoeddi',
-    hint: sharedCopy.dateExample
+    hint: journeyCopy.dateExample
   },
   file: {
     label: 'Atodiad',

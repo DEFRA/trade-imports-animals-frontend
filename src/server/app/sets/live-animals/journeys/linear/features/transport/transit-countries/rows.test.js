@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import { copyFor } from '../../../../../../../shared/copy.js'
-import { copy as en } from '../copy/copy.en.js'
-import { copy as cy } from '../copy/copy.cy.js'
 import { countriesTable } from './rows.js'
 
-const copy = copyFor({ en, cy }).transitCountries
+const copy = {
+  table: { country: 'Country', actionsHidden: 'Actions' },
+  remove: 'Remove',
+  removeHidden: (country) => country
+}
 
 describe('#countriesTable', () => {
   it('Should give each country a name cell and a Remove button cell named for the country', () => {

@@ -6,7 +6,6 @@ import {
   FELIS_CATUS_ROW,
   MUSTELA_PUTORIUS_FURO_ROW,
   STRUTHIO_ROW,
-  commoditySearchBox,
   saveAndContinue,
   saveAndReturnToHub,
   numberOfAnimalsFor,
@@ -22,8 +21,9 @@ import {
   errorSummary,
   errorSummaryLinks,
   followErrorLinkToField,
-  backLink
-} from '../../../../../../../../../../fit/live-animals-journey.js'
+  backLink,
+  commoditySearchBox
+} from '../../../../../fit/journey.js'
 import { copy } from '../copy/copy.en.js'
 import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
 import { copy as sectionCaptionsCopy } from '../../../flow/section-captions/copy/copy.en.js'
@@ -320,6 +320,20 @@ test.describe('commodity consignment details — the number-of-animals cap', () 
   test.beforeEach(async ({ page }) => {
     await signIn(page)
     await openDetails(page)
+  })
+
+  test('saves the largest number of animals the service stores and shows it again exactly as entered when reopened', async ({
+    page
+  }) => {
+    const atMax = '2147483647'
+    await page.locator(FIRST_ANIMALS_QUANTITY_INPUT).fill(atMax)
+    await page.locator(SECOND_ANIMALS_QUANTITY_INPUT).fill('2')
+    await saveAndReturnToHub(page).click()
+    await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible()
+
+    await page.goto(journeyUrl(page, CONSIGNMENT_DETAILS_PATH))
+
+    await expect(page.locator(FIRST_ANIMALS_QUANTITY_INPUT)).toHaveValue(atMax)
   })
 
   test('validation: a number of animals above the largest the service stores holds the page with one error against that species, keeping both fields exactly as typed', async ({

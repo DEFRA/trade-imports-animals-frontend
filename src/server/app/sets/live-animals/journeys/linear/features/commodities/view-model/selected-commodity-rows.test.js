@@ -6,34 +6,22 @@ import {
   commoditySummaryLabel
 } from './selected-commodity-rows.js'
 import {
-  BOS_TAURUS,
   BOS_TAURUS_ROW,
   EQUUS_CABALUS_ROW,
   FELIS_CATUS_ROW,
   MUSTELA_PUTORIUS_FURO_ROW,
   OSTRICHES_CODE,
-  STRUTHIO_ROW,
-  labelFor
+  STRUTHIO_ROW
 } from '../search/test-support.js'
 import { commodityLinesFixture } from '../test-support.js'
-
-const headings = {
-  commodityCode: 'Commodity code',
-  species: 'Species',
-  numberOfAnimals: 'Number of animals',
-  actionsHidden: 'Actions'
-}
-
-const SPECIES_LABEL = labelFor(BOS_TAURUS)
-const HTML_LABEL = 'Felis <catus> & friends'
-const ESCAPED_LABEL = 'Felis &lt;catus&gt; &amp; friends'
-const WRAPPING = 'app-table__cell--break-anywhere'
-const RIGHT = 'govuk-!-text-align-right'
-
-const leadingCells = [
-  { text: '0102', classes: WRAPPING },
-  { html: SPECIES_LABEL, classes: WRAPPING }
-]
+import {
+  ESCAPED_LABEL,
+  HTML_LABEL,
+  RIGHT,
+  SPECIES_LABEL,
+  leadingCells,
+  selectedTableHeadings
+} from '../consignment-details/test-support.js'
 
 describe('#buildRemovableCommoditiesTable', () => {
   const removableHtmlTable = () =>
@@ -45,7 +33,7 @@ describe('#buildRemovableCommoditiesTable', () => {
           removeAction: 'remove-species:0'
         }
       ],
-      headings,
+      selectedTableHeadings,
       { remove: 'Remove' }
     )
 
@@ -68,7 +56,7 @@ describe('#buildRemovableCommoditiesTable', () => {
           removeAction: 'remove:0'
         }
       ],
-      headings,
+      selectedTableHeadings,
       { remove: 'Remove' }
     )
 
@@ -90,14 +78,9 @@ describe('#buildRemovableCommoditiesTable', () => {
 describe('#buildChangeableCommoditiesTable', () => {
   it('Should escape a species label that contains HTML characters in the Change link hidden text', () => {
     const table = buildChangeableCommoditiesTable(
-      [
-        {
-          code: '01061900',
-          labels: [HTML_LABEL],
-          animals: '1'
-        }
-      ],
-      headings,
+      [{ code: '01061900', labels: [HTML_LABEL], count: '1' }],
+      selectedTableHeadings,
+      'Number of animals',
       { change: 'Change' },
       '/notifications/journey-1/commodities'
     )
@@ -107,22 +90,17 @@ describe('#buildChangeableCommoditiesTable', () => {
     )
   })
 
-  it('Should follow each row with its animal total and a Change link to the commodity list named for its code and species', () => {
+  it('Should head the count column with the heading given and follow each row with its count and a Change link named for its code and species', () => {
     const table = buildChangeableCommoditiesTable(
-      [
-        {
-          code: '0102',
-          labels: [SPECIES_LABEL],
-          animals: '5'
-        }
-      ],
-      headings,
+      [{ code: '0102', labels: [SPECIES_LABEL], count: '5' }],
+      selectedTableHeadings,
+      'Quantity (unit/pieces)',
       { change: 'Change' },
       '/notifications/journey-1/commodities'
     )
 
     expect(table.head.slice(-2)).toEqual([
-      { text: 'Number of animals' },
+      { text: 'Quantity (unit/pieces)' },
       { html: '<span class="govuk-visually-hidden">Actions</span>' }
     ])
     expect(table.rows).toEqual([
@@ -139,10 +117,42 @@ describe('#buildChangeableCommoditiesTable', () => {
 })
 
 describe('#commoditySummaryLabel', () => {
+  const lineOf = (commodityCode, speciesLatinName, speciesCommonName) => ({
+    entry: { commodityCode, speciesLatinName, speciesCommonName }
+  })
+
   it('Should name a commodity reference data names by that name, with its lines species Latin names in brackets', () => {
     expect(
       commoditySummaryLabel(commodityLinesFixture([BOS_TAURUS_ROW, 1]))
     ).toBe('Cattle (Bos taurus)')
+  })
+
+  it('Should name a group by the name the set holds for its code, with the Latin names in brackets', () => {
+    expect(
+      commoditySummaryLabel([
+        lineOf('0102', 'Bos taurus'),
+        lineOf('0102', 'Bison bison')
+      ])
+    ).toBe('Cattle (Bos taurus, Bison bison)')
+  })
+
+  it('Should name a group by its code when the set holds no name for it', () => {
+    expect(
+      commoditySummaryLabel([
+        lineOf('05111000', 'Bos taurus'),
+        lineOf('05111000', 'Bison bison'),
+        lineOf('05119985', 'Felis catus')
+      ])
+    ).toBe('05111000 (Bos taurus, Bison bison), 05119985 (Felis catus)')
+  })
+
+  it('Should name each line of a code listed species by species by its common name', () => {
+    expect(
+      commoditySummaryLabel([
+        lineOf('01061900', 'Felis catus', 'Domestic Cat'),
+        lineOf('01061900', 'Canis lupus familiaris', 'Domestic Dog')
+      ])
+    ).toBe('Domestic Cat (Felis catus), Domestic Dog (Canis lupus familiaris)')
   })
 
   it('Should join several commodities by commas', () => {

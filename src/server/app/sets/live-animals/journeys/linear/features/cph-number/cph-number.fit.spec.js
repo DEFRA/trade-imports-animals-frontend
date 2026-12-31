@@ -16,7 +16,7 @@ import {
   followErrorLinkToField,
   govukColourOf,
   saveAndContinue
-} from '../../../../../../../../../fit/live-animals-journey.js'
+} from '../../../../fit/journey.js'
 import { copy as sectionCaptionsCopy } from '../../flow/section-captions/copy/copy.en.js'
 import { copy } from './copy/copy.en.js'
 import { copy as addressesCopy } from '../addresses/copy/copy.en.js'
@@ -289,7 +289,7 @@ test.describe('cph-number without JavaScript', () => {
     await partBoxes(page).county.fill(WHOLE_NUMBER)
     await saveAndExpectAddresses(page)
 
-    const section = addressesSection(page, addressesCopy.hub.cph.title)
+    const section = addressesSection(page, addressesCopy.page.cph.title)
     await expect(
       section.getByText(SLASHED_NUMBER, { exact: true })
     ).toBeVisible()
@@ -310,9 +310,9 @@ test.describe('cph-number validation', () => {
     await expect(page).toHaveURL(
       /\/notifications\/[^/]+\/addresses(?:\?from=[^#]*)?$/
     )
-    const section = addressesSection(page, addressesCopy.hub.cph.title)
+    const section = addressesSection(page, addressesCopy.page.cph.title)
     await expect(section.getByRole('link')).toHaveText([
-      addressesCopy.hub.cph.add
+      addressesCopy.page.cph.add
     ])
     await expect(page.locator('.govuk-error-summary')).toHaveCount(0)
   })
@@ -428,7 +428,7 @@ test.describe('cph-number out of scope', () => {
     await page.goto(journeyUrl(page, 'cph-number'))
 
     await expect(
-      page.getByRole('heading', { name: addressesCopy.hub.title })
+      page.getByRole('heading', { name: addressesCopy.page.title })
     ).toBeVisible()
   })
 })

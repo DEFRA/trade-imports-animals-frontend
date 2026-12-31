@@ -9,12 +9,17 @@ import * as transporters from '../../../../../../../services/transporters/index.
 import { organisationIdOf } from '../../../../../../../../common/helpers/organisation-id.js'
 import { copy as en } from '../copy/copy.en.js'
 import { copy as cy } from '../copy/copy.cy.js'
+import { listedTransporters } from './listed-transporters.js'
+import {
+  listedRecordOfSavedTransporter,
+  savedTransporterOf
+} from './transporter-record.js'
 
 const copy = copyFor({ en, cy }).transporters
 
 const availableRecordsFor = async (request, organisationId) => {
   try {
-    return await transporters.partiesFor(organisationId)
+    return await listedTransporters(organisationId)
   } catch (err) {
     request.logger.warn(
       ...journeyLogArguments(
@@ -24,13 +29,6 @@ const availableRecordsFor = async (request, organisationId) => {
     )
     return transporters.parties()
   }
-}
-
-const transportersByNameKey = async (request) => {
-  const records = await availableRecordsFor(request, organisationIdOf(request))
-  return new Map(
-    records.map((record) => [transporters.nameKey(record.name), record])
-  )
 }
 
 const fields = (_values, context = {}) =>
@@ -48,17 +46,25 @@ const checks = async (_values, { stored, storedAnswers, request } = {}) => {
   if (!stored || !request) {
     return {}
   }
-  const chosenName =
-    storedAnswers?.commercialTransporter?.name ??
-    storedAnswers?.privateTransporter?.name
-  if (!chosenName) {
+  if (!storedAnswers || !savedTransporterOf(storedAnswers)) {
     return {}
   }
-  const chosenKey = transporters.nameKey(chosenName)
-  const byNameKey = await transportersByNameKey(request)
-  return byNameKey.has(chosenKey)
-    ? {}
-    : { transporter: copy.errors.transporterNoLongerAvailable }
+  const organisationId = organisationIdOf(request)
+  const records = await availableRecordsFor(request, organisationId)
+  if (listedRecordOfSavedTransporter(records, storedAnswers)) {
+    return {}
+  }
+  request.logger.info(
+    ...journeyLogArguments(
+      {
+        journeyId: request.params?.journeyId,
+        reason: 'saved-transporter-not-listed',
+        organisationId
+      },
+      'Saved transporter no longer available'
+    )
+  )
+  return { transporter: copy.errors.transporterNoLongerAvailable }
 }
 
 export const validation = pageValidation({

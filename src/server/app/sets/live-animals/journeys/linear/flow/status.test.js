@@ -2,11 +2,12 @@ import { SET_ID } from '../../../set.js'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import { dispatchPages } from '../features/index.js'
-import { completeNotification } from '../../../../../engine/test-support.js'
+import { completeNotification } from '../../../test-support.js'
 import { buildDispatch } from '../../../../../flow/dispatch.js'
 import { makeScopeFromEvaluation } from '../../../../../bridge/scope.js'
 import { evaluateAnswers } from '../../../../../bridge/evaluation.js'
-import { rowParts, taskRows } from './task-rows.js'
+import { taskRows } from './task-rows.js'
+import { rowParts } from '../../../../../flow/section-status.js'
 import {
   readyForCheckYourAnswers,
   sectionObligationIds

@@ -1,3 +1,4 @@
+import { REVIEW_SLUG } from '../check-answers/page.js'
 import { SET_ID } from '../../../../set.js'
 import { describe, expect, it } from 'vitest'
 
@@ -6,7 +7,6 @@ import {
   hubPath,
   pagePath
 } from '../../../../../../shared/paths.js'
-import { CYA_SLUG } from '../../../../../../shared/kit.js'
 import { records } from '../../../../../../engine/persistence/records.js'
 import { knownJourneysCookie } from '../../../../../../engine/persistence/session.js'
 import { store } from '../../../../../../engine/store.js'
@@ -14,7 +14,6 @@ import {
   actWithSessionOrganisation,
   backendJourneyId,
   backendNotification,
-  completeNotificationImportedFor,
   expectOneLogged,
   journeyLineLogged,
   fetchMock,
@@ -24,12 +23,16 @@ import {
   useBackendRecords,
   useStubbedJourney
 } from '../../../../../../engine/test-support.js'
+import { completeNotificationImportedFor } from '../../../../test-support.js'
 import { dispatchPages } from '../index.js'
 import * as hub from '../hub/controller.js'
 import { copy as hubCopy } from '../hub/copy/copy.en.js'
 import { routes } from './controller.js'
 
 const copyPost = routes[0].handler
+
+const DASHBOARD_TEMPLATE =
+  'live-animals/journeys/linear/features/dashboard/template'
 
 const copyWithOrganisation = (request, h) =>
   actWithSessionOrganisation(request, () => copyPost(request, h))
@@ -53,14 +56,15 @@ const defaultCopyBackendBody = (request) =>
   request.url.endsWith('/fulfilments')
     ? backendNotification({
         status: 'SUBMITTED',
-        submittedAt: '2026-07-23T10:00:00Z'
+        submittedAt: '2026-07-23T10:00:00Z',
+        category: SET_ID
       })
     : emptyNotificationList
 
 const backendAnsweringCopyWith = (copyResponse) =>
   fetchMock.mockResponse(async (request) => {
     if (request.url.includes('/copy')) {
-      return copyResponse()
+      return copyResponse(request)
     }
     return { body: defaultCopyBackendBody(request) }
   })
@@ -73,6 +77,7 @@ const expectCopyRefusedAsStaleLogged = (request, copyOrigin) =>
       message: 'Copy refused as stale',
       journeyId: backendJourneyId,
       reason: 'stale-concurrency-token',
+      setId: SET_ID,
       copyOrigin,
       postedConcurrencyToken: 0
     })
@@ -174,7 +179,7 @@ describe('copy notification action', () => {
       )
 
       expect(response.redirect).toBe(
-        `${pagePath(source.journeyId, CYA_SLUG)}?staleAction=1`
+        `${pagePath(source.journeyId, REVIEW_SLUG)}?staleAction=1`
       )
       expect(h.cookies).toEqual({})
       expect(await records.load({ journeyId: source.journeyId })).toMatchObject(
@@ -248,9 +253,7 @@ describe('copy notification action', () => {
       const response = await copyWithOrganisation(request, stubH())
 
       expect(response.statusCode).toBe(500)
-      expect(response.view).toBe(
-        'live-animals/journeys/linear/features/dashboard/template'
-      )
+      expect(response.view).toBe(DASHBOARD_TEMPLATE)
       expect(response.context.recoverableError).toBe(true)
     })
 
@@ -275,7 +278,9 @@ describe('copy notification action', () => {
           }
         }
         if (request.url.includes('/soft-delete')) {
-          return { body: backendNotification({ status: 'DELETED' }) }
+          return {
+            body: backendNotification({ status: 'DELETED', category: SET_ID })
+          }
         }
         return { body: defaultCopyBackendBody(request) }
       })
@@ -306,7 +311,7 @@ describe('copy notification action', () => {
       const response = await copyWithOrganisation(request, stubH())
 
       expect(response.redirect).toBe(
-        `${pagePath(backendJourneyId, CYA_SLUG)}?staleAction=1`
+        `${pagePath(backendJourneyId, REVIEW_SLUG)}?staleAction=1`
       )
       expectCopyRefusedAsStaleLogged(request, 'notification-view')
     })
@@ -337,5 +342,29 @@ describe('copy notification action', () => {
         'network down'
       )
     })
+  })
+})
+
+describe('copy notification action with a blank posted concurrency token', () => {
+  useBackendRecords(SET_ID)
+
+  it('Should not send a blank posted concurrency token on copy as 0', async () => {
+    const tokensSent = []
+    backendAnsweringCopyWith((copyRequest) => {
+      tokensSent.push(
+        new URL(copyRequest.url).searchParams.get('concurrencyToken')
+      )
+      return {
+        body: JSON.stringify({ code: 'STALE_CONCURRENCY_TOKEN' }),
+        status: 409
+      }
+    })
+
+    const request = journeyRequest(backendJourneyId, {
+      payload: { ...copyPayload, concurrencyToken: '' }
+    })
+    await copyWithOrganisation(request, stubH())
+
+    expect(tokensSent).toEqual(['undefined'])
   })
 })

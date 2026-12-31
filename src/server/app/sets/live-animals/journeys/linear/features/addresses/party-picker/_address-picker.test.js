@@ -3,12 +3,11 @@ import { describe, expect, it } from 'vitest'
 import { nunjucksConfig } from '../../../../../../../../../config/nunjucks/nunjucks.js'
 import { documentOf } from '../../../../../../../../common/test-helpers/document-of.js'
 import { copy as sharedEn } from '../../../../../../../shared/copy.en.js'
-import { copy as addressesCopy } from '../copy/copy.en.js'
+import { copy as pickerCopy } from './copy/copy.en.js'
 import { pickerRow } from './test-support.js'
 import { pickerTableRows } from './view-model/table-rows.js'
 
 const environment = nunjucksConfig.options.compileOptions.environment
-const pickerCopy = addressesCopy.picker
 const FORM_GROUP_SELECTOR = '.govuk-form-group'
 
 const renderResults = (
@@ -55,6 +54,11 @@ const renderPicker = (picker = { rows: [], query: '', page: 1 }) =>
   )
 
 const row = pickerRow()
+
+const headingTextsOf = (document) =>
+  [...document.querySelectorAll('thead th')].map((heading) =>
+    heading.textContent.trim()
+  )
 
 describe('addressPickerResults macro', () => {
   it('Should offer the paging links under the results, naming each page it holds', () => {
@@ -137,9 +141,7 @@ describe('addressPickerResults macro', () => {
   it('Should head the table with select, name, address, country and actions columns, matching each row, when linking to the address book', () => {
     const document = documentOf(renderResults([row]))
 
-    const headings = [...document.querySelectorAll('thead th')].map((heading) =>
-      heading.textContent.trim()
-    )
+    const headings = headingTextsOf(document)
 
     expect(headings).toEqual([
       pickerCopy.table.selectHidden,
@@ -156,9 +158,7 @@ describe('addressPickerResults macro', () => {
   it('Should head the table with select, name, address and country columns, matching each row, when not linking to the address book', () => {
     const document = documentOf(renderResults([row], { withViewLinks: false }))
 
-    const headings = [...document.querySelectorAll('thead th')].map((heading) =>
-      heading.textContent.trim()
-    )
+    const headings = headingTextsOf(document)
 
     expect(headings).toEqual([
       pickerCopy.table.selectHidden,

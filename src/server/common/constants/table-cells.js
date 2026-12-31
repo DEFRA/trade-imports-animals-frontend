@@ -1,4 +1,4 @@
-import { removeActionButton } from '../components/remove-action-button.js'
+import { linkActionButton } from '../components/link-action-button.js'
 import { visuallyHiddenText } from '../visually-hidden-text.js'
 
 export const BREAK_ANYWHERE_CELL = 'app-table__cell--break-anywhere'
@@ -18,4 +18,4 @@ export const hiddenActionsHeading = (text) => ({
 })
 
 export const removeActionCell = ({ action, text, hiddenText }) =>
-  actionsCell(removeActionButton({ action, text, hiddenText }))
+  actionsCell(linkActionButton({ action, text, hiddenText }))

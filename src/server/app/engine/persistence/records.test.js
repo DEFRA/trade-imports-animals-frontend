@@ -3,6 +3,7 @@ import { vi } from 'vitest'
 
 import {
   configureRecords,
+  postedConcurrencyToken,
   records,
   STALE_CONCURRENCY_TOKEN
 } from './records.js'
@@ -103,6 +104,27 @@ describe('records journey counters', () => {
       expect(journeyCounts()).toEqual(
         counted(JOURNEY_EVENTS.started, JOURNEY_EVENTS.conflict)
       )
+    )
+  })
+})
+
+describe('postedConcurrencyToken', () => {
+  test.each(['', null, undefined])(
+    'a posted token of %j reads as nothing',
+    (concurrencyToken) => {
+      expect(
+        postedConcurrencyToken({ payload: { concurrencyToken } })
+      ).toBeUndefined()
+    }
+  )
+
+  test('a post with no payload reads as nothing', () => {
+    expect(postedConcurrencyToken({})).toBeUndefined()
+  })
+
+  test('a posted token reads as its number', () => {
+    expect(postedConcurrencyToken({ payload: { concurrencyToken: '3' } })).toBe(
+      3
     )
   })
 })

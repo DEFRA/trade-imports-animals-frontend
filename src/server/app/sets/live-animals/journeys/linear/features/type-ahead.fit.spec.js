@@ -14,7 +14,7 @@ import {
   signIn,
   startNotificationAtImportReason,
   startNotificationAtOrigin
-} from '../../../../../../../../fit/live-animals-journey.js'
+} from '../../../fit/journey.js'
 import {
   countriesOrigin,
   portsOfEntry

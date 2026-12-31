@@ -1,4 +1,4 @@
-import { actionsPrefixed } from '../../action-prefix.js'
+import { actionsPrefixed } from '../../../action-prefix.js'
 
 const removeAction = actionsPrefixed('remove:')
 

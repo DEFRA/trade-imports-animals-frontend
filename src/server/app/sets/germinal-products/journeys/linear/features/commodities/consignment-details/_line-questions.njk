@@ -1,0 +1,22 @@
+{% from "govuk/components/input/macro.njk" import govukInput %}
+
+{% macro lineQuestionGroup(group) %}
+  <h2 class="govuk-heading-l">{{ group.heading }}</h2>
+  {% for line in group.lines %}
+    <h3 class="govuk-heading-m">{{ line.label }}</h3>
+
+    {% for question in line.questions %}
+      {{ govukInput({
+        id: question.field,
+        name: question.field,
+        label: { text: question.label, classes: "govuk-label--s" },
+        hint: question.hint and { text: question.hint },
+        suffix: question.suffix and { text: question.suffix },
+        classes: "govuk-input--width-5",
+        inputmode: question.inputmode,
+        value: question.value,
+        errorMessage: question.error and { text: question.error }
+      }) }}
+    {% endfor %}
+  {% endfor %}
+{% endmacro %}

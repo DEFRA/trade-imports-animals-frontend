@@ -9,7 +9,6 @@ import {
 import { hasErrors } from '../../../../../../../lib/validate/index.js'
 import * as kit from '../../../../../../../shared/kit.js'
 import { copyFor } from '../../../../../../../shared/copy.js'
-import * as transporters from '../../../../../../../services/transporters/index.js'
 import { organisationIdOf } from '../../../../../../../../common/helpers/organisation-id.js'
 import { transporterAddPage, transportersPage as page } from '../page.js'
 import { copy as en } from '../copy/copy.en.js'
@@ -21,13 +20,19 @@ import {
   TRANSPORTER_TYPE_RESTART,
   transporterTypeRestartPatch
 } from '../transporter-add-session.js'
-import { transporterAnswer } from './transporter-record.js'
+import {
+  chosenTransporterOfType,
+  listedRecordOfSavedTransporter,
+  savedTransporterOf,
+  transporterAnswer
+} from './transporter-record.js'
 import {
   FIRST_PAGE,
   pageAskedForLoggingInvalid,
   servedPageLoggingClamp
 } from '../../../../../../../shared/paging.js'
 import { listHref, listViewModel, pageToOpen } from './list-view-model.js'
+import { listedTransporters } from './listed-transporters.js'
 import { TRANSPORTERS_A_PAGE } from './page-size.js'
 import { matchingTransporters } from './rows.js'
 import { validation } from './validate.js'
@@ -42,7 +47,7 @@ const view = `${TEMPLATES}/features/transport/transporters/transporters`
 const copy = copyFor({ en, cy }).transporters
 
 const availableTransporters = async (request) =>
-  transporters.partiesFor(organisationIdOf(request))
+  listedTransporters(organisationIdOf(request))
 
 const isSearchAction = (payload) => payload.action === 'search'
 
@@ -57,24 +62,27 @@ const askedPageLoggingInvalid = (request, requestedPage) =>
       'Transporter list page is not a page number, serving the first page'
   })
 
-const render = async (
-  request,
-  h,
-  current,
-  values,
-  { errors = {}, recoverableError = false, successBanner = null } = {}
-) => {
-  const { journey } = current
-  const query = String(values.query ?? '')
-  const narrowBy = String(values.narrowBy ?? '')
+const selectedIdFor = async (request, answers) => {
+  if (!savedTransporterOf(answers)) {
+    return undefined
+  }
   const available = await availableTransporters(request)
-  const found = matchingTransporters(available, narrowBy)
+  return listedRecordOfSavedTransporter(available, answers)?.id
+}
+
+const listedContent = async (
+  request,
+  journey,
+  { query, page: requestedListPage, selectedId }
+) => {
+  const available = await availableTransporters(request)
+  const found = matchingTransporters(available, query)
   const requestedPage =
-    values.page ??
+    requestedListPage ??
     pageToOpen({
       found,
-      selectedId: values.selectedId,
-      searched: narrowBy.trim() !== ''
+      selectedId,
+      searched: query.trim() !== ''
     })
   const servedPageNumber = servedPageLoggingClamp(
     requestedPage,
@@ -88,21 +96,45 @@ const render = async (
     }
   )
   const trail = kit.requestTrail(request)
+  const hrefForPage = (number) =>
+    listHref(journey.journeyId, {
+      query,
+      page: number,
+      selectedId,
+      trail
+    })
   const list = listViewModel({
     found,
     page: servedPageNumber,
-    selectedId: values.selectedId,
+    selectedId,
     returnPath: kit.carryTrail(request, pagePath(journey.journeyId, page.slug)),
-    hrefForPage: (number) =>
-      listHref(journey.journeyId, {
-        query: narrowBy,
-        page: number,
-        selectedId: values.selectedId,
-        trail
-      })
+    hrefForPage
   })
-  const queryMatchesNothing =
-    matchingTransporters(available, query).length === 0
+  return {
+    query,
+    selectedId,
+    page: list.page,
+    announcement: list.announcement,
+    pagination: list.pagination,
+    transporterRows: list.rows,
+    transporterTableRows: list.tableRows,
+    queryMatchesNothing: found.length === 0
+  }
+}
+
+const render = async (
+  request,
+  h,
+  current,
+  values,
+  { errors = {}, recoverableError = false, successBanner = null } = {}
+) => {
+  const { journey } = current
+  const content = await listedContent(request, journey, {
+    query: String(values.query ?? ''),
+    page: values.page,
+    selectedId: values.selectedId
+  })
   return h.view(view, {
     ...kit.base(copy.title, {
       backLink: kit.trailBackLink(request),
@@ -114,39 +146,15 @@ const render = async (
     copy,
     errors,
     errorSummary: kit.errorSummary(errors, {
-      href: (field) => (queryMatchesNothing ? '#search' : `#${field}`)
+      href: (field) => (content.queryMatchesNothing ? '#search' : `#${field}`)
     }),
     addHref: kit.carryTrail(
       request,
       pagePath(journey.journeyId, transporterAddPage.slug)
     ),
-    query,
-    selectedId: values.selectedId,
-    page: list.page,
-    announcement: list.announcement,
-    pagination: list.pagination,
-    transporterRows: list.rows,
-    transporterTableRows: list.tableRows
+    ...content
   })
 }
-
-const selectedIdFor = async (request, answers) => {
-  const chosenName =
-    answers.commercialTransporter?.name ?? answers.privateTransporter?.name
-  if (!chosenName) {
-    return undefined
-  }
-  const chosenKey = transporters.nameKey(chosenName)
-  const available = await availableTransporters(request)
-  return available.find(
-    (option) => transporters.nameKey(option.name) === chosenKey
-  )?.id
-}
-
-const chosenTransporterOfType = (answers, transporterType) =>
-  transporterType === transporters.COMMERCIAL
-    ? answers.commercialTransporter
-    : answers.privateTransporter
 
 const transporterTypeHasLinkedAnswer = (
   answers,
@@ -212,7 +220,6 @@ const get = async (request, h) => {
     current,
     {
       query: search,
-      narrowBy: search,
       page: askedPageLoggingInvalid(request, request.query.page),
       selectedId:
         firstValueOf(request.query.selected) ??
@@ -222,23 +229,21 @@ const get = async (request, h) => {
   )
 }
 
-const post = async (request, h) => {
-  const payload = request.payload ?? {}
+const searchList = async (request, h, payload) => {
   const query = String(payload.search ?? '')
+  const current = await state.get(request, h)
+  return render(request, h, current, {
+    query,
+    page: FIRST_PAGE,
+    selectedId:
+      payload.transporter ||
+      payload.selected ||
+      (await selectedIdFor(request, current.answers))
+  })
+}
 
-  if (isSearchAction(payload)) {
-    const current = await state.get(request, h)
-    return render(request, h, current, {
-      query,
-      narrowBy: query,
-      page: FIRST_PAGE,
-      selectedId:
-        payload.transporter ||
-        payload.selected ||
-        (await selectedIdFor(request, current.answers))
-    })
-  }
-
+const saveChosenTransporter = async (request, h, payload) => {
+  const query = String(payload.search ?? '')
   const postedPage = askedPageLoggingInvalid(request, payload.page)
   const records = await availableTransporters(request)
   const { values, errors } = await validation.onSubmit(
@@ -248,13 +253,7 @@ const post = async (request, h) => {
   if (hasErrors(errors)) {
     const current = await state.get(request, h)
     return (
-      await render(
-        request,
-        h,
-        current,
-        { query, narrowBy: query, page: postedPage },
-        { errors }
-      )
+      await render(request, h, current, { query, page: postedPage }, { errors })
     ).code(HTTP_STATUS_BAD_REQUEST)
   }
 
@@ -272,7 +271,6 @@ const post = async (request, h) => {
           {
             selectedId: chosen?.id,
             query,
-            narrowBy: query,
             page: postedPage
           },
           { recoverableError: true }
@@ -286,6 +284,14 @@ const post = async (request, h) => {
 
   const { scope } = committed
   return h.redirect(kit.nextTarget(request, page, scope))
+}
+
+const post = async (request, h) => {
+  const payload = request.payload ?? {}
+  if (isSearchAction(payload)) {
+    return searchList(request, h, payload)
+  }
+  return saveChosenTransporter(request, h, payload)
 }
 
 export const routes = kit.pageRoutes(page, { get, post })

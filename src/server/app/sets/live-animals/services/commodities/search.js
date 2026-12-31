@@ -1,4 +1,4 @@
-import { fromStubOrReferenceData } from './stub-or-reference-data.js'
+import { fromStubOrReferenceData } from '../../../../services/commodity-search/stub-or-reference-data.js'
 import { fetchCommodities } from './client.js'
 import { searchCommodities } from './stub.js'
 

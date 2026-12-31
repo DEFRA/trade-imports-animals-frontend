@@ -17,6 +17,7 @@ import {
   checkSpecies,
   fetchCommodities
 } from '../sets/live-animals/services/commodities/client.js'
+import { fetchGerminalCommodities } from '../sets/germinal-products/services/commodities/client.js'
 
 const ORGANISATION_ID = '5900001'
 const JOURNEY_ID = 'GBN-AG-26-ABC123'
@@ -126,6 +127,11 @@ const operationCatalogue = [
   referenceDataCall(
     'search-commodities',
     () => fetchCommodities('cattle', { page: 1, size: 10 }),
+    { content: [] }
+  ),
+  referenceDataCall(
+    'search-germinal-commodities',
+    () => fetchGerminalCommodities('cattle', { page: 1, size: 10 }),
     { content: [] }
   ),
   referenceDataCall('check-species', () => checkSpecies([]), { lines: [] }),

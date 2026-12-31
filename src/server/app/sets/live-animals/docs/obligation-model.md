@@ -31,12 +31,24 @@ list; a line with no code yet is ignored rather than counted as a match
 (`anyAllowListed`). [`services.md`](services.md) owns the animal identifier
 record rule.
 
+## Accompanying documents in the manifest
+
+[`obligations/sections/documents.js`](../obligations/sections/documents.js)
+declares the documents as a group the trader adds to, holding nought to fifteen
+documents. Each document carries its own type, attachment, reference and date
+of issue. The group has no `applyTo`, so it is always in scope.
+
+Each document's fields are mandatory field by field (`status: 'mandatory'`
+inside the group), not by a rule on the group. The Confluence page 6497338582
+still reads as if a notification holds at most one document. The manifest is
+the source of truth until that page is amended.
+
 ## Registration
 
-This set's gateway,
-[`src/server/app/routes-live-animals.js`](../../../routes-live-animals.js) (the
-[`routes.js`](../../../routes.js) barrel only re-exports it), imports the
-manifest namespace and passes it to `configureObligationSet()` under this set's
+This set's bindings,
+[`set-bindings.js`](../set-bindings.js), import the manifest namespace, and
+`configureSetBindings()` in [`configure-set-bindings.js`](../../../configure-set-bindings.js) passes it to
+`configureObligationSet()` under this set's
 id. Generic model and bridge code then reads the set through
 [`src/server/app/model/obligations/manifest.js`](../../../model/obligations/manifest.js).
 

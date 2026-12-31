@@ -1,12 +1,13 @@
 import { notificationsUrl } from '../config.js'
 import { send } from '../http/send.js'
 import { marshal } from '../marshal/document.js'
+import { currentSetId } from '../../../../../shared/set-context.js'
 
 export const create = async (actor) => {
   const response = await send('create-notification', notificationsUrl, {
     method: 'POST',
     body: {
-      notification: { fulfilments: [] },
+      notification: { category: currentSetId(), fulfilments: [] },
       ...(actor ? { actor } : {})
     }
   })

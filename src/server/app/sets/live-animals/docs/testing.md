@@ -12,8 +12,10 @@ fulfilment-registry, copy-convention and controller contract checks.
 The arrival date at the port of entry must fall in a window around today, so a
 fixed arrival date passes only for a few months. A test that validates the
 arrival date in `completeDraft()` or `completeDraftWithLines()` calls
-`useFixtureToday()` from `journeys/linear/test-support.js`, which sets the
-clock to the day those answers are dated for. A test that needs another date
+`useFixtureToday(FIXTURE_TODAY)`: the helper from `engine/test-support.js` sets
+the clock to the date passed, and `FIXTURE_TODAY` from
+`journeys/linear/test-support.js` is the day those answers are dated for. A test
+that needs another date
 computes it from the clock, as `arrivalWindow()` does. The browser tests and
 the Lighthouse seed (`scripts/lighthouse/seed-notification.js`) run against
 the real clock, so they send an arrival date a month from today
@@ -42,13 +44,13 @@ default deadline when every worker runs at once.
 
 ## Whole-journey browser tests
 
-`npm run test:fit:journeys` runs the `journeys` Playwright project under `fit/`. Its
+`npm run test:fit:journeys` runs the `journeys` Playwright project in this set's `fit/` folder. Its
 live-animals helper uses
 [`src/server/app/sets/live-animals/journeys/linear/flow/fixtures/happy-path.json`](../journeys/linear/flow/fixtures/happy-path.json).
 
 ## Browser-test drivers
 
-`fit/live-animals-journey.js` is the one set of drivers the browser tests share.
+`fit/journey.js` is the one set of drivers the browser tests share.
 
 - `selectSpecies` takes a stored-line shape and ticks the box, inside the
   group for its commodity code, named by the label the page offers that
@@ -57,7 +59,7 @@ live-animals helper uses
   result order never decides it.
 - The shared species rows (`BOS_TAURUS_ROW`, `FELIS_CATUS_ROW` and so on) live in
   `features/commodities/search/test-support.js`, carrying the Latin name
-  and the common name the stub serves; `fit/live-animals-journey.js` imports and
+  and the common name the stub serves; `fit/journey.js` imports and
   re-exports them under their own `_ROW` names. Specs import them rather than
   declaring their own. The spelled-out label for each row lives beside them in
   `test-support.js`, for a driver or a spec that holds a row and needs its label.
@@ -126,7 +128,7 @@ These steps are shared because two or more tests use them:
   `viewHeaderTag` finds the header's status tag by its text.
 
 When a second test needs a local step, move it to
-`fit/live-animals-journey.js` in the same change and delete every local copy.
+`fit/journey.js` in the same change and delete every local copy.
 A step only one test uses stays in its spec.
 
 ## Type-ahead style tests

@@ -20,7 +20,6 @@ import {
   amendmentOpened,
   authenticatedCredentials,
   driveHandler,
-  itahcAnswers,
   journeyLineLogged,
   expectOneLogged,
   journeyRequest,
@@ -36,6 +35,7 @@ import {
   HATCHING_EGGS_ROW
 } from '../commodities/search/test-support.js'
 import {
+  itahcAnswers,
   lineWithRecords,
   seedFromFranceWithOneEarTaggedCattle,
   withOriginSaved

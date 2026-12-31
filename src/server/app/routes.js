@@ -1,1 +1,2 @@
-export { liveAnimals as serviceRoutes } from './routes-live-animals.js'
+export { liveAnimals } from './routes-live-animals.js'
+export { germinalProducts } from './routes-germinal-products.js'

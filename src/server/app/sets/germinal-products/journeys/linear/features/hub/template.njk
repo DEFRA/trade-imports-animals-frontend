@@ -1,0 +1,58 @@
+{% extends "shared/layout.njk" %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/task-list/macro.njk" import govukTaskList %}
+{% from "germinal-products/journeys/linear/features/hub/_commodity-total.njk" import commodityTotalCard %}
+
+{% block journeyContent %}
+  <h1 class="govuk-heading-xl">{{ heading }}</h1>
+
+  <section aria-labelledby="commodity-totals-heading">
+    <h2 class="govuk-heading-l" id="commodity-totals-heading">{{ copy.commodityTotals.heading }}</h2>
+    <div class="govuk-grid-row">
+      <div class="govuk-grid-column-one-half govuk-!-margin-bottom-4">
+        {{ commodityTotalCard({
+          regionLabel: copy.commodityTotals.quantityRegionLabel,
+          value: commodityTotals.quantity,
+          label: copy.commodityTotals.quantityLabel,
+          caption: copy.commodityTotals.quantityCaption
+        }) }}
+      </div>
+      <div class="govuk-grid-column-one-half govuk-!-margin-bottom-4">
+        {{ commodityTotalCard({
+          regionLabel: copy.commodityTotals.packagesRegionLabel,
+          value: commodityTotals.packages,
+          label: copy.commodityTotals.packagesLabel,
+          caption: copy.commodityTotals.packagesCaption
+        }) }}
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="task-list-heading">
+    <h2 class="govuk-heading-l" id="task-list-heading">{{ copy.taskListHeading }}</h2>
+
+    {% for group in groups %}
+      <section aria-labelledby="{{ group.id }}-heading">
+        <h3 class="govuk-heading-m" id="{{ group.id }}-heading">{{ group.caption }}</h3>
+        {{ govukTaskList({
+          idPrefix: group.id,
+          items: group.items,
+          classes: "app-task-list govuk-!-margin-bottom-8"
+        }) }}
+      </section>
+    {% endfor %}
+  </section>
+
+  <div class="govuk-button-group">
+    {{ govukButton({
+      text: copy.reviewAndSubmit,
+      href: reviewHref
+    }) }}
+
+    {{ govukButton({
+      text: copy.returnToDashboard,
+      href: dashboardHref,
+      classes: "govuk-button--secondary"
+    }) }}
+  </div>
+{% endblock %}

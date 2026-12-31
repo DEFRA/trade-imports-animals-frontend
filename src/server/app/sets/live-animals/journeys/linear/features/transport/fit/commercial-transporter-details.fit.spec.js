@@ -6,18 +6,20 @@ import {
   errorSummary,
   errorSummaryLinks,
   followErrorLinkToField,
+  expectAddedTransporterFirstAndChosen,
   expectCaptionAboveHeading,
   expectNoHorizontalOverflow,
   expectNoSeriousOrCriticalViolations,
   expectPageEndsWithPrimaryAndCancel,
-  expectTransporterListShowsAddedBanner,
   journeyUrl,
   saveAndContinue,
   saveAndReturnToHub,
   signIn,
   signInWithOwnTransporterStore,
-  backLink
-} from '../../../../../../../../../../fit/live-animals-journey.js'
+  backLink,
+  fillCommercialTransporter,
+  validCommercialTransporter
+} from '../../../../../fit/journey.js'
 import { COMMERCIAL } from '../../../../../../../services/transporters/index.js'
 import { copy as sharedCopy } from '../../../../../../../shared/copy.en.js'
 import { copy as sectionCaptionsCopy } from '../../../flow/section-captions/copy/copy.en.js'
@@ -26,9 +28,7 @@ import { sentenceCasedTransporterName } from '../transporter-add-session.js'
 import {
   addressOverLengthValidations,
   contactOverLengthValidations,
-  phoneCharacterValidations,
-  fillCommercialTransporter,
-  validCommercialTransporter
+  phoneCharacterValidations
 } from './test-support.js'
 
 const form = copy.commercialTransporterDetails
@@ -74,24 +74,6 @@ const formatValidations = [
   ...contactOverLengthValidations,
   ...phoneCharacterValidations
 ]
-
-const expectAddedFirstOnTheListAndChosen = async (page, transporter) => {
-  await expectTransporterListShowsAddedBanner(
-    page,
-    sentenceCasedTransporterName(transporter.nameOrOrganisationName)
-  )
-  const firstRow = page
-    .getByRole('row')
-    .filter({ has: page.getByRole('radio') })
-    .first()
-  await expect(
-    firstRow.getByRole('cell', {
-      name: transporter.approvalNumber,
-      exact: true
-    })
-  ).toBeVisible()
-  await expect(firstRow.getByRole('radio')).toBeChecked()
-}
 
 const saveListAndExpectFormReopenedWith = async (page, transporter) => {
   await saveAndReturnToHub(page).click()
@@ -214,7 +196,12 @@ test.describe('adding a commercial transporter that is not on the list', () => {
     await fillCommercialTransporter(page)
     await saveAndContinue(page).click()
 
-    await expectAddedFirstOnTheListAndChosen(page, validCommercialTransporter)
+    await expectAddedTransporterFirstAndChosen(page, {
+      name: sentenceCasedTransporterName(
+        validCommercialTransporter.nameOrOrganisationName
+      ),
+      cellText: validCommercialTransporter.approvalNumber
+    })
     await saveListAndExpectFormReopenedWith(page, validCommercialTransporter)
   })
 
@@ -230,10 +217,12 @@ test.describe('adding a commercial transporter that is not on the list', () => {
     await fillCommercialTransporter(page, longestApprovalNumberTransporter)
     await saveAndContinue(page).click()
 
-    await expectAddedFirstOnTheListAndChosen(
-      page,
-      longestApprovalNumberTransporter
-    )
+    await expectAddedTransporterFirstAndChosen(page, {
+      name: sentenceCasedTransporterName(
+        longestApprovalNumberTransporter.nameOrOrganisationName
+      ),
+      cellText: longestApprovalNumberTransporter.approvalNumber
+    })
     await expectNoHorizontalOverflow(page.locator('html'), 'Transporter list')
     await saveListAndExpectFormReopenedWith(
       page,

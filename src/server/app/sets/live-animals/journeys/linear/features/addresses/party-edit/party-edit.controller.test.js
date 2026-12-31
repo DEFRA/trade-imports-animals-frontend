@@ -1,6 +1,6 @@
+import { REVIEW_SLUG } from '../../check-answers/page.js'
 import { SET_ID } from '../../../../../set.js'
 import { describe, expect, it } from 'vitest'
-import { CYA_SLUG } from '../../../../../../../shared/kit.js'
 
 import {
   driveHandler,
@@ -29,8 +29,6 @@ import {
   PHONE_WITH_EVERY_ALLOWED_SYMBOL,
   PHONE_WITH_LETTERS
 } from '../../transport/fit/test-support.js'
-
-const REVIEW_SLUG = 'notification-view'
 
 const STORED = {
   name: 'Astra Rosales',
@@ -103,7 +101,7 @@ describe.each(PARTIES)('Edit $id address details', (party) => {
     })
 
     expect(result.response).toEqual({
-      redirect: `${pagePath(result.journeyId, party.slug)}?from=${CYA_SLUG}`
+      redirect: `${pagePath(result.journeyId, party.slug)}?from=${REVIEW_SLUG}`
     })
     expect(result.after[party.id]).toBeUndefined()
   })
@@ -240,7 +238,7 @@ describe('Edit address details — where the trader returns to', () => {
     })
 
     expect(result.response).toEqual({
-      redirect: `${pagePath(result.journeyId, 'addresses')}?from=${CYA_SLUG}`
+      redirect: `${pagePath(result.journeyId, 'addresses')}?from=${REVIEW_SLUG}`
     })
   })
 

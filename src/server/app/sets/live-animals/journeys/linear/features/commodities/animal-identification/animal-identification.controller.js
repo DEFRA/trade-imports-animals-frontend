@@ -79,6 +79,7 @@ const render = (
     selectedTable: buildChangeableCommoditiesTable(
       selectedCommodities,
       selectedCommoditiesCopy,
+      selectedCommoditiesCopy.numberOfAnimals,
       copy.summary,
       addHref
     ),

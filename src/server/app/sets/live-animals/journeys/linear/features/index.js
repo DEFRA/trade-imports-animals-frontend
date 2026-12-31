@@ -27,7 +27,6 @@ import * as deleteNotification from './delete-notification/controller.js'
 import * as declaration from './declaration/controller.js'
 import * as confirmation from './confirmation/controller.js'
 
-/** The pages whose page-side `collects` build the obligation->page index. */
 export const dispatchPages = [
   origin.meta,
   commoditiesSearch.meta,

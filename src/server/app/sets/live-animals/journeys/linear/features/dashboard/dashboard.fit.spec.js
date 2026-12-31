@@ -10,7 +10,7 @@ import {
   submitCompleteNotification,
   urlUnderBase,
   values
-} from '../../../../../../../../../fit/live-animals-journey.js'
+} from '../../../../fit/journey.js'
 import { copy } from './copy/copy.en.js'
 import { copy as amendCopy } from '../amend/copy/copy.en.js'
 import { copy as checkAnswersCopy } from '../check-answers/copy/copy.en.js'

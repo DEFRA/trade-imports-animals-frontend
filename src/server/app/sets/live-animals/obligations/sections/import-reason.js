@@ -27,19 +27,12 @@ const exitDateReason = {
     'exitDate applies when reasonForImport is temporaryAdmissionHorses'
 }
 
-// -----------------------------------------------------------------------------
-// Reason for import + purpose in internal market
-// -----------------------------------------------------------------------------
-
 export const reasonForImport = {
   id: 'd34e5f6a-7b8c-4d9e-8f01-2a3b4c5d6e7f',
   name: 'reasonForImport',
   status: 'mandatory'
 }
 
-// Purge-on-flip: when reasonForImport is not 'internalMarket',
-// purposeInInternalMarket goes out of scope and any stored value is
-// dropped.
 export const purposeInInternalMarket = {
   id: 'e45f6a7b-8c9d-4e01-8f23-4a5b6c7d8e9f',
   name: 'purposeInInternalMarket',
@@ -55,9 +48,6 @@ export const purposeInInternalMarket = {
   )
 }
 
-// V4 (Confluence page 6497338582, "Reason of Import" section):
-// destinationCountry applies when reasonForImport ∈ { transit,
-// transhipmentOrOnwardTravel }. Purge-on-flip.
 const DESTINATION_COUNTRY_APPLICABLE_REASONS = [
   'transit',
   'transhipmentOrOnwardTravel'
@@ -78,9 +68,6 @@ export const destinationCountry = {
   )
 }
 
-// V4: portOfExit applies when reasonForImport ∈ { transit,
-// temporaryAdmissionHorses }. Spec: "Port selected from the port of
-// entry list (Exit and Entry share the same list)." Purge-on-flip.
 const PORT_OF_EXIT_APPLICABLE_REASONS = ['transit', 'temporaryAdmissionHorses']
 
 export const portOfExit = {
@@ -98,8 +85,6 @@ export const portOfExit = {
   )
 }
 
-// V4: exitDate applies only when reasonForImport is
-// temporaryAdmissionHorses. Purge-on-flip.
 export const exitDate = {
   id: 'b78c9d0e-1f20-4134-8256-7d8e9f012023',
   name: 'exitDate',

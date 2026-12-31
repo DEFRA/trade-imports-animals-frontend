@@ -24,6 +24,7 @@ import {
   actWithSessionOrganisation,
   expectOneLogged,
   journeyLineLogged,
+  expectRefusedToNotificationList,
   journeyRequest,
   stubH
 } from '../../../../../../engine/test-support.js'
@@ -129,10 +130,33 @@ describe('delete notification routes', () => {
       message: DELETE_REFUSED_MESSAGE,
       journeyId: journey.journeyId,
       reason: DELETE_REFUSAL.notDeletable,
-      status: DELETED
+      status: DELETED,
+      setId: SET_ID
     })
     expectOneLogged(getRequest.logger, deleteRefusedLogged)
     expectOneLogged(postRequest.logger, deleteRefusedLogged)
+  })
+
+  it('Should open the notification list without the deleted banner and log the refusal once when no journey is found to delete', async () => {
+    const journey = await records.create()
+    configureRecords(SET_ID, {
+      ...recordsStub,
+      softDelete: async () => undefined
+    })
+    const request = journeyRequest(journey.journeyId)
+
+    const response = await post(request, stubH())
+
+    expectRefusedToNotificationList(
+      response,
+      request,
+      {
+        message: DELETE_REFUSED_MESSAGE,
+        journeyId: journey.journeyId,
+        reason: DELETE_REFUSAL.journeyNotFound
+      },
+      { setId: SET_ID }
+    )
   })
 
   it('Should ask the question for a notification the trader reached from the dashboard without opening it in this session', async () => {

@@ -1,4 +1,4 @@
-import { totalAnimalCount } from '../../lines.js'
+import { totalOfAnsweredCounts } from '../../lines.js'
 import { buildSelectedCommodityRows } from '../../view-model/selected-commodity-rows.js'
 
 export const buildSelectedCommodities = (lines) =>
@@ -6,6 +6,10 @@ export const buildSelectedCommodities = (lines) =>
     ({ code, labels, lines: rowLines }) => ({
       code,
       labels,
-      animals: totalAnimalCount(rowLines)?.toString() ?? ''
+      count:
+        totalOfAnsweredCounts(
+          rowLines,
+          'numberOfAnimalsQuantity'
+        )?.toString() ?? ''
     })
   )

@@ -79,7 +79,7 @@ const mappedAnswers = () => ({
   ]
 })
 
-const answersWithGaps = () => ({
+const fullyAnsweredJourney = () => ({
   ...mappedAnswers(),
   regionOfOriginCode: 'FR-75',
   purposeInInternalMarket: 'Breeding',
@@ -258,7 +258,7 @@ describe('Mapper A — backend notification', () => {
     const blankDate = { day: '', month: '', year: '' }
 
     const notification = currentNotificationFrom({
-      ...answersWithGaps(),
+      ...fullyAnsweredJourney(),
       arrivalDateAtPort: blankDate,
       exitDate: blankDate
     })
@@ -279,7 +279,7 @@ describe('Mapper A — backend notification', () => {
   })
 
   test('Should map region, internal-market purpose, destination, exit and transport details and leave out purpose, declaration and documents', () => {
-    const notification = currentNotificationFrom(answersWithGaps())
+    const notification = currentNotificationFrom(fullyAnsweredJourney())
 
     expect(Object.keys(notification).sort()).toEqual([
       'additionalDetails',
@@ -320,6 +320,23 @@ describe('Mapper A — backend notification', () => {
     })
     expect(notification.commodities[0].commodityCode).toBe('0102')
     expect(notification.commodities[0].name).toBe('Cattle')
+  })
+})
+
+describe('Mapper A — a species line of 2147483647 animals', () => {
+  test('Should send that number as the commodity total and the digits as the species count', () => {
+    const { commodities } = currentNotificationFrom({
+      commodityLines: [
+        {
+          commodityCode: CATTLE_CODE,
+          speciesLatinName: BOS_TAURUS,
+          numberOfAnimalsQuantity: '2147483647'
+        }
+      ]
+    })
+
+    expect(commodities[0].totalNoOfAnimals).toBe(2147483647)
+    expect(commodities[0].species[0].noOfAnimals).toBe('2147483647')
   })
 })
 
@@ -399,7 +416,7 @@ describe('Mapper A — commodities array from lines', () => {
 
 describe('Mapper A — per-unit animal identifiers', () => {
   test('Should keep earTag, passport and microchip scalars first-unit-only, while animalIdentifiers carries every unit including tattoo, horse name and the translated permanent address', () => {
-    const notification = currentNotificationFrom(answersWithGaps())
+    const notification = currentNotificationFrom(fullyAnsweredJourney())
     const species = notification.commodities[0].species[0]
 
     expect(species).toEqual({
@@ -563,7 +580,7 @@ describe('Mapper A — the four kinds of answer the mapping asks of each animal'
     ])
   })
 
-  test('Should carry the identifiers only the mapping now asks for onto the species entry', () => {
+  test("Should carry an ostrich line's microchip, leg ring, mark clip and unique code onto the species entry", () => {
     const notification = currentNotificationFrom({
       commodityLines: [
         {
@@ -614,7 +631,7 @@ describe('Mapper A — the four kinds of answer the mapping asks of each animal'
     })
     const [unit] = notification.commodities[0].species[0].animalIdentifiers
 
-    expect(unit).not.toHaveProperty('hatchingDate')
+    expect(unit).toEqual({ answers: { FLOCK_ID: 'FLOCK-2026-002' } })
   })
 
   test('Should carry a cattle line’s identification number onto the species entry', () => {
@@ -643,7 +660,7 @@ describe('Mapper A — the four kinds of answer the mapping asks of each animal'
 
 describe('Mapper A — per-unit permanent addresses', () => {
   test('Should carry no record of which option the trader chose for a permanent address', () => {
-    const notification = currentNotificationFrom(answersWithGaps())
+    const notification = currentNotificationFrom(fullyAnsweredJourney())
     const [firstUnit] = notification.commodities[0].species[0].animalIdentifiers
 
     expect(firstUnit.permanentAddress).not.toHaveProperty(
@@ -796,7 +813,7 @@ test('Mapper A should use the envelope id as the reference number', () => {
 describe('Mapper A — territories leave as their ISO country', () => {
   test('Should send a territory chosen as the destination country as its parent country', () => {
     const notification = currentNotificationFrom({
-      ...answersWithGaps(),
+      ...fullyAnsweredJourney(),
       reasonForImport: 'transit',
       destinationCountry: 'ES-CN'
     })
@@ -806,7 +823,7 @@ describe('Mapper A — territories leave as their ISO country', () => {
 
   test('Should send a country chosen as the destination country unchanged', () => {
     const notification = currentNotificationFrom({
-      ...answersWithGaps(),
+      ...fullyAnsweredJourney(),
       reasonForImport: 'transit',
       destinationCountry: 'IE'
     })
@@ -816,7 +833,7 @@ describe('Mapper A — territories leave as their ISO country', () => {
 
   test('Should send transited territories as their parent countries, each country once, in the order chosen', () => {
     const notification = currentNotificationFrom({
-      ...answersWithGaps(),
+      ...fullyAnsweredJourney(),
       transitedCountries: ['ES-CN', 'PT', 'PT-30', 'BE']
     })
 

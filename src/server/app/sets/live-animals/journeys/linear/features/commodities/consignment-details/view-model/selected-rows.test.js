@@ -1,21 +1,16 @@
 import { describe, expect, it } from 'vitest'
 
-import { buildSelectedRows } from './selected-rows.js'
 import { lineKey } from '../../search/selection/line-key.js'
-import { commodityLinesFixture } from '../../test-support.js'
+import { speciesLabel } from '../../species-label.js'
 import {
-  BISON_BISON,
   BISON_BISON_ROW,
-  BOS_TAURUS,
   BOS_TAURUS_ROW,
-  FELIS_CATUS,
   FELIS_CATUS_ROW,
-  MUSTELA_PUTORIUS_FURO,
   MUSTELA_PUTORIUS_FURO_ROW,
-  STRUTHIO,
-  STRUTHIO_ROW,
-  labelFor
+  STRUTHIO_ROW
 } from '../../search/test-support.js'
+import { commodityLinesFixture } from '../../test-support.js'
+import { buildSelectedRows } from './selected-rows.js'
 
 describe('#buildSelectedRows', () => {
   it('Should give a code one row naming the commodity code, listing the label of every species under it', () => {
@@ -30,12 +25,12 @@ describe('#buildSelectedRows', () => {
     ).toEqual([
       {
         code: '0102',
-        labels: [labelFor(BOS_TAURUS), labelFor(BISON_BISON)],
+        labels: [speciesLabel(BOS_TAURUS_ROW), speciesLabel(BISON_BISON_ROW)],
         removeAction: 'remove:0102'
       },
       {
         code: '01063300',
-        labels: [labelFor(STRUTHIO)],
+        labels: [speciesLabel(STRUTHIO_ROW)],
         removeAction: 'remove:01063300'
       }
     ])
@@ -49,12 +44,12 @@ describe('#buildSelectedRows', () => {
     ).toEqual([
       {
         code: '01061900',
-        labels: [labelFor(FELIS_CATUS)],
+        labels: [speciesLabel(FELIS_CATUS_ROW)],
         removeAction: `remove-species:${lineKey(FELIS_CATUS_ROW)}`
       },
       {
         code: '01063300',
-        labels: [labelFor(STRUTHIO)],
+        labels: [speciesLabel(STRUTHIO_ROW)],
         removeAction: 'remove:01063300'
       }
     ])
@@ -72,17 +67,17 @@ describe('#buildSelectedRows', () => {
     ).toEqual([
       {
         code: '0102',
-        labels: [labelFor(BOS_TAURUS)],
+        labels: [speciesLabel(BOS_TAURUS_ROW)],
         removeAction: 'remove:0102'
       },
       {
         code: '01061900',
-        labels: [labelFor(MUSTELA_PUTORIUS_FURO)],
+        labels: [speciesLabel(MUSTELA_PUTORIUS_FURO_ROW)],
         removeAction: `remove-species:${lineKey(MUSTELA_PUTORIUS_FURO_ROW)}`
       },
       {
         code: '01061900',
-        labels: [labelFor(FELIS_CATUS)],
+        labels: [speciesLabel(FELIS_CATUS_ROW)],
         removeAction: `remove-species:${lineKey(FELIS_CATUS_ROW)}`
       }
     ])

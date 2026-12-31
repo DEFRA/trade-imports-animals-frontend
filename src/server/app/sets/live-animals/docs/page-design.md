@@ -15,7 +15,7 @@ code comments. Commodity rules are in [Set-owned services](services.md).
   task also reads "To do" while an answer its page asks for is still missing
   and no part key can carry that answer — a permanent address sits inside a
   collection, so no scope key names it: the bridge's `statusOf` stays the only
-  roll-up over a row's parts, and the set's own `rowStatus` may hold such a row
+  roll-up over a row's parts, and the platform's `rowStatus` (`flow/section-status.js`), fed by the set's row data, may hold such a row
   short of Completed until the answer is given. A section the page shows but
   asks nothing of yet, such as the permanent address section on a line with no
   animal identified, does not hold the row back. `rowStatus` stays synchronous
@@ -760,8 +760,17 @@ code comments. Commodity rules are in [Set-owned services](services.md).
   of them. A page link is a GET carrying the search term, the page and the
   transporter the page holds as chosen, the same links the address pickers
   carry.
-- A list opened with no page asked for opens on the page holding the chosen
-  transporter. A search opens on its first page. A page asked for that is not a
+- A saved transporter is matched to the listed record of the same name, ignoring
+  letter case and extra spaces. The list holds only the newest record the organisation added
+  under each name, and each shipped transporter whose name no added record
+  carries. The list's rule for which records it holds lives in
+  `listed-transporters.js`; the shared service only lists the shipped
+  transporters and the ones an organisation added.
+- An add form saves the transporter to the address book first and saves it on
+  the notification only once that succeeds, so a failed save leaves the
+  notification's transporter as it was.
+- A list opened with no page asked for opens on the page
+  holding the chosen transporter. A search opens on its first page. A page asked for that is not a
   whole number of one or more is served as the first page, whatever
   transporter is chosen, and a page past the last is served as the last, each
   logged once.

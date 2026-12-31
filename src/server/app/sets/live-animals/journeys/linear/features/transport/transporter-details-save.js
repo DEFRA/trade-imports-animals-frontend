@@ -45,6 +45,39 @@ const rememberWhatWasEntered = async (request, h, transporterType, values) => {
   )
 }
 
+const keepEnteredTransporterAndRerender = async (
+  request,
+  h,
+  { transporterType, values, render }
+) => {
+  const { journey } = await state.get(request, h)
+  await rememberWhatWasEntered(request, h, transporterType, values)
+  return (
+    await render(request, h, journey, values, { recoverableError: true })
+  ).code(HTTP_STATUS_INTERNAL_SERVER_ERROR)
+}
+
+const saveEnteredTransporter = (request, h, entered) => {
+  const { transporterType, values, record, saveTransporterToAddressBook } =
+    entered
+  return kit.recoverableSave(
+    request,
+    async () => {
+      const { journey, flowOnlyAnswers } = await state.get(request, h)
+      state.assertPostedConcurrencyTokenIsCurrent(request, journey)
+      await saveTransporterToAddressBook(request, values)
+      await state.commit(request, h, {
+        transporterType,
+        ...(await record(values)),
+        ...clearedEnteredTransporterPatch(flowOnlyAnswers, transporterType),
+        ...justAddedTransporterNamePatch(values.nameOrOrganisationName)
+      })
+    },
+    () => keepEnteredTransporterAndRerender(request, h, entered),
+    { transporterType }
+  )
+}
+
 export const saveTransporterDetails =
   ({
     transporterType,
@@ -80,29 +113,13 @@ export const saveTransporterDetails =
       ).code(HTTP_STATUS_BAD_REQUEST)
     }
 
-    const { failure } = await kit.recoverableSave(
-      request,
-      async () => {
-        const { flowOnlyAnswers } = await state.get(request, h)
-        await state.commit(request, h, {
-          transporterType,
-          ...(await record(values)),
-          ...clearedEnteredTransporterPatch(flowOnlyAnswers, transporterType),
-          ...justAddedTransporterNamePatch(values.nameOrOrganisationName)
-        })
-        await saveTransporterToAddressBook(request, values)
-      },
-      async () => {
-        await state.commit(request, h, justAddedTransporterNamePatch(null))
-        const { journey } = await state.get(request, h)
-        await rememberWhatWasEntered(request, h, transporterType, values)
-        return (
-          await render(request, h, journey, values, {
-            recoverableError: true
-          })
-        ).code(HTTP_STATUS_INTERNAL_SERVER_ERROR)
-      }
-    )
+    const { failure } = await saveEnteredTransporter(request, h, {
+      transporterType,
+      values,
+      record,
+      render,
+      saveTransporterToAddressBook
+    })
     if (failure) {
       return failure
     }

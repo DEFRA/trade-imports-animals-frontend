@@ -1,10 +1,81 @@
-import { commodityLine } from '../../engine/test-support.js'
+import { readFileSync } from 'node:fs'
 import {
   BOS_TAURUS_ROW,
   FELIS_CATUS_ROW,
   GALLUS_GALLUS_ROW,
   lineOf
 } from './journeys/linear/features/commodities/search/test-support.js'
+
+const happyPathValues = JSON.parse(
+  readFileSync(
+    new URL('./journeys/linear/flow/fixtures/happy-path.json', import.meta.url)
+  )
+).values
+
+export const completeNotification = () => structuredClone(happyPathValues)
+
+/** A complete notification whose main reason for import is `reasonForImport`:
+ * `transit`, `transhipmentOrOnwardTravel` or `temporaryAdmissionHorses`. It
+ * holds every follow-up answer that reason asks for. */
+export const completeNotificationImportedFor = (reasonForImport) => {
+  const followUpAnswersByReason = {
+    transit: { portOfExit: 'GB DVR', destinationCountry: 'IE' },
+    transhipmentOrOnwardTravel: { destinationCountry: 'IE' },
+    temporaryAdmissionHorses: {
+      exitDate: { day: '20', month: '12', year: '2026' },
+      portOfExit: 'GB DVR'
+    }
+  }
+  const answers = {
+    ...completeNotification(),
+    reasonForImport,
+    ...followUpAnswersByReason[reasonForImport]
+  }
+  delete answers.purposeInInternalMarket
+  return answers
+}
+
+/** The names of the live-animals obligations whose answers a copy keeps. */
+export const obligationNamesKeptOnCopy = [
+  'poApprovedReferenceNumber',
+  'countryOfOrigin',
+  'countryOfOriginSubdivisionCode',
+  'commodityLines',
+  'commodityCode',
+  'speciesLatinName',
+  'speciesCommonName',
+  'reasonForImport',
+  'purposeInInternalMarket',
+  'animalsCertifiedFor',
+  'meansOfTransport',
+  'placeOfOrigin',
+  'consignor',
+  'consignee',
+  'importer',
+  'placeOfDestination'
+]
+
+export const itahcAnswers = () => ({
+  documents: [
+    {
+      accompanyingDocumentType: 'ITAHC',
+      accompanyingDocumentAttachmentType: 'PDF',
+      accompanyingDocumentReference: 'GBHC1234567890',
+      accompanyingDocumentDateOfIssue: { day: '12', month: '12', year: '2025' }
+    }
+  ]
+})
+
+export const commodityLine = ({
+  commodityCode = '0102',
+  speciesLatinName = 'Bos taurus',
+  ...fields
+} = {}) => ({ commodityCode, speciesLatinName, ...fields })
+
+export const completeCommodityLine = (overrides = {}) => ({
+  ...completeNotification().commodityLines[0],
+  ...overrides
+})
 
 export const originSaved = { countryOfOrigin: 'FR' }
 

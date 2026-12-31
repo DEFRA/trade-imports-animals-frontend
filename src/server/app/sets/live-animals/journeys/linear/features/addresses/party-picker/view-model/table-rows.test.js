@@ -1,7 +1,7 @@
 import { JSDOM } from 'jsdom'
 import { describe, expect, it } from 'vitest'
 
-import { copy as addressesCopy } from '../../copy/copy.en.js'
+import { copy } from '../copy/copy.en.js'
 import {
   PICKER_ROW_LOCALITY_LINE,
   PICKER_ROW_NAME,
@@ -10,8 +10,6 @@ import {
   pickerRow
 } from '../test-support.js'
 import { pickerTableRows } from './table-rows.js'
-
-const copy = addressesCopy.picker
 
 const fragmentOf = (html) => JSDOM.fragment(html)
 

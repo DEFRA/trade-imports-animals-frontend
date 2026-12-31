@@ -1,5 +1,5 @@
+import { REVIEW_SLUG } from '../../check-answers/page.js'
 import { describe, expect, it } from 'vitest'
-import { CYA_SLUG } from '../../../../../../../shared/kit.js'
 
 import {
   OPEN_SESSION_KEY,
@@ -16,7 +16,7 @@ const HANDLE = '3f2504e0-4f89-41d3-9a0c-0305e82c3301'
 const PAGE_PATH = `/live-animals/notifications/${JOURNEY_ID}/accompanying-documents`
 
 const request = (query = {}) => ({ query })
-const fromReview = () => request({ from: CYA_SLUG })
+const fromReview = () => request({ from: REVIEW_SLUG })
 
 describe('#newCorrelationId', () => {
   it('Should mint a handle of the shape the returning request is recognised by', () => {
@@ -37,7 +37,7 @@ describe('#returnPath', () => {
 
   it('Should keep the trail and add the handle to it', () => {
     expect(returnPath(fromReview(), JOURNEY_ID, HANDLE)).toBe(
-      `${PAGE_PATH}?from=${CYA_SLUG}&${RETURNED_HANDLE_QUERY}=${HANDLE}`
+      `${PAGE_PATH}?from=${REVIEW_SLUG}&${RETURNED_HANDLE_QUERY}=${HANDLE}`
     )
   })
 
@@ -51,7 +51,7 @@ describe('#documentsPageHref', () => {
   it('Should answer the page path, carrying the trail when the request carries one', () => {
     expect(documentsPageHref(request(), JOURNEY_ID)).toBe(PAGE_PATH)
     expect(documentsPageHref(fromReview(), JOURNEY_ID)).toBe(
-      `${PAGE_PATH}?from=${CYA_SLUG}`
+      `${PAGE_PATH}?from=${REVIEW_SLUG}`
     )
   })
 })
@@ -63,10 +63,6 @@ describe('#returnedCorrelationId', () => {
     ).toBe(HANDLE)
   })
 
-  /**
-   * The handle arrives from the browser, so anything that is not the shape this module mints is
-   * no handle at all — a separator or a dot segment would otherwise reach a backend URL path.
-   */
   it.each([
     ['a path traversal', '../../actuator/health'],
     ['an encoded traversal', '..%2F..%2Fnotifications%2Fx'],
@@ -100,7 +96,6 @@ describe('#carriedCorrelationId', () => {
     )
   })
 
-  /** The handle arrives from the browser, as the returning one does, and is judged the same way. */
   it.each([
     ['a path traversal', '../../actuator/health'],
     ['an encoded traversal', '..%2F..%2Fnotifications%2Fx'],

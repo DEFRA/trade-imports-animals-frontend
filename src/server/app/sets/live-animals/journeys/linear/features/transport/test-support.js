@@ -1,3 +1,4 @@
+import { REVIEW_SLUG } from '../check-answers/page.js'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import {
@@ -5,22 +6,29 @@ import {
   HTTP_STATUS_INTERNAL_SERVER_ERROR
 } from '../../../../../../lib/http-status.js'
 import { dashboardPath, pagePath } from '../../../../../../shared/paths.js'
-import { CYA_SLUG, withTrail } from '../../../../../../shared/kit.js'
+import { withTrail } from '../../../../../../shared/kit.js'
 import {
   authenticatedCredentials,
   driveHandler,
   journeyLineLogged,
   expectOneLogged,
+  loggedBackendRefusal,
+  refusingSaves,
+  resetMocksAndConfigAfterTests,
   reviewChangeLinkQuery,
   useStubbedJourney,
   withFlowOnlyAnswers
 } from '../../../../../../engine/test-support.js'
+import {
+  addressBookAnswering,
+  addressBookPage
+} from '../../../../../../engine/address-book-test-support.js'
 import { flowOnlyAnswersCookie } from '../../../../../../engine/persistence/session.js'
 import {
   COMMERCIAL,
   PRIVATE,
-  parties,
-  partiesFor
+  addedTransporters,
+  parties
 } from '../../../../../../services/transporters/index.js'
 import {
   createTransporter,
@@ -34,6 +42,7 @@ import {
   CANCEL_LOG_MESSAGE
 } from './transporter-details-save.js'
 import { TRANSPORTER_ADD_IN_PROGRESS } from './transporter-add-session.js'
+import { transporterAnswer } from './transporters/transporter-record.js'
 import {
   PHONE_WITH_EVERY_ALLOWED_SYMBOL,
   PHONE_WITH_LETTERS
@@ -51,12 +60,8 @@ export const transitAppliesSeedWithout = (answerName, overrides = {}) => {
   return answers
 }
 
-export const addedTransportersOf = async (organisationId) => {
-  const available = await partiesFor(organisationId)
-  return available.filter(
-    (record) => !parties().some((shipped) => shipped.id === record.id)
-  )
-}
+export const addedTransportersOf = (organisationId) =>
+  addedTransporters(organisationId)
 
 export const seedOrganisationTransporter = (organisationId, wireTransporter) =>
   createTransporter(organisationId, wireTransporter)
@@ -249,7 +254,7 @@ export const itCarriesTheTrailOnASaveFromAChangeLink = ({
 
       expect(result.response).toEqual({
         redirect: withTrail(pagePath(result.journeyId, 'transporters'), [
-          CYA_SLUG
+          REVIEW_SLUG
         ])
       })
     })
@@ -316,7 +321,7 @@ export const itChecksThePhoneNumberCharacters = ({
       expect(result.after[answerKey]).toBeUndefined()
     })
 
-    it('Should keep nothing when a phone number holding letters is refused', async () => {
+    it('Should add no transporter to the address book when a phone number holding letters is refused', async () => {
       await driveHandler(postHandler, {
         seed,
         payload: { ...payload, phone: PHONE_WITH_LETTERS }
@@ -348,6 +353,93 @@ export const itCarriesTheTrailOnBack = (getHandler, { seed = {}, backSlug }) =>
     })
 
     expect(result.view.context.backLink).toBe(
-      withTrail(pagePath(result.journeyId, backSlug), [CYA_SLUG])
+      withTrail(pagePath(result.journeyId, backSlug), [REVIEW_SLUG])
     )
   })
+
+const addressBookRefusingCreates = () =>
+  addressBookAnswering((request) =>
+    request.method === 'POST'
+      ? { status: 503, statusText: 'Service Unavailable' }
+      : addressBookPage([])
+  )
+
+export const itLeavesTheSavedTransporterWhenASaveFails = ({
+  setId,
+  dispatchPages,
+  postHandler,
+  listGetHandler,
+  transporterType,
+  answerKey,
+  savedTransporterId,
+  payload,
+  enteredValues
+}) => {
+  const addSlug = `transporters/add/${transporterType.toLowerCase()}`
+
+  describe(`a failed ${transporterType} add leaves the notification’s transporter as it was`, () => {
+    useStubbedJourney(setId, dispatchPages)
+    forgetAddedTransportersAroundEachTest()
+    resetMocksAndConfigAfterTests()
+
+    const seed = () =>
+      transporterAnswer(
+        parties().find((record) => record.id === savedTransporterId)
+      )
+
+    const expectSavedTransporterKept = async (result) => {
+      expectRecoverableSaveFailureKeepingValues(result.response, enteredValues)
+      expect(result.after[answerKey]).toEqual(seed()[answerKey])
+      expect(result.after.transporterType).toBe(transporterType)
+
+      const list = await driveHandler(listGetHandler, {
+        journeyId: result.journeyId,
+        seed: result.after,
+        state: result.cookies
+      })
+
+      expect(
+        list.view.context.transporterRows
+          .filter((row) => row.checked)
+          .map((row) => row.id)
+      ).toEqual([savedTransporterId])
+      expect(list.view.context.successBanner).toBeNull()
+    }
+
+    it('Should keep the saved transporter and show the form at 500 when the address book refuses the new record', async () => {
+      addressBookRefusingCreates()
+
+      const result = await driveHandler(postHandler, {
+        seed: seed(),
+        payload
+      })
+
+      await expectSavedTransporterKept(result)
+    })
+
+    it('Should keep the saved transporter and show the form at 500 when the notification refuses the save', async () => {
+      const result = await driveHandler(postHandler, {
+        seed: seed(),
+        payload,
+        startingFrom: [
+          refusingSaves(loggedBackendRefusal('save the transporter'))
+        ]
+      })
+
+      await expectSavedTransporterKept(result)
+    })
+
+    it('Should add nothing to the address book for a post from a page the notification has moved on from', async () => {
+      const result = await driveHandler(postHandler, {
+        seed: seed(),
+        payload: { ...payload, concurrencyToken: 'superseded' },
+        pathOf: (journeyId) => pagePath(journeyId, addSlug)
+      })
+
+      expect(
+        await addedTransportersOf(authenticatedCredentials.organisationId)
+      ).toHaveLength(0)
+      expect(result.after[answerKey]).toEqual(seed()[answerKey])
+    })
+  })
+}

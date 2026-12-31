@@ -3,11 +3,12 @@ import Boom from '@hapi/boom'
 
 import * as state from '../../../../../../../../engine/index.js'
 import * as kit from '../../../../../../../../shared/kit.js'
-import * as commodities from '../../../../../../services/commodities/index.js'
-import { entriesNotOfCode } from '../../lines.js'
+import { listsSpeciesIndividually } from '../../../../../../services/commodities/index.js'
+import { lineKey } from '../../search/selection/line-key.js'
+import { entriesNotOfCode, holdsCode } from '../../lines.js'
 import { commodityQuestionPath } from '../../commodity-question-detour.js'
 
-const afterRemoval = (request, h, kept, commodityCode, renderSurvivors) => {
+const afterRemoval = ({ request, h, kept, commodityCode, renderSurvivors }) => {
   if (kept.length === 0) {
     request.logger.info(
       ...journeyLogArguments(
@@ -24,7 +25,13 @@ const afterRemoval = (request, h, kept, commodityCode, renderSurvivors) => {
   return renderSurvivors()
 }
 
-const honourSettledRemoval = (request, h, stored, renderSurvivors, details) => {
+const honourSettledRemoval = ({
+  request,
+  h,
+  stored,
+  renderSurvivors,
+  details
+}) => {
   request.logger.warn(
     ...journeyLogArguments(
       {
@@ -40,46 +47,63 @@ const honourSettledRemoval = (request, h, stored, renderSurvivors, details) => {
     : renderSurvivors()
 }
 
-export const postRemove = async (
+const persistRemoval = async ({
+  request,
+  h,
+  kept,
+  commodityCode,
+  renderSurvivors
+}) => {
+  await state.reconcileEntriesAt(request, h, ['commodityLines'], lineKey, kept)
+  return afterRemoval({ request, h, kept, commodityCode, renderSurvivors })
+}
+
+export const postRemove = async ({
   request,
   h,
   commodityCode,
-  lineKeyOf,
   renderSurvivors
-) => {
+}) => {
   const { answers } = await state.get(request, h)
   const stored = answers.commodityLines ?? []
-  if (!stored.some((entry) => entry.commodityCode === commodityCode)) {
-    return honourSettledRemoval(request, h, stored, renderSurvivors, {
-      commodityCode
+  if (!holdsCode(stored, commodityCode)) {
+    return honourSettledRemoval({
+      request,
+      h,
+      stored,
+      renderSurvivors,
+      details: { commodityCode }
     })
   }
 
-  const kept = entriesNotOfCode(stored, commodityCode)
-  await state.reconcileEntriesAt(
+  return persistRemoval({
     request,
     h,
-    ['commodityLines'],
-    lineKeyOf,
-    kept
-  )
-  return afterRemoval(request, h, kept, commodityCode, renderSurvivors)
+    kept: entriesNotOfCode(stored, commodityCode),
+    commodityCode,
+    renderSurvivors
+  })
 }
 
-export const postRemoveSpecies = async (
+export const postRemoveSpecies = async ({
   request,
   h,
   key,
-  lineKeyOf,
   renderSurvivors
-) => {
+}) => {
   const { answers } = await state.get(request, h)
   const stored = answers.commodityLines ?? []
-  const line = stored.find((entry) => lineKeyOf(entry) === key)
+  const line = stored.find((entry) => lineKey(entry) === key)
   if (line === undefined) {
-    return honourSettledRemoval(request, h, stored, renderSurvivors, { key })
+    return honourSettledRemoval({
+      request,
+      h,
+      stored,
+      renderSurvivors,
+      details: { key }
+    })
   }
-  if (!commodities.listsSpeciesIndividually(line.commodityCode)) {
+  if (!listsSpeciesIndividually(line.commodityCode)) {
     kit.logRefusal(request, {
       reason: 'no-species-for-key',
       key,
@@ -88,13 +112,11 @@ export const postRemoveSpecies = async (
     return Boom.badRequest()
   }
 
-  const kept = stored.filter((entry) => lineKeyOf(entry) !== key)
-  await state.reconcileEntriesAt(
+  return persistRemoval({
     request,
     h,
-    ['commodityLines'],
-    lineKeyOf,
-    kept
-  )
-  return afterRemoval(request, h, kept, line.commodityCode, renderSurvivors)
+    kept: stored.filter((entry) => lineKey(entry) !== key),
+    commodityCode: line.commodityCode,
+    renderSurvivors
+  })
 }

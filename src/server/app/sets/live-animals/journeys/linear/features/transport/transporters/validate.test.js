@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { validation } from './validate.js'
+import { cdpCheckedRecordingLogger } from '../../../../../../../../common/test-helpers/ecs-log-lines.js'
+
+import {
+  COMMERCIAL,
+  PRIVATE
+} from '../../../../../../../services/transporters/index.js'
 import { copy } from '../copy/copy.en.js'
+import { validation } from './validate.js'
 
 const CAMPBELL_ID = 'j-and-g-campbell'
 const CAMPBELL_NAME = 'J & G Campbell LTD'
@@ -9,7 +15,8 @@ const CAMPBELL_NAME = 'J & G Campbell LTD'
 const record = (id, name) => ({ id, name })
 
 const requestWith = (organisationId) => ({
-  auth: { credentials: { organisationId } }
+  auth: { credentials: { organisationId } },
+  logger: cdpCheckedRecordingLogger()
 })
 
 const requestWithoutOrg = requestWith(undefined)
@@ -65,20 +72,51 @@ describe('#validation for transporters — onStored', () => {
     expect(errors).toEqual({})
   })
 
-  it('Should accept a stored transporter whose name still matches the list', async () => {
+  it.each([
+    { label: 'holding no id', saved: { name: CAMPBELL_NAME } },
+    {
+      label: 'holding an id the list does not',
+      saved: { id: 'ghost-transport', name: CAMPBELL_NAME }
+    }
+  ])(
+    'Should accept a stored transporter $label whose name is on the list',
+    async ({ saved }) => {
+      const stored = {
+        transporterType: COMMERCIAL,
+        commercialTransporter: saved
+      }
+      const { errors } = await validation.onStored(stored, {
+        request: requestWithoutOrg,
+        storedAnswers: stored
+      })
+      expect(errors).toEqual({})
+    }
+  )
+
+  it('Should reject a stored transporter whose name is not on the list', async () => {
     const stored = {
-      commercialTransporter: { name: CAMPBELL_NAME }
+      transporterType: COMMERCIAL,
+      commercialTransporter: {
+        id: CAMPBELL_ID,
+        name: 'Ghost Transport Ltd'
+      }
     }
     const { errors } = await validation.onStored(stored, {
       request: requestWithoutOrg,
       storedAnswers: stored
     })
-    expect(errors).toEqual({})
+    expect(errors).toMatchObject({
+      transporter: copy.transporters.errors.transporterNoLongerAvailable
+    })
   })
+})
 
-  it('Should reject a stored transporter that no longer appears in the list', async () => {
+describe('#validation for transporters — onStored holding both kinds of transporter', () => {
+  it('Should check the transporter the type names, not the other one', async () => {
     const stored = {
-      commercialTransporter: { name: 'Ghost Transport Ltd' }
+      transporterType: PRIVATE,
+      commercialTransporter: { name: CAMPBELL_NAME },
+      privateTransporter: { name: 'Ghost Transport' }
     }
     const { errors } = await validation.onStored(stored, {
       request: requestWithoutOrg,
