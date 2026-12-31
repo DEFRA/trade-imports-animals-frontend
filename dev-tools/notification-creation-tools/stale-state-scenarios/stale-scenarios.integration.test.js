@@ -4,6 +4,7 @@ import { GenericContainer } from 'testcontainers'
 
 import { assembleFulfilments } from '../../../src/server/app/bridge/assemble-fulfilments.js'
 import { runsIt } from '../../../src/server/app/services/persistence/it-mode.js'
+import { containerImage } from '../../../src/server/common/test-helpers/containers/container-image.js'
 import { countryStale } from './country-stale.js'
 import { unknownObligation } from './unknown-obligation.js'
 
@@ -25,7 +26,7 @@ describe.skipIf(!runsIt('testcontainer'))(
     let notifications
 
     beforeAll(async () => {
-      container = await new GenericContainer('mongo:7.0')
+      container = await new GenericContainer(containerImage('mongo'))
         .withExposedPorts(MONGO_PORT)
         .start()
       const uri = `mongodb://${container.getHost()}:${container.getMappedPort(MONGO_PORT)}`

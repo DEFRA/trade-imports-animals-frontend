@@ -1,4 +1,4 @@
-import { Agent, Dispatcher1Wrapper } from 'undici'
+import { Dispatcher1Wrapper } from 'undici'
 
 import { config } from '../../../../config/config.js'
 import { createLogger } from '../logging/logger.js'
@@ -6,22 +6,19 @@ import {
   externalCallAction,
   measureExternalResponse
 } from '../metrics/external-call-metrics.js'
+import { createProxyDispatcher } from '../proxy/setup-proxy.js'
 import { BACKEND_DEPENDENCY } from './backend-dependency.js'
 
-const connectBoundedDispatcher = () =>
-  config.get('httpProxy')
-    ? undefined
-    : new Dispatcher1Wrapper(new Agent({ connect: { timeout: 2000 } }))
-
-const dispatcher = connectBoundedDispatcher()
+const dispatcher = new Dispatcher1Wrapper(
+  createProxyDispatcher(config.get('httpProxy'), { connectTimeout: 2000 })
+)
 
 const logger = createLogger()
 
 const isConnectError = (error) =>
   ['UND_ERR_CONNECT_TIMEOUT', 'ECONNREFUSED'].includes(error?.cause?.code)
 
-const fetchOnce = (url, init) =>
-  dispatcher ? fetch(url, { ...init, dispatcher }) : fetch(url, init)
+const fetchOnce = (url, init) => fetch(url, { ...init, dispatcher })
 
 const fetchRetryingConnection = async (operation, url, init) => {
   try {
@@ -49,8 +46,9 @@ const fetchRetryingConnection = async (operation, url, init) => {
 /**
  * Makes one call to the journey backend, recorded as one external call under
  * the operation it names, timed from the first attempt. A connection that is
- * refused, or times out before it opens (after two seconds with no HTTP proxy),
- * is logged at warn on the service logger and tried once more.
+ * refused, or has not opened after two seconds (when a proxy is set: the
+ * connection to the proxy, and the proxy's answer to the CONNECT for an
+ * HTTPS backend), is logged at warn on the service logger and tried once more.
  *
  * @param {string} operation - the backend operation, a fixed name such as `get-fulfilment`
  * @param {string | URL} url - the backend URL

@@ -221,6 +221,38 @@ availability. Each operation is listed in
 which proves every listed call records one success or one failure under its
 dependency and operation. A new client call adds its row there.
 
+### Outbound proxy
+
+On CDP every outbound call goes through the proxy `HTTP_PROXY` names.
+[`setupProxy`](../../common/helpers/proxy/setup-proxy.js) wires it one way:
+
+- `fetch`: `createProxyDispatcher` gives npm undici's `ProxyAgent` when a
+  proxy is set, and a plain `Agent` when none is, with the same options on
+  both, set as the global dispatcher. `backendFetch` builds its own from the
+  same function and keeps its two-second connect timeout on either route.
+  `connectTimeout`, not `connect.timeout`, is the option that also bounds the
+  connection to the proxy. undici waits for the proxy's answer to a `CONNECT`
+  (an `https://` target) under the proxy client's `headersTimeout`, 300 seconds
+  by default, not `connectTimeout`. So with a `connectTimeout`, the proxy
+  client waits that long instead, and a `CONNECT` it times out fails as a
+  connect timeout, which `backendFetch` retries once like any connection that
+  did not open.
+- Neither route reads `http_proxy`, `HTTPS_PROXY` or `https_proxy`: only
+  `HTTP_PROXY`, through config, decides whether a call goes through the proxy.
+- Wreck, and Bell through it: Node's own `http.Agent` and `https.Agent` with
+  `proxyEnv`, so no package patches Node's HTTP modules for the whole process.
+
+`NODE_USE_ENV_PROXY=1` was not chosen: it reaches only Node's default agents
+and the default fetch dispatcher, not Wreck's own agents or a dispatcher passed
+to one `fetch`, so it would still need both of the above. No `NO_PROXY` is
+read: every call, `cdp-int` hosts included, goes through the proxy as CDP
+designs it.
+
+[`setup-proxy.real.test.js`](../../common/helpers/proxy/setup-proxy.real.test.js)
+and the proxy cases in
+[`backend-fetch.real.test.js`](../../common/helpers/backend-client/backend-fetch.real.test.js)
+send real calls through a local recording proxy.
+
 ## Logging
 
 A branch that changes what a request does — a refusal, a redirect away from the

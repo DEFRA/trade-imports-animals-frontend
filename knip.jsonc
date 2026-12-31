@@ -1,0 +1,14 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  "entry": ["postcss.config.js"],
+  "ignoreDependencies": [
+    // Loaded by name at runtime, not imported.
+    "pino-pretty",
+    "husky",
+    "@lhci/cli",
+    "postcss-load-config"
+  ],
+  // Installed on the machine: Graphviz for depcruise:graph, openssl for the
+  // Redis cluster test certificate.
+  "ignoreBinaries": ["dot", "openssl"]
+}
