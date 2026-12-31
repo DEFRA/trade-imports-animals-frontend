@@ -17,7 +17,7 @@ import {
 import { addressBookAnswering } from '../../../../../../../engine/address-book-test-support.js'
 import { dispatchPages } from '../../index.js'
 import { consignor } from '../../../../../obligations/index.js'
-import { hubPath, pagePath } from '../../../../../../../shared/paths.js'
+import { pagePath } from '../../../../../../../shared/paths.js'
 import { TRAIL_START } from '../../../../../../../shared/kit.js'
 import { partyForFulfilmentId } from '../parties.js'
 import { ADDRESS_LANDING } from '../ins-handshake.js'
@@ -233,13 +233,13 @@ describe('GET /address-return', () => {
   })
 
   describe('cancel landing', () => {
-    it('Should land on the hub, commit nothing and set no banner', async () => {
+    it('Should land on the party page, commit nothing and set no banner', async () => {
       const result = await driveHandler(handler, {
         query: { ...handshakeQuery(), landing: ADDRESS_LANDING.CANCEL },
         state: handshakeState()
       })
 
-      expect(result.response.redirect).toBe(hubPath(result.journeyId))
+      expect(result.response.redirect).toBe(consignorPicker(result.journeyId))
       expect(result.after.consignor).toBeUndefined()
       expect(result.cookies).toEqual({})
       expectOneLogged(

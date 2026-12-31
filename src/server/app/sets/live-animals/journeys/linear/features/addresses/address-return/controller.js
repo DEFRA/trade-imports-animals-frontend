@@ -1,10 +1,6 @@
 import Boom from '@hapi/boom'
 
-import {
-  hubPath,
-  pagePath,
-  pageRoutePath
-} from '../../../../../../../shared/paths.js'
+import { pagePath, pageRoutePath } from '../../../../../../../shared/paths.js'
 import * as state from '../../../../../../../engine/index.js'
 import * as kit from '../../../../../../../shared/kit.js'
 import { pageRouteOptions } from '../../../../../../../shared/kit.js'
@@ -161,14 +157,18 @@ const saveAddressAndLandOnAddressesPageWithBanner = async (
   return h.redirect(pagePath(journeyId, addressesPage.slug))
 }
 
-const landOnPartyPageWithBanner = (
+const landOnPartyPage = (
   request,
   h,
-  { journeyId, party, addressId, landing, chosen }
+  { journeyId, party, addressId, landing }
 ) => {
-  setAddedAddressBanner(h, chosen.name)
   logLanding(request, { journeyId, partyId: party.id, landing, addressId })
   return h.redirect(partyPageHref(journeyId, party))
+}
+
+const landOnPartyPageWithBanner = (request, h, { chosen, ...landed }) => {
+  setAddedAddressBanner(h, chosen.name)
+  return landOnPartyPage(request, h, landed)
 }
 
 const get = async (request, h) => {
@@ -193,8 +193,7 @@ const get = async (request, h) => {
   const returnedForParty = { ...returned, partyId: party.id }
   const landing = validLandingOf(request, returnedForParty)
   if (landing === BACK_WITHOUT_LANDING) {
-    logLanding(request, { journeyId, partyId: party.id, landing })
-    return h.redirect(partyPageHref(journeyId, party))
+    return landOnPartyPage(request, h, { journeyId, party, landing })
   }
 
   consumeHandshakeToken(
@@ -205,8 +204,7 @@ const get = async (request, h) => {
   )
 
   if (landing === ADDRESS_LANDING.CANCEL) {
-    logLanding(request, { journeyId, partyId: party.id, landing })
-    return h.redirect(hubPath(journeyId))
+    return landOnPartyPage(request, h, { journeyId, party, landing })
   }
 
   const { chosen, handshakeError } = await readReturnedAddress(request, {
