@@ -1,8 +1,10 @@
 import { getDefaultAutoSelectFamilyAttemptTimeout } from 'node:net'
 import Wreck from '@hapi/wreck'
+import { getGlobalDispatcher, setGlobalDispatcher } from 'undici'
 
 import {
   afterAll,
+  afterEach,
   beforeAll,
   beforeEach,
   describe,
@@ -45,6 +47,7 @@ const SERVER_STARTED_MESSAGE = 'Server started successfully'
 const SERVER_STOPPED_MESSAGE = 'Server stopped'
 const WRECK_AGENT_MESSAGE =
   'Wreck plain-HTTP calls use the retrying keep-alive agent'
+const PROXY_MESSAGE = 'Outbound fetch and Wreck calls use the HTTP proxy'
 
 describe('#startServer', () => {
   describe('When server starts', () => {
@@ -147,21 +150,27 @@ describe('#startServer', () => {
     const ecsLog = recordCdpCheckedLines()
     restoreConfigAfterEach(['httpProxy'])
 
-    test('logs once that Wreck keeps its own agent, without the proxy URL', async () => {
+    const originalDispatcher = getGlobalDispatcher()
+    const originalWreckAgents = { ...Wreck.agents }
+
+    afterEach(() => {
+      setGlobalDispatcher(originalDispatcher)
+      Object.assign(Wreck.agents, originalWreckAgents)
+    })
+
+    test('logs once that outbound calls use the proxy, without the proxy URL, and not the retrying agent line', async () => {
       config.set('httpProxy', 'http://proxy.test:3128')
 
       const server = await startServer()
       await server.stop({ timeout: 0 })
 
-      const lines = ecsLog.linesWithMessage(
-        'HTTP proxy configured; Wreck keeps its own agent'
-      )
-      expect(lines).toEqual([
-        ecsLine({
-          level: 'info',
-          message: 'HTTP proxy configured; Wreck keeps its own agent'
-        })
-      ])
+      expect({
+        proxyLines: ecsLog.linesWithMessage(PROXY_MESSAGE),
+        retryingAgentLines: ecsLog.linesWithMessage(WRECK_AGENT_MESSAGE)
+      }).toEqual({
+        proxyLines: [ecsLine({ level: 'info', message: PROXY_MESSAGE })],
+        retryingAgentLines: []
+      })
     })
   })
 

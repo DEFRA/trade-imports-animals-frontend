@@ -10,9 +10,7 @@ async function startServer() {
   const connectAttemptPerAddressMs = 1000
   setDefaultAutoSelectFamilyAttemptTimeout(connectAttemptPerAddressMs)
   const logger = createLogger()
-  if (config.get('httpProxy')) {
-    logger.info('HTTP proxy configured; Wreck keeps its own agent')
-  } else {
+  if (!config.get('httpProxy')) {
     useRetryingKeepAliveAgentForWreck(logger)
     logger.info('Wreck plain-HTTP calls use the retrying keep-alive agent')
   }
