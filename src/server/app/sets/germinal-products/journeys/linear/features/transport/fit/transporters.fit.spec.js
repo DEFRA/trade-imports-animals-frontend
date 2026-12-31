@@ -134,9 +134,10 @@ const submitTransporterNotOnTheList = async (page) => {
   await expect(errorSummary(page)).toBeVisible()
 }
 
-const addPrivateTransporterNamed = async (page, name) => {
+const addPrivateTransporterNamed = async (page, name, overrides = {}) => {
   await fillPrivateTransporter(page, {
     ...validPrivateTransporter,
+    ...overrides,
     nameOrOrganisationName: name
   })
   await saveAndContinue(page).click()
@@ -459,19 +460,21 @@ test.describe('adding a transporter to the germinal list', () => {
     ).toBeChecked()
   })
 
-  test('lists both transporters added under one name, and reopens with the one saved checked', async ({
+  test('lists one row for two transporters added under one name, carrying the newest address, and reopens with it checked', async ({
     page
   }) => {
     const sharedName = 'Twin Peaks Haulage'
+    const newestAddressLine1 = '22 Avenue des Fermes'
     await openTransporterFormOfTypeOnNewNotification(page, PRIVATE)
     await addPrivateTransporterNamed(page, sharedName)
     await addTransporterOfTypeFromList(page, PRIVATE)
-    await addPrivateTransporterNamed(page, sharedName)
+    await addPrivateTransporterNamed(page, sharedName, {
+      addressLine1: newestAddressLine1
+    })
 
-    const sameName = transporterRow(page, sharedName).getByRole('radio')
-    await expect(sameName).toHaveCount(2)
-    const olderId = await sameName.nth(1).inputValue()
-    await sameName.nth(1).check()
+    const rows = transporterRow(page, sharedName)
+    await expect(rows).toHaveCount(1)
+    await expect(rows).toContainText(newestAddressLine1)
     const listUrl = page.url().split('?')[0]
     await saveAndReturnToHub(page).click()
     await expect(
@@ -479,7 +482,7 @@ test.describe('adding a transporter to the germinal list', () => {
     ).toBeVisible()
     await page.goto(listUrl)
 
-    await expect(chosenTransporters(page)).toHaveAttribute('value', olderId)
+    await expect(rows.getByRole('radio')).toBeChecked()
   })
 })
 

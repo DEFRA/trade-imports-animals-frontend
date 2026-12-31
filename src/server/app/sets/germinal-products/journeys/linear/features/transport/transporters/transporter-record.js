@@ -1,5 +1,6 @@
 import {
   COMMERCIAL,
+  nameKey,
   PRIVATE
 } from '../../../../../../../services/transporters/index.js'
 
@@ -8,7 +9,6 @@ export const transporterAnswer = (chosen) =>
     ? {
         transporterType: PRIVATE,
         privateTransporter: {
-          id: chosen.id,
           name: chosen.name,
           address: { ...chosen.address }
         }
@@ -16,7 +16,6 @@ export const transporterAnswer = (chosen) =>
     : {
         transporterType: COMMERCIAL,
         commercialTransporter: {
-          id: chosen.id,
           name: chosen.name,
           address: { ...chosen.address },
           approvalNumber: chosen.approvalNumber
@@ -31,4 +30,11 @@ export const chosenTransporterOfType = (answers, transporterType) =>
 export const savedTransporterOf = (answers) =>
   chosenTransporterOfType(answers, answers.transporterType)
 
-export const idEntryOf = (id) => (id ? { id } : {})
+export const listedRecordOfSavedTransporter = (records, answers) => {
+  const savedName = savedTransporterOf(answers)?.name
+  if (!savedName) {
+    return undefined
+  }
+  const savedKey = nameKey(savedName)
+  return records.find((record) => nameKey(record.name) === savedKey)
+}

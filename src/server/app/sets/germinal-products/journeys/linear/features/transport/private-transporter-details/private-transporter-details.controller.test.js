@@ -1,13 +1,18 @@
 import { describe, expect, it } from 'vitest'
 
+import { ecsLine } from '../../../../../../../../common/test-helpers/ecs-log-lines.js'
+
 import {
   germinalEarlierAnswers,
   useGerminalProductsSet
 } from '../../../../../test-support.js'
 import { SET_ID } from '../../../../../set.js'
 import {
+  authenticatedCredentials,
   driveHandler,
+  entriesWithMessageStarting,
   getHandlerOf,
+  journeyLineLogged,
   useStubbedJourney
 } from '../../../../../../../engine/test-support.js'
 import * as countries from '../../../../../../../services/countries/index.js'
@@ -16,9 +21,9 @@ import { dispatchPages } from '../../index.js'
 import { copy } from '../copy/copy.en.js'
 import {
   itChecksThePhoneNumberCharacters,
-  itKeepsTheAddressBookRecordIdOnTheSavedTransporter,
-  itLandsOnTheListWhenTheNotificationRefusesTheAddedTransporterId
+  itLeavesTheSavedTransporterWhenASaveFails
 } from '../test-support.js'
+import * as transportersList from '../transporters/transporters.controller.js'
 import * as privateTransporterDetails from './private-transporter-details.controller.js'
 
 const get = getHandlerOf(privateTransporterDetails)
@@ -82,6 +87,31 @@ describe('germinal GET transporters/add/private with a saved country no longer o
   })
 })
 
+describe('germinal GET transporters/add/private logging a saved country no longer offered', () => {
+  it('Should log once that the saved country is no longer available', async () => {
+    const result = await driveHandler(get, {
+      seed: seedHoldingCountry(NOT_OFFERED_COUNTRY)
+    })
+
+    expect(
+      entriesWithMessageStarting(
+        result.logger,
+        'Saved transporter country no longer available'
+      )
+    ).toEqual([
+      ecsLine(
+        journeyLineLogged({
+          level: 'info',
+          message: 'Saved transporter country no longer available',
+          journeyId: result.journeyId,
+          reason: 'saved-country-not-offered',
+          organisationId: authenticatedCredentials.organisationId
+        })
+      )
+    ])
+  })
+})
+
 itChecksThePhoneNumberCharacters({
   setId: SET_ID,
   dispatchPages,
@@ -93,22 +123,21 @@ itChecksThePhoneNumberCharacters({
   phoneFormatError: copy.privateTransporterDetails.errors.phoneFormat
 })
 
-itKeepsTheAddressBookRecordIdOnTheSavedTransporter({
-  setId: SET_ID,
-  dispatchPages,
-  postHandler: post,
-  transporterType: PRIVATE,
-  answerKey: 'privateTransporter',
-  seed: { transporterType: PRIVATE },
-  payload: PRIVATE_PAYLOAD
-})
+const UNITED_KINGDOM_VALUES = {
+  ...PRIVATE_PAYLOAD,
+  addressLine2: '',
+  county: '',
+  country: countries.UNITED_KINGDOM
+}
 
-itLandsOnTheListWhenTheNotificationRefusesTheAddedTransporterId({
+itLeavesTheSavedTransporterWhenASaveFails({
   setId: SET_ID,
   dispatchPages,
   postHandler: post,
+  listGetHandler: getHandlerOf(transportersList),
   transporterType: PRIVATE,
   answerKey: 'privateTransporter',
-  payload: PRIVATE_PAYLOAD,
-  enteredName: PRIVATE_PAYLOAD.nameOrOrganisationName
+  savedTransporterId: 'aberdeen-livestock',
+  payload: UNITED_KINGDOM_VALUES,
+  enteredValues: UNITED_KINGDOM_VALUES
 })

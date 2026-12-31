@@ -63,14 +63,14 @@ const buildRowItem = (
   }
 }
 
-const buildGroups = (task) =>
+const buildGroups = (rowContext) =>
   journeySections()
     .map((section) => ({ section, rows: taskRowsOfSection(section) }))
     .filter(({ rows }) => rows.length > 0)
     .map(({ section, rows }) => ({
       id: section.id,
       caption: copy.groups[section.id],
-      items: rows.map((row) => buildRowItem(row, task)).filter(Boolean)
+      items: rows.map((row) => buildRowItem(row, rowContext)).filter(Boolean)
     }))
 
 const commodityTotalsOf = (answers, evaluation) => {

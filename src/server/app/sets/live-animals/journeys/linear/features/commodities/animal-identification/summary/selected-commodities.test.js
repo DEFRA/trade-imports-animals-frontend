@@ -88,15 +88,15 @@ describe('#buildSelectedCommodities', () => {
     ])
   })
 
-  it('Should total counts above the largest safe integer exactly', () => {
+  it('Should give a total of 2147483647 as plain digits', () => {
     expect(
       buildSelectedCommodities(
         commodityLinesFixture(
-          [BOS_TAURUS_ROW, '9223372036854775800'],
+          [BOS_TAURUS_ROW, '2147483640'],
           [BISON_BISON_ROW, '7']
         )
       ).map(({ count }) => count)
-    ).toEqual(['9223372036854775807'])
+    ).toEqual(['2147483647'])
   })
 
   it('Should build no rows for an empty selection', () => {

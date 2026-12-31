@@ -9,7 +9,7 @@ import { copy as cy } from '../copy/copy.cy.js'
 
 const copy = copyFor({ en, cy }).consignmentDetails
 
-export const LARGEST_NUMBER_OF_PACKAGES = 2147483647
+export const LARGEST_STORED_COUNT = 2147483647
 
 export const lineFieldOf = (question, index) => `${question.name}-${index}`
 
@@ -17,14 +17,13 @@ const animalsQuestion = {
   name: 'numberOfAnimalsQuantity',
   appliesTo: () => true,
   check: (field, { stored }) => {
-    const maxNumberOfAnimals = 9223372036854775807n
     return (stored ? integerInRange : requiredIntegerInRange)(field, {
       min: 1,
-      max: maxNumberOfAnimals,
+      max: LARGEST_STORED_COUNT,
       messages: {
         required: copy.errors.animalsRequired,
         invalid: copy.errors.animalsWholeNumber,
-        max: copy.errors.animalsAboveMax(maxNumberOfAnimals)
+        max: copy.errors.animalsAboveMax(LARGEST_STORED_COUNT)
       }
     })
   },
@@ -38,10 +37,10 @@ const packagesQuestion = {
   check: (field) =>
     integerInRange(field, {
       min: 1,
-      max: LARGEST_NUMBER_OF_PACKAGES,
+      max: LARGEST_STORED_COUNT,
       messages: {
         invalid: copy.errors.packagesWholeNumber,
-        max: copy.errors.packagesAboveMax(LARGEST_NUMBER_OF_PACKAGES)
+        max: copy.errors.packagesAboveMax(LARGEST_STORED_COUNT)
       }
     }),
   view: {

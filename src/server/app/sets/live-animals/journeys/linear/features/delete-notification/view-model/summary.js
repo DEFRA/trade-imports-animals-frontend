@@ -2,7 +2,7 @@ import { journeyCopy } from '../../journey-copy/journey-copy.js'
 import * as countries from '../../../../../../../services/countries/index.js'
 import { isBlank } from '../../../../../../../lib/answered.js'
 import { copyFor } from '../../../../../../../shared/copy.js'
-import { groupedTotalOfLines, linesOf } from '../../commodities/lines.js'
+import { linesOf, totalOfAnsweredCounts } from '../../commodities/lines.js'
 import { commoditySummaryLabel } from '../../commodities/view-model/selected-commodity-rows.js'
 import { copy as en } from '../copy/copy.en.js'
 import { copy as cy } from '../copy/copy.cy.js'
@@ -23,7 +23,7 @@ export const deleteSummaryRows = async (journey, answers, evaluation) => {
     row(copy.commodityLabel, commoditySummaryLabel(lines)),
     row(
       copy.numberLabel,
-      groupedTotalOfLines(lines, 'numberOfAnimalsQuantity')
+      totalOfAnsweredCounts(lines, 'numberOfAnimalsQuantity')
     ),
     row(copy.originLabel, origin)
   ]

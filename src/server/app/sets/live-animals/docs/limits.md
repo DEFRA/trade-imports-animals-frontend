@@ -26,20 +26,15 @@ backend schema has a real home for it.
 
 ## A number of animals or packages above its cap is refused
 
-Commodity details refuses a number of animals above 9,223,372,036,854,775,807,
-the data fields page's limit, on each species line. The animals backend holds
-the number of animals as a Java `Long`, which holds every count up to that
-cap. The service keeps the number as the digits typed all the way to the
-record, because a JavaScript number cannot hold the cap exactly.
-
-Commodity details refuses a number of packages above 2,147,483,647. The
-backend's `Species.noOfPackages` and `CommodityComplement.totalNoOfPackages`
-are Java `Integer` fields, so a count above their range is rejected by the
+Commodity details refuses a number of animals, or a number of packages, above
+2,147,483,647 on each species line. The backend holds both counts as Java
+`Integer` fields (`Species.noOfAnimals`, `Species.noOfPackages` and the
+`Commodity` totals), so a count above their range is rejected by the
 backend rather than stored.
 
 The cap guards each line's own number, not the totals the backend derives
-from it. `CommodityComplement.totalNoOfAnimals` and `totalNoOfPackages`
-receive the exact SUM of a commodity's lines
+from it. `Commodity.totalNoOfAnimals` and `totalNoOfPackages`
+receive the SUM of a commodity's lines
 ([`commodity.js`](../../../services/persistence/records/notification-mapper/mapper-a/commodity.js)
 sends `totalNoOfAnimals: totalOf(group, 'numberOfAnimalsQuantity')` and
 `totalNoOfPackages: totalOf(group, 'numberOfPackages')`), so several lines

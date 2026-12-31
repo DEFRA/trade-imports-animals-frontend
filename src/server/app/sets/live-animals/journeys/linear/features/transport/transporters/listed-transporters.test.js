@@ -31,8 +31,8 @@ describe('#listedTransporters', () => {
     expect(rest).toEqual(parties())
   })
 
-  it('Should list both records when the organisation has added one name twice, newest first', async () => {
-    const older = await createTransporter(ORGANISATION, haulierWire())
+  it('Should list only the newest record when the organisation has added one name twice', async () => {
+    await createTransporter(ORGANISATION, haulierWire())
     const newest = await createTransporter(
       ORGANISATION,
       haulierWire({ addressLine1: '22 Avenue des Fermes' })
@@ -40,9 +40,9 @@ describe('#listedTransporters', () => {
 
     const listed = await listedTransporters(ORGANISATION)
 
-    expect(listed.slice(0, 2).map((record) => record.id)).toEqual([
+    expect(listed.map((record) => record.id)).toEqual([
       newest.id,
-      older.id
+      ...parties().map((record) => record.id)
     ])
   })
 

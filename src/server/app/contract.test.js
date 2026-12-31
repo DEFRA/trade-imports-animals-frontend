@@ -262,7 +262,7 @@ describe('controller <-> model commit contract', () => {
     expect(result.after.commodityLines[0]).toEqual({
       commodityCode: BOS_TAURUS_ROW.commodityCode,
       speciesLatinName: BOS_TAURUS,
-      numberOfAnimalsQuantity: '25',
+      numberOfAnimalsQuantity: 25,
       numberOfPackages: '5'
     })
   })
@@ -439,14 +439,12 @@ describe('transporter commit contract — the list and its add spokes', () => {
         .find((candidate) => candidate.id === transporter)
       if (expected === 'commercialTransporter') {
         expect(result.after.commercialTransporter).toEqual({
-          id: record.id,
           name: record.name,
           address: { ...record.address },
           approvalNumber: record.approvalNumber
         })
       } else {
         expect(result.after.privateTransporter).toEqual({
-          id: record.id,
           name: record.name,
           address: { ...record.address }
         })

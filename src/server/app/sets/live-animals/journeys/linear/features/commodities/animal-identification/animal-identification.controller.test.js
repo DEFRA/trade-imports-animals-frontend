@@ -835,7 +835,7 @@ describe(`${SUITE} — Save and continue`, () => {
   it('Should append the held record of a one-animal line then go on to Additional details', async () => {
     const result = await driveHandler(post, {
       seed: withOriginSaved({
-        commodityLines: [bosTaurusLine({ numberOfAnimalsQuantity: '1' })]
+        commodityLines: [bosTaurusLine({ numberOfAnimalsQuantity: 1 })]
       }),
       payload: { 'animalIdentifierEarTag-0': 'UK1' }
     })
@@ -850,7 +850,7 @@ describe(`${SUITE} — Save and continue`, () => {
   it('Should exit without appending when no form holds data — the zero-record pass', async () => {
     const result = await driveHandler(post, {
       seed: withOriginSaved({
-        commodityLines: [bosTaurusLine({ numberOfAnimalsQuantity: '1' })]
+        commodityLines: [bosTaurusLine({ numberOfAnimalsQuantity: 1 })]
       }),
       payload: {}
     })
@@ -859,7 +859,7 @@ describe(`${SUITE} — Save and continue`, () => {
     })
     expect(result.after).toEqual(
       withOriginSaved({
-        commodityLines: [bosTaurusLine({ numberOfAnimalsQuantity: '1' })]
+        commodityLines: [bosTaurusLine({ numberOfAnimalsQuantity: 1 })]
       })
     )
   })
@@ -902,7 +902,7 @@ describe(`${SUITE} — Save and return to overview`, () => {
   it('Should exit to the overview without appending when every identifier is blank', async () => {
     const result = await driveHandler(post, {
       seed: withOriginSaved({
-        commodityLines: [bosTaurusLine({ numberOfAnimalsQuantity: '1' })]
+        commodityLines: [bosTaurusLine({ numberOfAnimalsQuantity: 1 })]
       }),
       payload: { exit: 'hub' }
     })
@@ -982,7 +982,7 @@ describe(`${SUITE} — Enter in a field`, () => {
   it('Should save the value typed into a one-animal line and go on to Additional details', async () => {
     const result = await driveHandler(post, {
       seed: withOriginSaved({
-        commodityLines: [bosTaurusLine({ numberOfAnimalsQuantity: '1' })]
+        commodityLines: [bosTaurusLine({ numberOfAnimalsQuantity: 1 })]
       }),
       payload: { action: IMPLICIT_SUBMIT, [EAR_TAG_FIELD_0]: 'UK1' }
     })

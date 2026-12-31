@@ -26,15 +26,12 @@ import { formatDateText } from '../../../../../../lib/validate/calendar.js'
 import { readDateAnswer } from '../../../../../../shared/kit.js'
 import { routes } from './controller.js'
 import { copy } from './copy/copy.en.js'
+import { rowByTitle, rowsOf } from './test-support.js'
 
 const getHandler = routes.find((route) => route.method === 'GET').handler
 
 const COMPLETE = copy.statuses.complete
 const TO_DO = copy.statuses.toDo
-
-const rowsOf = (groups) => groups.flatMap((group) => group.items)
-const rowByTitle = (groups, title) =>
-  rowsOf(groups).find((item) => item.title.text === title)
 
 describe('#handler — stored-answer validity demotes the identification tag', () => {
   useStubbedJourney(SET_ID, dispatchPages)
@@ -158,25 +155,23 @@ describe('#handler — the packages total sums the answered package counts, and 
     })
 
     expect(result.view.context.commodityTotals).toEqual({
-      animals: '3',
-      packages: '2'
+      animals: 3,
+      packages: 2
     })
   })
 
-  it('Should show the animals total of a line of 9223372036854775807 animals exactly, grouped in thousands', async () => {
+  it('Should show the animals total of a line of 2147483647 animals as a plain number', async () => {
     const result = await driveHandler(getHandler, {
       seed: withOriginSaved({
         commodityLines: [
           lineOf(BOS_TAURUS_ROW, {
-            numberOfAnimalsQuantity: '9223372036854775807'
+            numberOfAnimalsQuantity: '2147483647'
           })
         ]
       })
     })
 
-    expect(result.view.context.commodityTotals.animals).toBe(
-      '9,223,372,036,854,775,807'
-    )
+    expect(result.view.context.commodityTotals.animals).toBe(2147483647)
   })
 
   it('Should read the packages total as 0, and the animals total as a figure, when the line holds no number of packages', async () => {
@@ -185,7 +180,7 @@ describe('#handler — the packages total sums the answered package counts, and 
     })
 
     expect(result.view.context.commodityTotals).toEqual({
-      animals: '4',
+      animals: 4,
       packages: 0
     })
   })

@@ -23,7 +23,7 @@ import {
 import { copyFor } from '../../../../../../shared/copy.js'
 import { TEMPLATES } from '../../config.js'
 import { notificationViewPage } from '../check-answers/page.js'
-import { groupedTotalOfLines, linesOf } from '../commodities/lines.js'
+import { linesOf, totalOfAnsweredCounts } from '../commodities/lines.js'
 import { hubPage } from './page.js'
 import { copy as en } from './copy/copy.en.js'
 import { copy as cy } from './copy/copy.cy.js'
@@ -62,21 +62,21 @@ const buildRowItem = (
   }
 }
 
-const buildGroups = (task) =>
+const buildGroups = (rowContext) =>
   journeySections()
     .map((section) => ({ section, rows: taskRowsOfSection(section) }))
     .filter(({ rows }) => rows.length > 0)
     .map(({ section, rows }) => ({
       id: section.id,
       caption: copy.groups[section.id],
-      items: rows.map((row) => buildRowItem(row, task)).filter(Boolean)
+      items: rows.map((row) => buildRowItem(row, rowContext)).filter(Boolean)
     }))
 
 const commodityTotalsOf = (answers, evaluation) => {
   const lines = linesOf(answers, evaluation)
   return {
-    animals: groupedTotalOfLines(lines, 'numberOfAnimalsQuantity') ?? 0,
-    packages: groupedTotalOfLines(lines, 'numberOfPackages') ?? 0
+    animals: totalOfAnsweredCounts(lines, 'numberOfAnimalsQuantity') ?? 0,
+    packages: totalOfAnsweredCounts(lines, 'numberOfPackages') ?? 0
   }
 }
 

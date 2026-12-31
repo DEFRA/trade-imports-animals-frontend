@@ -1,9 +1,13 @@
+import { ecsLine } from '../../../../../../../../common/test-helpers/ecs-log-lines.js'
 import { SET_ID } from '../../../../../set.js'
 import { describe, expect, it } from 'vitest'
 
 import {
   authenticatedCredentials,
   driveHandler,
+  entriesWithMessageStarting,
+  getHandlerOf,
+  journeyLineLogged,
   refusingSaves,
   expectNoRefusalLogged,
   loggedBackendRefusal,
@@ -18,6 +22,7 @@ import {
 } from '../../../../../../../services/transporters/index.js'
 import { privateAddress } from '../../../../../../../services/transporters/test-support.js'
 import { TRANSPORTER_ADD_IN_PROGRESS } from '../transporter-add-session.js'
+import * as transportersList from '../transporters/transporters.controller.js'
 import {
   addedTransportersOf,
   expectRecoverableSaveFailureKeepingValues,
@@ -26,8 +31,7 @@ import {
   itCarriesTheTrailOnASaveFromAChangeLink,
   itCarriesTheTrailOnBack,
   itChecksThePhoneNumberCharacters,
-  itKeepsTheAddressBookRecordIdOnTheSavedTransporter,
-  itLandsOnTheListWhenTheNotificationRefusesTheAddedTransporterId,
+  itLeavesTheSavedTransporterWhenASaveFails,
   itOpensOnlyForOwnTransporterType,
   itRemembersAndShowsARefusedSavesValues
 } from '../test-support.js'
@@ -57,6 +61,11 @@ const privateSeed = () => ({
 const BLANK_RECORD = Object.fromEntries(
   Object.keys(RECORD).map((field) => [field, ''])
 )
+
+const UNSHIPPED_HAULIER = {
+  ...RECORD,
+  nameOrOrganisationName: 'Dupont Transport SARL'
+}
 
 const STALE_COUNTRY = 'Zedland'
 
@@ -260,11 +269,6 @@ itChecksThePhoneNumberCharacters({
 describe('/transporters/add/private keeps the transporter for the organisation', () => {
   const ORG = authenticatedCredentials.organisationId
 
-  const UNSHIPPED_HAULIER = {
-    ...RECORD,
-    nameOrOrganisationName: 'Dupont Transport SARL'
-  }
-
   const added = () => addedTransportersOf(ORG)
 
   useStubbedJourney(SET_ID, dispatchPages)
@@ -285,7 +289,7 @@ describe('/transporters/add/private keeps the transporter for the organisation',
     expect(kept.address.email).toBe(UNSHIPPED_HAULIER.email)
   })
 
-  it('Should keep nothing when the form is left blank, there being no transporter to keep', async () => {
+  it('Should add no transporter to the address book when the form is left blank', async () => {
     await driveHandler(postHandler, {
       seed: { transporterType: PRIVATE },
       payload: {}
@@ -294,8 +298,8 @@ describe('/transporters/add/private keeps the transporter for the organisation',
     expect(await added()).toHaveLength(0)
   })
 
-  it('Should keep nothing when the notification refuses the save', async () => {
-    await driveHandler(postHandler, {
+  it('Should keep the transporter on the organisation list but not on the notification when the notification refuses the save', async () => {
+    const result = await driveHandler(postHandler, {
       seed: { transporterType: PRIVATE },
       payload: UNSHIPPED_HAULIER,
       startingFrom: [
@@ -303,7 +307,10 @@ describe('/transporters/add/private keeps the transporter for the organisation',
       ]
     })
 
-    expect(await added()).toHaveLength(0)
+    expect((await added()).map((record) => record.name)).toEqual([
+      UNSHIPPED_HAULIER.nameOrOrganisationName
+    ])
+    expect(result.after.privateTransporter).toBeUndefined()
   })
 })
 
@@ -330,6 +337,27 @@ describe('GET /transporters/add/private — a stored country the reader no longe
     expect(result.view.context.errors.country).toBe(
       'The saved country is no longer available. Select a country from the list.'
     )
+  })
+
+  it('Should log once that the saved country is no longer available', async () => {
+    const result = await driveHandler(getHandler, { seed: staleSeed })
+
+    expect(
+      entriesWithMessageStarting(
+        result.logger,
+        'Saved transporter country no longer available'
+      )
+    ).toEqual([
+      ecsLine(
+        journeyLineLogged({
+          level: 'info',
+          message: 'Saved transporter country no longer available',
+          journeyId: result.journeyId,
+          reason: 'saved-country-not-offered',
+          organisationId: authenticatedCredentials.organisationId
+        })
+      )
+    ])
   })
 
   it('Should leave the stored transporter intact — GET only reshapes what the page renders', async () => {
@@ -359,7 +387,9 @@ describe('POST /transporters/add/private — an empty country from a part-filled
       payload: { ...RECORD, country: '' }
     })
 
-    expect(result.view.context.errors.country).toBeDefined()
+    expect(result.view.context.errors.country).toBe(
+      copy.privateTransporterDetails.errors.countryRequired
+    )
     expect(result.after.privateTransporter.address.country).toBe(STALE_COUNTRY)
   })
 })
@@ -437,22 +467,14 @@ describe('GET /transporters/add/private — showing a refused save’s entered v
   })
 })
 
-itKeepsTheAddressBookRecordIdOnTheSavedTransporter({
+itLeavesTheSavedTransporterWhenASaveFails({
   setId: SET_ID,
   dispatchPages,
   postHandler,
+  listGetHandler: getHandlerOf(transportersList),
   transporterType: PRIVATE,
   answerKey: 'privateTransporter',
-  seed: { transporterType: PRIVATE },
-  payload: RECORD
-})
-
-itLandsOnTheListWhenTheNotificationRefusesTheAddedTransporterId({
-  setId: SET_ID,
-  dispatchPages,
-  postHandler,
-  transporterType: PRIVATE,
-  answerKey: 'privateTransporter',
-  payload: RECORD,
-  enteredName: RECORD.nameOrOrganisationName
+  savedTransporterId: 'aberdeen-livestock',
+  payload: UNSHIPPED_HAULIER,
+  enteredValues: UNSHIPPED_HAULIER
 })

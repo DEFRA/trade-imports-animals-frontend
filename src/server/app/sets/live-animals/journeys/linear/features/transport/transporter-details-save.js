@@ -8,7 +8,6 @@ import { dashboardPath, pagePath } from '../../../../../../shared/paths.js'
 import * as kit from '../../../../../../shared/kit.js'
 import { redirectUnlessOwnTransporterType } from './own-transporter-type.js'
 import { transportersPage } from './page.js'
-import { listHref } from './transporters/list-view-model.js'
 import {
   clearedEnteredTransporterPatch,
   clearEnteredTransporter,
@@ -51,7 +50,6 @@ const keepEnteredTransporterAndRerender = async (
   h,
   { transporterType, values, render }
 ) => {
-  await state.commit(request, h, justAddedTransporterNamePatch(null))
   const { journey } = await state.get(request, h)
   await rememberWhatWasEntered(request, h, transporterType, values)
   return (
@@ -65,55 +63,20 @@ const saveEnteredTransporter = (request, h, entered) => {
   return kit.recoverableSave(
     request,
     async () => {
-      const { flowOnlyAnswers } = await state.get(request, h)
+      const { journey, flowOnlyAnswers } = await state.get(request, h)
+      state.assertPostedConcurrencyTokenIsCurrent(request, journey)
+      await saveTransporterToAddressBook(request, values)
       await state.commit(request, h, {
         transporterType,
         ...(await record(values)),
         ...clearedEnteredTransporterPatch(flowOnlyAnswers, transporterType),
         ...justAddedTransporterNamePatch(values.nameOrOrganisationName)
       })
-      return saveTransporterToAddressBook(request, values)
     },
     () => keepEnteredTransporterAndRerender(request, h, entered),
     { transporterType }
   )
 }
-
-const clearAddedBannerAndRedirectToChosenTransporter = async (
-  request,
-  h,
-  addressBookTransporterId
-) => {
-  await state.commit(request, h, justAddedTransporterNamePatch(null))
-  return h.redirect(
-    listHref(request.params.journeyId, {
-      selectedId: addressBookTransporterId,
-      trail: kit.requestTrail(request)
-    })
-  )
-}
-
-const commitAddressBookTransporterId = (
-  request,
-  h,
-  { transporterType, values, record },
-  addressBookTransporterId
-) =>
-  kit.recoverableSave(
-    request,
-    async () =>
-      state.commit(request, h, {
-        transporterType,
-        ...(await record(values, addressBookTransporterId))
-      }),
-    () =>
-      clearAddedBannerAndRedirectToChosenTransporter(
-        request,
-        h,
-        addressBookTransporterId
-      ),
-    { transporterId: addressBookTransporterId }
-  )
 
 export const saveTransporterDetails =
   ({
@@ -150,27 +113,15 @@ export const saveTransporterDetails =
       ).code(HTTP_STATUS_BAD_REQUEST)
     }
 
-    const entered = {
+    const { failure } = await saveEnteredTransporter(request, h, {
       transporterType,
       values,
       record,
       render,
       saveTransporterToAddressBook
-    }
-    const { value: addressBookTransporter, failure: saveFailure } =
-      await saveEnteredTransporter(request, h, entered)
-    if (saveFailure) {
-      return saveFailure
-    }
-
-    const { failure: idFailure } = await commitAddressBookTransporterId(
-      request,
-      h,
-      entered,
-      addressBookTransporter.id
-    )
-    if (idFailure) {
-      return idFailure
+    })
+    if (failure) {
+      return failure
     }
 
     return h.redirect(

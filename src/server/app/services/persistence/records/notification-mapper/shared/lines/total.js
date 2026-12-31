@@ -1,15 +1,6 @@
 import { exactTotalOf } from '../../../../../../lib/exact-total.js'
 
-/**
- * The exact sum of one whole-number field across the lines given, however
- * large.
- *
- * @param {Array<object>} lines - species lines holding the field as typed
- * text or as a saved number. A value that is not a whole number contributes
- * nothing.
- * @param {string} field - the line field to sum.
- * @returns {string | undefined} the sum as decimal digits, or nothing when no
- * line holds a whole number in that field.
- */
-export const totalOf = (lines, field) =>
-  exactTotalOf(lines.map((line) => line[field]))
+export const totalOf = (lines, field) => {
+  const total = exactTotalOf(lines.map((line) => line[field]))
+  return total === undefined ? undefined : Number(total)
+}

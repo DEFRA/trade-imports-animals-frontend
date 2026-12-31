@@ -401,7 +401,7 @@ test.describe('transporter list page', () => {
     }
   })
 
-  test('points an added row’s View details link at that transporter’s address book page, carrying this list with its chosen transporter as the return', async ({
+  test('points an added row’s View details link at that transporter’s address book page, carrying this list as the return', async ({
     page
   }) => {
     await signInWithOwnTransporterStore(page)
@@ -419,11 +419,8 @@ test.describe('transporter list page', () => {
       new URL(config.get('tradeImportsInsFrontend.baseUrl')).origin
     )
     expect(detailsUrl.pathname).toMatch(/^\/address-book\/transporter\/[^/]+$/)
-    const chosenId = await transporterRow(page, addedName)
-      .getByRole('radio')
-      .inputValue()
     expect(detailsUrl.searchParams.get('return')).toBe(
-      `${listPath}?selected=${chosenId}&from=overview`
+      `${listPath}?from=overview`
     )
   })
 
@@ -588,11 +585,8 @@ test.describe('a View details link on a list opened from the review', () => {
     const link = viewDetailsLinkOf(page, addedName)
     const href = await link.getAttribute('href')
 
-    const chosenId = await transporterRow(page, addedName)
-      .getByRole('radio')
-      .inputValue()
     expect(new URL(href).searchParams.get('return')).toBe(
-      `${journeyUrl(page, 'transporters')}?selected=${chosenId}&from=notification-view`
+      `${journeyUrl(page, 'transporters')}?from=notification-view`
     )
   })
 })
@@ -879,35 +873,6 @@ test.describe('paging the transporter list', () => {
     await searchBoxOf(page).fill(MATCHES_EVERY_TRANSPORTER)
     await expect(previousPageLinkOf(page)).toHaveCount(0)
     await expectTableUnderSearchBox(page)
-  })
-
-  test('hands View details a return to this page of the list with the saved transporter chosen', async ({
-    page
-  }) => {
-    const savedTransporterId = await page
-      .getByRole('radio', { name: cannedCommercialTransporter.name })
-      .inputValue()
-    await page
-      .getByRole('radio', { name: cannedCommercialTransporter.name })
-      .check()
-    await saveAndExpectTransporterChosen(page, cannedCommercialTransporter)
-
-    await nextPageLinkOf(page).click()
-    await expect(previousPageLinkOf(page)).toBeVisible()
-
-    const href = await rowsOnThePage(page)
-      .first()
-      .getByRole('link', {
-        name: new RegExp(`^${copy.transporters.viewDetails}`)
-      })
-      .getAttribute('href')
-
-    const returnUrl = new URL(
-      new URL(href, 'http://localhost').searchParams.get('return'),
-      'http://localhost'
-    )
-    expect(returnUrl.searchParams.get('page')).toBe('2')
-    expect(returnUrl.searchParams.get('selected')).toBe(savedTransporterId)
   })
 
   test('has no serious or critical axe violations with the paging links shown', async ({

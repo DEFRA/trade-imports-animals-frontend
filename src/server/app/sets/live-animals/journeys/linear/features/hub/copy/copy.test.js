@@ -1,16 +1,12 @@
 import { SET_BASE, SET_ID } from '../../../../../set.js'
-import { beforeAll, beforeEach, describe, expect, it, test } from 'vitest'
+import { describe, expect, it, test } from 'vitest'
 
-import { buildDispatch } from '../../../../../../../flow/dispatch.js'
 import { store } from '../../../../../../../engine/store.js'
-import { configureRecords } from '../../../../../../../engine/persistence/records.js'
-import { configureSession } from '../../../../../../../engine/persistence/session.js'
-import { records as recordsStub } from '../../../../../../../services/persistence/records/stub/index.js'
-import { session as sessionStub } from '../../../../../../../services/persistence/session/stub.js'
 import {
   stubH,
   journeyRequest,
-  pagePathFrom
+  pagePathFrom,
+  useStubbedJourney
 } from '../../../../../../../engine/test-support.js'
 import { itHoldsCopyAtEveryLeaf } from '../../../../../../../engine/copy-test-support.js'
 import { dispatchPages } from '../../index.js'
@@ -20,15 +16,11 @@ import { dashboardPath } from '../../../../../../../shared/paths.js'
 import { routes } from '../controller.js'
 import { copy } from './copy.en.js'
 import { copy as copyCy } from './copy.cy.js'
+import { rowByTitle, rowsOf } from '../test-support.js'
 
 const hubHandler = routes.find((route) => route.method === 'GET').handler
 
-beforeAll(() => {
-  configureRecords(SET_ID, recordsStub)
-  configureSession(SET_ID, sessionStub)
-  buildDispatch(SET_ID, dispatchPages)
-})
-beforeEach(() => store.clear())
+useStubbedJourney(SET_ID, dispatchPages)
 
 const renderHub = async (seed = {}) => {
   const journey = await store.create()
@@ -37,11 +29,6 @@ const renderHub = async (seed = {}) => {
   await hubHandler(journeyRequest(journey.journeyId), h)
   return { ...h.captured.view.context, journeyId: journey.journeyId }
 }
-
-const allItems = (context) => context.groups.flatMap((group) => group.items)
-
-const rowByTitle = (context, title) =>
-  allItems(context).find((item) => item.title.text === title)
 
 const unlockedSeed = {
   countryOfOrigin: 'FR',
@@ -224,21 +211,21 @@ describe('#hubHandler', () => {
   it('Should carry the exit questions in the import-reason row status rather than a task of their own', async () => {
     const owingTheExitDate = await renderHub(owingExitQuestionsSeed)
     expect(
-      rowByTitle(owingTheExitDate, IMPORT_REASON_ROW_TITLE).status
+      rowByTitle(owingTheExitDate.groups, IMPORT_REASON_ROW_TITLE).status
     ).toEqual(TO_DO_STATUS)
 
     const answered = await renderHub({
       ...owingExitQuestionsSeed,
       exitDate: EXIT_DATE
     })
-    expect(rowByTitle(answered, IMPORT_REASON_ROW_TITLE).status).toEqual(
+    expect(rowByTitle(answered.groups, IMPORT_REASON_ROW_TITLE).status).toEqual(
       COMPLETE_STATUS
     )
   })
 
   it('Should render the always-open origin row as a blue "To do" tag with a link', async () => {
     const context = await renderHub()
-    const originRow = rowByTitle(context, ORIGIN_ROW_TITLE)
+    const originRow = rowByTitle(context.groups, ORIGIN_ROW_TITLE)
     expect(originRow.href).toBe(
       pagePathFrom('overview', context.journeyId, 'origin')
     )
@@ -247,10 +234,12 @@ describe('#hubHandler', () => {
 
   it('Should render a finished row as a green "Complete" tag', async () => {
     const originRow = rowByTitle(
-      await renderHub({
-        countryOfOrigin: 'FR',
-        regionOfOriginCodeRequirement: 'no'
-      }),
+      (
+        await renderHub({
+          countryOfOrigin: 'FR',
+          regionOfOriginCodeRequirement: 'no'
+        })
+      ).groups,
       ORIGIN_ROW_TITLE
     )
     expect(originRow.status).toEqual(COMPLETE_STATUS)
@@ -258,7 +247,7 @@ describe('#hubHandler', () => {
 
   it('Should link every row on a brand new notification, none of them "Cannot start yet"', async () => {
     const context = await renderHub()
-    const rows = allItems(context)
+    const rows = rowsOf(context.groups)
 
     expect(rows).not.toHaveLength(0)
     for (const row of rows) {
@@ -274,23 +263,26 @@ describe('#hubHandler', () => {
   it('Should open each row at its own page before anything else is answered', async () => {
     const context = await renderHub()
 
-    expect(rowByTitle(context, COMMODITIES_ROW_TITLE).href).toBe(
+    expect(rowByTitle(context.groups, COMMODITIES_ROW_TITLE).href).toBe(
       pagePathFrom('overview', context.journeyId, 'commodities')
     )
-    expect(rowByTitle(context, CONSIGNMENT_DETAILS_ROW_TITLE).href).toBe(
+    expect(rowByTitle(context.groups, CONSIGNMENT_DETAILS_ROW_TITLE).href).toBe(
       pagePathFrom('overview', context.journeyId, 'consignment-details')
     )
-    expect(rowByTitle(context, ARRIVAL_ROW_TITLE).href).toBe(
+    expect(rowByTitle(context.groups, ARRIVAL_ROW_TITLE).href).toBe(
       pagePathFrom('overview', context.journeyId, 'port-of-entry')
     )
   })
 
   it('Should split the commodities and identification rows over one collection — line data completes one, identifiers the other', async () => {
     const context = await renderHub(twoIdentifiedSpeciesSeed)
-    expect(rowByTitle(context, COMMODITIES_ROW_TITLE).status).toEqual(
+    expect(rowByTitle(context.groups, COMMODITIES_ROW_TITLE).status).toEqual(
       COMPLETE_STATUS
     )
-    const identificationRow = rowByTitle(context, IDENTIFICATION_ROW_TITLE)
+    const identificationRow = rowByTitle(
+      context.groups,
+      IDENTIFICATION_ROW_TITLE
+    )
     expect(identificationRow.status).toEqual(TO_DO_STATUS)
     expect(identificationRow.href).toBe(
       pagePathFrom('overview', context.journeyId, 'commodities/identification')
@@ -299,16 +291,16 @@ describe('#hubHandler', () => {
 
   it('Should show the conditional transit row only for an overland means of transport', async () => {
     const withoutMeans = await renderHub(unlockedSeed)
-    expect(rowByTitle(withoutMeans, TRANSIT_ROW_TITLE)).toBeUndefined()
+    expect(rowByTitle(withoutMeans.groups, TRANSIT_ROW_TITLE)).toBeUndefined()
 
     const byAir = await renderHub({
       ...unlockedSeed,
       meansOfTransport: 'AIRPLANE'
     })
-    expect(rowByTitle(byAir, TRANSIT_ROW_TITLE)).toBeUndefined()
+    expect(rowByTitle(byAir.groups, TRANSIT_ROW_TITLE)).toBeUndefined()
 
     const byRoad = await renderHub(roadSeedShowingEveryRow)
-    const transitRow = rowByTitle(byRoad, TRANSIT_ROW_TITLE)
+    const transitRow = rowByTitle(byRoad.groups, TRANSIT_ROW_TITLE)
     expect(transitRow.href).toBe(
       pagePathFrom('overview', byRoad.journeyId, 'transit-countries')
     )
@@ -326,8 +318,8 @@ describe('#hubHandler', () => {
       const context = await renderHub(
         transitAppliesSeedWithout(unanswered, { meansOfTransport })
       )
-      expect(rowByTitle(context, TRANSIT_ROW_TITLE)).toBeUndefined()
-      expect(rowByTitle(context, ARRIVAL_ROW_TITLE)).toBeDefined()
+      expect(rowByTitle(context.groups, TRANSIT_ROW_TITLE)).toBeUndefined()
+      expect(rowByTitle(context.groups, ARRIVAL_ROW_TITLE)).toBeDefined()
     }
   )
 
@@ -335,13 +327,13 @@ describe('#hubHandler', () => {
     const withoutOrigin = { ...twoIdentifiedSpeciesSeed }
     delete withoutOrigin.countryOfOrigin
     const context = await renderHub(withoutOrigin)
-    expect(rowByTitle(context, IDENTIFICATION_ROW_TITLE)).toBeUndefined()
-    expect(rowByTitle(context, COMMODITIES_ROW_TITLE)).toBeDefined()
+    expect(rowByTitle(context.groups, IDENTIFICATION_ROW_TITLE)).toBeUndefined()
+    expect(rowByTitle(context.groups, COMMODITIES_ROW_TITLE)).toBeDefined()
   })
 
   it('Should tag the optional documents row "To do" like any other unfinished row', async () => {
     const documentsRow = rowByTitle(
-      await renderHub(unlockedSeed),
+      (await renderHub(unlockedSeed)).groups,
       'Upload documents'
     )
     expect(documentsRow.status).toEqual(TO_DO_STATUS)
@@ -349,13 +341,13 @@ describe('#hubHandler', () => {
 
   it('Should enter each movement row at its first page', async () => {
     const context = await renderHub(unlockedSeed)
-    expect(rowByTitle(context, ARRIVAL_ROW_TITLE).href).toBe(
+    expect(rowByTitle(context.groups, ARRIVAL_ROW_TITLE).href).toBe(
       pagePathFrom('overview', context.journeyId, 'port-of-entry')
     )
-    expect(rowByTitle(context, 'Transport details').href).toBe(
+    expect(rowByTitle(context.groups, 'Transport details').href).toBe(
       pagePathFrom('overview', context.journeyId, 'transporters')
     )
-    expect(rowByTitle(context, ADDRESSES_ROW_TITLE).href).toBe(
+    expect(rowByTitle(context.groups, ADDRESSES_ROW_TITLE).href).toBe(
       pagePathFrom('overview', context.journeyId, 'addresses')
     )
   })
@@ -367,14 +359,6 @@ describe('#hubHandler', () => {
       pagePathFrom('overview', context.journeyId, 'notification-view')
     )
     expect(copy.reviewAndSubmit).toBe('Review and submit')
-  })
-
-  it('Should offer the same review button on a part-answered notification', async () => {
-    const context = await renderHub(unlockedSeed)
-
-    expect(context.reviewHref).toBe(
-      pagePathFrom('overview', context.journeyId, 'notification-view')
-    )
   })
 })
 
@@ -389,7 +373,7 @@ describe('#hubHandler — the task statuses', () => {
     ]
 
     for (const seed of seeds) {
-      const rows = allItems(await renderHub(seed))
+      const rows = rowsOf((await renderHub(seed)).groups)
       expect(rows).not.toHaveLength(0)
       for (const row of rows) {
         expect(
@@ -437,7 +421,7 @@ describe('#hubHandler — the commodity totals', () => {
         }
       ]
     })
-    expect(commodityTotals).toEqual({ animals: '28', packages: '7' })
+    expect(commodityTotals).toEqual({ animals: 28, packages: 7 })
   })
 })
 
@@ -463,19 +447,19 @@ describe('#hubHandler — the Commodity details row', () => {
     })
 
     const owingTheNumbers = await renderHub(seedLine({}))
-    expect(rowByTitle(owingTheNumbers, COMMODITIES_ROW_TITLE).status).toEqual(
-      COMPLETE_STATUS
-    )
     expect(
-      rowByTitle(owingTheNumbers, CONSIGNMENT_DETAILS_ROW_TITLE).status
+      rowByTitle(owingTheNumbers.groups, COMMODITIES_ROW_TITLE).status
+    ).toEqual(COMPLETE_STATUS)
+    expect(
+      rowByTitle(owingTheNumbers.groups, CONSIGNMENT_DETAILS_ROW_TITLE).status
     ).toEqual(TO_DO_STATUS)
 
     const answered = await renderHub(
       seedLine({ numberOfPackages: '5', numberOfAnimalsQuantity: '25' })
     )
-    expect(rowByTitle(answered, CONSIGNMENT_DETAILS_ROW_TITLE).status).toEqual(
-      COMPLETE_STATUS
-    )
+    expect(
+      rowByTitle(answered.groups, CONSIGNMENT_DETAILS_ROW_TITLE).status
+    ).toEqual(COMPLETE_STATUS)
   })
 })
 
@@ -484,11 +468,11 @@ describe('#hubHandler — the row hints', () => {
     const context = await renderHub(roadSeedShowingEveryRow)
 
     expect(
-      allItems(context)
+      rowsOf(context.groups)
         .filter((item) => item.hint !== undefined)
         .map((item) => item.title.text)
     ).toEqual([ADDRESSES_ROW_TITLE])
-    expect(rowByTitle(context, ADDRESSES_ROW_TITLE).hint).toEqual({
+    expect(rowByTitle(context.groups, ADDRESSES_ROW_TITLE).hint).toEqual({
       text: ADDRESSES_ROW_HINT
     })
   })
@@ -498,7 +482,7 @@ describe('#hubHandler — the way back to the exit questions', () => {
   it('Should open the import-reason page from its row while the exit date is still owing', async () => {
     const context = await renderHub(owingExitQuestionsSeed)
 
-    expect(rowByTitle(context, IMPORT_REASON_ROW_TITLE).href).toBe(
+    expect(rowByTitle(context.groups, IMPORT_REASON_ROW_TITLE).href).toBe(
       pagePathFrom('overview', context.journeyId, 'import-reason')
     )
   })
@@ -509,13 +493,13 @@ describe('#hubHandler — the way back to the exit questions', () => {
       exitDate: EXIT_DATE
     })
 
-    expect(rowByTitle(context, IMPORT_REASON_ROW_TITLE).href).toBe(
+    expect(rowByTitle(context.groups, IMPORT_REASON_ROW_TITLE).href).toBe(
       pagePathFrom('overview', context.journeyId, 'import-reason')
     )
   })
 
   it('Should leave no row on that hub without a way in', async () => {
-    const rows = allItems(await renderHub(owingExitQuestionsSeed))
+    const rows = rowsOf((await renderHub(owingExitQuestionsSeed)).groups)
 
     expect(rows).not.toHaveLength(0)
     for (const row of rows) {

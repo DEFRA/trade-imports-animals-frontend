@@ -760,18 +760,15 @@ code comments. Commodity rules are in [Set-owned services](services.md).
   of them. A page link is a GET carrying the search term, the page and the
   transporter the page holds as chosen, the same links the address pickers
   carry.
-- A saved transporter is matched to its address book record by the record's
-  id, which the answer holds, never by name. Two records the organisation
-  added under one name are both listed. The list's rule for which records it
-  holds lives in `listed-transporters.js`; the shared service only lists the
-  shipped transporters and the ones an organisation added.
-- A row's View details return is the list's own link for the page served,
-  with the search term, the page, the chosen transporter and the trail, so
-  Back reopens the list the trader left.
-- When an add form's notification save succeeds and the address book save
-  succeeds but committing the new record's id is refused, the trader lands on
-  the list with the new record chosen and the "no longer available" error, and
-  the one-time banner is cleared.
+- A saved transporter is matched to the listed record of the same name, ignoring
+  letter case and extra spaces. The list holds only the newest record the organisation added
+  under each name, and each shipped transporter whose name no added record
+  carries. The list's rule for which records it holds lives in
+  `listed-transporters.js`; the shared service only lists the shipped
+  transporters and the ones an organisation added.
+- An add form saves the transporter to the address book first and saves it on
+  the notification only once that succeeds, so a failed save leaves the
+  notification's transporter as it was.
 - A list opened with no page asked for opens on the page
   holding the chosen transporter. A search opens on its first page. A page asked for that is not a
   whole number of one or more is served as the first page, whatever

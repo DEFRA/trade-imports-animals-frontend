@@ -1,22 +1,22 @@
 import { SET_ID } from '../../../../../set.js'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
 import {
   authenticatedCredentials,
   driveHandler,
+  getHandlerOf,
   refusingSaves,
   expectNoRefusalLogged,
   loggedBackendRefusal,
   useStubbedJourney
 } from '../../../../../../../engine/test-support.js'
 import { flowOnlyAnswersCookie } from '../../../../../../../engine/persistence/session.js'
-import * as transporters from '../../../../../../../services/transporters/index.js'
 import {
   COMMERCIAL,
   NEW
 } from '../../../../../../../services/transporters/index.js'
 import { TRANSPORTER_ADD_IN_PROGRESS } from '../transporter-add-session.js'
-import { routes as transportersListRoutes } from '../transporters/transporters.controller.js'
+import * as transportersList from '../transporters/transporters.controller.js'
 import {
   addedTransportersOf,
   expectRecoverableSaveFailureKeepingValues,
@@ -24,8 +24,7 @@ import {
   itCancelsTheAddForEveryStoredType,
   itCarriesTheTrailOnASaveFromAChangeLink,
   itCarriesTheTrailOnBack,
-  itKeepsTheAddressBookRecordIdOnTheSavedTransporter,
-  itLandsOnTheListWhenTheNotificationRefusesTheAddedTransporterId,
+  itLeavesTheSavedTransporterWhenASaveFails,
   itChecksThePhoneNumberCharacters,
   itOpensOnlyForOwnTransporterType,
   itRemembersAndShowsARefusedSavesValues
@@ -78,9 +77,6 @@ const handlerFor = (method) =>
 
 const getHandler = handlerFor('GET')
 const postHandler = handlerFor('POST')
-const transportersListGetHandler = transportersListRoutes.find(
-  (route) => route.method === 'GET'
-).handler
 
 const expectRequiredFieldsRefusal = (result) => {
   expect(Object.keys(result.view.context.errors)).toEqual(REQUIRED_FIELD_ORDER)
@@ -200,7 +196,6 @@ describe('/transporters/add/commercial', () => {
     })
 
     expect(result.after.commercialTransporter).toEqual({
-      id: expect.any(String),
       name: RECORD.nameOrOrganisationName,
       address: {
         addressLine1: RECORD.addressLine1,
@@ -263,36 +258,6 @@ describe('/transporters/add/commercial', () => {
         TRANSPORTER_ADD_IN_PROGRESS
       ][COMMERCIAL]
     ).toEqual(RECORD)
-  })
-
-  it('Should show no success banner and no chosen transporter on the list when only the address-book write fails', async () => {
-    const UNSAVED_RECORD = {
-      ...RECORD,
-      nameOrOrganisationName: 'Not Actually Saved Haulage Ltd'
-    }
-    const saveTransporter = vi
-      .spyOn(transporters, 'saveTransporter')
-      .mockRejectedValue(loggedBackendRefusal(SAVE_TRANSPORTER_OPERATION))
-
-    try {
-      const result = await driveHandler(postHandler, {
-        seed: { transporterType: COMMERCIAL },
-        payload: { ...UNSAVED_RECORD, country: NORTHERN_IRELAND }
-      })
-
-      expectRecoverableSaveFailureKeepingValues(result.response, UNSAVED_RECORD)
-
-      const listResult = await driveHandler(transportersListGetHandler, {
-        journeyId: result.journeyId,
-        seed: result.after,
-        state: result.cookies
-      })
-
-      expect(listResult.view.context.successBanner).toBeNull()
-      expect(listResult.view.context.selectedId).toBeUndefined()
-    } finally {
-      saveTransporter.mockRestore()
-    }
   })
 })
 
@@ -395,7 +360,7 @@ describe('/transporters/add/commercial keeps the transporter for the organisatio
     expect(kept.address.countryCode).toBe('GB-NIR')
   })
 
-  it('Should keep nothing when a wholly blank form is refused', async () => {
+  it('Should add no transporter to the address book when a wholly blank form is refused', async () => {
     await driveHandler(postHandler, {
       seed: commercialSeed(),
       payload: { country: NORTHERN_IRELAND }
@@ -415,7 +380,7 @@ describe('/transporters/add/commercial keeps the transporter for the organisatio
     expect(kept.approvalNumber).toBe(LONGEST_APPROVAL_NUMBER)
   })
 
-  it('Should keep nothing when an authorisation number over 255 characters is refused', async () => {
+  it('Should add no transporter to the address book when an authorisation number over 255 characters is refused', async () => {
     await driveHandler(postHandler, {
       seed: commercialSeed(),
       payload: { ...HAULIER, approvalNumber: OVER_LENGTH_APPROVAL_NUMBER }
@@ -424,8 +389,8 @@ describe('/transporters/add/commercial keeps the transporter for the organisatio
     expect(await added()).toHaveLength(0)
   })
 
-  it('Should keep nothing when the notification refuses the save', async () => {
-    await driveHandler(postHandler, {
+  it('Should keep the transporter on the organisation list but not on the notification when the notification refuses the save', async () => {
+    const result = await driveHandler(postHandler, {
       seed: commercialSeed(),
       payload: HAULIER,
       startingFrom: [
@@ -433,7 +398,10 @@ describe('/transporters/add/commercial keeps the transporter for the organisatio
       ]
     })
 
-    expect(await added()).toHaveLength(0)
+    expect((await added()).map((record) => record.name)).toEqual([
+      HAULIER.nameOrOrganisationName
+    ])
+    expect(result.after.commercialTransporter).toBeUndefined()
   })
 })
 
@@ -470,22 +438,14 @@ itRemembersAndShowsARefusedSavesValues({
   }
 })
 
-itKeepsTheAddressBookRecordIdOnTheSavedTransporter({
+itLeavesTheSavedTransporterWhenASaveFails({
   setId: SET_ID,
   dispatchPages,
   postHandler,
+  listGetHandler: getHandlerOf(transportersList),
   transporterType: COMMERCIAL,
   answerKey: 'commercialTransporter',
-  seed: commercialSeed(),
-  payload: { ...RECORD, country: NORTHERN_IRELAND }
-})
-
-itLandsOnTheListWhenTheNotificationRefusesTheAddedTransporterId({
-  setId: SET_ID,
-  dispatchPages,
-  postHandler,
-  transporterType: COMMERCIAL,
-  answerKey: 'commercialTransporter',
+  savedTransporterId: 'garcia-livestock-transport',
   payload: { ...RECORD, country: NORTHERN_IRELAND },
-  enteredName: RECORD.nameOrOrganisationName
+  enteredValues: RECORD
 })

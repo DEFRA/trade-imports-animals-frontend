@@ -10,7 +10,10 @@ import { organisationIdOf } from '../../../../../../../../common/helpers/organis
 import { copy as en } from '../copy/copy.en.js'
 import { copy as cy } from '../copy/copy.cy.js'
 import { listedTransporters } from './listed-transporters.js'
-import { savedTransporterOf } from './transporter-record.js'
+import {
+  listedRecordOfSavedTransporter,
+  savedTransporterOf
+} from './transporter-record.js'
 
 const copy = copyFor({ en, cy }).transporters
 
@@ -43,13 +46,12 @@ const checks = async (_values, { stored, storedAnswers, request } = {}) => {
   if (!stored || !request) {
     return {}
   }
-  const savedTransporter = storedAnswers && savedTransporterOf(storedAnswers)
-  if (!savedTransporter) {
+  if (!storedAnswers || !savedTransporterOf(storedAnswers)) {
     return {}
   }
   const organisationId = organisationIdOf(request)
   const records = await availableRecordsFor(request, organisationId)
-  if (records.some((record) => record.id === savedTransporter.id)) {
+  if (listedRecordOfSavedTransporter(records, storedAnswers)) {
     return {}
   }
   request.logger.info(
@@ -57,8 +59,7 @@ const checks = async (_values, { stored, storedAnswers, request } = {}) => {
       {
         journeyId: request.params?.journeyId,
         reason: 'saved-transporter-not-listed',
-        organisationId,
-        savedTransporterId: savedTransporter.id
+        organisationId
       },
       'Saved transporter no longer available'
     )

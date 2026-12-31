@@ -35,13 +35,14 @@ describe('fulfilmentToNotification for a set that declares the origin, commodity
       )
     )
 
-    expect(notification.origin).toEqual({
-      countryCode: 'FR',
-      requiresRegionCode: 'No',
-      internalReference: 'Imports456GB'
+    expect(notification).toEqual({
+      referenceNumber: REFERENCE_NUMBER,
+      origin: {
+        countryCode: 'FR',
+        requiresRegionCode: 'No',
+        internalReference: 'Imports456GB'
+      }
     })
-    expect(notification.transport).toBeUndefined()
-    expect(notification.commodities).toBeUndefined()
   })
 
   test('maps each of the five party answers onto the notification', () => {
@@ -144,7 +145,7 @@ describe('fulfilmentToNotification for a set that declares the commodity line an
       {
         commodityCode: germinalCattleLine.commodityCode,
         name: germinalCattleLine.speciesCommonName,
-        totalNoOfPackages: '2',
+        totalNoOfPackages: 2,
         temperature: 'frozen',
         species: [
           {
@@ -160,7 +161,7 @@ describe('fulfilmentToNotification for a set that declares the commodity line an
       {
         commodityCode: germinalHorseLine.commodityCode,
         name: germinalHorseLine.speciesCommonName,
-        totalNoOfPackages: '3',
+        totalNoOfPackages: 3,
         temperature: 'frozen',
         species: [
           {

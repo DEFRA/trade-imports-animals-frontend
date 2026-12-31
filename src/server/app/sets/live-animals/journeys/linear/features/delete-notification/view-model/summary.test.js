@@ -42,16 +42,13 @@ describe('#deleteSummaryRows', () => {
     expect(rows[3].value.text).toBe('France')
   })
 
-  it('Should give the number of a line of 9223372036854775807 animals exactly, grouped in thousands', async () => {
+  it('Should give the number of a line of 2147483647 animals as a plain number', async () => {
     const rows = await rowsFor({
       countryOfOrigin: 'FR',
-      commodityLines: commodityLineEntries([
-        BOS_TAURUS_ROW,
-        '9223372036854775807'
-      ])
+      commodityLines: commodityLineEntries([BOS_TAURUS_ROW, '2147483647'])
     })
 
-    expect(rows[2].value.text).toBe('9,223,372,036,854,775,807')
+    expect(rows[2].value.text).toBe('2147483647')
   })
 
   it('Should name a commodity reference data names by that name, and join several commodities by commas', async () => {

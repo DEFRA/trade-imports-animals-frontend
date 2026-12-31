@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import {
   authenticatedCredentials,
   driveHandler,
+  getHandlerOf,
   refusingSaves,
   expectNoRefusalLogged,
   loggedBackendRefusal,
@@ -15,6 +16,7 @@ import {
   NEW
 } from '../../../../../../../services/transporters/index.js'
 import { TRANSPORTER_ADD_IN_PROGRESS } from '../transporter-add-session.js'
+import * as transportersList from '../transporters/transporters.controller.js'
 import {
   addedTransportersOf,
   expectRecoverableSaveFailureKeepingValues,
@@ -22,8 +24,7 @@ import {
   itCancelsTheAddForEveryStoredType,
   itCarriesTheTrailOnASaveFromAChangeLink,
   itCarriesTheTrailOnBack,
-  itKeepsTheAddressBookRecordIdOnTheSavedTransporter,
-  itLandsOnTheListWhenTheNotificationRefusesTheAddedTransporterId,
+  itLeavesTheSavedTransporterWhenASaveFails,
   itChecksThePhoneNumberCharacters,
   itOpensOnlyForOwnTransporterType,
   itRemembersAndShowsARefusedSavesValues
@@ -201,10 +202,7 @@ describe('germinal /transporters/add/commercial', () => {
       payload: { ...RECORD, country: NORTHERN_IRELAND }
     })
 
-    expect(result.after.commercialTransporter).toEqual({
-      id: expect.any(String),
-      ...SAVED_ANSWER
-    })
+    expect(result.after.commercialTransporter).toEqual(SAVED_ANSWER)
     expect(result.response).toEqual({
       redirect: pagePath(result.journeyId, 'transporters')
     })
@@ -356,7 +354,7 @@ describe('germinal /transporters/add/commercial keeps the transporter for the or
     expect(kept.address.countryCode).toBe('GB-NIR')
   })
 
-  it('Should keep nothing when a wholly blank form is refused', async () => {
+  it('Should add no transporter to the address book when a wholly blank form is refused', async () => {
     await driveHandler(postHandler, {
       seed: commercialSeed(),
       payload: { country: NORTHERN_IRELAND }
@@ -376,7 +374,7 @@ describe('germinal /transporters/add/commercial keeps the transporter for the or
     expect(kept.approvalNumber).toBe(LONGEST_APPROVAL_NUMBER)
   })
 
-  it('Should keep nothing when an authorisation number over 255 characters is refused', async () => {
+  it('Should add no transporter to the address book when an authorisation number over 255 characters is refused', async () => {
     await driveHandler(postHandler, {
       seed: commercialSeed(),
       payload: { ...HAULIER, approvalNumber: OVER_LENGTH_APPROVAL_NUMBER }
@@ -385,8 +383,8 @@ describe('germinal /transporters/add/commercial keeps the transporter for the or
     expect(await added()).toHaveLength(0)
   })
 
-  it('Should keep nothing when the notification refuses the save', async () => {
-    await driveHandler(postHandler, {
+  it('Should keep the transporter on the organisation list but not on the notification when the notification refuses the save', async () => {
+    const result = await driveHandler(postHandler, {
       seed: commercialSeed(),
       payload: HAULIER,
       startingFrom: [
@@ -394,7 +392,10 @@ describe('germinal /transporters/add/commercial keeps the transporter for the or
       ]
     })
 
-    expect(await added()).toHaveLength(0)
+    expect((await added()).map((record) => record.name)).toEqual([
+      HAULIER.nameOrOrganisationName
+    ])
+    expect(result.after.commercialTransporter).toBeUndefined()
   })
 })
 
@@ -431,22 +432,14 @@ itRemembersAndShowsARefusedSavesValues({
   }
 })
 
-itKeepsTheAddressBookRecordIdOnTheSavedTransporter({
+itLeavesTheSavedTransporterWhenASaveFails({
   setId: SET_ID,
   dispatchPages,
   postHandler,
+  listGetHandler: getHandlerOf(transportersList),
   transporterType: COMMERCIAL,
   answerKey: 'commercialTransporter',
-  seed: commercialSeed(),
-  payload: { ...RECORD, country: NORTHERN_IRELAND }
-})
-
-itLandsOnTheListWhenTheNotificationRefusesTheAddedTransporterId({
-  setId: SET_ID,
-  dispatchPages,
-  postHandler,
-  transporterType: COMMERCIAL,
-  answerKey: 'commercialTransporter',
+  savedTransporterId: 'garcia-livestock-transport',
   payload: { ...RECORD, country: NORTHERN_IRELAND },
-  enteredName: RECORD.nameOrOrganisationName
+  enteredValues: RECORD
 })

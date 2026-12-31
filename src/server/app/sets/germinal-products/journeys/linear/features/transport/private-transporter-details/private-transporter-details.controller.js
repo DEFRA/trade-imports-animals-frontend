@@ -17,6 +17,7 @@ import {
   saveTransporter
 } from '../../../../../../../services/transporters/index.js'
 import { organisationIdOf } from '../../../../../../../../common/helpers/organisation-id.js'
+import { journeyLogArguments } from '../../../../../../../../common/helpers/logging/journey-log-arguments.js'
 import { WIRE_PRIVATE } from '../../../../../../../services/transporters/wire-types.js'
 import {
   privateTransporterDetailsPage as page,
@@ -25,7 +26,6 @@ import {
 import { saveTransporterDetails } from '../transporter-details-save.js'
 import { redirectUnlessOwnTransporterType } from '../own-transporter-type.js'
 import { storedEnteredTransporter } from '../transporter-add-session.js'
-import { idEntryOf } from '../transporters/transporter-record.js'
 import { copy as en } from '../copy/copy.en.js'
 import { copy as cy } from '../copy/copy.cy.js'
 
@@ -160,6 +160,18 @@ const get = async (request, h) => {
     storedEnteredTransporter(flowOnlyAnswers, PRIVATE) ??
     valuesOfSavedPrivateTransporter(answers.privateTransporter)
   const staleCountry = await isCountryStale(shownValues.country)
+  if (staleCountry) {
+    request.logger.info(
+      ...journeyLogArguments(
+        {
+          journeyId: journey.journeyId,
+          reason: 'saved-country-not-offered',
+          organisationId: organisationIdOf(request)
+        },
+        'Saved transporter country no longer available'
+      )
+    )
+  }
   const values = {
     ...shownValues,
     country: staleCountry ? '' : shownValues.country
@@ -200,11 +212,8 @@ const privateTransporter = async (values) => ({
   }
 })
 
-const privateTransporterRecord = async (values, addressBookTransporterId) => ({
-  privateTransporter: {
-    ...idEntryOf(addressBookTransporterId),
-    ...(await privateTransporter(values))
-  }
+const privateTransporterRecord = async (values) => ({
+  privateTransporter: await privateTransporter(values)
 })
 
 const saveTransporterToAddressBook = async (request, values) =>

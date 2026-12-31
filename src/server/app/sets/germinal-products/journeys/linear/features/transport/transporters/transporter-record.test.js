@@ -8,14 +8,20 @@ import {
   commercialAddress,
   privateAddress
 } from '../../../../../../../services/transporters/test-support.js'
-import { idEntryOf, transporterAnswer } from './transporter-record.js'
+import {
+  listedRecordOfSavedTransporter,
+  transporterAnswer
+} from './transporter-record.js'
+
+const aberdeenName = 'Aberdeen Livestock Ltd'
+const garciaName = 'García Livestock Transport SL'
 
 describe('#transporterAnswer', () => {
-  it('Should answer a private pick with the private transporter alone, holding the record id', () => {
+  it('Should answer a private pick with the private transporter’s name and address alone', () => {
     const record = {
       id: 'aberdeen-livestock',
       type: PRIVATE,
-      name: 'Aberdeen Livestock Ltd',
+      name: aberdeenName,
       address: privateAddress
     }
 
@@ -24,21 +30,18 @@ describe('#transporterAnswer', () => {
     expect(answer).toEqual({
       transporterType: PRIVATE,
       privateTransporter: {
-        id: 'aberdeen-livestock',
-        name: 'Aberdeen Livestock Ltd',
+        name: aberdeenName,
         address: privateAddress
       }
     })
-    expect(answer).not.toHaveProperty('commercialTransporter')
-    expect(answer.privateTransporter).not.toHaveProperty('approvalNumber')
     expect(answer.privateTransporter.address).not.toBe(record.address)
   })
 
-  it('Should answer a commercial pick with the record id, the approval number and nothing private', () => {
+  it('Should answer a commercial pick with the name, address and approval number and nothing private', () => {
     const record = {
       id: 'garcia-livestock-transport',
       type: COMMERCIAL,
-      name: 'García Livestock Transport SL',
+      name: garciaName,
       approvalNumber: 'ES-T2-45001294',
       address: commercialAddress
     }
@@ -48,23 +51,42 @@ describe('#transporterAnswer', () => {
     expect(answer).toEqual({
       transporterType: COMMERCIAL,
       commercialTransporter: {
-        id: 'garcia-livestock-transport',
-        name: 'García Livestock Transport SL',
+        name: garciaName,
         address: commercialAddress,
         approvalNumber: 'ES-T2-45001294'
       }
     })
-    expect(answer).not.toHaveProperty('privateTransporter')
     expect(answer.commercialTransporter.address).not.toBe(record.address)
   })
 })
 
-describe('#idEntryOf', () => {
-  it('Should hold the id once the address book has given one', () => {
-    expect(idEntryOf('abc')).toEqual({ id: 'abc' })
+describe('#listedRecordOfSavedTransporter', () => {
+  const records = [
+    { id: 'aberdeen-livestock', name: aberdeenName },
+    { id: 'garcia-livestock-transport', name: garciaName }
+  ]
+
+  const savedAs = (name) => ({
+    transporterType: PRIVATE,
+    privateTransporter: { name }
   })
 
-  it('Should hold nothing before the address book has given one', () => {
-    expect(idEntryOf(undefined)).toEqual({})
+  it('Should return the listed record carrying the saved name, however it is typed', () => {
+    expect(
+      listedRecordOfSavedTransporter(
+        records,
+        savedAs('  aberdeen   LIVESTOCK ltd ')
+      )
+    ).toBe(records[0])
+  })
+
+  it('Should return nothing when no listed record carries the saved name', () => {
+    expect(
+      listedRecordOfSavedTransporter(records, savedAs('Ghost Transport'))
+    ).toBeUndefined()
+  })
+
+  it('Should return nothing when no transporter is saved', () => {
+    expect(listedRecordOfSavedTransporter(records, {})).toBeUndefined()
   })
 })

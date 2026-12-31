@@ -22,6 +22,7 @@ import {
 } from '../transporter-add-session.js'
 import {
   chosenTransporterOfType,
+  listedRecordOfSavedTransporter,
   savedTransporterOf,
   transporterAnswer
 } from './transporter-record.js'
@@ -61,7 +62,13 @@ const askedPageLoggingInvalid = (request, requestedPage) =>
       'Transporter list page is not a page number, serving the first page'
   })
 
-const selectedIdFor = (answers) => savedTransporterOf(answers)?.id
+const selectedIdFor = async (request, answers) => {
+  if (!savedTransporterOf(answers)) {
+    return undefined
+  }
+  const available = await availableTransporters(request)
+  return listedRecordOfSavedTransporter(available, answers)?.id
+}
 
 const listedContent = async (
   request,
@@ -100,7 +107,7 @@ const listedContent = async (
     found,
     page: servedPageNumber,
     selectedId,
-    returnPath: hrefForPage(servedPageNumber),
+    returnPath: kit.carryTrail(request, pagePath(journey.journeyId, page.slug)),
     hrefForPage
   })
   return {
@@ -214,7 +221,9 @@ const get = async (request, h) => {
     {
       query: search,
       page: askedPageLoggingInvalid(request, request.query.page),
-      selectedId: firstValueOf(request.query.selected) ?? selectedIdFor(answers)
+      selectedId:
+        firstValueOf(request.query.selected) ??
+        (await selectedIdFor(request, answers))
     },
     { errors, successBanner }
   )
@@ -227,7 +236,9 @@ const searchList = async (request, h, payload) => {
     query,
     page: FIRST_PAGE,
     selectedId:
-      payload.transporter || payload.selected || selectedIdFor(current.answers)
+      payload.transporter ||
+      payload.selected ||
+      (await selectedIdFor(request, current.answers))
   })
 }
 

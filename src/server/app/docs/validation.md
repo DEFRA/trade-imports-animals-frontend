@@ -16,9 +16,6 @@ allow the empty string, and composing schemas merges that allowance onto the
 required rule, so a blank value would pass. `requiredExactDigits` is one
 primitive for the same reason.
 
-The whole-number rules take their bounds as a number or a bigint and compare
-them with the typed digits exactly.
-
 An empty allow-list rejects every value, because `Joi.valid()` with no
 arguments leaves the `only` flag unset and the rule would degrade to any
 non-empty string.
