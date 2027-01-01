@@ -132,7 +132,7 @@
     "vitest-fetch-mock": "0.4.5",
     "webpack": "5.114.2",
     "webpack-assets-manifest": "6.5.7",
-    "webpack-cli": "7.3.3"
+    "webpack-cli": "8.0.0"
   },
   "lint-staged": {
     "*.{js,cjs,md,json}": [
