@@ -13,20 +13,33 @@ export const LARGEST_STORED_COUNT = 2147483647
 
 export const lineFieldOf = (question, index) => `${question.name}-${index}`
 
+const animalsCountRange = {
+  min: 1,
+  max: LARGEST_STORED_COUNT,
+  messages: {
+    required: copy.errors.animalsRequired,
+    invalid: copy.errors.animalsWholeNumber,
+    max: copy.errors.animalsAboveMax(LARGEST_STORED_COUNT)
+  }
+}
+
+const packagesCountRange = {
+  min: 1,
+  max: LARGEST_STORED_COUNT,
+  messages: {
+    invalid: copy.errors.packagesWholeNumber,
+    max: copy.errors.packagesAboveMax(LARGEST_STORED_COUNT)
+  }
+}
+
 const animalsQuestion = {
   name: 'numberOfAnimalsQuantity',
   appliesTo: () => true,
-  check: (field, { stored }) => {
-    return (stored ? integerInRange : requiredIntegerInRange)(field, {
-      min: 1,
-      max: LARGEST_STORED_COUNT,
-      messages: {
-        required: copy.errors.animalsRequired,
-        invalid: copy.errors.animalsWholeNumber,
-        max: copy.errors.animalsAboveMax(LARGEST_STORED_COUNT)
-      }
-    })
-  },
+  check: (field, { stored }) =>
+    (stored ? integerInRange : requiredIntegerInRange)(
+      field,
+      animalsCountRange
+    ),
   view: { label: copy.animals.label, inputmode: 'numeric' }
 }
 
@@ -34,15 +47,7 @@ const packagesQuestion = {
   name: 'numberOfPackages',
   appliesTo: (entry) =>
     appliesForGateValue('numberOfPackages', entry.commodityCode),
-  check: (field) =>
-    integerInRange(field, {
-      min: 1,
-      max: LARGEST_STORED_COUNT,
-      messages: {
-        invalid: copy.errors.packagesWholeNumber,
-        max: copy.errors.packagesAboveMax(LARGEST_STORED_COUNT)
-      }
-    }),
+  check: (field) => integerInRange(field, packagesCountRange),
   view: {
     label: copy.packages.label,
     hint: copy.packages.hint,
