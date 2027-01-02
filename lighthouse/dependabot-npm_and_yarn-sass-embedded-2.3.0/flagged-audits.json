@@ -1,0 +1,173 @@
+{
+  "generatedAt": "2027-01-02T01:43:25.177Z",
+  "pages": [
+    {
+      "pageUrl": "/live-animals",
+      "requestedUrl": "http://localhost:3000/live-animals",
+      "audits": []
+    },
+    {
+      "pageUrl": "/live-animals/notifications/GBN-AG-27-47FX7V",
+      "requestedUrl": "http://localhost:3000/live-animals/notifications/GBN-AG-27-47FX7V",
+      "audits": []
+    },
+    {
+      "pageUrl": "/live-animals/notifications/GBN-AG-27-47FX7V/origin",
+      "requestedUrl": "http://localhost:3000/live-animals/notifications/GBN-AG-27-47FX7V/origin",
+      "audits": [
+        {
+          "auditId": "aria-allowed-attr",
+          "title": "`[aria-*]` attributes do not match their roles",
+          "score": 0,
+          "scoreDisplayMode": "binary",
+          "displayValue": null,
+          "category": "accessibility"
+        }
+      ]
+    },
+    {
+      "pageUrl": "/live-animals/notifications/GBN-AG-27-47FX7V/commodities",
+      "requestedUrl": "http://localhost:3000/live-animals/notifications/GBN-AG-27-47FX7V/commodities",
+      "audits": []
+    },
+    {
+      "pageUrl": "/live-animals/notifications/GBN-AG-27-47FX7V/consignment-details",
+      "requestedUrl": "http://localhost:3000/live-animals/notifications/GBN-AG-27-47FX7V/consignment-details",
+      "audits": []
+    },
+    {
+      "pageUrl": "/live-animals/notifications/GBN-AG-27-47FX7V/commodities/identification",
+      "requestedUrl": "http://localhost:3000/live-animals/notifications/GBN-AG-27-47FX7V/commodities/identification",
+      "audits": []
+    },
+    {
+      "pageUrl": "/live-animals/notifications/GBN-AG-27-47FX7V/import-reason",
+      "requestedUrl": "http://localhost:3000/live-animals/notifications/GBN-AG-27-47FX7V/import-reason",
+      "audits": [
+        {
+          "auditId": "aria-allowed-attr",
+          "title": "`[aria-*]` attributes do not match their roles",
+          "score": 0,
+          "scoreDisplayMode": "binary",
+          "displayValue": null,
+          "category": "accessibility"
+        }
+      ]
+    },
+    {
+      "pageUrl": "/live-animals/notifications/GBN-AG-27-47FX7V/additional-details",
+      "requestedUrl": "http://localhost:3000/live-animals/notifications/GBN-AG-27-47FX7V/additional-details",
+      "audits": []
+    },
+    {
+      "pageUrl": "/live-animals/notifications/GBN-AG-27-47FX7V/accompanying-documents",
+      "requestedUrl": "http://localhost:3000/live-animals/notifications/GBN-AG-27-47FX7V/accompanying-documents",
+      "audits": []
+    },
+    {
+      "pageUrl": "/live-animals/notifications/GBN-AG-27-47FX7V/addresses",
+      "requestedUrl": "http://localhost:3000/live-animals/notifications/GBN-AG-27-47FX7V/addresses",
+      "audits": []
+    },
+    {
+      "pageUrl": "/live-animals/notifications/GBN-AG-27-47FX7V/place-of-origin/select",
+      "requestedUrl": "http://localhost:3000/live-animals/notifications/GBN-AG-27-47FX7V/place-of-origin/select",
+      "audits": []
+    },
+    {
+      "pageUrl": "/live-animals/notifications/GBN-AG-27-47FX7V/consignors/select",
+      "requestedUrl": "http://localhost:3000/live-animals/notifications/GBN-AG-27-47FX7V/consignors/select",
+      "audits": []
+    },
+    {
+      "pageUrl": "/live-animals/notifications/GBN-AG-27-47FX7V/consignees/select",
+      "requestedUrl": "http://localhost:3000/live-animals/notifications/GBN-AG-27-47FX7V/consignees/select",
+      "audits": []
+    },
+    {
+      "pageUrl": "/live-animals/notifications/GBN-AG-27-47FX7V/importers/select",
+      "requestedUrl": "http://localhost:3000/live-animals/notifications/GBN-AG-27-47FX7V/importers/select",
+      "audits": []
+    },
+    {
+      "pageUrl": "/live-animals/notifications/GBN-AG-27-47FX7V/destinations/select",
+      "requestedUrl": "http://localhost:3000/live-animals/notifications/GBN-AG-27-47FX7V/destinations/select",
+      "audits": []
+    },
+    {
+      "pageUrl": "/live-animals/notifications/GBN-AG-27-3F0FH8/place-of-origin/edit",
+      "requestedUrl": "http://localhost:3000/live-animals/notifications/GBN-AG-27-3F0FH8/place-of-origin/edit",
+      "audits": []
+    },
+    {
+      "pageUrl": "/live-animals/notifications/GBN-AG-27-3F0FH8/consignors/edit",
+      "requestedUrl": "http://localhost:3000/live-animals/notifications/GBN-AG-27-3F0FH8/consignors/edit",
+      "audits": []
+    },
+    {
+      "pageUrl": "/live-animals/notifications/GBN-AG-27-3F0FH8/consignees/edit",
+      "requestedUrl": "http://localhost:3000/live-animals/notifications/GBN-AG-27-3F0FH8/consignees/edit",
+      "audits": []
+    },
+    {
+      "pageUrl": "/live-animals/notifications/GBN-AG-27-3F0FH8/importers/edit",
+      "requestedUrl": "http://localhost:3000/live-animals/notifications/GBN-AG-27-3F0FH8/importers/edit",
+      "audits": []
+    },
+    {
+      "pageUrl": "/live-animals/notifications/GBN-AG-27-3F0FH8/destinations/edit",
+      "requestedUrl": "http://localhost:3000/live-animals/notifications/GBN-AG-27-3F0FH8/destinations/edit",
+      "audits": []
+    },
+    {
+      "pageUrl": "/live-animals/notifications/GBN-AG-27-3F0FH8/cph-number",
+      "requestedUrl": "http://localhost:3000/live-animals/notifications/GBN-AG-27-3F0FH8/cph-number",
+      "audits": []
+    },
+    {
+      "pageUrl": "/live-animals/notifications/GBN-AG-27-3F0FH8/port-of-entry",
+      "requestedUrl": "http://localhost:3000/live-animals/notifications/GBN-AG-27-3F0FH8/port-of-entry",
+      "audits": []
+    },
+    {
+      "pageUrl": "/live-animals/notifications/GBN-AG-27-3F0FH8/transit-countries",
+      "requestedUrl": "http://localhost:3000/live-animals/notifications/GBN-AG-27-3F0FH8/transit-countries",
+      "audits": []
+    },
+    {
+      "pageUrl": "/live-animals/notifications/GBN-AG-27-3F0FH8/transporters",
+      "requestedUrl": "http://localhost:3000/live-animals/notifications/GBN-AG-27-3F0FH8/transporters",
+      "audits": []
+    },
+    {
+      "pageUrl": "/live-animals/notifications/GBN-AG-27-3F0FH8/transporters/add",
+      "requestedUrl": "http://localhost:3000/live-animals/notifications/GBN-AG-27-3F0FH8/transporters/add",
+      "audits": []
+    },
+    {
+      "pageUrl": "/live-animals/notifications/GBN-AG-27-3F0FH8/transporters/add/commercial",
+      "requestedUrl": "http://localhost:3000/live-animals/notifications/GBN-AG-27-3F0FH8/transporters/add/commercial",
+      "audits": []
+    },
+    {
+      "pageUrl": "/live-animals/notifications/GBN-AG-27-33T5JE/transporters/add/private",
+      "requestedUrl": "http://localhost:3000/live-animals/notifications/GBN-AG-27-33T5JE/transporters/add/private",
+      "audits": []
+    },
+    {
+      "pageUrl": "/live-animals/notifications/GBN-AG-27-3F0FH8/notification-view",
+      "requestedUrl": "http://localhost:3000/live-animals/notifications/GBN-AG-27-3F0FH8/notification-view",
+      "audits": []
+    },
+    {
+      "pageUrl": "/live-animals/notifications/GBN-AG-27-B1019C/amend",
+      "requestedUrl": "http://localhost:3000/live-animals/notifications/GBN-AG-27-B1019C/amend",
+      "audits": []
+    },
+    {
+      "pageUrl": "/live-animals/notifications/GBN-AG-27-B1019C/confirmation",
+      "requestedUrl": "http://localhost:3000/live-animals/notifications/GBN-AG-27-B1019C/confirmation",
+      "audits": []
+    }
+  ]
+}
